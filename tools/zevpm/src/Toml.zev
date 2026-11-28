@@ -335,13 +335,17 @@ fn Load(dir: String) -> Result<Manifest, Error> {
                     } else if (name == "freestanding") {
                         sect = 4
                         m.Freestanding = true
+                    } else if (name == "image" || name == "doc" || name == "dist") {
+                        // read by zevimg, zevdoc and zevpkg; zevpm does not look inside
+                        sect = 5
                     } else {
-                        return Err(c.Fail("unknown section `[${name}]` (expected [package], [deps], [native] or [freestanding])"))
+                        return Err(c.Fail("unknown section `[${name}]` (expected [package], [deps], [native], [freestanding], [image], [doc] or [dist])"))
                     }
                 },
             }
             continue
         }
+        if (sect == 5) { continue }
         let key: String = parseKey(c)?
         c.SkipWs()
         if (c.Peek() != b'=') {
