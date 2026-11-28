@@ -1,0 +1,82 @@
+module Kernel
+
+import Zevic.Unsafe
+
+extern "C" {
+    fn ZvOutb(port: CInt, value: CInt) = "zv_outb"
+    fn ZvInb(port: CInt) -> CInt = "zv_inb"
+    fn ZvFramebuffer() -> *CVoid = "zv_framebuffer"
+}
+
+let Com1: I32 = 0x3F8
+
+fn out(port: I32, value: I32) {
+    ZvOutb(port.ToCInt(), value.ToCInt())
+}
+
+// Serial port 16550 at COM1: 115200 baud, 8N1.
+fn serialInit() {
+    out(Com1 + 1, 0)
+    out(Com1 + 3, 0x80)
+    out(Com1, 1)
+    out(Com1 + 1, 0)
+    out(Com1 + 3, 3)
+    out(Com1 + 2, 0xC7)
+    out(Com1 + 4, 0x0B)
+}
+
+fn serialPut(c: U8) {
+    // wait until the transmit buffer is empty
+    while ((ZvInb((Com1 + 5).ToCInt()).ToI32() & 0x20) == 0) {}
+    out(Com1, c.ToI32())
+}
+
+fn print(s: String) {
+    mut i: I64 = 0
+    while (i < s.Len()) {
+        serialPut(s.ByteAt(i))
+        i += 1
+    }
+}
+
+// Fills a band of the screen when the loader gave us a framebuffer.
+fn paint() {
+    let resp: U64 = ZvFramebuffer().Address()
+    if (resp == 0) { return }
+    unsafe {
+        // struct limine_framebuffer_response { revision, framebuffer_count, framebuffers** }
+        let list: *U64 = Unsafe.At<U64>(resp)
+        let fb: *U64 = Unsafe.At<U64>(list.Read(2))
+        let first: *U64 = Unsafe.At<U64>(fb.Read(0))
+        // struct limine_framebuffer { address, width, height, pitch, bpp, ... } (u64, u64, u64, u16 bpp)
+        let addr: U64 = first.Read(0)
+        let width: U64 = first.Read(1)
+        let height: U64 = first.Read(2)
+        let pitch: U64 = first.Read(3)
+        let pixels: *U8 = Unsafe.At<U8>(addr)
+        mut y: U64 = 0
+        while (y < height / 4) {
+            mut x: U64 = 0
+            while (x < width) {
+                let o: I64 = (y * pitch + x * 4).ToI64Wrap()
+                pixels.WriteVolatile(o, 0xE8.ToU8Wrap())
+                pixels.WriteVolatile(o + 1, 0x7A.ToU8Wrap())
+                pixels.WriteVolatile(o + 2, 0x2B.ToU8Wrap())
+                x += 1
+            }
+            y += 1
+        }
+    }
+}
+
+export "C" fn zevic_panic(msg: *U8, len: CLongLong, file: *U8, line: CInt) {
+    print("panic\n")
+    while (true) {}
+}
+
+export "C" fn kmain() {
+    serialInit()
+    print("Hello, World!\n")
+    paint()
+    while (true) {}
+}
