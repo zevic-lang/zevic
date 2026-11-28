@@ -598,6 +598,7 @@ static Run run_list(const char *cwd, List *l, const char *input) {
 /* ------------------------------------------------------------------ results */
 
 static char *g_zevic, *g_zevpm, *g_zevfmt;
+static char *g_zevup, *g_zevimg, *g_zevdoc, *g_zevpkg, *g_zevls;
 
 static char *exe_path(const char *envname, const char *name) {
     const char *e = getenv(envname);
@@ -1508,11 +1509,76 @@ static void test_install(void) {
     scenario("release layout on PATH", sc_install_wrapper);
 }
 
+/* ------------------------------------------------------------------ the other tools */
+
+#ifndef _WIN32
+static void sc_zevup(const char *tmp) {
+    char *mirror = join(tmp, "mirror");
+    char *zhome = join(tmp, "zevup home");
+    char *work = join(tmp, "work");
+    mkdirs(mirror);
+    mkdirs(work);
+    set_env("ZEVUP_HOME", zhome);
+    set_env("ZEVUP_MIRROR", mirror);
+    /* the platform name of the archives is the one zevup finds for this machine */
+    Run show = sh(work, true, g_zevup, "show", NULL);
+    char *at = strstr(show.out, "platform: ");
+    expect(at != NULL, "zevup show prints the platform: %s", show.out);
+    if (!at) return;
+    char plat[64];
+    snprintf(plat, sizeof plat, "%.*s", (int)strcspn(at + 10, "\r\n"), at + 10);
+    const char *vers[] = {"0.5.0", "0.6.0", "0.10.1"};
+    for (int i = 0; i < 3; i++) {
+        char *name = fmt("zevic-%s-%s", vers[i], plat);
+        char *dir = join(join(tmp, "pkg"), name);
+        mkdirs(join(dir, "bin"));
+        wr(join(join(dir, "bin"), "zevic"), fmt("#!/bin/sh\necho zevic %s\n", vers[i]));
+        mkdirs(join(mirror, fmt("v%s", vers[i])));
+        sh(tmp, true, "sh", "-c", fmt("chmod +x '%s/bin/zevic' && tar -czf '%s/v%s/%s.tar.gz' -C '%s' '%s'", dir, mirror, vers[i], name,
+                                     join(tmp, "pkg"), name), NULL);
+    }
+    Run rm = sh(work, true, g_zevup, "list-remote", NULL);
+    expect(strcmp(strip(rm.out), "0.10.1\n0.6.0\n0.5.0") == 0, "list-remote sorts the versions by number: %s", rm.out);
+    Run in = sh(work, false, g_zevup, "use", "latest", NULL);
+    expect(in.code == 0 && contains(in.out, "zevic 0.10.1 is now the default"), "use latest: %s%s", in.out, in.err);
+    Run v = sh(work, true, join(join(zhome, "bin"), "zevic"), NULL);
+    expect(strcmp(strip(v.out), "zevic 0.10.1") == 0, "the linked zevic is the default: %s", v.out);
+    Run u5 = sh(work, false, g_zevup, "use", "v0.5.0", NULL);
+    expect(u5.code == 0, "use v0.5.0: %s%s", u5.out, u5.err);
+    v = sh(work, true, join(join(zhome, "bin"), "zevic"), NULL);
+    expect(strcmp(strip(v.out), "zevic 0.5.0") == 0, "use switches the link: %s", v.out);
+    Run ru = sh(work, true, g_zevup, "run", "0.10.1", "zevic", NULL);
+    expect(strcmp(strip(ru.out), "zevic 0.10.1") == 0, "run uses another version without changing the default: %s", ru.out);
+    Run ls = sh(work, true, g_zevup, "list", NULL);
+    expect(contains(ls.out, "* 0.5.0") && contains(ls.out, "  0.10.1"), "list marks the default: %s", ls.out);
+    Run un = sh(work, false, g_zevup, "uninstall", "0.5.0", NULL);
+    expect(un.code != 0 && contains(un.err, "is the default"), "the default cannot be removed: %s%s", un.out, un.err);
+    un = sh(work, false, g_zevup, "uninstall", "0.10.1", NULL);
+    expect(un.code == 0, "uninstall: %s%s", un.out, un.err);
+    Run bad = sh(work, false, g_zevup, "install", "9.9.9", NULL);
+    expect(bad.code != 0, "a version that does not exist is an error");
+    /* a checksum that does not match stops the install */
+    sh(tmp, true, "sh", "-c", fmt("cd '%s/v0.6.0' && echo '%s  zevic-0.6.0-%s.tar.gz' > SHA256SUMS.txt", mirror,
+                                 "0000000000000000000000000000000000000000000000000000000000000000", plat), NULL);
+    set_env("ZEVUP_HOME", join(tmp, "second home"));
+    Run cs = sh(work, false, g_zevup, "install", "0.6.0", NULL);
+    expect(cs.code != 0 && contains(cs.err, "checksum"), "a wrong checksum is refused: %s%s", cs.out, cs.err);
+    set_env("ZEVUP_HOME", NULL);
+    set_env("ZEVUP_MIRROR", NULL);
+}
+#endif
+
+static void test_tools(void) {
+#ifndef _WIN32
+    if (g_zevup && is_file(g_zevup)) scenario("zevup", sc_zevup);
+#endif
+}
+
 /* ------------------------------------------------------------------ main */
 
 int main(int argc, char **argv) {
     if (argc < 2) {
-        fprintf(stderr, "usage: zevtest golden [pattern] | examples | zevfmt | zevpm | install | all\n");
+        fprintf(stderr, "usage: zevtest golden [pattern] | examples | zevfmt | zevpm | install | tools | all\n");
         return 2;
     }
     const char *t = getenv("ZEVIC_TEST_TIMEOUT");
@@ -1520,6 +1586,11 @@ int main(int argc, char **argv) {
     g_zevic = exe_path("ZEVIC", "zevic");
     g_zevpm = exe_path("ZEVPM", "zevpm");
     g_zevfmt = exe_path("ZEVFMT", "zevfmt");
+    g_zevup = exe_path("ZEVUP", "zevup");
+    g_zevimg = exe_path("ZEVIMG", "zevimg");
+    g_zevdoc = exe_path("ZEVDOC", "zevdoc");
+    g_zevpkg = exe_path("ZEVPKG", "zevpkg");
+    g_zevls = exe_path("ZEVLS", "zevls");
     set_env("ZEVIC", g_zevic); /* zevpm starts this compiler; the path is absolute because zevpm changes directory */
     init_tmp_root();
     const char *mode = argv[1];
@@ -1543,6 +1614,10 @@ int main(int argc, char **argv) {
     }
     if (all || strcmp(mode, "install") == 0) {
         test_install();
+        known = true;
+    }
+    if (all || strcmp(mode, "tools") == 0) {
+        test_tools();
         known = true;
     }
     if (!known) {
