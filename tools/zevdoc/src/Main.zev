@@ -1,0 +1,180 @@
+module Main
+
+// zevdoc: writes the documentation of a Zevic package or directory from the comments above its declarations.
+
+import Tools.Os as Os
+import Zevdoc.Render as Render
+import Zevdoc.Scan as Scan
+import Zevdoc.Version as Version
+import Zevic.Console
+import Zevic.Env
+import Zevic.Fs
+import Zevic.Text
+import Zevic.Toml
+
+let Usage: String = "zevdoc - API documentation from the comments of Zevic sources\n" +
+    "\n" +
+    "usage:\n" +
+    "  zevdoc [path...] [-o dir] [--format html|md] [--title text] [--source-url url]\n" +
+    "  zevdoc --check [path...]      list the public items that have no comment; exit code 1 if there are any\n" +
+    "  zevdoc --version\n" +
+    "\n" +
+    "Without a path the sources of the package are used (src), and the output goes to build/doc.\n" +
+    "A comment (// or ///) right above a declaration is its documentation; names that start with a capital letter are public.\n" +
+    "The first comment under `module` (followed by a blank line) describes the module.\n" +
+    "zevic.toml can hold [doc] title, source_url and intro (a Markdown file shown on the index).\n"
+
+fn fail(msg: String) -> I32 {
+    Console.Eprintln("zevdoc: ${msg}")
+    1
+}
+
+fn flagValue(args: Array<String>, name: String) -> Option<String> {
+    mut i: I64 = 0
+    while (i + 1 < args.Len()) {
+        if (args[i] == name) { return Some(args[i + 1]) }
+        i += 1
+    }
+    None
+}
+
+fn paths(args: Array<String>) -> Array<String> {
+    mut out: Array<String> = []
+    mut i: I64 = 0
+    while (i < args.Len()) {
+        if (args[i] == "-o" || args[i] == "--format" || args[i] == "--title" || args[i] == "--source-url") {
+            i += 2
+            continue
+        }
+        if (!Text.StartsWith(args[i], "-")) { out.Push(args[i]) }
+        i += 1
+    }
+    out
+}
+
+fn manifest() -> Option<Toml.Value> {
+    match (Fs.ReadAll("zevic.toml")) {
+        Ok(t) => match (Toml.Parse(t)) {
+            Ok(v) => Some(v),
+            Err(_) => None,
+        },
+        Err(_) => None,
+    }
+}
+
+fn tomlStr(v: Option<Toml.Value>, path: String) -> String {
+    match (v) {
+        Some(root) => match (root.GetPath(path)) {
+            Some(x) => x.AsString().UnwrapOr(""),
+            None => "",
+        },
+        None => "",
+    }
+}
+
+fn collect(path: String) -> Array<String> {
+    if (Fs.IsFile(path)) { return [path] }
+    mut out: Array<String> = []
+    match (Fs.Walk(path)) {
+        Ok(all) => {
+            for (f in all) {
+                if (Text.EndsWith(f, ".zev") && !Text.Contains(f, "/build/") && !Text.Contains(f, "/tests/")) { out.Push(f) }
+            }
+        },
+        Err(_) => {},
+    }
+    out
+}
+
+fn sortModules(mods: Array<Scan.Module>) -> Array<Scan.Module> {
+    mut sorted: Array<Scan.Module> = []
+    for (m in mods) {
+        mut at: I64 = sorted.Len()
+        mut i: I64 = 0
+        while (i < sorted.Len()) {
+            if (m.Name < sorted[i].Name) {
+                at = i
+                break
+            }
+            i += 1
+        }
+        sorted.Insert(at, m)
+    }
+    sorted
+}
+
+fn Main() {
+    let args: Array<String> = Env.RawArgs()
+    if (args.Contains("-h") || args.Contains("--help")) {
+        Console.Print(Usage)
+        Env.Exit(0)
+    }
+    if (args.Contains("--version")) {
+        Console.Println("zevdoc ${Version.Current}")
+        Env.Exit(0)
+    }
+    let man: Option<Toml.Value> = manifest()
+    mut roots: Array<String> = paths(args)
+    if (roots.IsEmpty()) { roots = [if (Fs.IsDir("src")) { "src" } else { "." }] }
+    mut mods: Array<Scan.Module> = []
+    for (r in roots) {
+        if (!Fs.Exists(r)) { Env.Exit(fail("${r} does not exist")) }
+        for (f in collect(r)) {
+            match (Fs.ReadAll(f)) {
+                Ok(text) => {
+                    let m: Scan.Module = Scan.Parse(f, text)
+                    if (!m.Name.IsEmpty()) { mods.Push(m) }
+                },
+                Err(e) => Env.Exit(fail(e.Message())),
+            }
+        }
+    }
+    mods = sortModules(mods)
+    if (args.Contains("--check")) {
+        mut missing: I64 = 0
+        for (m in mods) {
+            for (it in m.Items) {
+                if (it.Doc.IsEmpty()) {
+                    Console.Println("${m.File}:${it.Line}: ${it.Kind} ${m.Name}.${it.Path()} has no comment")
+                    missing += 1
+                }
+            }
+        }
+        Console.Println("${missing} public item(s) without a comment")
+        Env.Exit(if (missing == 0) { 0 } else { 1 })
+    }
+    let out: String = flagValue(args, "-o").UnwrapOr("build/doc")
+    let format: String = flagValue(args, "--format").UnwrapOr("html")
+    if (format != "html" && format != "md") { Env.Exit(fail("--format is html or md")) }
+    mut title: String = flagValue(args, "--title").UnwrapOr(tomlStr(man, "doc.title"))
+    if (title.IsEmpty()) {
+        let n: String = tomlStr(man, "package.name")
+        title = if (n.IsEmpty()) { "API documentation" } else { "${n} API" }
+    }
+    let base: String = flagValue(args, "--source-url").UnwrapOr(tomlStr(man, "doc.source_url"))
+    mut intro: String = ""
+    let introFile: String = tomlStr(man, "doc.intro")
+    if (!introFile.IsEmpty()) { intro = Fs.ReadAll(introFile).UnwrapOr("") }
+    match (Fs.CreateDirAll(out)) {
+        Ok(_) => {},
+        Err(e) => Env.Exit(fail(e.Message())),
+    }
+    mut items: I64 = 0
+    for (m in mods) {
+        let name: String = if (format == "html") { Render.FileName(m) } else { "${m.Name}.md" }
+        let body: String = if (format == "html") { Render.ModuleHtml(m, title, base) } else { Render.ModuleMd(m) }
+        match (Fs.WriteAll(Os.Join(out, name), body)) {
+            Ok(_) => {},
+            Err(e) => Env.Exit(fail(e.Message())),
+        }
+        items += m.Items.Len()
+    }
+    let indexName: String = if (format == "html") { "index.html" } else { "index.md" }
+    let index: String = if (format == "html") { Render.IndexHtml(mods, title, intro) } else { Render.IndexMd(mods, title) }
+    match (Fs.WriteAll(Os.Join(out, indexName), index)) {
+        Ok(_) => {},
+        Err(e) => Env.Exit(fail(e.Message())),
+    }
+    Console.Println("wrote ${mods.Len()} module(s), ${items} item(s) to ${out}")
+    Env.Exit(0)
+}

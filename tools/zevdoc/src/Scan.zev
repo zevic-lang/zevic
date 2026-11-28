@@ -1,0 +1,218 @@
+module Zevdoc.Scan
+
+// Reads the declarations and their comments out of a Zevic source file.
+// The comment lines (// or ///) right above a declaration are its documentation. Names that start with a capital letter
+// are public; only those are listed.
+
+import Zevic.Text
+
+class Item {
+    mut Kind: String = ""
+    mut Name: String = ""
+    mut Sig: String = ""
+    mut Doc: String = ""
+    mut Parent: String = ""
+    mut Line: I64 = 0
+
+    fn Init() {}
+
+    fn Public() -> Bool {
+        if (this.Name.IsEmpty()) { return false }
+        let c: U8 = this.Name.ByteAt(0)
+        c >= b'A' && c <= b'Z'
+    }
+
+    // "Parent.Name" for a member, "Name" otherwise.
+    fn Path() -> String {
+        if (this.Parent.IsEmpty()) { this.Name } else { "${this.Parent}.${this.Name}" }
+    }
+
+    fn Anchor() -> String { Text.Replace(this.Path(), "<", "_") }
+}
+
+class Module {
+    mut Name: String = ""
+    mut File: String = ""
+    mut Doc: String = ""
+    mut Items: Array<Item> = []
+
+    fn Init() {}
+}
+
+fn isIdent(b: U8) -> Bool {
+    (b >= b'a' && b <= b'z') || (b >= b'A' && b <= b'Z') || (b >= b'0' && b <= b'9') || b == b'_'
+}
+
+fn identAt(s: String, at: I64) -> String {
+    mut i: I64 = at
+    while (i < s.Len() && isIdent(s.ByteAt(i))) {
+        i += 1
+    }
+    s.Slice(at, i)
+}
+
+fn indentOf(s: String) -> I64 {
+    mut i: I64 = 0
+    while (i < s.Len() && s.ByteAt(i) == b' ') {
+        i += 1
+    }
+    i
+}
+
+fn dropPrefix(s: String, p: String) -> String {
+    if (Text.StartsWith(s, p)) { s.Slice(p.Len(), s.Len()) } else { s }
+}
+
+// The text of a comment line without the slashes and the one space after them.
+fn commentText(line: String) -> String {
+    let t: String = Text.TrimStart(line)
+    mut r: String = dropPrefix(t, "///")
+    if (r.Len() == t.Len()) { r = dropPrefix(t, "//") }
+    if (Text.StartsWith(r, " ")) { r.Slice(1, r.Len()) } else { r }
+}
+
+fn dropSuffix(s: String, suffix: String) -> String {
+    let t: String = Text.TrimEnd(s)
+    if (Text.EndsWith(t, suffix)) { Text.TrimEnd(t.Slice(0, t.Len() - suffix.Len())) } else { t }
+}
+
+fn isComment(line: String) -> Bool { Text.StartsWith(Text.TrimStart(line), "//") }
+
+// How deep the brackets are left open by a text.
+fn openParens(s: String) -> I64 {
+    mut n: I64 = 0
+    mut inStr: Bool = false
+    mut i: I64 = 0
+    while (i < s.Len()) {
+        let c: U8 = s.ByteAt(i)
+        if (c == b'"') { inStr = !inStr }
+        if (!inStr) {
+            if (c == b'(') { n += 1 }
+            if (c == b')') { n -= 1 }
+        }
+        i += 1
+    }
+    n
+}
+
+// The declaration without its body: `fn Name(a: T) -> R`.
+fn signature(lines: Array<String>, at: I64) -> String {
+    mut text: String = Text.Trim(lines[at])
+    mut j: I64 = at + 1
+    while (openParens(text) > 0 && j < lines.Len()) {
+        text = text + " " + Text.Trim(lines[j])
+        j += 1
+    }
+    match (Text.IndexOf(text, " {")) {
+        Some(p) => { text = text.Slice(0, p) },
+        None => {},
+    }
+    if (Text.EndsWith(text, "{")) { text = Text.TrimEnd(text.Slice(0, text.Len() - 1)) }
+    match (Text.IndexOf(text, " = ")) {
+        Some(p) => {
+            if (Text.StartsWith(text, "let ") || Text.StartsWith(text, "mut ")) { text = text.Slice(0, p) }
+        },
+        None => {},
+    }
+    text
+}
+
+let TypeWords: Array<String> = ["class", "struct", "enum", "interface"]
+
+fn Parse(file: String, text: String) -> Module {
+    mut m: Module = Module.New()
+    m.File = file
+    let lines: Array<String> = Text.Lines(text)
+    mut doc: Array<String> = []
+    mut parent: String = ""
+    mut headerDone: Bool = false
+    mut i: I64 = 0
+    while (i < lines.Len()) {
+        let line: String = lines[i]
+        let ind: I64 = indentOf(line)
+        let t: String = Text.Trim(line)
+        if (t.IsEmpty()) {
+            // the comment block right under `module`, followed by a blank line, describes the module
+            if (!headerDone && !m.Name.IsEmpty() && !doc.IsEmpty()) {
+                m.Doc = Text.Join(doc, "\n")
+                headerDone = true
+            }
+            doc = []
+            i += 1
+            continue
+        }
+        if (ind == 0 && Text.StartsWith(t, "module ")) {
+            m.Name = Text.Trim(t.Slice(7, t.Len()))
+            doc = []
+            i += 1
+            continue
+        }
+        if (isComment(line)) {
+            doc.Push(commentText(line))
+            i += 1
+            continue
+        }
+        if (ind == 0 && t == "}") { parent = "" }
+        mut item: Item = Item.New()
+        item.Doc = Text.Trim(Text.Join(doc, "\n"))
+        item.Line = i + 1
+        mut found: Bool = false
+        if (ind == 0) {
+            headerDone = true
+            topDecl(item, lines, i, t)
+            found = !item.Kind.IsEmpty()
+            if (found) {
+                if (TypeWords.Contains(item.Kind)) { parent = item.Name } else { parent = "" }
+            }
+        } else if (ind == 4 && !parent.IsEmpty()) {
+            member(item, lines, i, t, parent)
+            found = !item.Kind.IsEmpty()
+        }
+        if (found && item.Public()) { m.Items.Push(item) }
+        doc = []
+        i += 1
+    }
+    if (!headerDone && !doc.IsEmpty() && !m.Name.IsEmpty()) {
+        m.Doc = Text.Join(doc, "\n")
+    }
+    m
+}
+
+fn topDecl(mut item: Item, lines: Array<String>, at: I64, t: String) {
+    for (kw in ["fn", "class", "struct", "enum", "interface", "let"]) {
+        if (Text.StartsWith(t, "${kw} ")) {
+            item.Kind = kw
+            item.Name = identAt(t, kw.Len() + 1)
+            item.Sig = signature(lines, at)
+            return
+        }
+    }
+}
+
+fn member(mut item: Item, lines: Array<String>, at: I64, t: String, parent: String) {
+    item.Parent = parent
+    mut rest: String = t
+    mut isMut: Bool = false
+    if (Text.StartsWith(rest, "mut ")) {
+        isMut = true
+        rest = rest.Slice(4, rest.Len())
+    }
+    if (Text.StartsWith(rest, "fn ")) {
+        item.Kind = "method"
+        item.Name = identAt(rest, 3)
+        item.Sig = signature(lines, at)
+        return
+    }
+    if (rest.IsEmpty() || !isIdent(rest.ByteAt(0))) { return }
+    let name: String = identAt(rest, 0)
+    let after: String = Text.TrimStart(rest.Slice(name.Len(), rest.Len()))
+    if (Text.StartsWith(after, ":")) {
+        item.Kind = "field"
+        item.Name = name
+        item.Sig = dropSuffix(signature(lines, at), ",")
+    } else if (after.IsEmpty() || Text.StartsWith(after, ",") || Text.StartsWith(after, "(")) {
+        item.Kind = "variant"
+        item.Name = name
+        item.Sig = dropSuffix(signature(lines, at), ",")
+    }
+}
