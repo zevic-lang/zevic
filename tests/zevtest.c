@@ -1568,10 +1568,36 @@ static void sc_zevup(const char *tmp) {
 }
 #endif
 
+static void sc_zevdoc(const char *tmp) {
+    char *proj = join(tmp, "proj");
+    mkdirs(join(proj, "src"));
+    wr(join(proj, "zevic.toml"), "[package]\nname = \"Demo\"\nversion = \"0.1.0\"\n");
+    wr(join(proj, "src/Shapes.zev"),
+       "module Demo.Shapes\n\n// Shapes and their areas.\n\nimport Zevic.Console\n\n"
+       "// A point on the plane. Use `Point.New(1, 2)`.\n"
+       "struct Point {\n    // The x coordinate.\n    X: I32,\n    Y: I32,\n}\n\n"
+       "// The distance from the origin. Two lines:\n// - one\n// - two\n"
+       "fn Distance(p: Point) -> I32 { p.X + p.Y }\n\n"
+       "fn Undocumented() -> I32 { 1 }\n\n"
+       "fn hidden() -> I32 { 2 }\n");
+    Run d = sh(proj, false, g_zevdoc, NULL);
+    expect(d.code == 0 && contains(d.out, "1 module(s), 5 item(s)"), "zevdoc counts the public items: %s%s", d.out, d.err);
+    char *html = rd(join(proj, "build/doc/Demo.Shapes.html"));
+    expect(contains(html, "Shapes and their areas.") && contains(html, "A point on the plane."), "the comments are in the page");
+    expect(contains(html, "fn Distance(p: Point) -&gt; I32") && contains(html, "<li>one</li>"), "the signature is escaped and the list is a list");
+    expect(contains(html, "<code>Point.New(1, 2)</code>"), "code spans become <code>");
+    expect(!contains(html, "hidden"), "a name in lower case is not public");
+    Run idx = sh(proj, true, g_zevdoc, "--format", "md", "-o", "mdout", NULL);
+    expect(contains(rd(join(proj, "mdout/index.md")), "[Demo.Shapes](Demo.Shapes.md) Shapes and their areas."), "the Markdown index: %s", idx.out);
+    Run ck = sh(proj, false, g_zevdoc, "--check", NULL);
+    expect(ck.code == 1 && contains(ck.out, "Undocumented has no comment") && contains(ck.out, "Point.Y has no comment"), "--check lists what has no comment: %s", ck.out);
+}
+
 static void test_tools(void) {
 #ifndef _WIN32
     if (g_zevup && is_file(g_zevup)) scenario("zevup", sc_zevup);
 #endif
+    if (g_zevdoc && is_file(g_zevdoc)) scenario("zevdoc", sc_zevdoc);
 }
 
 /* ------------------------------------------------------------------ main */
