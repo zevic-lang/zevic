@@ -1,0 +1,476 @@
+module Main
+
+// zevimg: turns a freestanding kernel into a bootable image, runs it in QEMU, and writes it to a USB stick.
+
+import Tools.Os as Os
+import Zevic.Console
+import Zevic.Env
+import Zevic.Fs
+import Zevic.Path
+import Zevic.Process
+import Zevic.Tar
+import Zevic.Text
+import Zevic.Toml
+import Zevimg.Version as Version
+
+let Usage: String = "zevimg - bootable images for Zevic kernels\n" +
+    "\n" +
+    "usage:\n" +
+    "  zevimg build [-o file.iso] [--kernel file.elf]   build the kernel (zevpm build) and make an ISO\n" +
+    "  zevimg run [--uefi] [--headless] [--debug] [--timeout seconds] [file.iso]\n" +
+    "                                                   boot the image in QEMU (the serial port goes to the terminal)\n" +
+    "  zevimg write <device> [--yes] [file.iso]         write the image to a USB stick (everything on it is lost)\n" +
+    "  zevimg setup                                     fetch the Limine boot loader into ~/.zevic/cache\n" +
+    "  zevimg doctor                                    check the tools zevimg needs\n" +
+    "  zevimg --version\n" +
+    "\n" +
+    "zevic.toml:\n" +
+    "  [image]\n" +
+    "  title   = \"My OS\"            # the name in the boot menu (default: the package name)\n" +
+    "  files   = [\"assets/a.bin\"]   # copied into /boot of the image\n" +
+    "  cmdline = \"quiet\"            # given to the kernel by the boot loader\n" +
+    "  limine  = \"path\"             # a directory with the Limine binaries (default: ~/.zevic/cache/limine)\n" +
+    "  memory  = 256                # QEMU memory in MB\n"
+
+class Config {
+    mut Name: String = ""
+    mut Title: String = ""
+    mut Files: Array<String> = []
+    mut Cmdline: String = ""
+    mut Limine: String = ""
+    mut Memory: I64 = 256
+
+    fn Init() {}
+}
+
+fn fail(msg: String) -> I32 {
+    Console.Eprintln("zevimg: ${msg}")
+    1
+}
+
+fn str(v: Option<Toml.Value>) -> String {
+    match (v) {
+        Some(x) => x.AsString().UnwrapOr(""),
+        None => "",
+    }
+}
+
+fn loadConfig() -> Result<Config, Error> {
+    let text: String = Fs.ReadAll("zevic.toml")?
+    let root: Toml.Value = Toml.Parse(text)?
+    mut c: Config = Config.New()
+    c.Name = str(root.GetPath("package.name"))
+    if (c.Name.IsEmpty()) {
+        return Err(Error.New(ErrorKind.Invalid, "zevic.toml has no [package] name"))
+    }
+    c.Title = str(root.GetPath("image.title"))
+    if (c.Title.IsEmpty()) { c.Title = c.Name }
+    c.Cmdline = str(root.GetPath("image.cmdline"))
+    c.Limine = str(root.GetPath("image.limine"))
+    match (root.GetPath("image.memory")) {
+        Some(v) => { c.Memory = v.AsI64().UnwrapOr(256) },
+        None => {},
+    }
+    match (root.GetPath("image.files")) {
+        Some(v) => {
+            for (item in v.AsArray().UnwrapOr([])) {
+                match (item.AsString()) {
+                    Some(f) => c.Files.Push(f),
+                    None => {},
+                }
+            }
+        },
+        None => {},
+    }
+    Ok(c)
+}
+
+fn cacheDir() -> String {
+    match (Env.Get("ZEVUP_HOME")) {
+        Some(h) => Os.Join(h, "cache"),
+        None => match (Os.HomeDir()) {
+            Some(h) => Os.Join(Os.Join(h, ".zevic"), "cache"),
+            None => ".zevic-cache",
+        },
+    }
+}
+
+let LimineFiles: Array<String> = ["limine-bios.sys", "limine-bios-cd.bin", "limine-uefi-cd.bin", "BOOTX64.EFI"]
+
+fn hasLimine(dir: String) -> Bool {
+    for (f in LimineFiles) {
+        if (!Fs.IsFile(Os.Join(dir, f))) { return false }
+    }
+    true
+}
+
+// Where the Limine binaries are: the config, $ZEVIMG_LIMINE, next to the release, or the cache.
+fn findLimine(c: Config) -> Option<String> {
+    mut candidates: Array<String> = []
+    if (!c.Limine.IsEmpty()) { candidates.Push(c.Limine) }
+    match (Env.Get("ZEVIMG_LIMINE")) {
+        Some(d) => candidates.Push(d),
+        None => {},
+    }
+    candidates.Push(Os.Join(Os.Dir(Os.ExeDir()), "share/zevimg/limine"))
+    candidates.Push(Os.Join(cacheDir(), "limine"))
+    for (d in candidates) {
+        if (hasLimine(d)) { return Some(d) }
+    }
+    None
+}
+
+// The program that installs the BIOS boot sector into an image. Limine ships it as source (limine.c) or
+// as limine.exe; the source is compiled once with the C compiler.
+fn limineTool(dir: String) -> Result<String, Error> {
+    let exe: String = Os.Join(dir, "limine${Os.ExeSuffix()}")
+    if (Fs.IsFile(exe)) { return Ok(exe) }
+    let src: String = Os.Join(dir, "limine.c")
+    if (!Fs.IsFile(src)) {
+        return Err(Error.New(ErrorKind.NotFound, "${dir} has neither limine nor limine.c"))
+    }
+    Console.Println("compiling the Limine installer")
+    let cc: String = if (Os.FindInPath("clang")) { "clang" } else { "cc" }
+    let code: I32 = Os.Run([cc, "-O2", "-o", exe, src])
+    if (code != 0) {
+        return Err(Error.New(ErrorKind.Io, "cannot compile ${src} (${cc} exit code ${code})"))
+    }
+    Ok(exe)
+}
+
+fn cmdSetup() -> I32 {
+    let dir: String = Os.Join(cacheDir(), "limine")
+    if (hasLimine(dir)) {
+        Console.Println("Limine is already in ${dir}")
+        return 0
+    }
+    let scratch: String = match (Fs.MakeTempDir("zevimg-")) {
+        Ok(s) => s,
+        Err(e) => return fail(e.Message()),
+    }
+    let top: String = Os.Join(scratch, "limine-9.x-binary")
+    let url: String = "https://github.com/limine-bootloader/limine/archive/refs/heads/v9.x-binary.tar.gz"
+    let tarball: String = Os.Join(scratch, "limine.tar.gz")
+    Console.Println("downloading ${url}")
+    let code: I32 = Os.Run(["curl", "-fSL", "--progress-bar", "-o", tarball, url])
+    if (code == 0) {
+        match (Tar.Untar(tarball, scratch)) {
+            Ok(_) => {},
+            Err(e) => return fail(e.Message()),
+        }
+    } else if (Os.FindInPath("git")) {
+        Console.Println("trying git instead")
+        let g: I32 = Os.Run(["git", "clone", "--depth", "1", "-b", "v9.x-binary", "https://github.com/limine-bootloader/limine", top])
+        if (g != 0) { return fail("cannot download Limine (git exit code ${g})") }
+    } else {
+        return fail("cannot download Limine (curl exit code ${code})")
+    }
+    if (!hasLimine(top)) { return fail("the download holds no Limine binaries") }
+    match (Fs.CreateDirAll(cacheDir())) {
+        Ok(_) => {},
+        Err(e) => return fail(e.Message()),
+    }
+    if (Fs.IsDir(dir)) {
+        let _: Result<Unit, Error> = Fs.RemoveAll(dir)
+    }
+    match (Fs.Rename(top, dir)) {
+        Ok(_) => {},
+        Err(e) => return fail(e.Message()),
+    }
+    let _: Result<Unit, Error> = Fs.RemoveAll(scratch)
+    match (limineTool(dir)) {
+        Ok(_) => {},
+        Err(e) => return fail(e.Message()),
+    }
+    Console.Println("Limine is in ${dir}")
+    0
+}
+
+fn zevpmPath() -> String {
+    let near: String = Os.Join(Os.ExeDir(), "zevpm${Os.ExeSuffix()}")
+    if (Fs.IsFile(near)) { near } else { "zevpm" }
+}
+
+// The limine.conf of the image (the format of Limine 9).
+fn limineConf(c: Config) -> String {
+    mut s: String = "timeout: 0\n\n/${c.Title}\n    protocol: limine\n    path: boot():/boot/kernel.elf\n"
+    if (!c.Cmdline.IsEmpty()) {
+        s = s + "    cmdline: ${c.Cmdline}\n"
+    }
+    s
+}
+
+fn flagValue(args: Array<String>, name: String) -> Option<String> {
+    mut i: I64 = 0
+    while (i + 1 < args.Len()) {
+        if (args[i] == name) { return Some(args[i + 1]) }
+        i += 1
+    }
+    None
+}
+
+fn hasFlag(args: Array<String>, name: String) -> Bool { args.Contains(name) }
+
+// The plain arguments: those that are not a flag and not the value of one of the given flags.
+fn positional(args: Array<String>, valueFlags: Array<String>) -> Array<String> {
+    mut out: Array<String> = []
+    mut i: I64 = 0
+    while (i < args.Len()) {
+        if (valueFlags.Contains(args[i])) {
+            i += 2
+            continue
+        }
+        if (!Text.StartsWith(args[i], "-")) { out.Push(args[i]) }
+        i += 1
+    }
+    out
+}
+
+fn cmdBuild(args: Array<String>) -> I32 {
+    let c: Config = match (loadConfig()) {
+        Ok(c) => c,
+        Err(e) => return fail(e.Message()),
+    }
+    let limine: String = match (findLimine(c)) {
+        Some(d) => d,
+        None => return fail("the Limine boot loader is not installed (run `zevimg setup`)"),
+    }
+    if (!Os.FindInPath("xorriso")) {
+        return fail("xorriso is needed to make the ISO (apt install xorriso, brew install xorriso)")
+    }
+    mut kernel: String = flagValue(args, "--kernel").UnwrapOr("")
+    if (kernel.IsEmpty()) {
+        Console.Println("building the kernel")
+        let code: I32 = Os.Run([zevpmPath(), "build"])
+        if (code != 0) { return fail("zevpm build failed") }
+        kernel = "build/${c.Name}.elf"
+    }
+    if (!Fs.IsFile(kernel)) { return fail("${kernel} does not exist") }
+    let out: String = flagValue(args, "-o").UnwrapOr("build/${c.Name}.iso")
+    let tool: String = match (limineTool(limine)) {
+        Ok(t) => t,
+        Err(e) => return fail(e.Message()),
+    }
+    // the image tree
+    let root: String = "build/image/${c.Name}"
+    if (Fs.IsDir(root)) {
+        let _: Result<Unit, Error> = Fs.RemoveAll(root)
+    }
+    let boot: String = Os.Join(root, "boot")
+    let lim: String = Os.Join(boot, "limine")
+    let efi: String = Os.Join(root, "EFI/BOOT")
+    for (d in [lim, efi]) {
+        match (Fs.CreateDirAll(d)) {
+            Ok(_) => {},
+            Err(e) => return fail(e.Message()),
+        }
+    }
+    let copies: Array<(String, String)> = [
+        (kernel, Os.Join(boot, "kernel.elf")),
+        (Os.Join(limine, "limine-bios.sys"), Os.Join(lim, "limine-bios.sys")),
+        (Os.Join(limine, "limine-bios-cd.bin"), Os.Join(lim, "limine-bios-cd.bin")),
+        (Os.Join(limine, "limine-uefi-cd.bin"), Os.Join(lim, "limine-uefi-cd.bin")),
+        (Os.Join(limine, "BOOTX64.EFI"), Os.Join(efi, "BOOTX64.EFI")),
+    ]
+    for ((from, to) in copies) {
+        match (Fs.Copy(from, to)) {
+            Ok(_) => {},
+            Err(e) => return fail(e.Message()),
+        }
+    }
+    for (f in c.Files) {
+        if (!Fs.Exists(f)) { return fail("the file ${f} of [image] files does not exist") }
+        match (Fs.Copy(f, Os.Join(boot, Path.FileName(f)))) {
+            Ok(_) => {},
+            Err(e) => return fail(e.Message()),
+        }
+    }
+    match (Fs.WriteAll(Os.Join(lim, "limine.conf"), limineConf(c))) {
+        Ok(_) => {},
+        Err(e) => return fail(e.Message()),
+    }
+    match (Fs.CreateDirAll(Path.Parent(out))) {
+        Ok(_) => {},
+        Err(e) => return fail(e.Message()),
+    }
+    let xorriso: Array<String> = ["xorriso", "-as", "mkisofs", "-R", "-r", "-J",
+        "-b", "boot/limine/limine-bios-cd.bin", "-no-emul-boot", "-boot-load-size", "4", "-boot-info-table",
+        "-hfsplus", "-apm-block-size", "2048",
+        "--efi-boot", "boot/limine/limine-uefi-cd.bin", "-efi-boot-part", "--efi-boot-image", "--protective-msdos-label",
+        root, "-o", out]
+    let (xc, xo): (I32, String) = Os.RunCapture(xorriso)
+    if (xc != 0) { return fail("xorriso failed:\n${xo}") }
+    let (lc, lo): (I32, String) = Os.RunCapture([tool, "bios-install", out])
+    if (lc != 0) { return fail("limine bios-install failed:\n${lo}") }
+    let size: I64 = Fs.Size(out).UnwrapOr(0)
+    Console.Println("wrote ${out} (${size / 1024} KiB; boots with BIOS and UEFI)")
+    0
+}
+
+// OVMF, the UEFI firmware for QEMU.
+fn findOvmf() -> Option<String> {
+    match (Env.Get("ZEVIMG_OVMF")) {
+        Some(p) => if (Fs.IsFile(p)) { return Some(p) },
+        None => {},
+    }
+    for (p in ["/usr/share/ovmf/OVMF.fd", "/usr/share/OVMF/OVMF.fd", "/usr/share/OVMF/OVMF_CODE.fd", "/usr/share/qemu/OVMF.fd",
+        "/usr/share/edk2/ovmf/OVMF_CODE.fd", "/opt/homebrew/share/qemu/edk2-x86_64-code.fd", "/usr/local/share/qemu/edk2-x86_64-code.fd"]) {
+        if (Fs.IsFile(p)) { return Some(p) }
+    }
+    None
+}
+
+fn defaultImage() -> String {
+    match (loadConfig()) {
+        Ok(c) => "build/${c.Name}.iso",
+        Err(_) => "build/Kernel.iso",
+    }
+}
+
+fn cmdRun(args: Array<String>) -> I32 {
+    let plain: Array<String> = positional(args, ["--timeout"])
+    let image: String = if (plain.IsEmpty()) { defaultImage() } else { plain[0] }
+    if (!Fs.IsFile(image)) { return fail("${image} does not exist (zevimg build)") }
+    if (!Os.FindInPath("qemu-system-x86_64")) {
+        return fail("qemu-system-x86_64 is not installed")
+    }
+    mut memory: I64 = 256
+    match (loadConfig()) {
+        Ok(c) => { memory = c.Memory },
+        Err(_) => {},
+    }
+    mut argv: Array<String> = []
+    match (flagValue(args, "--timeout")) {
+        Some(t) => {
+            if (Os.FindInPath("timeout")) {
+                argv.Push("timeout")
+                argv.Push(t)
+            }
+        },
+        None => {},
+    }
+    argv.Push("qemu-system-x86_64")
+    argv.Push("-cdrom")
+    argv.Push(image)
+    argv.Push("-m")
+    argv.Push("${memory}")
+    argv.Push("-serial")
+    argv.Push("stdio")
+    argv.Push("-no-reboot")
+    if (hasFlag(args, "--headless")) {
+        argv.Push("-display")
+        argv.Push("none")
+    }
+    if (hasFlag(args, "--debug")) {
+        // wait for gdb on port 1234: gdb -ex 'target remote :1234' build/Kernel.elf
+        argv.Push("-s")
+        argv.Push("-S")
+    }
+    if (hasFlag(args, "--uefi")) {
+        match (findOvmf()) {
+            Some(p) => {
+                argv.Push("-bios")
+                argv.Push(p)
+            },
+            None => return fail("no UEFI firmware (OVMF) found: apt install ovmf, or set $ZEVIMG_OVMF"),
+        }
+    }
+    let code: I32 = Os.Run(argv)
+    // timeout(1) ends the machine with 124: that is the expected end of a kernel that never exits
+    if (code == 124) { 0 } else { code }
+}
+
+fn cmdWrite(args: Array<String>) -> I32 {
+    let plain: Array<String> = positional(args, [])
+    if (plain.IsEmpty()) { return fail("usage: zevimg write <device> [--yes] [file.iso]") }
+    let dev: String = plain[0]
+    let image: String = if (plain.Len() > 1) { plain[1] } else { defaultImage() }
+    if (Env.IsWindows()) {
+        return fail("writing to a device is not supported on Windows yet; use Rufus or balenaEtcher with ${image}")
+    }
+    if (!Text.StartsWith(dev, "/dev/")) {
+        return fail("${dev} is not a device (it must start with /dev/)")
+    }
+    if (!Fs.IsFile(image)) { return fail("${image} does not exist (zevimg build)") }
+    // never write over a disk that holds a mounted file system
+    match (Fs.ReadAll("/proc/mounts")) {
+        Ok(m) => {
+            for (line in Text.Lines(m)) {
+                let name: String = Text.Split(line, " ")[0]
+                if (Text.StartsWith(name, dev)) {
+                    return fail("${name} is mounted; unmount it first")
+                }
+            }
+        },
+        Err(_) => {},
+    }
+    let size: I64 = Fs.Size(image).UnwrapOr(0)
+    Console.Println("This writes ${image} (${size / 1024} KiB) to ${dev}. Everything on ${dev} will be lost.")
+    if (!hasFlag(args, "--yes")) {
+        match (Console.Prompt("Type the device name to go on: ")) {
+            Some(a) => if (Text.Trim(a) != dev) { return fail("not confirmed") },
+            None => return fail("not confirmed"),
+        }
+    }
+    let bs: String = if (Env.Os() == "macos") { "4m" } else { "4M" }
+    mut dd: Array<String> = ["dd", "if=${image}", "of=${dev}", "bs=${bs}"]
+    if (Env.Os() == "linux") {
+        dd.Push("conv=fsync")
+        dd.Push("status=progress")
+    }
+    let code: I32 = Os.Run(dd)
+    if (code != 0) {
+        return fail("dd failed (exit code ${code}); writing to a device usually needs sudo")
+    }
+    let _: I32 = Os.Run(["sync"])
+    Console.Println("done: ${dev} boots the image")
+    0
+}
+
+fn tool(name: String, hint: String) -> Bool {
+    let ok: Bool = Os.FindInPath(name)
+    Console.Println("${if (ok) { "ok     " } else { "missing" }} ${name}${if (ok) { "" } else { "  (${hint})" }}")
+    ok
+}
+
+fn cmdDoctor() -> I32 {
+    mut bad: I32 = 0
+    if (!tool("xorriso", "needed to make ISOs: apt install xorriso")) { bad += 1 }
+    if (!tool("qemu-system-x86_64", "needed by `zevimg run`: apt install qemu-system-x86")) { bad += 1 }
+    if (!tool("clang", "or cc; compiles the Limine installer")) { bad += 0 }
+    let c: Config = Config.New()
+    match (findLimine(c)) {
+        Some(d) => Console.Println("ok      Limine in ${d}"),
+        None => {
+            Console.Println("missing Limine  (zevimg setup)")
+            bad += 1
+        },
+    }
+    match (findOvmf()) {
+        Some(p) => Console.Println("ok      UEFI firmware ${p}"),
+        None => Console.Println("missing OVMF  (only `zevimg run --uefi` needs it: apt install ovmf)"),
+    }
+    if (bad == 0) { 0 } else { 1 }
+}
+
+fn Main() {
+    let args: Array<String> = Env.RawArgs()
+    if (args.IsEmpty() || args[0] == "-h" || args[0] == "--help" || args[0] == "help") {
+        Console.Print(Usage)
+        Env.Exit(if (args.IsEmpty()) { 1 } else { 0 })
+    }
+    let rest: Array<String> = args.Slice(1, args.Len())
+    let code: I32 = match (args[0]) {
+        "build" => cmdBuild(rest),
+        "run" => cmdRun(rest),
+        "write" => cmdWrite(rest),
+        "setup" => cmdSetup(),
+        "doctor" => cmdDoctor(),
+        "--version" => {
+            Console.Println("zevimg ${Version.Current}")
+            0
+        },
+        _ => fail("unknown command \"${args[0]}\" (zevimg --help)"),
+    }
+    Env.Exit(code)
+}
