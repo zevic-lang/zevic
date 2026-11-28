@@ -11,7 +11,11 @@ SEED    := build/bootstrap/zevic
 BIN     := build/zevic
 export ZEVIC_HOME := $(CURDIR)
 
-all: build/zevic build/zevpm build/zevfmt
+# The other tools (tools/<name>/src/*.zev) share tools/common; each is built by zevic into build/<name>.
+EXTRA   := $(patsubst tools/%/src,%,$(wildcard tools/zevup/src tools/zevimg/src tools/zevdoc/src tools/zevpkg/src tools/zevls/src))
+EXTRABIN := $(addprefix build/,$(EXTRA))
+
+all: build/zevic build/zevpm build/zevfmt $(EXTRABIN)
 
 .PHONY: test-interop all test clean install zevpm zevfmt fmt fmt-check bootstrap bootstrap-update
 
@@ -40,6 +44,22 @@ $(FMT): $(BIN) $(wildcard tools/zevfmt/src/*.zev) $(wildcard packages/Zevic/src/
 	./$(BIN) tools/zevfmt/src/*.zev -o $@
 
 zevfmt: $(FMT)
+
+define EXTRA_RULE
+tools/$(1)/src/Version.zev: VERSION
+	@printf 'module $(2).Version\n\n// Generated from the file VERSION by `make` (do not edit).\nlet Current: String = "%s"\n' "$$(VERSION)" > $$@
+
+build/$(1): $$(BIN) $$(wildcard tools/$(1)/src/*.zev) tools/$(1)/src/Version.zev $$(wildcard tools/common/*.zev) $$(wildcard packages/Zevic/src/*.zev) runtime/zevic_rt.c
+	./$$(BIN) tools/$(1)/src/*.zev tools/common/*.zev -o $$@
+
+$(1): build/$(1)
+.PHONY: $(1)
+endef
+$(eval $(call EXTRA_RULE,zevup,Zevup))
+$(eval $(call EXTRA_RULE,zevimg,Zevimg))
+$(eval $(call EXTRA_RULE,zevdoc,Zevdoc))
+$(eval $(call EXTRA_RULE,zevpkg,Zevpkg))
+$(eval $(call EXTRA_RULE,zevls,Zevls))
 
 FMT_DIRS := packages examples tools
 
