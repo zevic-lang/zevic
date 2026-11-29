@@ -7,6 +7,8 @@
   - `zevdoc` (proposal 0016): documentation in HTML or Markdown from comments; `--check` for the names without one
   - `zevpkg` (proposal 0016): `.tar.gz`, `.zip`, `.deb` and `SHA256SUMS.txt` for a program
   - `zevls` (proposal 0016): the language server, with errors, completion, hover, go to definition, the outline and formatting
+- **`examples/os-shell-x64`**: a small operating system for a PC in Zevic: framebuffer console, interrupts (IDT, PIC, PIT), keyboard, a shell with `peek`/`poke`/`dump`/`in`/`out`/`mem`/`cpuid`, and a persistent disk (ATA PIO and a tiny file system). `zevimg run --disk disk.img` gives the kernel a disk
+- Fixed: `examples/hello-os-x64` read the Limine response at the wrong offset, so it never painted the screen
 - `zevpm check`: the compiler's errors without a build
 - `zevic.toml`: sections `[image]`, `[doc]` and `[dist]` for the tools above
 - `Tar.TarWriter.AddMode(name, data, mode)`
