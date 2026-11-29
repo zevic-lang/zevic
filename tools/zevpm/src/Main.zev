@@ -17,6 +17,7 @@ fn usage() -> String {
         "  init [--lib]         make the current directory a package\n" +
         "  build [--release] [--target <name>]\n" +
         "                       build the package into build/ (build/<name>/ for another system)\n" +
+        "  check                only compile (no linking) and show the errors\n" +
         "  run [--release] [-- args]\n" +
         "                       build and run it\n" +
         "  test [filter]        run the tests (those whose name contains `filter`)\n" +
@@ -162,6 +163,11 @@ fn addLib(mut libs: Array<String>, name: String) {
 // `target` is a name of `zevic --target` ("" for the machine zevpm runs on). A build for another system goes to
 // build/<target>/, so that it never overwrites the build for this one.
 fn build(m: Toml.Manifest, release: Bool, test: Bool, target: String) -> Result<String, Error> {
+    buildMode(m, release, test, target, false)
+}
+
+// check: only run the compiler up to LLVM IR (no linking): the errors, and nothing else.
+fn buildMode(m: Toml.Manifest, release: Bool, test: Bool, target: String, check: Bool) -> Result<String, Error> {
     let zevic: String = findZevic()?
     checkZevicVersion(zevic, m)?
     let fs: Bool = m.Freestanding
@@ -197,7 +203,9 @@ fn build(m: Toml.Manifest, release: Bool, test: Bool, target: String) -> Result<
     Os.Mkdirs(dir)?
     let win: Bool = if (target == "") { Os.IsWindows() } else { Text.Contains(target, "windows") || Text.Contains(target, "mingw") }
     mut out: String = ""
-    if (test) {
+    if (check) {
+        out = "${dir}/check.ll"
+    } else if (test) {
         out = "${dir}/${m.Name}-test${if (win) { ".exe" } else { "" }}"
     } else if (fs) {
         out = "${dir}/${m.Name}.elf"
@@ -242,7 +250,9 @@ fn build(m: Toml.Manifest, release: Bool, test: Bool, target: String) -> Result<
     if (test) {
         a.Push("--test")
     }
-    if (isLib) {
+    if (check) {
+        a.Push("--emit-ll")
+    } else if (isLib) {
         Os.Mkdirs("${dir}/include")?
         a.Push("--lib")
         a.Push("--emit-header")
@@ -361,6 +371,14 @@ fn cmdInit(args: Array<String>) -> Result<I32, Error> {
 
 fn loadHere() -> Result<Toml.Manifest, Error> {
     Toml.Load(".")
+}
+
+// zevpm check: the compiler's errors for the package, without linking.
+fn cmdCheck() -> Result<I32, Error> {
+    let m: Toml.Manifest = loadHere()?
+    let _: String = buildMode(m, false, false, "", true)?
+    Console.Println("ok")
+    Ok(0)
 }
 
 fn cmdBuild(args: Array<String>) -> Result<I32, Error> {
@@ -499,6 +517,7 @@ fn dispatch(cmd: String, rest: Array<String>) -> Result<I32, Error> {
     if (cmd == "new") { return cmdNew(rest) }
     if (cmd == "init") { return cmdInit(rest) }
     if (cmd == "build") { return cmdBuild(rest) }
+    if (cmd == "check") { return cmdCheck() }
     if (cmd == "run") { return cmdRun(rest) }
     if (cmd == "test") { return cmdTest(rest) }
     if (cmd == "clean") { return cmdClean() }
