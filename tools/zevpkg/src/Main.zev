@@ -1,0 +1,311 @@
+module Main
+
+// zevpkg: packs a Zevic program into the files you hand out: .tar.gz, .zip and .deb, with SHA256SUMS.txt.
+
+import Tools.Os as Os
+import Zevic.Bytes
+import Zevic.Console
+import Zevic.Digest
+import Zevic.Env
+import Zevic.Fs
+import Zevic.Gzip
+import Zevic.Path
+import Zevic.Tar
+import Zevic.Text
+import Zevic.Toml
+import Zevic.Zip
+import Zevpkg.Version as Version
+
+let Usage: String = "zevpkg - packages for Zevic programs\n" +
+    "\n" +
+    "usage:\n" +
+    "  zevpkg tar | zip | deb | all [--no-build] [-o dir]   build the program (zevpm build --release) and pack it\n" +
+    "  zevpkg sums [dir]                                    write SHA256SUMS.txt for the files of dist\n" +
+    "  zevpkg --version\n" +
+    "\n" +
+    "The files go to dist/ as <name>-<version>-<platform>.tar.gz, .zip and <name>_<version>_<arch>.deb.\n" +
+    "zevic.toml:\n" +
+    "  [dist]\n" +
+    "  name        = \"myapp\"                 # the program and package name (default: the package name in lower case)\n" +
+    "  summary     = \"One line\"              # the deb description\n" +
+    "  description = \"Longer text\"\n" +
+    "  maintainer  = \"Name <me@example.com>\"\n" +
+    "  license     = \"MIT\"\n" +
+    "  homepage    = \"https://example.com\"\n" +
+    "  depends     = [\"libcurl4\"]           # the deb Depends\n" +
+    "  files       = [\"README.md\", \"LICENSE\"]  # packed next to the program (and into /usr/share/doc in a deb)\n"
+
+class Dist {
+    mut Package: String = ""
+    mut Version: String = ""
+    mut Name: String = ""
+    mut Summary: String = ""
+    mut Description: String = ""
+    mut Maintainer: String = ""
+    mut License: String = ""
+    mut Homepage: String = ""
+    mut Depends: Array<String> = []
+    mut Files: Array<String> = []
+
+    fn Init() {}
+}
+
+fn fail(msg: String) -> I32 {
+    Console.Eprintln("zevpkg: ${msg}")
+    1
+}
+
+fn str(v: Option<Toml.Value>) -> String {
+    match (v) {
+        Some(x) => x.AsString().UnwrapOr(""),
+        None => "",
+    }
+}
+
+fn strings(v: Option<Toml.Value>) -> Array<String> {
+    mut out: Array<String> = []
+    match (v) {
+        Some(x) => {
+            for (item in x.AsArray().UnwrapOr([])) {
+                match (item.AsString()) {
+                    Some(s) => out.Push(s),
+                    None => {},
+                }
+            }
+        },
+        None => {},
+    }
+    out
+}
+
+fn load() -> Result<Dist, Error> {
+    let root: Toml.Value = Toml.Parse(Fs.ReadAll("zevic.toml")?)?
+    mut d: Dist = Dist.New()
+    d.Package = str(root.GetPath("package.name"))
+    d.Version = str(root.GetPath("package.version"))
+    if (d.Package.IsEmpty() || d.Version.IsEmpty()) {
+        return Err(Error.New(ErrorKind.Invalid, "zevic.toml needs [package] name and version"))
+    }
+    d.Name = str(root.GetPath("dist.name"))
+    if (d.Name.IsEmpty()) { d.Name = Text.ToLower(d.Package) }
+    d.Summary = str(root.GetPath("dist.summary"))
+    if (d.Summary.IsEmpty()) { d.Summary = "${d.Package} (a Zevic program)" }
+    d.Description = str(root.GetPath("dist.description"))
+    d.Maintainer = str(root.GetPath("dist.maintainer"))
+    d.License = str(root.GetPath("dist.license"))
+    d.Homepage = str(root.GetPath("dist.homepage"))
+    d.Depends = strings(root.GetPath("dist.depends"))
+    d.Files = strings(root.GetPath("dist.files"))
+    Ok(d)
+}
+
+// "linux-x64", "macos-arm64", "windows-x64"
+fn cpu() -> String {
+    if (Env.IsWindows()) {
+        let a: String = Text.ToLower(Env.Get("PROCESSOR_ARCHITECTURE").UnwrapOr("amd64"))
+        return if (a == "arm64") { "arm64" } else { "x64" }
+    }
+    let (_, m): (I32, String) = Os.RunCapture(["uname", "-m"])
+    let a: String = Text.ToLower(Text.Trim(m))
+    if (a == "arm64" || a == "aarch64") { "arm64" } else { "x64" }
+}
+
+fn platform() -> String { "${Env.Os()}-${cpu()}" }
+
+fn zevpmPath() -> String {
+    let near: String = Os.Join(Os.ExeDir(), "zevpm${Os.ExeSuffix()}")
+    if (Fs.IsFile(near)) { near } else { "zevpm" }
+}
+
+fn flagValue(args: Array<String>, name: String) -> Option<String> {
+    mut i: I64 = 0
+    while (i + 1 < args.Len()) {
+        if (args[i] == name) { return Some(args[i + 1]) }
+        i += 1
+    }
+    None
+}
+
+// Builds the program and gives the path of the file.
+fn program(d: Dist, args: Array<String>) -> Result<String, Error> {
+    let exe: String = "build/${d.Package}${Os.ExeSuffix()}"
+    if (!args.Contains("--no-build")) {
+        Console.Println("building ${d.Package} ${d.Version}")
+        let code: I32 = Os.Run([zevpmPath(), "build", "--release"])
+        if (code != 0) {
+            return Err(Error.New(ErrorKind.Io, "zevpm build failed"))
+        }
+    }
+    if (!Fs.IsFile(exe)) {
+        return Err(Error.New(ErrorKind.NotFound, "${exe} does not exist (is this a program, kind = \"bin\"?)"))
+    }
+    Ok(exe)
+}
+
+fn writeOut(path: String, data: Array<U8>) -> Result<Unit, Error> {
+    Fs.CreateDirAll(Path.Parent(path))?
+    Fs.WriteBytes(path, data)?
+    Console.Println("wrote ${path} (${data.Len() / 1024} KiB)")
+    Ok(())
+}
+
+fn makeTar(d: Dist, exe: String, out: String) -> Result<Unit, Error> {
+    let top: String = "${d.Name}-${d.Version}-${platform()}"
+    mut w: Tar.TarWriter = Tar.TarWriter.New()
+    w.AddMode("${top}/bin/${d.Name}${Os.ExeSuffix()}", Fs.ReadBytes(exe)?, 493)?
+    for (f in d.Files) {
+        w.AddMode("${top}/${Path.FileName(f)}", Fs.ReadBytes(f)?, 420)?
+    }
+    writeOut(Os.Join(out, "${top}.tar.gz"), w.FinishGz())
+}
+
+fn makeZip(d: Dist, exe: String, out: String) -> Result<Unit, Error> {
+    let top: String = "${d.Name}-${d.Version}-${platform()}"
+    mut w: Zip.ZipWriter = Zip.ZipWriter.New()
+    w.Add("${top}/bin/${d.Name}${Os.ExeSuffix()}", Fs.ReadBytes(exe)?)?
+    for (f in d.Files) {
+        w.Add("${top}/${Path.FileName(f)}", Fs.ReadBytes(f)?)?
+    }
+    writeOut(Os.Join(out, "${top}.zip"), w.Finish()?)
+}
+
+fn pad(s: String, n: I64) -> Array<U8> {
+    mut b: Array<U8> = Bytes.FromString(s)
+    while (b.Len() < n) {
+        b.Push(32)
+    }
+    b
+}
+
+// One member of an `ar` archive, the container of a .deb.
+fn arMember(name: String, data: Array<U8>) -> Array<U8> {
+    mut out: Array<U8> = []
+    out.Extend(pad("${name}/", 16))
+    out.Extend(pad("0", 12))
+    out.Extend(pad("0", 6))
+    out.Extend(pad("0", 6))
+    out.Extend(pad("100644", 8))
+    out.Extend(pad("${data.Len()}", 10))
+    out.Extend(Bytes.FromString("`\n"))
+    out.Extend(data)
+    if (data.Len() % 2 == 1) { out.Push(10) }
+    out
+}
+
+fn debArch() -> Result<String, Error> {
+    if (Env.Os() != "linux") {
+        return Err(Error.New(ErrorKind.Invalid, "a .deb is for Linux; build it on Linux (or with --target)"))
+    }
+    Ok(if (cpu() == "arm64") { "arm64" } else { "amd64" })
+}
+
+fn makeDeb(d: Dist, exe: String, out: String) -> Result<Unit, Error> {
+    let arch: String = debArch()?
+    let doc: String = "usr/share/doc/${d.Name}"
+    let exeBytes: Array<U8> = Fs.ReadBytes(exe)?
+    mut data: Tar.TarWriter = Tar.TarWriter.New()
+    for (dir in ["usr", "usr/bin", "usr/share", "usr/share/doc", doc]) {
+        data.AddDir(dir)?
+    }
+    data.AddMode("usr/bin/${d.Name}", exeBytes, 493)?
+    mut size: I64 = exeBytes.Len()
+    for (f in d.Files) {
+        let b: Array<U8> = Fs.ReadBytes(f)?
+        data.AddMode("${doc}/${Path.FileName(f)}", b, 420)?
+        size += b.Len()
+    }
+    mut control: String = "Package: ${d.Name}\nVersion: ${d.Version}\nSection: misc\nPriority: optional\nArchitecture: ${arch}\n"
+    if (!d.Depends.IsEmpty()) { control = control + "Depends: ${Text.Join(d.Depends, ", ")}\n" }
+    control = control + "Installed-Size: ${(size + 1023) / 1024}\n"
+    control = control + "Maintainer: ${if (d.Maintainer.IsEmpty()) { "unknown <unknown@localhost>" } else { d.Maintainer }}\n"
+    if (!d.Homepage.IsEmpty()) { control = control + "Homepage: ${d.Homepage}\n" }
+    control = control + "Description: ${d.Summary}\n"
+    if (!d.Description.IsEmpty()) {
+        for (line in Text.Lines(d.Description)) {
+            control = control + " ${if (Text.Trim(line).IsEmpty()) { "." } else { line }}\n"
+        }
+    }
+    mut ctl: Tar.TarWriter = Tar.TarWriter.New()
+    ctl.AddMode("control", Bytes.FromString(control), 420)?
+    mut ar: Array<U8> = Bytes.FromString("!<arch>\n")
+    ar.Extend(arMember("debian-binary", Bytes.FromString("2.0\n")))
+    ar.Extend(arMember("control.tar.gz", ctl.FinishGz()))
+    ar.Extend(arMember("data.tar.gz", data.FinishGz()))
+    writeOut(Os.Join(out, "${d.Name}_${d.Version}_${arch}.deb"), ar)
+}
+
+fn cmdSums(args: Array<String>) -> I32 {
+    let dir: String = if (args.IsEmpty()) { "dist" } else { args[0] }
+    let names: Array<String> = match (Fs.List(dir)) {
+        Ok(n) => n,
+        Err(e) => return fail(e.Message()),
+    }
+    mut text: String = ""
+    mut count: I64 = 0
+    for (n in names) {
+        if (n == "SHA256SUMS.txt" || !Fs.IsFile(Os.Join(dir, n))) { continue }
+        match (Fs.ReadBytes(Os.Join(dir, n))) {
+            Ok(b) => {
+                text = text + "${Digest.Sha256Hex(b)}  ${n}\n"
+                count += 1
+            },
+            Err(e) => return fail(e.Message()),
+        }
+    }
+    match (Fs.WriteAll(Os.Join(dir, "SHA256SUMS.txt"), text)) {
+        Ok(_) => {
+            Console.Println("wrote ${dir}/SHA256SUMS.txt (${count} files)")
+            0
+        },
+        Err(e) => fail(e.Message()),
+    }
+}
+
+fn cmdPack(kind: String, args: Array<String>) -> I32 {
+    let d: Dist = match (load()) {
+        Ok(d) => d,
+        Err(e) => return fail(e.Message()),
+    }
+    let exe: String = match (program(d, args)) {
+        Ok(p) => p,
+        Err(e) => return fail(e.Message()),
+    }
+    let out: String = flagValue(args, "-o").UnwrapOr("dist")
+    mut results: Array<Result<Unit, Error>> = []
+    if (kind == "tar" || kind == "all") { results.Push(makeTar(d, exe, out)) }
+    if (kind == "zip" || kind == "all") { results.Push(makeZip(d, exe, out)) }
+    if (kind == "deb" || kind == "all") {
+        // `all` skips the .deb where one cannot be made instead of failing
+        if (kind == "deb" || Env.Os() == "linux") { results.Push(makeDeb(d, exe, out)) }
+    }
+    for (r in results) {
+        match (r) {
+            Ok(_) => {},
+            Err(e) => return fail(e.Message()),
+        }
+    }
+    if (kind == "all") { return cmdSums([out]) }
+    0
+}
+
+fn Main() {
+    let args: Array<String> = Env.RawArgs()
+    if (args.IsEmpty() || args[0] == "-h" || args[0] == "--help" || args[0] == "help") {
+        Console.Print(Usage)
+        Env.Exit(if (args.IsEmpty()) { 1 } else { 0 })
+    }
+    let rest: Array<String> = args.Slice(1, args.Len())
+    let code: I32 = match (args[0]) {
+        "tar" => cmdPack("tar", rest),
+        "zip" => cmdPack("zip", rest),
+        "deb" => cmdPack("deb", rest),
+        "all" => cmdPack("all", rest),
+        "sums" => cmdSums(rest),
+        "--version" => {
+            Console.Println("zevpkg ${Version.Current}")
+            0
+        },
+        _ => fail("unknown command \"${args[0]}\" (zevpkg --help)"),
+    }
+    Env.Exit(code)
+}

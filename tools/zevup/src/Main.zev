@@ -1,0 +1,502 @@
+module Main
+
+// zevup: installs several versions of Zevic and switches between them.
+
+import Tools.Os as Os
+import Zevic.Console
+import Zevic.Digest
+import Zevic.Env
+import Zevic.Fs
+import Zevic.Json
+import Zevic.Tar
+import Zevic.Text
+import Zevic.Zip
+import Zevup.Version as Version
+
+let Usage: String = "zevup - the Zevic version manager\n" +
+    "\n" +
+    "usage:\n" +
+    "  zevup install [version|latest]   download a release (no argument: the version in .zevic-version)\n" +
+    "  zevup use [version]              make a version the default (it is installed first if needed)\n" +
+    "  zevup list                       the installed versions (* is the default)\n" +
+    "  zevup list-remote                the releases that can be installed\n" +
+    "  zevup uninstall <version>        remove an installed version\n" +
+    "  zevup run <version> <cmd> [args] run a program of one version, leaving the default alone\n" +
+    "  zevup which [tool]               the path of the default zevic (or another tool)\n" +
+    "  zevup show                       where things are, and what is the default\n" +
+    "  zevup --version\n" +
+    "\n" +
+    "The versions live in ~/.zevic (or $ZEVUP_HOME). Put ~/.zevic/bin on your PATH.\n" +
+    "$ZEVUP_MIRROR is a URL or a directory that holds v<version>/zevic-<version>-<platform>.tar.gz.\n"
+
+// The programs a release holds; zevup links them into ~/.zevic/bin.
+let Tools: Array<String> = ["zevic", "zevpm", "zevfmt", "zevimg", "zevdoc", "zevpkg", "zevls"]
+
+fn fail(msg: String) -> I32 {
+    Console.Eprintln("zevup: ${msg}")
+    1
+}
+
+fn home() -> String {
+    match (Env.Get("ZEVUP_HOME")) {
+        Some(h) => if (h.IsEmpty()) { defaultHome() } else { h },
+        None => defaultHome(),
+    }
+}
+
+fn defaultHome() -> String {
+    match (Os.HomeDir()) {
+        Some(h) => Os.Join(h, ".zevic"),
+        None => ".zevic",
+    }
+}
+
+fn versionsDir() -> String { Os.Join(home(), "versions") }
+fn binDir() -> String { Os.Join(home(), "bin") }
+fn currentFile() -> String { Os.Join(home(), "current") }
+fn versionDir(v: String) -> String { Os.Join(versionsDir(), v) }
+
+// "linux-x64", "macos-arm64", "windows-x64": the platform names of the release files.
+fn platform() -> String {
+    let os: String = Env.Os()
+    mut arch: String = ""
+    if (os == "windows") {
+        arch = Env.Get("PROCESSOR_ARCHITECTURE").UnwrapOr("AMD64")
+    } else {
+        let (_, m): (I32, String) = Os.RunCapture(["uname", "-m"])
+        arch = m
+    }
+    let a: String = Text.ToLower(arch)
+    let cpu: String = if (a == "arm64" || a == "aarch64") { "arm64" } else { "x64" }
+    "${os}-${cpu}"
+}
+
+fn archiveName(v: String) -> String {
+    "zevic-${v}-${platform()}${if (Env.IsWindows()) { ".zip" } else { ".tar.gz" }}"
+}
+
+fn mirror() -> String {
+    match (Env.Get("ZEVUP_MIRROR")) {
+        Some(m) => if (m.IsEmpty()) { Releases } else { m },
+        None => Releases,
+    }
+}
+
+let Releases: String = "https://github.com/zevic-lang/zevic/releases/download"
+
+fn isRemote(m: String) -> Bool { Text.StartsWith(m, "http://") || Text.StartsWith(m, "https://") }
+
+// "0.6.0" -> [0, 6, 0]
+fn parts(v: String) -> Array<I64> {
+    mut out: Array<I64> = []
+    for (p in Text.Split(noV(v), ".")) {
+        out.Push(p.ToI64().UnwrapOr(0))
+    }
+    out
+}
+
+// Is a newer than b?
+fn newer(a: String, b: String) -> Bool {
+    let x: Array<I64> = parts(a)
+    let y: Array<I64> = parts(b)
+    mut i: I64 = 0
+    while (i < 3) {
+        let p: I64 = if (i < x.Len()) { x[i] } else { 0 }
+        let q: I64 = if (i < y.Len()) { y[i] } else { 0 }
+        if (p != q) { return p > q }
+        i += 1
+    }
+    false
+}
+
+// "v0.6.0" -> "0.6.0"
+fn noV(s: String) -> String {
+    if (Text.StartsWith(s, "v")) { s.Slice(1, s.Len()) } else { s }
+}
+
+fn validVersion(v: String) -> Bool {
+    if (v.IsEmpty()) { return false }
+    let ps: Array<String> = Text.Split(v, ".")
+    if (ps.Len() < 2 || ps.Len() > 3) { return false }
+    for (p in ps) {
+        if (p.IsEmpty() || p.ToI64().IsErr()) { return false }
+    }
+    true
+}
+
+// The released versions, newest first.
+fn remoteVersions() -> Result<Array<String>, Error> {
+    let m: String = mirror()
+    mut found: Array<String> = []
+    if (isRemote(m)) {
+        let api: String = "https://api.github.com/repos/zevic-lang/zevic/releases?per_page=100"
+        let (code, body): (I32, String) = Os.RunCapture(["curl", "-fsSL", "-H", "Accept: application/vnd.github+json", api])
+        if (code != 0) {
+            return Err(Error.New(ErrorKind.Io, "cannot read the list of releases (curl exit code ${code})"))
+        }
+        match (Json.Parse(body)?) {
+            Value.List(items) => {
+                for (it in items) {
+                    match (it) {
+                        Value.Object(o) => {
+                            let pre: Bool = match (o.Get("prerelease")) { Some(Value.Bool(b)) => b, _ => false }
+                            match (o.Get("tag_name")) {
+                                Some(Value.Str(t)) => {
+                                    let v: String = noV(t)
+                                    if (!pre && validVersion(v)) { found.Push(v) }
+                                },
+                                _ => {},
+                            }
+                        },
+                        _ => {},
+                    }
+                }
+            },
+            _ => {},
+        }
+    } else {
+        for (name in Fs.List(m)?) {
+            let v: String = noV(name)
+            if (Text.StartsWith(name, "v") && validVersion(v)) { found.Push(v) }
+        }
+    }
+    // insertion sort, newest first
+    mut sorted: Array<String> = []
+    for (v in found) {
+        mut at: I64 = sorted.Len()
+        mut i: I64 = 0
+        while (i < sorted.Len()) {
+            if (newer(v, sorted[i])) {
+                at = i
+                break
+            }
+            i += 1
+        }
+        sorted.Insert(at, v)
+    }
+    Ok(sorted)
+}
+
+fn installed() -> Array<String> {
+    mut out: Array<String> = []
+    match (Fs.List(versionsDir())) {
+        Ok(names) => {
+            for (n in names) {
+                if (validVersion(n) && Fs.IsDir(versionDir(n))) { out.Push(n) }
+            }
+        },
+        Err(_) => {},
+    }
+    mut sorted: Array<String> = []
+    for (v in out) {
+        mut at: I64 = sorted.Len()
+        mut i: I64 = 0
+        while (i < sorted.Len()) {
+            if (newer(v, sorted[i])) {
+                at = i
+                break
+            }
+            i += 1
+        }
+        sorted.Insert(at, v)
+    }
+    sorted
+}
+
+fn current() -> Option<String> {
+    match (Fs.ReadAll(currentFile())) {
+        Ok(t) => {
+            let v: String = Text.Trim(t)
+            if (v.IsEmpty()) { None } else { Some(v) }
+        },
+        Err(_) => None,
+    }
+}
+
+// The version a project asks for: .zevic-version, or the `zevic = ">=x.y"` of zevic.toml.
+fn projectVersion() -> Option<String> {
+    match (Fs.ReadAll(".zevic-version")) {
+        Ok(t) => {
+            let v: String = noV(Text.Trim(t))
+            if (validVersion(v)) { return Some(v) }
+        },
+        Err(_) => {},
+    }
+    None
+}
+
+fn resolve(arg: String) -> Result<String, Error> {
+    let v: String = noV(arg)
+    if (v == "latest") {
+        let all: Array<String> = remoteVersions()?
+        if (all.IsEmpty()) {
+            return Err(Error.New(ErrorKind.NotFound, "no release found"))
+        }
+        return Ok(all[0])
+    }
+    if (!validVersion(v)) {
+        return Err(Error.New(ErrorKind.Invalid, "\"${arg}\" is not a version (write it like 0.6.0)"))
+    }
+    Ok(v)
+}
+
+fn download(v: String, to: String) -> Result<Unit, Error> {
+    let name: String = archiveName(v)
+    let m: String = mirror()
+    if (isRemote(m)) {
+        let url: String = "${m}/v${v}/${name}"
+        Console.Println("downloading ${url}")
+        let code: I32 = Os.Run(["curl", "-fSL", "--progress-bar", "-o", to, url])
+        if (code != 0) {
+            return Err(Error.New(ErrorKind.Io, "cannot download ${url} (curl exit code ${code}); does the release v${v} exist for ${platform()}?"))
+        }
+    } else {
+        let a: String = Os.Join(Os.Join(m, "v${v}"), name)
+        let b: String = Os.Join(m, name)
+        let src: String = if (Fs.IsFile(a)) { a } else { b }
+        if (!Fs.IsFile(src)) {
+            return Err(Error.New(ErrorKind.NotFound, "${a} does not exist"))
+        }
+        Console.Println("copying ${src}")
+        Fs.Copy(src, to)?
+    }
+    Ok(())
+}
+
+// Puts the files of a release (they sit in a directory named like the archive) into versions/<v>.
+fn unpack(archive: String, v: String, scratch: String) -> Result<Unit, Error> {
+    if (Env.IsWindows()) {
+        Zip.OpenFile(archive)?.ExtractAll(scratch)?
+    } else {
+        Tar.Untar(archive, scratch)?
+    }
+    let top: String = Os.Join(scratch, "zevic-${v}-${platform()}")
+    let root: String = if (Fs.IsDir(top)) { top } else { scratch }
+    if (!Fs.IsDir(Os.Join(root, "bin"))) {
+        return Err(Error.New(ErrorKind.InvalidFormat, "the archive holds no bin directory"))
+    }
+    Fs.CreateDirAll(versionsDir())?
+    Fs.Rename(root, versionDir(v))?
+    if (!Env.IsWindows()) {
+        // the archive reader does not keep the executable bit
+        let _: I32 = Os.Run(["chmod", "-R", "u+rwX,go+rX", versionDir(v)])
+        for (t in Tools) {
+            let p: String = Os.Join(Os.Join(versionDir(v), "bin"), t)
+            if (Fs.IsFile(p)) {
+                let _: I32 = Os.Run(["chmod", "+x", p])
+            }
+        }
+    }
+    Ok(())
+}
+
+// Checks the archive against SHA256SUMS.txt of the release. A release without the file is installed with a warning.
+fn verify(v: String, file: String, scratch: String) -> Result<Unit, Error> {
+    let m: String = mirror()
+    let sums: String = Os.Join(scratch, "SHA256SUMS.txt")
+    if (isRemote(m)) {
+        let code: I32 = Os.Run(["curl", "-fsSL", "-o", sums, "${m}/v${v}/SHA256SUMS.txt"])
+        if (code != 0) { return Ok(Console.Eprintln("zevup: no SHA256SUMS.txt for v${v}; the download is not checked")) }
+    } else {
+        let a: String = Os.Join(Os.Join(m, "v${v}"), "SHA256SUMS.txt")
+        let b: String = Os.Join(m, "SHA256SUMS.txt")
+        let src: String = if (Fs.IsFile(a)) { a } else { b }
+        if (!Fs.IsFile(src)) { return Ok(Console.Eprintln("zevup: no SHA256SUMS.txt for v${v}; the download is not checked")) }
+        Fs.Copy(src, sums)?
+    }
+    let name: String = archiveName(v)
+    for (line in Text.Lines(Fs.ReadAll(sums)?)) {
+        let f: Array<String> = Text.Split(Text.Trim(line), "  ")
+        if (f.Len() == 2 && f[1] == name) {
+            let got: String = Digest.Sha256Hex(Fs.ReadBytes(file)?)
+            if (Text.ToLower(f[0]) != got) {
+                return Err(Error.New(ErrorKind.InvalidFormat, "the checksum of ${name} does not match (expected ${f[0]}, got ${got}); not installed"))
+            }
+            Console.Println("checksum ok")
+            return Ok(())
+        }
+    }
+    Console.Eprintln("zevup: SHA256SUMS.txt does not list ${name}; the download is not checked")
+    Ok(())
+}
+
+fn doInstall(arg: String) -> Result<String, Error> {
+    let v: String = resolve(arg)?
+    if (Fs.IsDir(versionDir(v))) {
+        Console.Println("zevic ${v} is already installed")
+        return Ok(v)
+    }
+    let scratch: String = Fs.MakeTempDir("zevup-")?
+    let file: String = Os.Join(scratch, archiveName(v))
+    download(v, file)?
+    verify(v, file, scratch)?
+    let out: String = Os.Join(scratch, "out")
+    let r: Result<Unit, Error> = unpack(file, v, out)
+    let _: Result<Unit, Error> = Fs.RemoveAll(scratch)
+    r?
+    Console.Println("installed zevic ${v}")
+    Ok(v)
+}
+
+fn link(v: String) -> Result<Unit, Error> {
+    Fs.CreateDirAll(binDir())?
+    for (t in Tools) {
+        let src: String = Os.Join(Os.Join(versionDir(v), "bin"), "${t}${Os.ExeSuffix()}")
+        if (!Fs.IsFile(src)) { continue }
+        let dst: String = Os.Join(binDir(), "${t}${Os.ExeSuffix()}")
+        if (Fs.IsSymlink(dst) || Fs.Exists(dst)) { Fs.Remove(dst)? }
+        if (Env.IsWindows()) {
+            Fs.Copy(src, dst)?
+        } else {
+            let code: I32 = Os.Run(["ln", "-s", src, dst])
+            if (code != 0) {
+                return Err(Error.New(ErrorKind.Io, "cannot link ${dst}"))
+            }
+        }
+    }
+    Ok(())
+}
+
+fn doUse(arg: String) -> Result<Unit, Error> {
+    let v: String = doInstall(arg)?
+    link(v)?
+    Fs.CreateDirAll(home())?
+    Fs.WriteAll(currentFile(), "${v}\n")?
+    Console.Println("zevic ${v} is now the default")
+    let path: String = Env.Get("PATH").UnwrapOr("")
+    if (!Text.Contains(path, binDir())) {
+        Console.Println("add ${binDir()} to your PATH to use it")
+    }
+    Ok(())
+}
+
+fn cmdInstall(args: Array<String>) -> I32 {
+    mut arg: String = if (args.IsEmpty()) { "" } else { args[0] }
+    if (arg.IsEmpty()) {
+        match (projectVersion()) {
+            Some(v) => { arg = v },
+            None => return fail("say which version (zevup install 0.6.0), or put it in .zevic-version"),
+        }
+    }
+    match (doInstall(arg)) {
+        Ok(_) => 0,
+        Err(e) => fail(e.Message()),
+    }
+}
+
+fn cmdUse(args: Array<String>) -> I32 {
+    mut arg: String = if (args.IsEmpty()) { "" } else { args[0] }
+    if (arg.IsEmpty()) {
+        match (projectVersion()) {
+            Some(v) => { arg = v },
+            None => return fail("say which version (zevup use 0.6.0), or put it in .zevic-version"),
+        }
+    }
+    match (doUse(arg)) {
+        Ok(_) => 0,
+        Err(e) => fail(e.Message()),
+    }
+}
+
+fn cmdList() -> I32 {
+    let cur: String = current().UnwrapOr("")
+    let all: Array<String> = installed()
+    if (all.IsEmpty()) {
+        Console.Println("no version is installed (zevup install latest)")
+    }
+    for (v in all) {
+        Console.Println("${if (v == cur) { "*" } else { " " }} ${v}")
+    }
+    0
+}
+
+fn cmdListRemote() -> I32 {
+    match (remoteVersions()) {
+        Ok(all) => {
+            for (v in all) { Console.Println(v) }
+            0
+        },
+        Err(e) => fail(e.Message()),
+    }
+}
+
+fn cmdUninstall(args: Array<String>) -> I32 {
+    if (args.IsEmpty()) { return fail("say which version") }
+    let v: String = noV(args[0])
+    if (!validVersion(v) || !Fs.IsDir(versionDir(v))) {
+        return fail("zevic ${args[0]} is not installed")
+    }
+    if (current().UnwrapOr("") == v) {
+        return fail("zevic ${v} is the default; choose another with `zevup use` first")
+    }
+    match (Fs.RemoveAll(versionDir(v))) {
+        Ok(_) => {
+            Console.Println("removed zevic ${v}")
+            0
+        },
+        Err(e) => fail(e.Message()),
+    }
+}
+
+fn cmdRun(args: Array<String>) -> I32 {
+    if (args.Len() < 2) { return fail("usage: zevup run <version> <cmd> [args]") }
+    let v: String = noV(args[0])
+    if (!validVersion(v) || !Fs.IsDir(versionDir(v))) {
+        return fail("zevic ${args[0]} is not installed (zevup install ${args[0]})")
+    }
+    let tool: String = Os.Join(Os.Join(versionDir(v), "bin"), "${args[1]}${Os.ExeSuffix()}")
+    if (!Fs.IsFile(tool)) { return fail("zevic ${v} has no program called ${args[1]}") }
+    mut argv: Array<String> = [tool]
+    mut i: I64 = 2
+    while (i < args.Len()) {
+        argv.Push(args[i])
+        i += 1
+    }
+    Os.Run(argv)
+}
+
+fn cmdWhich(args: Array<String>) -> I32 {
+    match (current()) {
+        Some(v) => {
+            let t: String = if (args.IsEmpty()) { "zevic" } else { args[0] }
+            Console.Println(Os.Join(Os.Join(versionDir(v), "bin"), "${t}${Os.ExeSuffix()}"))
+            0
+        },
+        None => fail("no default version (zevup use latest)"),
+    }
+}
+
+fn cmdShow() -> I32 {
+    Console.Println("home:     ${home()}")
+    Console.Println("platform: ${platform()}")
+    Console.Println("default:  ${current().UnwrapOr("(none)")}")
+    Console.Println("bin:      ${binDir()}")
+    Console.Println("mirror:   ${mirror()}")
+    0
+}
+
+fn Main() {
+    let args: Array<String> = Env.RawArgs()
+    if (args.IsEmpty() || args[0] == "-h" || args[0] == "--help" || args[0] == "help") {
+        Console.Print(Usage)
+        Env.Exit(if (args.IsEmpty()) { 1 } else { 0 })
+    }
+    let rest: Array<String> = args.Slice(1, args.Len())
+    let code: I32 = match (args[0]) {
+        "install" => cmdInstall(rest),
+        "use" => cmdUse(rest),
+        "list" => cmdList(),
+        "ls" => cmdList(),
+        "list-remote" => cmdListRemote(),
+        "uninstall" => cmdUninstall(rest),
+        "run" => cmdRun(rest),
+        "which" => cmdWhich(rest),
+        "show" => cmdShow(),
+        "--version" => {
+            Console.Println("zevup ${Version.Current}")
+            0
+        },
+        _ => fail("unknown command \"${args[0]}\" (zevup --help)"),
+    }
+    Env.Exit(code)
+}

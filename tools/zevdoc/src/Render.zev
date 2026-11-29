@@ -1,0 +1,165 @@
+module Zevdoc.Render
+
+// Writes the documentation of the modules as HTML or Markdown.
+
+import Tools.Scan as Scan
+import Zevic.Text
+
+fn Esc(s: String) -> String {
+    Text.Replace(Text.Replace(Text.Replace(Text.Replace(s, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "\"", "&quot;")
+}
+
+// `code` spans become <code>; the rest is escaped.
+fn inline(s: String) -> String {
+    let parts: Array<String> = Text.Split(s, "`")
+    mut out: String = ""
+    mut i: I64 = 0
+    while (i < parts.Len()) {
+        if (i % 2 == 1 && i < parts.Len() - 1) {
+            out = out + "<code>" + Esc(parts[i]) + "</code>"
+        } else if (i % 2 == 1) {
+            out = out + "`" + Esc(parts[i])
+        } else {
+            out = out + Esc(parts[i])
+        }
+        i += 1
+    }
+    out
+}
+
+// Paragraphs, lists (- item) and code blocks (``` ... ```) of a documentation comment.
+fn Block(doc: String) -> String {
+    if (doc.IsEmpty()) { return "" }
+    mut out: String = ""
+    mut para: Array<String> = []
+    mut inList: Bool = false
+    mut inCode: Bool = false
+    for (line in Text.Lines(doc)) {
+        if (Text.StartsWith(line, "```")) {
+            if (!para.IsEmpty()) {
+                out = out + "<p>" + inline(Text.Join(para, " ")) + "</p>\n"
+                para = []
+            }
+            if (inList) {
+                out = out + "</ul>\n"
+                inList = false
+            }
+            if (inCode) { out = out + "</code></pre>\n" } else { out = out + "<pre><code>" }
+            inCode = !inCode
+            continue
+        }
+        if (inCode) {
+            out = out + Esc(line) + "\n"
+            continue
+        }
+        let t: String = Text.Trim(line)
+        if (Text.StartsWith(t, "- ")) {
+            if (!para.IsEmpty()) {
+                out = out + "<p>" + inline(Text.Join(para, " ")) + "</p>\n"
+                para = []
+            }
+            if (!inList) {
+                out = out + "<ul>\n"
+                inList = true
+            }
+            out = out + "<li>" + inline(t.Slice(2, t.Len())) + "</li>\n"
+        } else if (t.IsEmpty()) {
+            if (!para.IsEmpty()) {
+                out = out + "<p>" + inline(Text.Join(para, " ")) + "</p>\n"
+                para = []
+            }
+            if (inList) {
+                out = out + "</ul>\n"
+                inList = false
+            }
+        } else {
+            if (inList) {
+                out = out + "</ul>\n"
+                inList = false
+            }
+            para.Push(t)
+        }
+    }
+    if (!para.IsEmpty()) { out = out + "<p>" + inline(Text.Join(para, " ")) + "</p>\n" }
+    if (inList) { out = out + "</ul>\n" }
+    if (inCode) { out = out + "</code></pre>\n" }
+    out
+}
+
+// The first sentence of a comment: what the index shows.
+fn Summary(doc: String) -> String {
+    let first: String = Text.Trim(Text.Split(doc, "\n\n")[0])
+    let flat: String = Text.Replace(first, "\n", " ")
+    match (Text.IndexOf(flat, ". ")) {
+        Some(p) => flat.Slice(0, p + 1),
+        None => flat,
+    }
+}
+
+let Style: String = ":root{--bg:#fff;--fg:#1d2330;--mute:#5f6b7a;--line:#e2e6ec;--acc:#b8560f;--code:#f3f5f8}" +
+    "@media (prefers-color-scheme:dark){:root{--bg:#14181f;--fg:#e4e8ee;--mute:#9aa6b4;--line:#2b323d;--acc:#f0a35e;--code:#1d232c}}" +
+    "*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}" +
+    "main{max-width:52rem;margin:0 auto;padding:1.5rem 16px 4rem}a{color:var(--acc)}h1{font-size:1.7rem;margin:.2em 0}" +
+    "h2{font-size:1.2rem;margin:2.2em 0 .6em;border-bottom:1px solid var(--line);padding-bottom:.2em}" +
+    "code,pre{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--code);border-radius:4px}code{padding:.1em .3em}" +
+    "pre{padding:.7em .9em;overflow-x:auto}pre code{padding:0}.item{margin:1.4em 0;padding-top:.2em}" +
+    ".sig{display:block;padding:.4em .6em;font-weight:600;overflow-x:auto;white-space:pre}.kind{color:var(--mute);font-size:.8rem}" +
+    ".member{margin:.9em 0 .9em 1.2em;border-left:3px solid var(--line);padding-left:.9em}.mute{color:var(--mute)}" +
+    "nav{font-size:.9rem;margin-bottom:1rem}input{width:100%;padding:.5em .7em;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}" +
+    "li.m{list-style:none;padding:.35em 0;border-bottom:1px solid var(--line)}ul.mods{padding:0}"
+
+fn page(title: String, nav: String, body: String) -> String {
+    "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
+        "<title>${Esc(title)}</title><style>${Style}</style></head><body><main>${nav}${body}</main></body></html>\n"
+}
+
+fn FileName(m: Scan.Module) -> String { "${m.Name}.html" }
+
+fn sourceLink(base: String, m: Scan.Module, line: I64) -> String {
+    if (base.IsEmpty()) { return "" }
+    " <a class=\"mute\" href=\"${Esc(base)}/${Esc(m.File)}#L${line}\">source</a>"
+}
+
+fn itemHtml(m: Scan.Module, it: Scan.Item, base: String) -> String {
+    let cls: String = if (it.Parent.IsEmpty()) { "item" } else { "item member" }
+    "<div class=\"${cls}\" id=\"${Esc(it.Anchor())}\"><span class=\"kind\">${it.Kind}</span>${sourceLink(base, m, it.Line)}" +
+        "<code class=\"sig\">${Esc(it.Sig)}</code>${Block(it.Doc)}</div>\n"
+}
+
+fn ModuleHtml(m: Scan.Module, title: String, base: String) -> String {
+    mut body: String = "<h1>${Esc(m.Name)}</h1>\n${Block(m.Doc)}"
+    for (it in m.Items) {
+        body = body + itemHtml(m, it, base)
+    }
+    if (m.Items.IsEmpty()) { body = body + "<p class=\"mute\">Nothing public here.</p>\n" }
+    page("${m.Name} - ${title}", "<nav><a href=\"index.html\">${Esc(title)}</a> / ${Esc(m.Name)}</nav>", body)
+}
+
+fn IndexHtml(mods: Array<Scan.Module>, title: String, intro: String) -> String {
+    mut list: String = ""
+    for (m in mods) {
+        list = list + "<li class=\"m\" data-name=\"${Esc(Text.ToLower(m.Name))}\"><a href=\"${FileName(m)}\">${Esc(m.Name)}</a> " +
+            "<span class=\"mute\">${inline(Summary(m.Doc))}</span></li>\n"
+    }
+    let script: String = "<script>var q=document.getElementById('q');q.addEventListener('input',function(){var v=q.value.toLowerCase();" +
+        "document.querySelectorAll('li.m').forEach(function(li){li.style.display=li.dataset.name.indexOf(v)<0?'none':''})})</script>"
+    page(title, "", "<h1>${Esc(title)}</h1>\n${Block(intro)}<input id=\"q\" placeholder=\"Filter modules\" autofocus><ul class=\"mods\">\n${list}</ul>${script}")
+}
+
+fn ModuleMd(m: Scan.Module) -> String {
+    mut s: String = "# ${m.Name}\n\n"
+    if (!m.Doc.IsEmpty()) { s = s + m.Doc + "\n\n" }
+    for (it in m.Items) {
+        s = s + (if (it.Parent.IsEmpty()) { "## " } else { "### " }) + "`${it.Sig}`\n\n"
+        if (!it.Doc.IsEmpty()) { s = s + it.Doc + "\n\n" }
+    }
+    s
+}
+
+fn IndexMd(mods: Array<Scan.Module>, title: String) -> String {
+    mut s: String = "# ${title}\n\n"
+    for (m in mods) {
+        s = s + "- [${m.Name}](${m.Name}.md) ${Summary(m.Doc)}\n"
+    }
+    s + "\n"
+}

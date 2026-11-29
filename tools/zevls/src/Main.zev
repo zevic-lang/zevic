@@ -1,0 +1,90 @@
+module Main
+
+// zevls: the Zevic language server (LSP over stdin and stdout).
+
+import Zevic.Console
+import Zevic.Env
+import Zevic.Json
+import Zevic.Text
+import Zevls.Lsp as Lsp
+import Zevls.Server as Server
+import Zevls.Version as Version
+
+fn capabilities() -> Json.Value {
+    Lsp.Obj([("capabilities", Lsp.Obj([
+        ("textDocumentSync", Lsp.Obj([("openClose", Json.Value.Bool(true)), ("change", Lsp.Num(1)), ("save", Json.Value.Bool(true))])),
+        ("completionProvider", Lsp.Obj([("triggerCharacters", Lsp.Arr([Lsp.Str(".")]))])),
+        ("hoverProvider", Json.Value.Bool(true)),
+        ("definitionProvider", Json.Value.Bool(true)),
+        ("documentSymbolProvider", Json.Value.Bool(true)),
+        ("documentFormattingProvider", Json.Value.Bool(true)),
+    ])), ("serverInfo", Lsp.Obj([("name", Lsp.Str("zevls")), ("version", Lsp.Str(Version.Current))]))])
+}
+
+fn docPath(msg: Json.Value) -> String { Lsp.UriToPath(Lsp.PathStr(msg, "params.textDocument.uri")) }
+
+fn handle(mut s: Server.Server, msg: Json.Value) {
+    let method: String = Lsp.PathStr(msg, "method")
+    let id: Json.Value = Lsp.Path(msg, "id")
+    let isRequest: Bool = !id.IsNull()
+    let line: I64 = Lsp.PathInt(msg, "params.position.line")
+    let col: I64 = Lsp.PathInt(msg, "params.position.character")
+    match (method) {
+        "initialize" => {
+            Server.Prepare(s)
+            Lsp.Respond(id, capabilities())
+        },
+        "initialized" => {},
+        "textDocument/didOpen" => {
+            let path: String = docPath(msg)
+            Server.Open(s, path, Lsp.PathStr(msg, "params.textDocument.text"))
+            Server.Diagnose(s, path)
+        },
+        "textDocument/didChange" => {
+            let path: String = docPath(msg)
+            let changes: Array<Json.Value> = Lsp.Path(msg, "params.contentChanges").AsArray().UnwrapOr([])
+            if (!changes.IsEmpty()) {
+                Server.Open(s, path, Lsp.PathStr(changes[changes.Len() - 1], "text"))
+                Server.Diagnose(s, path)
+            }
+        },
+        "textDocument/didSave" => { Server.Diagnose(s, docPath(msg)) },
+        "textDocument/didClose" => {
+            let path: String = docPath(msg)
+            let _: Option<String> = s.Docs.Remove(path)
+            Lsp.Notify("textDocument/publishDiagnostics", Lsp.Obj([("uri", Lsp.Str(Lsp.PathToUri(path))), ("diagnostics", Lsp.Arr([]))]))
+        },
+        "textDocument/hover" => Lsp.Respond(id, Server.Hover(s, docPath(msg), line, col)),
+        "textDocument/definition" => Lsp.Respond(id, Server.Definition(s, docPath(msg), line, col)),
+        "textDocument/completion" => Lsp.Respond(id, Server.Completion(s, docPath(msg), line, col)),
+        "textDocument/documentSymbol" => Lsp.Respond(id, Server.Symbols(s, docPath(msg))),
+        "textDocument/formatting" => Lsp.Respond(id, Server.Format(s, docPath(msg))),
+        "shutdown" => {
+            s.Shutdown = true
+            Lsp.Respond(id, Json.Value.Null)
+        },
+        "exit" => Env.Exit(if (s.Shutdown) { 0 } else { 1 }),
+        _ => {
+            if (isRequest) { Lsp.RespondError(id, -32601, "zevls does not know ${method}") }
+        },
+    }
+}
+
+fn Main() {
+    let args: Array<String> = Env.RawArgs()
+    if (args.Contains("--version")) {
+        Console.Println("zevls ${Version.Current}")
+        Env.Exit(0)
+    }
+    if (args.Contains("-h") || args.Contains("--help")) {
+        Console.Print("zevls - the Zevic language server\n\nIt talks LSP on stdin and stdout; an editor starts it. It gives errors, completion, hover, go to definition,\nthe outline and formatting. It needs zevpm (for the errors) and zevfmt (for formatting) next to it or on PATH.\n")
+        Env.Exit(0)
+    }
+    mut s: Server.Server = Server.Server.New()
+    while (true) {
+        match (Lsp.Read()) {
+            Some(msg) => handle(s, msg),
+            None => Env.Exit(if (s.Shutdown) { 0 } else { 1 }),
+        }
+    }
+}

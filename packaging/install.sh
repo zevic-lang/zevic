@@ -5,7 +5,7 @@
 # --with-zig  also installs Zig (checked against ziglang.org's SHA-256) next to zevic;
 #             `zevic --target windows-x64 ...` then cross-compiles without clang cross
 #             toolchains. Asked in a terminal.
-# Copies the release to DIR/lib/zevic and links zevic, zevpm, zevfmt into DIR/bin.
+# Copies the release to DIR/lib/zevic and links zevic, zevpm, zevfmt, zevup, zevimg, zevdoc, zevpkg, zevls into DIR/bin.
 # Uninstall: sh install.sh --uninstall [--prefix DIR]
 set -eu
 PREFIX="${HOME:-/usr/local}/.local"
@@ -26,7 +26,7 @@ done
 LIB="$PREFIX/lib/zevic"
 BIN="$PREFIX/bin"
 if [ "$UNINSTALL" = 1 ]; then
-    for t in zevic zevpm zevfmt; do rm -f "$BIN/$t"; done
+    for t in zevic zevpm zevfmt zevup zevimg zevdoc zevpkg zevls; do rm -f "$BIN/$t"; done
     rm -rf "$LIB"
     echo "zevic removed from $PREFIX"
     exit 0
@@ -42,7 +42,7 @@ cp -R "$SRC/bin" "$SRC/packages" "$SRC/runtime" "$LIB/"
 for f in examples LICENSE README.md CHANGELOG.md VERSION; do
     [ -e "$SRC/$f" ] && cp -R "$SRC/$f" "$LIB/"
 done
-for t in zevic zevpm zevfmt; do ln -sf "$LIB/bin/$t" "$BIN/$t"; done
+for t in zevic zevpm zevfmt zevup zevimg zevdoc zevpkg zevls; do ln -sf "$LIB/bin/$t" "$BIN/$t"; done
 install_zig() {
     case "$(uname -s)" in Linux) zos=linux ;; Darwin) zos=macos ;; *) echo "zig: unsupported OS" >&2; return 1 ;; esac
     case "$(uname -m)" in x86_64|amd64) zarch=x86_64 ;; arm64|aarch64) zarch=aarch64 ;; *) echo "zig: unsupported CPU" >&2; return 1 ;; esac

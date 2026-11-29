@@ -296,6 +296,9 @@ class TarWriter {
         this.put(name, data, 420, time.ToUnixSeconds(), false)
     }
 
+    // Adds a file with the given Unix mode, for example 493 (0755) for a program. The time is 0.
+    mut fn AddMode(name: String, data: Array<U8>, mode: I64) -> Result<Unit, Error> { this.put(name, data, mode, 0, false) }
+
     mut fn AddDir(name: String) -> Result<Unit, Error> { this.put(name, [], 493, 0, true) }
 
     mut fn AddFile(path: String, name: String) -> Result<Unit, Error> {

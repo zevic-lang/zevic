@@ -1,0 +1,8 @@
+[package]
+name = "Zevimg"
+version = "0.6.0"
+kind = "bin"
+zevic = ">=0.6"
+
+[deps]
+Tools = { path = "../common" }

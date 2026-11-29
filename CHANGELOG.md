@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+- **New tools**, in the release next to `zevic`, `zevpm` and `zevfmt`:
+  - `zevup` (proposal 0015): install and switch versions of Zevic (`zevup install 0.6.0`, `use`, `run`, `.zevic-version`, checksums, `$ZEVUP_MIRROR`)
+  - `zevimg` (proposal 0014): a freestanding program to a bootable ISO (BIOS and UEFI, Limine), `run` in QEMU, `write` to a USB stick; x86_64. `examples/hello-os-x64` is a kernel that prints on the serial line and the screen
+  - `zevdoc` (proposal 0016): documentation in HTML or Markdown from comments; `--check` for the names without one
+  - `zevpkg` (proposal 0016): `.tar.gz`, `.zip`, `.deb` and `SHA256SUMS.txt` for a program
+  - `zevls` (proposal 0016): the language server, with errors, completion, hover, go to definition, the outline and formatting
+- `zevpm check`: the compiler's errors without a build
+- `zevic.toml`: sections `[image]`, `[doc]` and `[dist]` for the tools above
+- `Tar.TarWriter.AddMode(name, data, mode)`
+
 ## 0.6.0
 - **Moving code from 0.5.x** (this release has a breaking change, before 1.0): `Zevic.Http` is gone. Use the package `zevic-lang/curl` for the client (`Curl.Get`, `Curl.Request`) and `zevic-lang/httpd` for the server; `Zevic.Net` stays
 - **Structs by value** in `zevic bind` and `import C`: a function that takes or returns a struct by value (`Vector2Add`, `ClearBackground(Color)`) is bound through a small C shim that the compiler writes and compiles; the Zevic function keeps the plain signature (`fn Vector2Add(a: Vector2, b: Vector2) -> Vector2`). `zevic bind` needs `--shims file.c` for it. A function that mixes a callback with a struct by value, or has an array parameter, is still listed as not bound

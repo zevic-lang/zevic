@@ -77,19 +77,25 @@ jobs:
           "build/zevic$E" tools/zevpm/src/*.zev -o "build/zevpm$E"
           "build/zevpm$E" --version
           "build/zevic$E" tools/zevfmt/src/*.zev -o "build/zevfmt$E"
+          for t in zevup zevimg zevdoc zevpkg zevls; do
+            grep -q "\"$VERSION\"" "tools/$t/src/Version.zev"
+            "build/zevic$E" tools/$t/src/*.zev tools/common/src/*.zev -o "build/$t$E"
+            "build/$t$E" --version
+          done
           # the test runner is C
           if [ "${{ runner.os }}" = "Windows" ]; then PTHREAD=""; else PTHREAD="-pthread"; fi
           clang -std=c11 -O1 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function $PTHREAD tests/zevtest.c -o "build/zevtest$E"
 
       - name: Test
         run: |
-          export ZEVIC="build/zevic${{ matrix.exe }}" ZEVPM="build/zevpm${{ matrix.exe }}" ZEVFMT="build/zevfmt${{ matrix.exe }}"
+          export ZEVIC="build/zevic${{ matrix.exe }}" ZEVPM="build/zevpm${{ matrix.exe }}" ZEVFMT="build/zevfmt${{ matrix.exe }}" ZEVUP="build/zevup${{ matrix.exe }}" ZEVIMG="build/zevimg${{ matrix.exe }}" ZEVDOC="build/zevdoc${{ matrix.exe }}" ZEVPKG="build/zevpkg${{ matrix.exe }}" ZEVLS="build/zevls${{ matrix.exe }}"
           T="build/zevtest${{ matrix.exe }}"
           "$T" golden
           "$T" zevpm
           "$T" examples
           "$T" zevfmt
           "$T" install
+          "$T" tools
           "build/zevfmt${{ matrix.exe }}" -check packages examples tools
 
       - name: Cross-build for Linux arm64 and run it under qemu
@@ -117,6 +123,7 @@ jobs:
           NAME="zevic-${VERSION}-${{ matrix.name }}"
           mkdir -p "dist/$NAME/bin" dist/extra
           cp "build/zevic${{ matrix.exe }}" "build/zevpm${{ matrix.exe }}" "build/zevfmt${{ matrix.exe }}" "dist/$NAME/bin/"
+          for t in zevup zevimg zevdoc zevpkg zevls; do cp "build/$t${{ matrix.exe }}" "dist/$NAME/bin/"; done
           cp -r packages runtime examples "dist/$NAME/"
           cp LICENSE README.md CHANGELOG.md VERSION "dist/$NAME/"
           if [ "${{ runner.os }}" = "Windows" ]; then cp packaging/install.ps1 "dist/$NAME/"; else cp packaging/install.sh "dist/$NAME/"; fi

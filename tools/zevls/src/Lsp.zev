@@ -1,0 +1,116 @@
+module Zevls.Lsp
+
+// The Language Server Protocol on stdin and stdout: messages with a Content-Length header and a JSON body.
+
+import Zevic.Chars
+import Zevic.Console
+import Zevic.Json
+import Zevic.Text
+
+// One message, or None when the input ends.
+fn Read() -> Option<Json.Value> {
+    mut length: I64 = -1
+    while (true) {
+        match (Console.ReadLine()) {
+            None => return None,
+            Some(line) => {
+                let t: String = Text.Trim(line)
+                if (t.IsEmpty()) {
+                    if (length >= 0) { break }
+                    continue
+                }
+                let lower: String = Text.ToLower(t)
+                if (Text.StartsWith(lower, "content-length:")) {
+                    length = Text.Trim(t.Slice(15, t.Len())).ToI64().UnwrapOr(-1)
+                }
+            },
+        }
+    }
+    mut parts: Array<String> = []
+    mut got: I64 = 0
+    while (got < length) {
+        match (Console.Read()) {
+            None => return None,
+            Some(c) => {
+                parts.Push("${c}")
+                got += Chars.Utf8Len(c)
+            },
+        }
+    }
+    match (Json.Parse(Text.Join(parts, ""))) {
+        Ok(v) => Some(v),
+        Err(_) => Some(Json.Value.Null),
+    }
+}
+
+fn Send(v: Json.Value) {
+    let body: String = Json.Stringify(v)
+    Console.Print("Content-Length: ${body.Len()}\r\n\r\n${body}")
+}
+
+fn Obj(pairs: Array<(String, Json.Value)>) -> Json.Value {
+    mut m: Map<String, Json.Value> = Map<String, Json.Value>.New()
+    for ((k, v) in pairs) {
+        m.Set(k, v)
+    }
+    Json.Value.Object(m)
+}
+
+fn Str(s: String) -> Json.Value { Json.Value.Str(s) }
+
+fn Num(n: I64) -> Json.Value { Json.Value.Number(n.ToF64()) }
+
+fn Arr(items: Array<Json.Value>) -> Json.Value { Json.Value.List(items) }
+
+fn Respond(id: Json.Value, result: Json.Value) {
+    Send(Obj([("jsonrpc", Str("2.0")), ("id", id), ("result", result)]))
+}
+
+fn RespondError(id: Json.Value, code: I64, message: String) {
+    Send(Obj([("jsonrpc", Str("2.0")), ("id", id), ("error", Obj([("code", Num(code)), ("message", Str(message))]))]))
+}
+
+fn Notify(method: String, params: Json.Value) {
+    Send(Obj([("jsonrpc", Str("2.0")), ("method", Str(method)), ("params", params)]))
+}
+
+// params.a.b as a value (Null when a part is missing)
+fn Path(v: Json.Value, path: String) -> Json.Value {
+    mut cur: Json.Value = v
+    for (key in Text.Split(path, ".")) {
+        match (cur.Get(key)) {
+            Some(next) => { cur = next },
+            None => return Json.Value.Null,
+        }
+    }
+    cur
+}
+
+fn PathStr(v: Json.Value, path: String) -> String { Path(v, path).AsString().UnwrapOr("") }
+
+fn PathInt(v: Json.Value, path: String) -> I64 { Path(v, path).AsI64().UnwrapOr(0) }
+
+fn Position(line: I64, col: I64) -> Json.Value { Obj([("line", Num(line)), ("character", Num(col))]) }
+
+fn Range(line: I64, col: I64, endLine: I64, endCol: I64) -> Json.Value {
+    Obj([("start", Position(line, col)), ("end", Position(endLine, endCol))])
+}
+
+// file:///home/me/a%20b.zev  ->  /home/me/a b.zev   (and file:///C:/x -> C:/x)
+fn UriToPath(uri: String) -> String {
+    mut p: String = if (Text.StartsWith(uri, "file://")) { uri.Slice(7, uri.Len()) } else { uri }
+    p = Text.Replace(p, "%20", " ")
+    p = Text.Replace(p, "%3A", ":")
+    p = Text.Replace(p, "%3a", ":")
+    p = Text.Replace(p, "%28", "(")
+    p = Text.Replace(p, "%29", ")")
+    p = Text.Replace(p, "%25", "%")
+    if (p.Len() > 2 && p.ByteAt(0) == b'/' && p.ByteAt(2) == b':') { p = p.Slice(1, p.Len()) }
+    p
+}
+
+fn PathToUri(path: String) -> String {
+    mut p: String = Text.Replace(path, "\\", "/")
+    p = Text.Replace(Text.Replace(Text.Replace(p, "%", "%25"), " ", "%20"), ":", "%3A")
+    if (Text.StartsWith(p, "/")) { "file://${p}" } else { "file:///${Text.Replace(p, "%3A", ":")}" }
+}

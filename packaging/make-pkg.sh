@@ -13,7 +13,7 @@ cp -R "$SRC/bin" "$SRC/packages" "$SRC/runtime" "$SRC/examples" "$SRC/LICENSE" "
 cat > "$SCRIPTS/postinstall" <<'PI'
 #!/bin/sh
 mkdir -p /usr/local/bin
-for t in zevic zevpm zevfmt; do ln -sf /usr/local/zevic/bin/$t /usr/local/bin/$t; done
+for t in zevic zevpm zevfmt zevup zevimg zevdoc zevpkg zevls; do ln -sf /usr/local/zevic/bin/$t /usr/local/bin/$t; done
 exit 0
 PI
 chmod +x "$SCRIPTS/postinstall"
