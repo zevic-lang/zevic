@@ -1,0 +1,250 @@
+module Kernel.Store
+
+// A small file system on the disk. It is made for being read in a few minutes:
+//
+//   sector 0         the superblock: "ZEVFS001", then the number of sectors of the disk (u32)
+//   sectors 1 and 2  the directory: 32 entries of 32 bytes
+//                    (name: 20 bytes, 0 at the end; first sector: u32; size in bytes: u32)
+//   sector 3 on      the data. A file is one run of sectors; the first free run that is big enough is used.
+//
+// A file is at most 32 KiB. A free entry has an empty name.
+
+import Kernel.Disk as Disk
+import Kernel.Hw as Hw
+
+let Magic: String = "ZEVFS001"
+let DirSectors: I64 = 2
+let DataStart: I64 = 3
+let Entries: I64 = 32
+let NameMax: I64 = 19
+let FileLimit: I64 = 32768
+
+fn dir() -> I64 {
+    Hw.Arena() + Hw.OffDir
+}
+
+fn sec() -> I64 {
+    Hw.Arena() + Hw.OffSector
+}
+
+fn Mounted() -> Bool {
+    Hw.Get(Hw.SMounted) != 0
+}
+
+fn loadDir() -> Bool {
+    Disk.Read(1, dir()) && Disk.Read(2, dir() + 512)
+}
+
+fn saveDir() -> Bool {
+    Disk.Write(1, dir()) && Disk.Write(2, dir() + 512)
+}
+
+// Reads the superblock and the directory. True if the disk has this file system.
+fn Mount() -> Bool {
+    Hw.Set(Hw.SMounted, 0)
+    if (Hw.Get(Hw.SDisk) == 0) { return false }
+    if (!Disk.Read(0, sec())) { return false }
+    mut i: I64 = 0
+    while (i < 8) {
+        if (Hw.Rd8(sec() + i) != Magic.ByteAt(i).ToI64Wrap()) { return false }
+        i += 1
+    }
+    if (!loadDir()) { return false }
+    Hw.Set(Hw.SMounted, 1)
+    true
+}
+
+fn Format() -> Bool {
+    if (Hw.Get(Hw.SDisk) == 0) { return false }
+    mut i: I64 = 0
+    while (i < 512) {
+        Hw.Wr8(sec() + i, 0)
+        i += 1
+    }
+    i = 0
+    while (i < 8) {
+        Hw.Wr8(sec() + i, Magic.ByteAt(i).ToI64Wrap())
+        i += 1
+    }
+    Hw.Wr32(sec() + 8, Hw.Get(Hw.SDisk))
+    if (!Disk.Write(0, sec())) { return false }
+    i = 0
+    while (i < 1024) {
+        Hw.Wr8(dir() + i, 0)
+        i += 1
+    }
+    if (!saveDir()) { return false }
+    Hw.Set(Hw.SMounted, 1)
+    true
+}
+
+fn entry(i: I64) -> I64 {
+    dir() + i * 32
+}
+
+fn used(i: I64) -> Bool {
+    Hw.Rd8(entry(i)) != 0
+}
+
+fn startOf(i: I64) -> I64 {
+    Hw.Rd32(entry(i) + 20)
+}
+
+fn sizeOf(i: I64) -> I64 {
+    Hw.Rd32(entry(i) + 24)
+}
+
+fn sectorsOf(bytes: I64) -> I64 {
+    (bytes + 511) / 512
+}
+
+// The entry whose name is the `len` bytes at `name`, or -1.
+fn find(name: I64, len: I64) -> I64 {
+    mut i: I64 = 0
+    while (i < Entries) {
+        if (used(i)) {
+            mut same: Bool = true
+            mut k: I64 = 0
+            while (k < len) {
+                if (Hw.Rd8(entry(i) + k) != Hw.Rd8(name + k)) { same = false }
+                k += 1
+            }
+            if (same && Hw.Rd8(entry(i) + len) == 0) { return i }
+        }
+        i += 1
+    }
+    -1
+}
+
+// The number of the first sector of a free run of `need` sectors, or -1.
+fn allocate(need: I64) -> I64 {
+    mut start: I64 = DataStart
+    mut moved: Bool = true
+    while (moved) {
+        moved = false
+        mut i: I64 = 0
+        while (i < Entries) {
+            if (used(i)) {
+                let s: I64 = startOf(i)
+                let e: I64 = s + sectorsOf(sizeOf(i))
+                if (start < e && s < start + need) {
+                    start = e
+                    moved = true
+                }
+            }
+            i += 1
+        }
+    }
+    if (start + need > Hw.Get(Hw.SDisk)) { return -1 }
+    start
+}
+
+// Writes the `size` bytes at `src` as the file `name` (the old file of that name is replaced).
+// Returns 0, or the number of the problem: 1 no file system, 2 name, 3 too big, 4 directory full or disk full, 5 disk error.
+fn Save(name: I64, len: I64, src: I64, size: I64) -> I64 {
+    if (!Mounted()) { return 1 }
+    if (len < 1 || len > NameMax) { return 2 }
+    if (size > FileLimit) { return 3 }
+    mut slot: I64 = find(name, len)
+    if (slot >= 0) {
+        Hw.Wr8(entry(slot), 0)
+    }
+    mut free: I64 = -1
+    mut i: I64 = Entries - 1
+    while (i >= 0) {
+        if (!used(i)) { free = i }
+        i -= 1
+    }
+    if (free < 0) { return 4 }
+    let start: I64 = allocate(sectorsOf(size))
+    if (start < 0) { return 4 }
+    // the data, a sector at a time (the last one is padded with zeros)
+    mut s: I64 = 0
+    while (s < sectorsOf(size)) {
+        mut k: I64 = 0
+        while (k < 512) {
+            let at: I64 = s * 512 + k
+            Hw.Wr8(sec() + k, if (at < size) { Hw.Rd8(src + at) } else { 0 })
+            k += 1
+        }
+        if (!Disk.Write(start + s, sec())) { return 5 }
+        s += 1
+    }
+    i = 0
+    while (i < 32) {
+        Hw.Wr8(entry(free) + i, 0)
+        i += 1
+    }
+    i = 0
+    while (i < len) {
+        Hw.Wr8(entry(free) + i, Hw.Rd8(name + i))
+        i += 1
+    }
+    Hw.Wr32(entry(free) + 20, start)
+    Hw.Wr32(entry(free) + 24, size)
+    if (!saveDir()) { return 5 }
+    0
+}
+
+// Reads the file to `dst` (at most `max` bytes). Returns its size, -1 if there is no such file, -2 on a disk error.
+fn Load(name: I64, len: I64, dst: I64, max: I64) -> I64 {
+    if (!Mounted()) { return -2 }
+    let slot: I64 = find(name, len)
+    if (slot < 0) { return -1 }
+    let size: I64 = sizeOf(slot)
+    if (size > max) { return -2 }
+    let start: I64 = startOf(slot)
+    mut s: I64 = 0
+    while (s < sectorsOf(size)) {
+        if (!Disk.Read(start + s, sec())) { return -2 }
+        mut k: I64 = 0
+        while (k < 512 && s * 512 + k < size) {
+            Hw.Wr8(dst + s * 512 + k, Hw.Rd8(sec() + k))
+            k += 1
+        }
+        s += 1
+    }
+    size
+}
+
+fn Remove(name: I64, len: I64) -> Bool {
+    if (!Mounted()) { return false }
+    let slot: I64 = find(name, len)
+    if (slot < 0) { return false }
+    Hw.Wr8(entry(slot), 0)
+    saveDir()
+}
+
+// The number of files, and (by `Count`) what the directory holds.
+fn Count() -> I64 {
+    mut n: I64 = 0
+    mut i: I64 = 0
+    while (i < Entries) {
+        if (used(i)) { n += 1 }
+        i += 1
+    }
+    n
+}
+
+fn NameAddr(i: I64) -> I64 {
+    entry(i)
+}
+
+fn IsUsed(i: I64) -> Bool {
+    used(i)
+}
+
+fn SizeOf(i: I64) -> I64 {
+    sizeOf(i)
+}
+
+// Sectors that no file uses.
+fn FreeSectors() -> I64 {
+    mut taken: I64 = DataStart
+    mut i: I64 = 0
+    while (i < Entries) {
+        if (used(i)) { taken += sectorsOf(sizeOf(i)) }
+        i += 1
+    }
+    Hw.Get(Hw.SDisk) - taken
+}
