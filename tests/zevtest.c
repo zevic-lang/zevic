@@ -1593,6 +1593,37 @@ static void sc_zevdoc(const char *tmp) {
     expect(ck.code == 1 && contains(ck.out, "Undocumented has no comment") && contains(ck.out, "Point.Y has no comment"), "--check lists what has no comment: %s", ck.out);
 }
 
+#ifndef _WIN32
+/* One LSP message: Content-Length header and body. */
+static char *lsp(const char *body) { return fmt("Content-Length: %d\r\n\r\n%s", (int)strlen(body), body); }
+
+static void sc_zevls(const char *tmp) {
+    char *proj = join(tmp, "proj");
+    mkdirs(join(proj, "src"));
+    wr(join(proj, "zevic.toml"), "[package]\nname = \"Demo\"\nversion = \"0.1.0\"\nkind = \"bin\"\n");
+    char *file = join(proj, "src/Main.zev");
+    wr(file, "module Main\n");
+    const char *text = "module Main\\n\\nimport Zevic.Console\\n\\n// adds\\nfn Add(a: I32, b: I32) -> I32 { a + b }\\n\\n"
+                       "fn Main() {\\n    Console.Println(\\\"x\\\")\\n    let y: I32 = \\\"s\\\"\\n}\\n";
+    char *uri = fmt("file://%s", file);
+    char *in = lsp("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}");
+    in = fmt("%s%s", in, lsp(fmt("{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/didOpen\",\"params\":{\"textDocument\":{\"uri\":\"%s\",\"text\":\"%s\"}}}", uri, text)));
+    in = fmt("%s%s", in, lsp(fmt("{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"textDocument/hover\",\"params\":{\"textDocument\":{\"uri\":\"%s\"},\"position\":{\"line\":8,\"character\":6}}}", uri)));
+    in = fmt("%s%s", in, lsp(fmt("{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"textDocument/documentSymbol\",\"params\":{\"textDocument\":{\"uri\":\"%s\"}}}", uri)));
+    in = fmt("%s%s", in, lsp("{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"shutdown\"}"));
+    in = fmt("%s%s", in, lsp("{\"jsonrpc\":\"2.0\",\"method\":\"exit\"}"));
+    List l = {0};
+    push(&l, g_zevls);
+    Run r = run_list(proj, &l, in);
+    expect(r.code == 0, "zevls exits 0 after shutdown: %d %s", r.code, r.err);
+    expect(contains(r.out, "\"hoverProvider\":true"), "initialize lists the capabilities");
+    expect(contains(r.out, "type mismatch in a variable declaration"), "the compiler error is a diagnostic: %s", r.out);
+    expect(contains(r.out, "\"line\":9"), "the diagnostic is on the right line");
+    expect(contains(r.out, "module Zevic.Console"), "hover on a module alias");
+    expect(contains(r.out, "fn Add(a: I32, b: I32) -> I32"), "document symbols: %s", r.out);
+}
+#endif
+
 static void sc_zevpkg(const char *tmp) {
     Run n = pm(tmp, true, "new", "app", NULL);
     char *app = join(tmp, "app");
@@ -1621,6 +1652,9 @@ static void test_tools(void) {
 #endif
     if (g_zevdoc && is_file(g_zevdoc)) scenario("zevdoc", sc_zevdoc);
     if (g_zevpkg && is_file(g_zevpkg)) scenario("zevpkg", sc_zevpkg);
+#ifndef _WIN32
+    if (g_zevls && is_file(g_zevls)) scenario("zevls", sc_zevls);
+#endif
 }
 
 /* ------------------------------------------------------------------ main */
