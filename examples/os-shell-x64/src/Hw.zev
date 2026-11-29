@@ -1,0 +1,181 @@
+module Kernel.Hw
+
+// Ports, memory and the few variables of the kernel. There is no heap: everything the kernel keeps lives in the
+// arena (a block in .bss, see native/boot.S) at fixed offsets, and is read and written by address.
+
+import Zevic.Unsafe
+
+extern "C" {
+    fn ZvOutb(port: CInt, value: CInt) = "zv_outb"
+    fn ZvInb(port: CInt) -> CInt = "zv_inb"
+    fn ZvOutw(port: CInt, value: CInt) = "zv_outw"
+    fn ZvInw(port: CInt) -> CInt = "zv_inw"
+    fn ZvOutl(port: CInt, value: CInt) = "zv_outl"
+    fn ZvInl(port: CInt) -> CInt = "zv_inl"
+    fn ZvSti() = "zv_sti"
+    fn ZvCli() = "zv_cli"
+    fn ZvHlt() = "zv_hlt"
+    fn ZvCs() -> CInt = "zv_cs"
+    fn ZvCr2() -> CLongLong = "zv_cr2"
+    fn ZvLidt(base: CLongLong, limit: CInt) = "zv_lidt"
+    fn ZvTrap() = "zv_trap"
+    fn ZvUd() = "zv_ud"
+    fn ZvCpuid(leaf: CInt, which: CInt) -> CInt = "zv_cpuid"
+    fn ZvArena() -> *CVoid = "zv_arena"
+    fn ZvIsrTable() -> *CVoid = "zv_isr_table"
+    fn ZvRecoverAddr() -> *CVoid = "zv_recover_addr"
+    fn ZvFramebuffer() -> *CVoid = "zv_framebuffer"
+    fn ZvHhdm() -> *CVoid = "zv_hhdm"
+    fn ZvMemmap() -> *CVoid = "zv_memmap"
+}
+
+// ---- the arena ----
+let OffState: I64 = 0 // 256 slots of 8 bytes
+let OffIdt: I64 = 2048 // 256 gates of 16 bytes
+let OffLine: I64 = 6144 // the line being typed (256 bytes)
+let OffKeys: I64 = 6400 // the keyboard queue (64 bytes)
+let OffDir: I64 = 8192 // the directory of the disk (1024 bytes)
+let OffSector: I64 = 9216 // one sector (512 bytes)
+let OffFile: I64 = 16384 // a file being read or written (up to 64 KiB)
+let FileMax: I64 = 65536
+
+// ---- slots of the state ----
+let SFbAddr: I64 = 0
+let SFbWidth: I64 = 1
+let SFbHeight: I64 = 2
+let SFbPitch: I64 = 3
+let SCols: I64 = 4
+let SRows: I64 = 5
+let SCx: I64 = 6
+let SCy: I64 = 7
+let SFg: I64 = 8
+let SBg: I64 = 9
+let SHaveFb: I64 = 10
+let STicks: I64 = 11
+let SKeyHead: I64 = 12
+let SKeyTail: I64 = 13
+let SShift: I64 = 14
+let SCaps: I64 = 15
+let SCtrl: I64 = 16
+let SGuard: I64 = 17 // 1 while the shell touches an address the user typed: a fault comes back to the prompt
+let SDisk: I64 = 18 // sectors of the disk, 0 when there is none
+let SMounted: I64 = 19
+let SHhdm: I64 = 20
+let SExtended: I64 = 21 // 1 after 0xE0 of the keyboard
+let SFaults: I64 = 22
+
+fn Arena() -> I64 {
+    ZvArena().Address().ToI64Wrap()
+}
+
+fn Rd8(addr: I64) -> I64 {
+    unsafe {
+        let p: *U8 = Unsafe.At<U8>(addr.ToU64Wrap())
+        p.ReadVolatile(0).ToI64Wrap()
+    }
+}
+
+fn Wr8(addr: I64, v: I64) {
+    unsafe {
+        let p: *U8 = Unsafe.At<U8>(addr.ToU64Wrap())
+        p.WriteVolatile(0, v.ToU8Wrap())
+    }
+}
+
+fn Rd16(addr: I64) -> I64 {
+    unsafe {
+        let p: *U16 = Unsafe.At<U16>(addr.ToU64Wrap())
+        p.ReadVolatile(0).ToI64Wrap()
+    }
+}
+
+fn Wr16(addr: I64, v: I64) {
+    unsafe {
+        let p: *U16 = Unsafe.At<U16>(addr.ToU64Wrap())
+        p.WriteVolatile(0, v.ToU16Wrap())
+    }
+}
+
+fn Rd32(addr: I64) -> I64 {
+    unsafe {
+        let p: *U32 = Unsafe.At<U32>(addr.ToU64Wrap())
+        p.ReadVolatile(0).ToI64Wrap()
+    }
+}
+
+fn Wr32(addr: I64, v: I64) {
+    unsafe {
+        let p: *U32 = Unsafe.At<U32>(addr.ToU64Wrap())
+        p.WriteVolatile(0, v.ToU32Wrap())
+    }
+}
+
+fn Rd64(addr: I64) -> I64 {
+    unsafe {
+        let p: *U64 = Unsafe.At<U64>(addr.ToU64Wrap())
+        p.ReadVolatile(0).ToI64Wrap()
+    }
+}
+
+fn Wr64(addr: I64, v: I64) {
+    unsafe {
+        let p: *U64 = Unsafe.At<U64>(addr.ToU64Wrap())
+        p.WriteVolatile(0, v.ToU64Wrap())
+    }
+}
+
+// The variables of the kernel.
+fn Get(slot: I64) -> I64 {
+    Rd64(Arena() + OffState + slot * 8)
+}
+
+fn Set(slot: I64, v: I64) {
+    Wr64(Arena() + OffState + slot * 8, v)
+}
+
+fn Out8(port: I64, v: I64) {
+    ZvOutb(port.ToI32Wrap().ToCInt(), v.ToI32Wrap().ToCInt())
+}
+
+fn In8(port: I64) -> I64 {
+    ZvInb(port.ToI32Wrap().ToCInt()).ToI64Wrap() & 255
+}
+
+fn Out16(port: I64, v: I64) {
+    ZvOutw(port.ToI32Wrap().ToCInt(), v.ToI32Wrap().ToCInt())
+}
+
+fn In16(port: I64) -> I64 {
+    ZvInw(port.ToI32Wrap().ToCInt()).ToI64Wrap() & 65535
+}
+
+fn Out32(port: I64, v: I64) {
+    ZvOutl(port.ToI32Wrap().ToCInt(), v.ToI32Wrap().ToCInt())
+}
+
+fn In32(port: I64) -> I64 {
+    ZvInl(port.ToI32Wrap().ToCInt()).ToI64Wrap() & 4294967295
+}
+
+// 100 ticks a second
+fn Ticks() -> I64 {
+    Get(STicks)
+}
+
+// Waits for an interrupt (the timer wakes it 100 times a second).
+fn Idle() {
+    ZvHlt()
+}
+
+// The 8x8 font of the characters 32 to 126, eight bytes a character, two hex digits a byte.
+// (font8x8_basic by Daniel Hepper, public domain; the bit 0 of a byte is the left pixel.)
+let Font: String = "0000000000000000183C3C1818001800363600000000000036367F367F3636000C3E031E301F0C00006333180C6663001C361C6E3B336E000606030000000000180C0606060C1800060C1818180C060000663CFF3C660000000C0C3F0C0C000000000000000C0C060000003F0000000000000000000C0C006030180C060301003E63737B6F673E000C0E0C0C0C0C3F001E33301C06333F001E33301C30331E00383C36337F3078003F031F3030331E001C06031F33331E003F3330180C0C0C001E33331E33331E001E33333E30180E00000C0C00000C0C00000C0C00000C0C06180C0603060C180000003F00003F0000060C1830180C06001E3330180C000C003E637B7B7B031E000C1E33333F3333003F66663E66663F003C66030303663C001F36666666361F007F46161E16467F007F46161E16060F003C66030373667C003333333F333333001E0C0C0C0C0C1E007830303033331E006766361E366667000F06060646667F0063777F7F6B63630063676F7B736363001C36636363361C003F66663E06060F001E3333333B1E38003F66663E366667001E33070E38331E003F2D0C0C0C0C1E003333333333333F0033333333331E0C006363636B7F7763006363361C1C3663003333331E0C0C1E007F6331184C667F001E06060606061E0003060C18306040001E18181818181E00081C36630000000000000000000000FF0C0C18000000000000001E303E336E000706063E66663B0000001E3303331E003830303E33336E0000001E333F031E001C36060F06060F0000006E33333E301F0706366E666667000C000E0C0C0C1E00300030303033331E070666361E3667000E0C0C0C0C0C1E000000337F7F6B630000001F333333330000001E3333331E0000003B66663E060F00006E33333E307800003B6E66060F0000003E031E301F00080C3E0C0C2C18000000333333336E0000003333331E0C000000636B7F7F3600000063361C36630000003333333E301F00003F190C263F00380C0C070C0C38001818180018181800070C0C380C0C07006E3B000000000000"
+
+// Shifts: the amount of a shift is an I32 in Zevic.
+fn Shr(v: I64, n: I64) -> I64 {
+    v >> n.ToI32Wrap()
+}
+
+fn Shl(v: I64, n: I64) -> I64 {
+    v << n.ToI32Wrap()
+}

@@ -1,0 +1,26 @@
+module Kernel
+
+import Kernel.Console as Console
+import Kernel.Cpu as Cpu
+import Kernel.Hw as Hw
+import Kernel.Keys as Keys
+
+export "C" fn zevic_panic(msg: *U8, len: CLongLong, file: *U8, line: CInt) {
+    Console.Println("panic")
+    while (true) {}
+}
+
+export "C" fn kshell() {
+    Console.Println("type something (it is echoed):")
+    while (true) {
+        Console.PutChar(Keys.Get())
+    }
+}
+
+export "C" fn kmain() {
+    Console.Init()
+    Console.Println("Hello from Zevic, the shell OS")
+    Cpu.Init()
+    Console.Println("interrupts on")
+    kshell()
+}

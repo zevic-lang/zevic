@@ -1,0 +1,213 @@
+module Kernel.Console
+
+// The text console: characters drawn on the framebuffer (8x8 font, doubled) and copied to the serial port.
+
+import Kernel.Hw as Hw
+
+let Com1: I64 = 0x3F8
+let Cell: I64 = 16
+
+fn hexValue(b: I64) -> I64 {
+    if (b >= 65) { b - 55 } else { b - 48 }
+}
+
+// ---- serial port (16550, 115200 baud 8N1) ----
+fn SerialInit() {
+    Hw.Out8(Com1 + 1, 0)
+    Hw.Out8(Com1 + 3, 0x80)
+    Hw.Out8(Com1, 1)
+    Hw.Out8(Com1 + 1, 0)
+    Hw.Out8(Com1 + 3, 3)
+    Hw.Out8(Com1 + 2, 0xC7)
+    Hw.Out8(Com1 + 4, 0x0B)
+}
+
+fn serialPut(c: I64) {
+    mut n: I64 = 0
+    while ((Hw.In8(Com1 + 5) & 0x20) == 0 && n < 100000) {
+        n += 1
+    }
+    Hw.Out8(Com1, c)
+}
+
+// A byte that came in on the serial port, or -1.
+fn SerialGet() -> I64 {
+    if ((Hw.In8(Com1 + 5) & 1) == 0) { return -1 }
+    Hw.In8(Com1)
+}
+
+// ---- the screen ----
+fn Init() {
+    SerialInit()
+    Hw.Set(Hw.SFg, 0xD8DEE9)
+    Hw.Set(Hw.SBg, 0x101820)
+    let resp: I64 = Hw.ZvFramebuffer().Address().ToI64Wrap()
+    if (resp == 0) { return }
+    // struct limine_framebuffer_response { revision, framebuffer_count, framebuffers** }
+    let list: I64 = Hw.Rd64(resp + 16)
+    let fb: I64 = Hw.Rd64(list)
+    // struct limine_framebuffer { address, width, height, pitch, bpp (u16), ... }
+    if (Hw.Rd16(fb + 32) != 32) { return }
+    Hw.Set(Hw.SFbAddr, Hw.Rd64(fb))
+    Hw.Set(Hw.SFbWidth, Hw.Rd64(fb + 8))
+    Hw.Set(Hw.SFbHeight, Hw.Rd64(fb + 16))
+    Hw.Set(Hw.SFbPitch, Hw.Rd64(fb + 24))
+    Hw.Set(Hw.SCols, Hw.Get(Hw.SFbWidth) / Cell)
+    Hw.Set(Hw.SRows, Hw.Get(Hw.SFbHeight) / Cell)
+    Hw.Set(Hw.SHaveFb, 1)
+    Clear()
+}
+
+fn fillRect(x: I64, y: I64, w: I64, h: I64, color: I64) {
+    let base: I64 = Hw.Get(Hw.SFbAddr)
+    let pitch: I64 = Hw.Get(Hw.SFbPitch)
+    mut j: I64 = 0
+    while (j < h) {
+        mut i: I64 = 0
+        let row: I64 = base + (y + j) * pitch + x * 4
+        while (i < w) {
+            Hw.Wr32(row + i * 4, color)
+            i += 1
+        }
+        j += 1
+    }
+}
+
+fn Clear() {
+    if (Hw.Get(Hw.SHaveFb) != 0) {
+        fillRect(0, 0, Hw.Get(Hw.SFbWidth), Hw.Get(Hw.SFbHeight), Hw.Get(Hw.SBg))
+    }
+    Hw.Set(Hw.SCx, 0)
+    Hw.Set(Hw.SCy, 0)
+}
+
+fn drawGlyph(col: I64, row: I64, c: I64) {
+    let fg: I64 = Hw.Get(Hw.SFg)
+    let bg: I64 = Hw.Get(Hw.SBg)
+    let base: I64 = Hw.Get(Hw.SFbAddr)
+    let pitch: I64 = Hw.Get(Hw.SFbPitch)
+    mut idx: I64 = c - 32
+    if (idx < 0 || idx > 94) { idx = 31 }
+    let x0: I64 = col * Cell
+    let y0: I64 = row * Cell
+    mut r: I64 = 0
+    while (r < 8) {
+        let at: I64 = (idx * 8 + r) * 2
+        let bits: I64 = hexValue(Hw.Font.ByteAt(at).ToI64Wrap()) * 16 + hexValue(Hw.Font.ByteAt(at + 1).ToI64Wrap())
+        mut k: I64 = 0
+        while (k < 8) {
+            let color: I64 = if ((Hw.Shr(bits, k) & 1) != 0) { fg } else { bg }
+            let p: I64 = base + (y0 + r * 2) * pitch + (x0 + k * 2) * 4
+            Hw.Wr32(p, color)
+            Hw.Wr32(p + 4, color)
+            Hw.Wr32(p + pitch, color)
+            Hw.Wr32(p + pitch + 4, color)
+            k += 1
+        }
+        r += 1
+    }
+}
+
+fn drawCursor(on: Bool) {
+    if (Hw.Get(Hw.SHaveFb) == 0) { return }
+    let x: I64 = Hw.Get(Hw.SCx) * Cell
+    let y: I64 = Hw.Get(Hw.SCy) * Cell + Cell - 3
+    fillRect(x, y, Cell, 2, if (on) { Hw.Get(Hw.SFg) } else { Hw.Get(Hw.SBg) })
+}
+
+fn scroll() {
+    let base: I64 = Hw.Get(Hw.SFbAddr)
+    let pitch: I64 = Hw.Get(Hw.SFbPitch)
+    let rows: I64 = Hw.Get(Hw.SRows)
+    let bytes: I64 = (rows - 1) * Cell * pitch
+    mut i: I64 = 0
+    while (i < bytes) {
+        Hw.Wr64(base + i, Hw.Rd64(base + Cell * pitch + i))
+        i += 8
+    }
+    fillRect(0, (rows - 1) * Cell, Hw.Get(Hw.SFbWidth), Cell, Hw.Get(Hw.SBg))
+}
+
+fn newline() {
+    Hw.Set(Hw.SCx, 0)
+    let y: I64 = Hw.Get(Hw.SCy) + 1
+    if (y >= Hw.Get(Hw.SRows)) {
+        scroll()
+        Hw.Set(Hw.SCy, Hw.Get(Hw.SRows) - 1)
+    } else {
+        Hw.Set(Hw.SCy, y)
+    }
+}
+
+// One character: 10 is a new line, 8 steps back and erases, 9 goes to the next tab stop.
+fn PutChar(c: I64) {
+    serialPut(c)
+    if (Hw.Get(Hw.SHaveFb) == 0) { return }
+    drawCursor(false)
+    if (c == 10) {
+        newline()
+    } else if (c == 8) {
+        if (Hw.Get(Hw.SCx) > 0) {
+            Hw.Set(Hw.SCx, Hw.Get(Hw.SCx) - 1)
+            drawGlyph(Hw.Get(Hw.SCx), Hw.Get(Hw.SCy), 32)
+        }
+    } else if (c == 9) {
+        let next: I64 = (Hw.Get(Hw.SCx) / 8 + 1) * 8
+        if (next >= Hw.Get(Hw.SCols)) { newline() } else { Hw.Set(Hw.SCx, next) }
+    } else if (c >= 32) {
+        drawGlyph(Hw.Get(Hw.SCx), Hw.Get(Hw.SCy), c)
+        Hw.Set(Hw.SCx, Hw.Get(Hw.SCx) + 1)
+        if (Hw.Get(Hw.SCx) >= Hw.Get(Hw.SCols)) { newline() }
+    }
+    drawCursor(true)
+}
+
+fn Print(s: String) {
+    mut i: I64 = 0
+    while (i < s.Len()) {
+        PutChar(s.ByteAt(i).ToI64Wrap())
+        i += 1
+    }
+}
+
+fn Println(s: String) {
+    Print(s)
+    PutChar(10)
+}
+
+fn Color(rgb: I64) {
+    Hw.Set(Hw.SFg, rgb)
+}
+
+// ---- numbers ----
+fn PrintDec(n: I64) {
+    if (n < 0) {
+        PutChar(45)
+        PrintDec(0 - n)
+        return
+    }
+    if (n >= 10) { PrintDec(n / 10) }
+    PutChar(48 + n % 10)
+}
+
+// `digits` hex digits (at least), no prefix
+fn PrintHex(n: I64, digits: I64) {
+    mut i: I64 = 15
+    while (i >= 0) {
+        let d: I64 = Hw.Shr(n, i * 4) & 15
+        if (i < digits) {
+            PutChar(if (d < 10) { 48 + d } else { 87 + d })
+        }
+        i -= 1
+    }
+}
+
+fn PrintHexAuto(n: I64) {
+    mut digits: I64 = 1
+    mut t: I64 = n >> 4
+    while (t != 0 && digits < 16) {
+        digits += 1
+        t = t >> 4
+    }
+    PrintHex(n, digits)
+}

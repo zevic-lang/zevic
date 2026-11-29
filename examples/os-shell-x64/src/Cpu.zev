@@ -1,0 +1,112 @@
+module Kernel.Cpu
+
+// Interrupts: the IDT, the two 8259 PICs, the PIT as the clock (100 Hz) and the handler that the stubs of boot.S call.
+
+import Kernel.Console as Console
+import Kernel.Hw as Hw
+import Kernel.Keys as Keys
+
+fn setGate(vec: I64, handler: I64) {
+    let g: I64 = Hw.Arena() + Hw.OffIdt + vec * 16
+    Hw.Wr16(g, handler & 0xFFFF)
+    Hw.Wr16(g + 2, Hw.ZvCs().ToI64Wrap())
+    Hw.Wr8(g + 4, 0)
+    Hw.Wr8(g + 5, 0x8E)
+    Hw.Wr16(g + 6, Hw.Shr(handler, 16) & 0xFFFF)
+    Hw.Wr32(g + 8, Hw.Shr(handler, 32) & 0xFFFFFFFF)
+    Hw.Wr32(g + 12, 0)
+}
+
+fn Init() {
+    let table: I64 = Hw.ZvIsrTable().Address().ToI64Wrap()
+    mut v: I64 = 0
+    while (v < 48) {
+        setGate(v, Hw.Rd64(table + v * 8))
+        v += 1
+    }
+    Hw.ZvLidt((Hw.Arena() + Hw.OffIdt).ToCLongLong(), (256 * 16 - 1).ToI32Wrap().ToCInt())
+    // the PICs: IRQ 0-7 to the vectors 32-39, IRQ 8-15 to 40-47
+    Hw.Out8(0x20, 0x11)
+    Hw.Out8(0xA0, 0x11)
+    Hw.Out8(0x21, 32)
+    Hw.Out8(0xA1, 40)
+    Hw.Out8(0x21, 4)
+    Hw.Out8(0xA1, 2)
+    Hw.Out8(0x21, 1)
+    Hw.Out8(0xA1, 1)
+    Hw.Out8(0x21, 0xFC) // the timer and the keyboard
+    Hw.Out8(0xA1, 0xFF)
+    // the PIT: channel 0, rate generator, 1193182 / 11932 = 100 Hz
+    Hw.Out8(0x43, 0x36)
+    Hw.Out8(0x40, 11932 & 255)
+    Hw.Out8(0x40, Hw.Shr(11932, 8))
+    // the keyboard may hold a byte from before
+    while ((Hw.In8(0x64) & 1) != 0) {
+        Hw.In8(0x60)
+    }
+    Hw.ZvSti()
+}
+
+fn exceptionName(vec: I64) -> String {
+    if (vec == 0) { return "divide error" }
+    if (vec == 1) { return "debug" }
+    if (vec == 3) { return "breakpoint" }
+    if (vec == 6) { return "invalid opcode" }
+    if (vec == 8) { return "double fault" }
+    if (vec == 13) { return "general protection fault" }
+    if (vec == 14) { return "page fault" }
+    "exception"
+}
+
+fn eoi(vec: I64) {
+    if (vec >= 40) { Hw.Out8(0xA0, 0x20) }
+    Hw.Out8(0x20, 0x20)
+}
+
+// Called by every stub of boot.S. The value returned, if it is not 0, is the address where the CPU goes on.
+export "C" fn zv_isr(vec: CLongLong, err: CLongLong, rip: CLongLong) -> CLongLong {
+    let v: I64 = vec.ToI64Wrap()
+    if (v == 32) {
+        Hw.Set(Hw.STicks, Hw.Get(Hw.STicks) + 1)
+        eoi(v)
+        return 0.ToCLongLong()
+    }
+    if (v == 33) {
+        Keys.Scancode(Hw.In8(0x60))
+        eoi(v)
+        return 0.ToCLongLong()
+    }
+    if (v >= 32) {
+        eoi(v)
+        return 0.ToCLongLong()
+    }
+    Console.Color(0xFF6B6B)
+    Console.Print("\n*** ")
+    Console.Print(exceptionName(v))
+    Console.Print(" (#")
+    Console.PrintDec(v)
+    Console.Print(") at rip=0x")
+    Console.PrintHexAuto(rip.ToI64Wrap())
+    Console.Print(" error=0x")
+    Console.PrintHexAuto(err.ToI64Wrap())
+    if (v == 14) {
+        Console.Print(" address=0x")
+        Console.PrintHexAuto(Hw.ZvCr2().ToI64Wrap())
+    }
+    Console.PutChar(10)
+    Console.Color(0xD8DEE9)
+    // a breakpoint is only reported
+    if (v == 3) { return 0.ToCLongLong() }
+    // the shell expected a fault (it is touching an address the user typed): back to the prompt
+    if (Hw.Get(Hw.SGuard) != 0 && (v == 13 || v == 14)) {
+        Hw.Set(Hw.SGuard, 0)
+        Hw.Set(Hw.SFaults, Hw.Get(Hw.SFaults) + 1)
+        return Hw.ZvRecoverAddr().Address().ToI64Wrap().ToCLongLong()
+    }
+    Console.Println("the kernel stops here (reboot the machine)")
+    while (true) {
+        Hw.ZvCli()
+        Hw.ZvHlt()
+    }
+    0.ToCLongLong()
+}
