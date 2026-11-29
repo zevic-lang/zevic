@@ -1,0 +1,516 @@
+module Zevls.Server
+
+// What zevls knows (the open files and an index of the modules) and what it answers.
+
+import Tools.Os as Os
+import Tools.Scan as Scan
+import Zevic.Console
+import Zevic.Env
+import Zevic.Fs
+import Zevic.Json
+import Zevic.Text
+import Zevls.Lsp as Lsp
+
+class Server {
+    // path -> the text of an open file
+    mut Docs: Map<String, String> = Map<String, String>.New()
+    // module name -> what is declared in it (the standard library, the project, the open files)
+    mut Mods: Map<String, Scan.Module> = Map<String, Scan.Module>.New()
+    mut Indexed: Set<String> = Set<String>.New()
+    mut Stdlib: String = ""
+    mut Shutdown: Bool = false
+
+    fn Init() {}
+}
+
+let Prelude: Array<String> = ["Zevic.Core", "Zevic.Convert", "Zevic.Intrinsics"]
+
+let Keywords: Array<String> = ["fn", "let", "mut", "if", "else", "while", "for", "in", "match", "return", "break", "continue",
+    "struct", "class", "enum", "interface", "import", "module", "true", "false", "unsafe", "extern", "export", "test", "async", "await", "this"]
+
+fn isIdent(b: U8) -> Bool {
+    (b >= b'a' && b <= b'z') || (b >= b'A' && b <= b'Z') || (b >= b'0' && b <= b'9') || b == b'_'
+}
+
+// ---- the index ----
+
+fn programNear(name: String) -> String {
+    let near: String = Os.Join(Os.ExeDir(), "${name}${Os.ExeSuffix()}")
+    if (Fs.IsFile(near)) { near } else { name }
+}
+
+fn indexText(mut s: Server, path: String, text: String) {
+    let m: Scan.Module = Scan.ParseAll(path, text)
+    if (!m.Name.IsEmpty()) { s.Mods.Set(m.Name, m) }
+}
+
+fn indexDir(mut s: Server, dir: String, skip: Bool) {
+    for (f in Os.Walk(dir, [".zev"])) {
+        if (skip && (Text.Contains(f, "/build/") || Text.Contains(f, "/tests/"))) { continue }
+        match (Fs.ReadAll(f)) {
+            Ok(text) => indexText(s, f, text),
+            Err(_) => {},
+        }
+    }
+}
+
+// The directory that holds zevic.toml, going up from a file.
+fn ProjectRoot(path: String) -> Option<String> {
+    mut dir: String = Os.Dir(path)
+    mut n: I64 = 0
+    while (n < 24) {
+        if (Fs.IsFile(Os.Join(dir, "zevic.toml"))) { return Some(dir) }
+        let up: String = Os.Dir(dir)
+        if (up == dir || up.IsEmpty()) { return None }
+        dir = up
+        n += 1
+    }
+    None
+}
+
+fn Prepare(mut s: Server) {
+    if (s.Stdlib.IsEmpty()) {
+        let (code, out): (I32, String) = Os.RunCapture([programNear("zevic"), "--print-stdlib"])
+        if (code == 0 && Fs.IsDir(Text.Trim(out))) {
+            s.Stdlib = Text.Trim(out)
+            indexDir(s, s.Stdlib, false)
+        }
+    }
+}
+
+fn Open(mut s: Server, path: String, text: String) {
+    s.Docs.Set(path, text)
+    match (ProjectRoot(path)) {
+        Some(root) => {
+            if (!s.Indexed.Contains(root)) {
+                s.Indexed.Add(root)
+                indexDir(s, Os.Join(root, "src"), true)
+            }
+        },
+        None => {},
+    }
+    indexText(s, path, text)
+}
+
+// ---- finding what is under the cursor ----
+
+class Word {
+    mut Text: String = ""
+    mut Qual: String = ""
+    mut Start: I64 = 0
+    mut End: I64 = 0
+
+    fn Init() {}
+}
+
+fn lineOf(text: String, n: I64) -> String {
+    let lines: Array<String> = Text.Lines(text)
+    if (n >= 0 && n < lines.Len()) { lines[n] } else { "" }
+}
+
+fn wordAt(line: String, col: I64) -> Option<Word> {
+    mut start: I64 = if (col > line.Len()) { line.Len() } else { col }
+    mut end: I64 = start
+    while (start > 0 && isIdent(line.ByteAt(start - 1))) {
+        start -= 1
+    }
+    while (end < line.Len() && isIdent(line.ByteAt(end))) {
+        end += 1
+    }
+    if (start == end) { return None }
+    mut w: Word = Word.New()
+    w.Text = line.Slice(start, end)
+    w.Start = start
+    w.End = end
+    if (start > 0 && line.ByteAt(start - 1) == b'.') {
+        let qEnd: I64 = start - 1
+        mut qs: I64 = qEnd
+        while (qs > 0 && isIdent(line.ByteAt(qs - 1))) {
+            qs -= 1
+        }
+        w.Qual = line.Slice(qs, qEnd)
+    }
+    Some(w)
+}
+
+fn aliasTarget(m: Scan.Module, alias: String) -> Option<String> {
+    for ((name, a) in m.Imports) {
+        if (a == alias) { return Some(name) }
+    }
+    None
+}
+
+fn topLevel(m: Scan.Module, name: String, onlyPublic: Bool) -> Option<Scan.Item> {
+    for (it in m.Items) {
+        if (it.Parent.IsEmpty() && it.Name == name && (!onlyPublic || it.Public())) { return Some(it) }
+    }
+    None
+}
+
+// A module and one declaration of it.
+class Found {
+    mut Mod: Scan.Module = Scan.Module.New()
+    mut Item: Scan.Item = Scan.Item.New()
+
+    fn Init() {}
+}
+
+fn found(m: Scan.Module, it: Scan.Item) -> Option<Found> {
+    mut f: Found = Found.New()
+    f.Mod = m
+    f.Item = it
+    Some(f)
+}
+
+fn resolve(s: Server, cur: Scan.Module, w: Word) -> Option<Found> {
+    if (!w.Qual.IsEmpty()) {
+        match (aliasTarget(cur, w.Qual)) {
+            Some(modName) => {
+                match (s.Mods.Get(modName)) {
+                    Some(m) => {
+                        match (topLevel(m, w.Text, true)) {
+                            Some(it) => return found(m, it),
+                            None => return None,
+                        }
+                    },
+                    None => return None,
+                }
+            },
+            None => {},
+        }
+        // `value.Name`: a method or a field. The type of value is not known here, so the first declaration with that
+        // name in this module, then in the modules it imports.
+        for (it in cur.Items) {
+            if (!it.Parent.IsEmpty() && it.Name == w.Text) { return found(cur, it) }
+        }
+        for ((name, _) in cur.Imports) {
+            match (s.Mods.Get(name)) {
+                Some(m) => {
+                    for (it in m.Items) {
+                        if (!it.Parent.IsEmpty() && it.Name == w.Text) { return found(m, it) }
+                    }
+                },
+                None => {},
+            }
+        }
+        return None
+    }
+    match (topLevel(cur, w.Text, false)) {
+        Some(it) => return found(cur, it),
+        None => {},
+    }
+    for (p in Prelude) {
+        match (s.Mods.Get(p)) {
+            Some(m) => {
+                match (topLevel(m, w.Text, true)) {
+                    Some(it) => return found(m, it),
+                    None => {},
+                }
+            },
+            None => {},
+        }
+    }
+    None
+}
+
+fn currentModule(s: Server, path: String) -> Scan.Module {
+    match (s.Docs.Get(path)) {
+        Some(text) => Scan.ParseAll(path, text),
+        None => Scan.Module.New(),
+    }
+}
+
+// ---- answers ----
+
+fn Hover(s: Server, path: String, line: I64, col: I64) -> Json.Value {
+    let text: String = s.Docs.Get(path).UnwrapOr("")
+    let w: Word = match (wordAt(lineOf(text, line), col)) {
+        Some(w) => w,
+        None => return Json.Value.Null,
+    }
+    let cur: Scan.Module = currentModule(s, path)
+    match (resolve(s, cur, w)) {
+        Some(f) => {
+            mut md: String = "```zevic\n${f.Item.Sig}\n```\n"
+            if (!f.Item.Doc.IsEmpty()) { md = md + "\n${f.Item.Doc}\n" }
+            md = md + "\n*${f.Mod.Name}*"
+            Lsp.Obj([("contents", Lsp.Obj([("kind", Lsp.Str("markdown")), ("value", Lsp.Str(md))])),
+                ("range", Lsp.Range(line, w.Start, line, w.End))])
+        },
+        None => {
+            // a module alias shows what the module is
+            match (aliasTarget(cur, w.Text)) {
+                Some(name) => {
+                    let doc: String = match (s.Mods.Get(name)) {
+                        Some(m) => m.Doc,
+                        None => "",
+                    }
+                    Lsp.Obj([("contents", Lsp.Obj([("kind", Lsp.Str("markdown")), ("value", Lsp.Str("```zevic\nmodule ${name}\n```\n\n${doc}"))]))])
+                },
+                None => Json.Value.Null,
+            }
+        },
+    }
+}
+
+fn location(f: Found) -> Json.Value {
+    Lsp.Obj([("uri", Lsp.Str(Lsp.PathToUri(f.Mod.File))),
+        ("range", Lsp.Range(f.Item.Line - 1, f.Item.Col, f.Item.Line - 1, f.Item.Col + f.Item.Name.Len()))])
+}
+
+fn Definition(s: Server, path: String, line: I64, col: I64) -> Json.Value {
+    let text: String = s.Docs.Get(path).UnwrapOr("")
+    let w: Word = match (wordAt(lineOf(text, line), col)) {
+        Some(w) => w,
+        None => return Json.Value.Null,
+    }
+    let cur: Scan.Module = currentModule(s, path)
+    match (resolve(s, cur, w)) {
+        Some(f) => location(f),
+        None => {
+            match (aliasTarget(cur, w.Text)) {
+                Some(name) => {
+                    match (s.Mods.Get(name)) {
+                        Some(m) => Lsp.Obj([("uri", Lsp.Str(Lsp.PathToUri(m.File))), ("range", Lsp.Range(0, 0, 0, 0))]),
+                        None => Json.Value.Null,
+                    }
+                },
+                None => Json.Value.Null,
+            }
+        },
+    }
+}
+
+// LSP CompletionItemKind
+fn completionKind(kind: String) -> I64 {
+    match (kind) {
+        "fn" => 3,
+        "method" => 2,
+        "class" => 7,
+        "struct" => 22,
+        "enum" => 13,
+        "interface" => 8,
+        "let" => 21,
+        "field" => 5,
+        "variant" => 20,
+        _ => 1,
+    }
+}
+
+fn item(label: String, kind: I64, detail: String, doc: String) -> Json.Value {
+    Lsp.Obj([("label", Lsp.Str(label)), ("kind", Lsp.Num(kind)), ("detail", Lsp.Str(detail)), ("documentation", Lsp.Str(doc))])
+}
+
+fn Completion(s: Server, path: String, line: I64, col: I64) -> Json.Value {
+    let text: String = s.Docs.Get(path).UnwrapOr("")
+    let cur: Scan.Module = currentModule(s, path)
+    let l: String = lineOf(text, line)
+    let upTo: String = if (col <= l.Len()) { l.Slice(0, col) } else { l }
+    mut items: Array<Json.Value> = []
+    mut seen: Set<String> = Set<String>.New()
+    // after `Alias.` or `Alias.Pre`: what the module offers
+    mut at: I64 = upTo.Len()
+    while (at > 0 && isIdent(upTo.ByteAt(at - 1))) {
+        at -= 1
+    }
+    if (at > 0 && upTo.ByteAt(at - 1) == b'.') {
+        let q: Word = match (wordAt(upTo, at - 1)) {
+            Some(w) => w,
+            None => return Lsp.Obj([("isIncomplete", Json.Value.Bool(false)), ("items", Lsp.Arr([]))]),
+        }
+        match (aliasTarget(cur, q.Text)) {
+            Some(modName) => {
+                match (s.Mods.Get(modName)) {
+                    Some(m) => {
+                        for (it in m.Items) {
+                            if (it.Parent.IsEmpty() && seen.Add(it.Name)) {
+                                items.Push(item(it.Name, completionKind(it.Kind), it.Sig, it.Doc))
+                            }
+                        }
+                    },
+                    None => {},
+                }
+            },
+            None => {
+                // a value: the methods and fields of the types of this module
+                for (it in cur.Items) {
+                    if (!it.Parent.IsEmpty() && it.Kind != "variant" && seen.Add(it.Name)) {
+                        items.Push(item(it.Name, completionKind(it.Kind), it.Sig, it.Doc))
+                    }
+                }
+            },
+        }
+        return Lsp.Obj([("isIncomplete", Json.Value.Bool(false)), ("items", Lsp.Arr(items))])
+    }
+    for (it in cur.Items) {
+        if (it.Parent.IsEmpty() && seen.Add(it.Name)) {
+            items.Push(item(it.Name, completionKind(it.Kind), it.Sig, it.Doc))
+        }
+    }
+    for ((name, alias) in cur.Imports) {
+        if (seen.Add(alias)) { items.Push(item(alias, 9, "module ${name}", "")) }
+    }
+    for (p in Prelude) {
+        match (s.Mods.Get(p)) {
+            Some(m) => {
+                for (it in m.Items) {
+                    if (it.Parent.IsEmpty() && seen.Add(it.Name)) {
+                        items.Push(item(it.Name, completionKind(it.Kind), it.Sig, it.Doc))
+                    }
+                }
+            },
+            None => {},
+        }
+    }
+    for (k in Keywords) {
+        if (seen.Add(k)) { items.Push(item(k, 14, "keyword", "")) }
+    }
+    Lsp.Obj([("isIncomplete", Json.Value.Bool(false)), ("items", Lsp.Arr(items))])
+}
+
+// LSP SymbolKind
+fn symbolKind(kind: String) -> I64 {
+    match (kind) {
+        "fn" => 12,
+        "method" => 6,
+        "class" => 5,
+        "struct" => 23,
+        "enum" => 10,
+        "interface" => 11,
+        "let" => 14,
+        "field" => 8,
+        "variant" => 22,
+        _ => 13,
+    }
+}
+
+fn symbol(it: Scan.Item, children: Array<Json.Value>) -> Json.Value {
+    let line: I64 = it.Line - 1
+    Lsp.Obj([("name", Lsp.Str(it.Name)), ("detail", Lsp.Str(it.Sig)), ("kind", Lsp.Num(symbolKind(it.Kind))),
+        ("range", Lsp.Range(line, 0, line, it.Sig.Len() + it.Col)),
+        ("selectionRange", Lsp.Range(line, it.Col, line, it.Col + it.Name.Len())),
+        ("children", Lsp.Arr(children))])
+}
+
+fn Symbols(s: Server, path: String) -> Json.Value {
+    let m: Scan.Module = currentModule(s, path)
+    mut out: Array<Json.Value> = []
+    for (it in m.Items) {
+        if (!it.Parent.IsEmpty()) { continue }
+        mut kids: Array<Json.Value> = []
+        for (c in m.Items) {
+            if (c.Parent == it.Name) { kids.Push(symbol(c, [])) }
+        }
+        out.Push(symbol(it, kids))
+    }
+    Lsp.Arr(out)
+}
+
+fn Format(s: Server, path: String) -> Json.Value {
+    let text: String = s.Docs.Get(path).UnwrapOr("")
+    let dir: String = match (Fs.MakeTempDir("zevls-")) {
+        Ok(d) => d,
+        Err(_) => return Lsp.Arr([]),
+    }
+    let file: String = Os.Join(dir, "format.zev")
+    let _: Result<Unit, Error> = Fs.WriteAll(file, text)
+    let (code, out): (I32, String) = Os.RunCapture([programNear("zevfmt"), file])
+    let _: Result<Unit, Error> = Fs.RemoveAll(dir)
+    if (code != 0) { return Lsp.Arr([]) }
+    let formatted: String = "${out}\n"
+    if (formatted == text) { return Lsp.Arr([]) }
+    let lines: I64 = Text.Lines(text).Len()
+    Lsp.Arr([Lsp.Obj([("range", Lsp.Range(0, 0, lines + 1, 0)), ("newText", Lsp.Str(formatted))])])
+}
+
+// ---- diagnostics ----
+
+fn publish(uri: String, diags: Array<Json.Value>) {
+    Lsp.Notify("textDocument/publishDiagnostics", Lsp.Obj([("uri", Lsp.Str(uri)), ("diagnostics", Lsp.Arr(diags))]))
+}
+
+fn toInt(s: String) -> I64 { s.ToI64().UnwrapOr(0) }
+
+// Runs `zevpm check` on a copy of the package in which the open files have the text of the editor, and publishes
+// what the compiler says.
+fn Diagnose(mut s: Server, path: String) {
+    let root: String = match (ProjectRoot(path)) {
+        Some(r) => r,
+        None => {
+            publish(Lsp.PathToUri(path), [])
+            return
+        },
+    }
+    let tmp: String = match (Fs.MakeTempDir("zevls-")) {
+        Ok(d) => d,
+        Err(_) => return,
+    }
+    let _: Result<Unit, Error> = Fs.Copy(Os.Join(root, "zevic.toml"), Os.Join(tmp, "zevic.toml"))
+    if (Fs.IsFile(Os.Join(root, "zevic.lock"))) {
+        let _: Result<Unit, Error> = Fs.Copy(Os.Join(root, "zevic.lock"), Os.Join(tmp, "zevic.lock"))
+    }
+    for (d in ["src", "native"]) {
+        if (Fs.IsDir(Os.Join(root, d))) {
+            let _: Result<Unit, Error> = Fs.CopyDir(Os.Join(root, d), Os.Join(tmp, d))
+        }
+    }
+    // the open files, as they are in the editor
+    mut open: Array<String> = []
+    for ((p, text) in s.Docs) {
+        if (Text.StartsWith(p, root) && p.Len() > root.Len() + 1) {
+            let rel: String = p.Slice(root.Len() + 1, p.Len())
+            let _: Result<Unit, Error> = Fs.CreateDirAll(Os.Dir(Os.Join(tmp, rel)))
+            let _: Result<Unit, Error> = Fs.WriteAll(Os.Join(tmp, rel), text)
+            open.Push(p)
+        }
+    }
+    let zevpm: String = programNear("zevpm")
+    let cmd: String = if (Os.IsWindows()) { "cd /d \"${tmp}\" && \"${zevpm}\" check 2>&1" } else { "cd '${tmp}' && '${zevpm}' check 2>&1" }
+    let (_, out): (I32, String) = if (Os.IsWindows()) { Os.RunCapture(["cmd", "/c", cmd]) } else { Os.RunCapture(["sh", "-c", cmd]) }
+    let _: Result<Unit, Error> = Fs.RemoveAll(tmp)
+    // path -> diagnostics
+    mut byFile: Map<String, Array<Json.Value>> = Map<String, Array<Json.Value>>.New()
+    for (p in open) {
+        byFile.Set(p, [])
+    }
+    for (line in Text.Lines(out)) {
+        mut sev: I64 = 1
+        mut at: Option<I64> = Text.IndexOf(line, ": error: ")
+        mut tagLen: I64 = 9
+        if (at.IsNone()) {
+            at = Text.IndexOf(line, ": warning: ")
+            sev = 2
+            tagLen = 11
+        }
+        match (at) {
+            Some(p) => {
+                let head: Array<String> = Text.Split(line.Slice(0, p), ":")
+                if (head.Len() < 3) { continue }
+                let col: I64 = toInt(head[head.Len() - 1])
+                let ln: I64 = toInt(head[head.Len() - 2])
+                let rel: String = Text.Join(head.Slice(0, head.Len() - 2), ":")
+                let real: String = Os.Join(root, Text.Replace(rel, "\\", "/"))
+                let msg: String = line.Slice(p + tagLen, line.Len())
+                let src: String = s.Docs.Get(real).UnwrapOr("")
+                let w: Option<Word> = wordAt(lineOf(src, ln - 1), col - 1)
+                let width: I64 = match (w) {
+                    Some(x) => x.End - x.Start,
+                    None => 1,
+                }
+                let startCol: I64 = match (w) {
+                    Some(x) => x.Start,
+                    None => col - 1,
+                }
+                let d: Json.Value = Lsp.Obj([("range", Lsp.Range(ln - 1, startCol, ln - 1, startCol + width)), ("severity", Lsp.Num(sev)),
+                    ("source", Lsp.Str("zevic")), ("message", Lsp.Str(msg))])
+                mut list: Array<Json.Value> = byFile.Get(real).UnwrapOr([])
+                list.Push(d)
+                byFile.Set(real, list)
+            },
+            None => {},
+        }
+    }
+    for ((p, list) in byFile) {
+        publish(Lsp.PathToUri(p), list)
+    }
+}
