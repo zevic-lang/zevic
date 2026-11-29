@@ -28,3 +28,5 @@ qemu-system-x86_64 -cdrom kernel.iso -serial stdio -display none
 ```
 
 `zevimg` (proposal 0014) is meant to do all of this from `zevic.toml`.
+
+A bigger kernel (interrupts, a keyboard, a shell with peek and poke, a disk) is [Zevos](https://github.com/zevic-lang/zevos).
