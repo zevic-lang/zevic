@@ -1593,11 +1593,34 @@ static void sc_zevdoc(const char *tmp) {
     expect(ck.code == 1 && contains(ck.out, "Undocumented has no comment") && contains(ck.out, "Point.Y has no comment"), "--check lists what has no comment: %s", ck.out);
 }
 
+static void sc_zevpkg(const char *tmp) {
+    Run n = pm(tmp, true, "new", "app", NULL);
+    char *app = join(tmp, "app");
+    wr(join(app, "README.md"), "readme\n");
+    FILE *f = fopen(join(app, "zevic.toml"), "ab");
+    if (f) {
+        fputs("\n[dist]\nname = \"myapp\"\nsummary = \"A demo\"\nfiles = [\"README.md\"]\n", f);
+        fclose(f);
+    }
+    (void)n;
+    Run p = sh(app, false, g_zevpkg, "all", NULL);
+    expect(p.code == 0 && contains(p.out, "SHA256SUMS.txt (") , "zevpkg all: %s%s", p.out, p.err);
+    char *sums = rd(join(app, "dist/SHA256SUMS.txt"));
+    expect(contains(sums, "myapp-0.1.0-") && contains(sums, ".tar.gz") && contains(sums, ".zip"), "the checksums list the files: %s", sums);
+#ifndef _WIN32
+    Run t = sh(app, true, "sh", "-c", "tar -tzvf dist/myapp-0.1.0-*.tar.gz", NULL);
+    expect(contains(t.out, "-rwxr-xr-x") && contains(t.out, "/bin/myapp") && contains(t.out, "README.md"), "the tar holds the program with its mode: %s", t.out);
+#endif
+    Run bad = sh(app, false, g_zevpkg, "rpm", NULL);
+    expect(bad.code != 0, "an unknown command is an error");
+}
+
 static void test_tools(void) {
 #ifndef _WIN32
     if (g_zevup && is_file(g_zevup)) scenario("zevup", sc_zevup);
 #endif
     if (g_zevdoc && is_file(g_zevdoc)) scenario("zevdoc", sc_zevdoc);
+    if (g_zevpkg && is_file(g_zevpkg)) scenario("zevpkg", sc_zevpkg);
 }
 
 /* ------------------------------------------------------------------ main */
