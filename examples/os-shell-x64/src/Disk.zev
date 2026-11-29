@@ -1,0 +1,102 @@
+module Kernel.Disk
+
+// The first IDE disk (primary channel, master) by PIO with 28-bit sector numbers. 512 bytes a sector.
+
+import Kernel.Hw as Hw
+
+let Io: I64 = 0x1F0
+let Ctl: I64 = 0x3F6
+
+// Waits until the controller is not busy; true if it came back in time.
+fn waitReady() -> Bool {
+    mut n: I64 = 0
+    while (n < 2000000) {
+        let st: I64 = Hw.In8(Io + 7)
+        if ((st & 0x80) == 0) { return true }
+        n += 1
+    }
+    false
+}
+
+// Waits for the data request bit. False on an error or a timeout.
+fn waitData() -> Bool {
+    mut n: I64 = 0
+    while (n < 2000000) {
+        let st: I64 = Hw.In8(Io + 7)
+        if ((st & 0x80) == 0) {
+            if ((st & 0x21) != 0) { return false }
+            if ((st & 0x08) != 0) { return true }
+        }
+        n += 1
+    }
+    false
+}
+
+// Looks for the disk. Returns its size in sectors, 0 when there is none.
+fn Probe() -> I64 {
+    Hw.Out8(Ctl, 2) // no interrupts from the disk: it is polled
+    Hw.Out8(Io + 6, 0xA0)
+    // 400 ns to select
+    Hw.In8(Ctl)
+    Hw.In8(Ctl)
+    Hw.In8(Ctl)
+    Hw.In8(Ctl)
+    if (Hw.In8(Io + 7) == 0xFF) { return 0 }
+    Hw.Out8(Io + 2, 0)
+    Hw.Out8(Io + 3, 0)
+    Hw.Out8(Io + 4, 0)
+    Hw.Out8(Io + 5, 0)
+    Hw.Out8(Io + 7, 0xEC)
+    if (Hw.In8(Io + 7) == 0) { return 0 }
+    if (!waitReady()) { return 0 }
+    // an ATAPI or SATA device answers with its signature in these registers
+    if (Hw.In8(Io + 4) != 0 || Hw.In8(Io + 5) != 0) { return 0 }
+    if (!waitData()) { return 0 }
+    mut sectors: I64 = 0
+    mut i: I64 = 0
+    while (i < 256) {
+        let w: I64 = Hw.In16(Io)
+        if (i == 60) { sectors = w }
+        if (i == 61) { sectors = sectors + Hw.Shl(w, 16) }
+        i += 1
+    }
+    sectors
+}
+
+fn select(lba: I64, command: I64) {
+    Hw.Out8(Io + 6, 0xE0 | (Hw.Shr(lba, 24) & 0x0F))
+    Hw.Out8(Io + 2, 1)
+    Hw.Out8(Io + 3, lba & 255)
+    Hw.Out8(Io + 4, Hw.Shr(lba, 8) & 255)
+    Hw.Out8(Io + 5, Hw.Shr(lba, 16) & 255)
+    Hw.Out8(Io + 7, command)
+}
+
+// Reads the sector `lba` to the address `dst`.
+fn Read(lba: I64, dst: I64) -> Bool {
+    if (lba < 0 || lba >= Hw.Get(Hw.SDisk)) { return false }
+    if (!waitReady()) { return false }
+    select(lba, 0x20)
+    if (!waitData()) { return false }
+    mut i: I64 = 0
+    while (i < 256) {
+        Hw.Wr16(dst + i * 2, Hw.In16(Io))
+        i += 1
+    }
+    true
+}
+
+// Writes the sector at `src` to the sector `lba`, and flushes the cache of the disk.
+fn Write(lba: I64, src: I64) -> Bool {
+    if (lba < 0 || lba >= Hw.Get(Hw.SDisk)) { return false }
+    if (!waitReady()) { return false }
+    select(lba, 0x30)
+    if (!waitData()) { return false }
+    mut i: I64 = 0
+    while (i < 256) {
+        Hw.Out16(Io, Hw.Rd16(src + i * 2))
+        i += 1
+    }
+    Hw.Out8(Io + 7, 0xE7)
+    waitReady()
+}

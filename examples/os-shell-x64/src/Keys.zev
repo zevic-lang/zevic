@@ -1,0 +1,88 @@
+module Kernel.Keys
+
+// The PS/2 keyboard (scancode set 1) and the queue of characters that the interrupt fills and the shell empties.
+
+import Kernel.Console as Console
+import Kernel.Hw as Hw
+
+// The characters of the keys 0x00 to 0x39. A space stands for a key that is not a character (it is handled by its code).
+let Normal: String = "  1234567890-=  qwertyuiop[]  asdfghjkl;'` \\zxcvbnm,./ *  "
+let Shifted: String = "  !@#$%^&*()_+  QWERTYUIOP{}  ASDFGHJKL:\"~ |ZXCVBNM<>? *  "
+
+fn push(c: I64) {
+    let head: I64 = Hw.Get(Hw.SKeyHead)
+    let next: I64 = (head + 1) % 64
+    if (next != Hw.Get(Hw.SKeyTail)) {
+        Hw.Wr8(Hw.Arena() + Hw.OffKeys + head, c)
+        Hw.Set(Hw.SKeyHead, next)
+    }
+}
+
+// Called by the interrupt of the keyboard with the byte of port 0x60.
+fn Scancode(sc: I64) {
+    if (sc == 0xE0) {
+        Hw.Set(Hw.SExtended, 1)
+        return
+    }
+    let ext: Bool = Hw.Get(Hw.SExtended) != 0
+    Hw.Set(Hw.SExtended, 0)
+    let released: Bool = (sc & 0x80) != 0
+    let code: I64 = sc & 0x7F
+    if (code == 0x2A || code == 0x36) {
+        Hw.Set(Hw.SShift, if (released) { 0 } else { 1 })
+        return
+    }
+    if (code == 0x1D) {
+        Hw.Set(Hw.SCtrl, if (released) { 0 } else { 1 })
+        return
+    }
+    if (released) { return }
+    if (code == 0x3A) {
+        Hw.Set(Hw.SCaps, 1 - Hw.Get(Hw.SCaps))
+        return
+    }
+    if (ext) {
+        // the arrow keys are not used yet; Delete is Backspace
+        if (code == 0x53) { push(8) }
+        return
+    }
+    if (code == 0x01) { push(27) }
+    else if (code == 0x0E) { push(8) }
+    else if (code == 0x0F) { push(9) }
+    else if (code == 0x1C) { push(10) }
+    else if (code < 0x3A) {
+        mut c: I64 = (if (Hw.Get(Hw.SShift) != 0) { Shifted } else { Normal }).ByteAt(code).ToI64Wrap()
+        if (c == 32 && code != 0x39) { return }
+        // Caps Lock swaps the case of the letters
+        if (Hw.Get(Hw.SCaps) != 0) {
+            if (c >= 97 && c <= 122) { c -= 32 }
+            else if (c >= 65 && c <= 90) { c += 32 }
+        }
+        if (Hw.Get(Hw.SCtrl) != 0) {
+            if (c == 99 || c == 67) { c = 3 }
+            else if (c == 108 || c == 76) { c = 12 }
+            else { return }
+        }
+        push(c)
+    }
+}
+
+// The next character typed on the keyboard or sent on the serial port; waits (and sleeps until an interrupt) for it.
+fn Get() -> I64 {
+    while (true) {
+        let tail: I64 = Hw.Get(Hw.SKeyTail)
+        if (tail != Hw.Get(Hw.SKeyHead)) {
+            let c: I64 = Hw.Rd8(Hw.Arena() + Hw.OffKeys + tail)
+            Hw.Set(Hw.SKeyTail, (tail + 1) % 64)
+            return c
+        }
+        let s: I64 = Console.SerialGet()
+        if (s >= 0) {
+            if (s == 13) { return 10 }
+            if (s == 127) { return 8 }
+            return s
+        }
+        Hw.Idle()
+    }
+    0
+}

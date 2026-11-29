@@ -28,7 +28,7 @@ zv_inb:
 # fn zv_framebuffer() -> U64   (the Limine framebuffer response, or 0)
 .global zv_framebuffer
 zv_framebuffer:
-    mov fb_request+32(%rip), %rax
+    mov fb_request+40(%rip), %rax
     ret
 
 .section .bss

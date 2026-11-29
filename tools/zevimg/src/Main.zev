@@ -17,8 +17,8 @@ let Usage: String = "zevimg - bootable images for Zevic kernels\n" +
     "\n" +
     "usage:\n" +
     "  zevimg build [-o file.iso] [--kernel file.elf]   build the kernel (zevpm build) and make an ISO\n" +
-    "  zevimg run [--uefi] [--headless] [--debug] [--timeout seconds] [file.iso]\n" +
-    "                                                   boot the image in QEMU (the serial port goes to the terminal)\n" +
+    "  zevimg run [--uefi] [--headless] [--debug] [--timeout seconds] [--disk file] [file.iso]\n" +
+    "                                                   boot the image in QEMU (the serial port goes to the terminal; --disk FILE adds a 4 MiB IDE disk)\n" +
     "  zevimg write <device> [--yes] [file.iso]         write the image to a USB stick (everything on it is lost)\n" +
     "  zevimg setup                                     fetch the Limine boot loader into ~/.zevic/cache\n" +
     "  zevimg doctor                                    check the tools zevimg needs\n" +
@@ -328,7 +328,7 @@ fn defaultImage() -> String {
 }
 
 fn cmdRun(args: Array<String>) -> I32 {
-    let plain: Array<String> = positional(args, ["--timeout"])
+    let plain: Array<String> = positional(args, ["--timeout", "--disk"])
     let image: String = if (plain.IsEmpty()) { defaultImage() } else { plain[0] }
     if (!Fs.IsFile(image)) { return fail("${image} does not exist (zevimg build)") }
     if (!Os.FindInPath("qemu-system-x86_64")) {
@@ -357,6 +357,19 @@ fn cmdRun(args: Array<String>) -> I32 {
     argv.Push("-serial")
     argv.Push("stdio")
     argv.Push("-no-reboot")
+    // a disk for the kernel to keep data on: the first IDE drive (the ISO is the CD-ROM)
+    match (flagValue(args, "--disk")) {
+        Some(d) => {
+            if (!Fs.IsFile(d)) {
+                // 4 MiB of zeros
+                let (c, _): (I32, String) = Os.RunCapture(["dd", "if=/dev/zero", "of=${d}", "bs=1048576", "count=4"])
+                if (c != 0) { return fail("cannot create ${d}") }
+            }
+            argv.Push("-drive")
+            argv.Push("file=${d},format=raw,if=ide,index=0,media=disk")
+        },
+        None => {},
+    }
     if (hasFlag(args, "--headless")) {
         argv.Push("-display")
         argv.Push("none")
