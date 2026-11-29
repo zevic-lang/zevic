@@ -165,7 +165,14 @@ fn cmdSetup() -> I32 {
     } else {
         return fail("cannot download Limine (curl exit code ${code})")
     }
-    if (!hasLimine(top)) { return fail("the download holds no Limine binaries") }
+    // the tarball has one directory (its name depends on the branch); find the one that holds the binaries
+    mut root: String = top
+    if (!hasLimine(root)) {
+        for (f in Os.Walk(scratch, [".sys"])) {
+            if (Os.Base(f) == "limine-bios.sys" && hasLimine(Os.Dir(f))) { root = Os.Dir(f) }
+        }
+    }
+    if (!hasLimine(root)) { return fail("the download holds no Limine binaries") }
     match (Fs.CreateDirAll(cacheDir())) {
         Ok(_) => {},
         Err(e) => return fail(e.Message()),
@@ -173,7 +180,7 @@ fn cmdSetup() -> I32 {
     if (Fs.IsDir(dir)) {
         let _: Result<Unit, Error> = Fs.RemoveAll(dir)
     }
-    match (Fs.Rename(top, dir)) {
+    match (Fs.Rename(root, dir)) {
         Ok(_) => {},
         Err(e) => return fail(e.Message()),
     }
