@@ -3,8 +3,8 @@ module Main
 // zevdoc: writes the documentation of a Zevic package or directory from the comments above its declarations.
 
 import Tools.Os as Os
-import Zevdoc.Render as Render
 import Tools.Scan as Scan
+import Zevdoc.Render as Render
 import Zevdoc.Version as Version
 import Zevic.Console
 import Zevic.Env

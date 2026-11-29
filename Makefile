@@ -49,8 +49,8 @@ define EXTRA_RULE
 tools/$(1)/src/Version.zev: VERSION
 	@printf 'module $(2).Version\n\n// Generated from the file VERSION by `make` (do not edit).\nlet Current: String = "%s"\n' "$$(VERSION)" > $$@
 
-build/$(1): $$(BIN) $$(wildcard tools/$(1)/src/*.zev) tools/$(1)/src/Version.zev $$(wildcard tools/common/*.zev) $$(wildcard packages/Zevic/src/*.zev) runtime/zevic_rt.c
-	./$$(BIN) tools/$(1)/src/*.zev tools/common/*.zev -o $$@
+build/$(1): $$(BIN) $$(wildcard tools/$(1)/src/*.zev) tools/$(1)/src/Version.zev $$(wildcard tools/common/src/*.zev) $$(wildcard packages/Zevic/src/*.zev) runtime/zevic_rt.c
+	./$$(BIN) tools/$(1)/src/*.zev tools/common/src/*.zev -o $$@
 
 $(1): build/$(1)
 .PHONY: $(1)
