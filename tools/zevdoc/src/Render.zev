@@ -2,7 +2,7 @@ module Zevdoc.Render
 
 // Writes the documentation of the modules as HTML or Markdown.
 
-import Zevdoc.Scan as Scan
+import Tools.Scan as Scan
 import Zevic.Text
 
 fn Esc(s: String) -> String {

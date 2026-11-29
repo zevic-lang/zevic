@@ -1,4 +1,4 @@
-module Zevdoc.Scan
+module Tools.Scan
 
 // Reads the declarations and their comments out of a Zevic source file.
 // The comment lines (// or ///) right above a declaration are its documentation. Names that start with a capital letter
@@ -13,6 +13,7 @@ class Item {
     mut Doc: String = ""
     mut Parent: String = ""
     mut Line: I64 = 0
+    mut Col: I64 = 0
 
     fn Init() {}
 
@@ -35,6 +36,8 @@ class Module {
     mut File: String = ""
     mut Doc: String = ""
     mut Items: Array<Item> = []
+    // (module, alias) of the `import` lines, e.g. ("Zevic.Console", "Console")
+    mut Imports: Array<(String, String)> = []
 
     fn Init() {}
 }
@@ -119,7 +122,18 @@ fn signature(lines: Array<String>, at: I64) -> String {
 
 let TypeWords: Array<String> = ["class", "struct", "enum", "interface"]
 
-fn Parse(file: String, text: String) -> Module {
+// The public items only (what zevdoc lists).
+fn Parse(file: String, text: String) -> Module { ParseWith(file, text, true) }
+
+// All the declarations, private ones too (what an editor outline shows).
+fn ParseAll(file: String, text: String) -> Module { ParseWith(file, text, false) }
+
+fn lastSegment(p: String) -> String {
+    let parts: Array<String> = Text.Split(p, ".")
+    parts[parts.Len() - 1]
+}
+
+fn ParseWith(file: String, text: String, onlyPublic: Bool) -> Module {
     mut m: Module = Module.New()
     m.File = file
     let lines: Array<String> = Text.Lines(text)
@@ -136,6 +150,16 @@ fn Parse(file: String, text: String) -> Module {
             if (!headerDone && !m.Name.IsEmpty() && !doc.IsEmpty()) {
                 m.Doc = Text.Join(doc, "\n")
                 headerDone = true
+            }
+            doc = []
+            i += 1
+            continue
+        }
+        if (ind == 0 && Text.StartsWith(t, "import ") && !Text.StartsWith(t, "import C ")) {
+            let spec: String = Text.Trim(t.Slice(7, t.Len()))
+            match (Text.IndexOf(spec, " as ")) {
+                Some(p) => m.Imports.Push((Text.Trim(spec.Slice(0, p)), Text.Trim(spec.Slice(p + 4, spec.Len())))),
+                None => m.Imports.Push((spec, lastSegment(spec))),
             }
             doc = []
             i += 1
@@ -168,7 +192,13 @@ fn Parse(file: String, text: String) -> Module {
             member(item, lines, i, t, parent)
             found = !item.Kind.IsEmpty()
         }
-        if (found && item.Public()) { m.Items.Push(item) }
+        if (found) {
+            match (Text.IndexOf(line, item.Name)) {
+                Some(p) => { item.Col = p },
+                None => {},
+            }
+        }
+        if (found && (!onlyPublic || item.Public())) { m.Items.Push(item) }
         doc = []
         i += 1
     }
