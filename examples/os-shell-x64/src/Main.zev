@@ -1,26 +1,50 @@
 module Kernel
 
+// A small operating system for an x86_64 PC, started by Limine: a text console on the framebuffer, interrupts,
+// a keyboard, a shell with peek and poke, and a disk. Everything is in Zevic except the few instructions of
+// native/boot.S, and nothing uses the runtime: the kernel has no heap.
+
 import Kernel.Console as Console
 import Kernel.Cpu as Cpu
+import Kernel.Disk as Disk
 import Kernel.Hw as Hw
-import Kernel.Keys as Keys
+import Kernel.Shell as Shell
+import Kernel.Store as Store
 
 export "C" fn zevic_panic(msg: *U8, len: CLongLong, file: *U8, line: CInt) {
-    Console.Println("panic")
-    while (true) {}
+    Console.Color(0xFF6B6B)
+    Console.Println("panic: a check of the language failed (overflow, bounds, division by zero)")
+    while (true) {
+        Hw.ZvCli()
+        Hw.ZvHlt()
+    }
 }
 
+// The shell. A fault that it expected comes back here (see `recover` in boot.S).
 export "C" fn kshell() {
-    Console.Println("type something (it is echoed):")
-    while (true) {
-        Console.PutChar(Keys.Get())
-    }
+    Shell.Run()
 }
 
 export "C" fn kmain() {
     Console.Init()
-    Console.Println("Hello from Zevic, the shell OS")
+    Console.Color(0x6BCB77)
+    Console.Println("Zevic shell OS")
+    Console.Color(0xD8DEE9)
+    let hh: I64 = Hw.ZvHhdm().Address().ToI64Wrap()
+    if (hh != 0) { Hw.Set(Hw.SHhdm, Hw.Rd64(hh + 8)) }
     Cpu.Init()
-    Console.Println("interrupts on")
-    kshell()
+    Console.Print("memory: ")
+    Console.PrintDec(Shell.UsableBytes() / 1048576)
+    Console.Println(" MiB usable")
+    Hw.Set(Hw.SDisk, Disk.Probe())
+    if (Hw.Get(Hw.SDisk) == 0) {
+        Console.Println("disk: none (zevimg run --disk disk.img)")
+    } else {
+        Console.Print("disk: ")
+        Console.PrintDec(Hw.Get(Hw.SDisk) / 2048)
+        Console.Print(" MiB, ")
+        Console.Println(if (Store.Mount()) { "files are kept" } else { "not formatted: type `format`" })
+    }
+    Console.Println("type `help`")
+    Shell.Run()
 }

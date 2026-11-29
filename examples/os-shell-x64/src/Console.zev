@@ -181,6 +181,10 @@ fn Color(rgb: I64) {
 
 // ---- numbers ----
 fn PrintDec(n: I64) {
+    if (n < -9223372036854775807) {
+        Print("-9223372036854775808")
+        return
+    }
     if (n < 0) {
         PutChar(45)
         PrintDec(0 - n)
@@ -192,10 +196,16 @@ fn PrintDec(n: I64) {
 
 // `digits` hex digits (at least), no prefix
 fn PrintHex(n: I64, digits: I64) {
+    mut need: I64 = 1
+    mut t: I64 = Hw.Shr(n, 4) & 0x0FFFFFFFFFFFFFFF
+    while (t != 0) {
+        need += 1
+        t = Hw.Shr(t, 4)
+    }
     mut i: I64 = 15
     while (i >= 0) {
         let d: I64 = Hw.Shr(n, i * 4) & 15
-        if (i < digits) {
+        if (i < digits || i < need) {
             PutChar(if (d < 10) { 48 + d } else { 87 + d })
         }
         i -= 1
