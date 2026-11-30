@@ -47,6 +47,7 @@ fn TargetTriple(name: String) -> Option<String> {
     if (name == "macos-arm64") { return Some("arm64-apple-darwin") }
     if (name == "windows-x64") { return Some("x86_64-pc-windows-msvc") }
     if (name == "windows-arm64") { return Some("aarch64-pc-windows-msvc") }
+    if (name == "wasm32") { return Some("wasm32-unknown-unknown") }
     // a full triple: arch-vendor-os(-env)
     if (Text.Contains(name, "-") && !Text.Contains(name, " ") && !Text.Contains(name, "/")) { return Some(name) }
     None
@@ -56,6 +57,16 @@ fn TargetTriple(name: String) -> Option<String> {
 fn TargetWindows(o: BuildOpts) -> Bool {
     if (o.Target == "") { return isWindows() }
     Text.Contains(o.Target, "windows") || Text.Contains(o.Target, "mingw")
+}
+
+// True when the program is built for WebAssembly: it is always freestanding, and the output is a .wasm file.
+fn TargetWasm(o: BuildOpts) -> Bool {
+    Text.Contains(o.Target, "wasm")
+}
+
+// The size of `CLong` in bytes: 4 on Windows and on WebAssembly, 8 on the other targets.
+fn CLongSize(o: BuildOpts) -> I64 {
+    if (TargetWindows(o) || TargetWasm(o)) { 4 } else { 8 }
 }
 
 // The clang options that name the target (and its sysroot).
@@ -373,7 +384,7 @@ fn prepareRuntime(clang: String, home: String, pic: Bool, o: BuildOpts) -> Runti
 // A program without the runtime: no `Main`, no garbage collector, no C library (an operating system kernel, firmware,
 // a bootloader). `-o name.o` gives the object file of the Zevic part; any other name is linked with the files given on
 // the command line (.c, .S, .o), `-nostdlib` and `-static`, with the linker script and the entry point if they were given.
-fn BuildFreestanding(clang: String, llPath: String, outPath: String, o: BuildOpts) -> I32 {
+fn BuildFreestanding(clang: String, home: String, llPath: String, outPath: String, o: BuildOpts) -> I32 {
     mut args: Array<String> = [match (o.Opt) { Some(x) => x, None => "-O0" }, "-w", "-Wno-override-module", "-ffreestanding", "-fno-stack-protector"]
     if (o.Debug) { args.Push("-g") }
     for (f in targetFlags(o)) { args.Push(f) }
@@ -392,7 +403,15 @@ fn BuildFreestanding(clang: String, llPath: String, outPath: String, o: BuildOpt
         return run(clang, args)
     }
     args.Push("-nostdlib")
-    args.Push("-static")
+    if (TargetWasm(o)) {
+        // a module without a start function: every function that `export "C"` makes is exported, and so is the memory
+        args.Push("-Wl,--no-entry")
+        args.Push("-Wl,--export-dynamic")
+        // 64-bit multiplication with the overflow check needs __multi3, which WebAssembly lacks
+        args.Push("${home}/runtime/wasm_builtins.c")
+    } else {
+        args.Push("-static")
+    }
     args.Push("-fuse-ld=lld")
     if (o.LinkerScript != "") { args.Push("-Wl,-T,${o.LinkerScript}") }
     if (o.Entry != "") { args.Push("-Wl,-e,${o.Entry}") }

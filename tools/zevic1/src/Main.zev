@@ -421,8 +421,14 @@ fn compile(args: Array<String>) -> I32 {
         }
         i += 1
     }
+    // WebAssembly has no runtime and no C library here: the program is freestanding, and links to a .wasm module
+    if (Driver.TargetWasm(opts) && !testMode) { opts.Freestanding = true }
     if (opts.Freestanding && (testMode || libMode)) {
         Console.Eprintln("error: --freestanding cannot be combined with ${if (testMode) { "--test (a test program needs the runtime)" } else { "--lib (a freestanding program is already a library: give -o name.o for an object file)" }}")
+        return 1
+    }
+    if (Driver.TargetWasm(opts) && (opts.LinkerScript != "" || opts.Entry != "")) {
+        Console.Eprintln("error: --linker-script and --entry are not used for WebAssembly (the module has no start function; pass options to wasm-ld with --ldflag)")
         return 1
     }
     if (!opts.Freestanding && (opts.LinkerScript != "" || opts.Entry != "")) {
@@ -473,7 +479,7 @@ fn compile(args: Array<String>) -> I32 {
         }
         opts.Inputs.Push(cpath)
     }
-    mut g: Gen.Gen = Gen.Gen.New(pg, diag, if (Driver.TargetWindows(opts)) { 4 } else { 8 })
+    mut g: Gen.Gen = Gen.Gen.New(pg, diag, Driver.CLongSize(opts))
     g.TestMode = testMode
     g.LibMode = libMode || opts.Freestanding
     g.Freestanding = opts.Freestanding
@@ -538,7 +544,7 @@ fn compile(args: Array<String>) -> I32 {
     }
     let exe: String = match (out) {
         Some(o) => o,
-        None => if (opts.Freestanding) { "${base}.elf" } else { "${base}${Driver.ExeSuffix(opts)}" },
+        None => if (Driver.TargetWasm(opts)) { "${base}.wasm" } else if (opts.Freestanding) { "${base}.elf" } else { "${base}${Driver.ExeSuffix(opts)}" },
     }
     let llPath: String = "${exe}.zevic.ll"
     match (Fs.WriteAll(llPath, text)) {
@@ -549,7 +555,7 @@ fn compile(args: Array<String>) -> I32 {
         },
     }
     let rc: I32 = if (opts.Freestanding) {
-        Driver.BuildFreestanding(clang, llPath, exe, opts)
+        Driver.BuildFreestanding(clang, home, llPath, exe, opts)
     } else if (libMode) {
         Driver.BuildLib(clang, home, llPath, exe, opts)
     } else {
