@@ -207,6 +207,8 @@ fn buildMode(m: Toml.Manifest, release: Bool, test: Bool, target: String, check:
         out = "${dir}/check.ll"
     } else if (test) {
         out = "${dir}/${m.Name}-test${if (win) { ".exe" } else { "" }}"
+    } else if (Text.Contains(tgt, "wasm")) {
+        out = "${dir}/${m.Name}.wasm"
     } else if (fs) {
         out = "${dir}/${m.Name}.elf"
     } else if (isLib) {
