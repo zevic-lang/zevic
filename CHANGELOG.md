@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-11-30)
 - **New tools**, in the release next to `zevic`, `zevpm` and `zevfmt`:
   - `zevup` (proposal 0015): install and switch versions of Zevic (`zevup install 0.6.0`, `use`, `run`, `.zevic-version`, checksums, `$ZEVUP_MIRROR`)
   - `zevimg` (proposal 0014): a freestanding program to a bootable ISO (BIOS and UEFI, Limine), `run` in QEMU, `write` to a USB stick; x86_64. `examples/hello-os-x64` is a kernel that prints on the serial line and the screen
