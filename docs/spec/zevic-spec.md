@@ -1144,6 +1144,10 @@ zevic --freestanding --target riscv64-unknown-elf -T linker.ld --entry _start ke
 - RISC-V 64 targets get `-mcmodel=medany` (kernels live at high addresses), and code is compiled with `noredzone` and without stack protector, as kernel code must.
 - A package says the same in `zevic.toml`: a `[freestanding]` section (its presence makes the package freestanding; `kind` stays `"bin"`; a freestanding library is not supported yet) with the keys `target`, `linker_script`, `entry`, `cflags`, `ldflags`). `zevpm build` makes `build/<Name>.elf`; the `.s` and `.S` files in `native/` are assembled with it. `zevpm run` and `zevpm test` refuse such a package.
 
+#### WebAssembly
+
+`zevic --target wasm32 calc.zev -o calc.wasm` (proposal 0017) builds a WebAssembly module. The target implies `--freestanding`. The module is linked with `wasm-ld` without a start function; every function written with `export "C"` is exported by its name, and so is the memory. `CLong` is 4 bytes. `zevic_panic` must be defined (see above). `zevpm build --target wasm32` writes `build/wasm32/<Name>.wasm`. Strings, arrays, classes and closures need the runtime and do not work yet.
+
 ### `zevic bind`: a module from a C header
 
 ```

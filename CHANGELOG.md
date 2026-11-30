@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **WebAssembly** (proposal 0017): `zevic --target wasm32 f.zev -o f.wasm` makes a module (freestanding: no runtime, no GC) whose `export "C"` functions and memory are exported; `zevpm build --target wasm32`; `tests/cross/wasm32.sh` runs it under Node
+
 ## 0.7.0 (2026-11-30)
 - **New tools**, in the release next to `zevic`, `zevpm` and `zevfmt`:
   - `zevup` (proposal 0015): install and switch versions of Zevic (`zevup install 0.6.0`, `use`, `run`, `.zevic-version`, checksums, `$ZEVUP_MIRROR`)
