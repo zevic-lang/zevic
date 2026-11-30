@@ -1,18 +1,18 @@
 Package: zevic
-Version: 0.6.0
+Version: 0.7.0
 Architecture: arm64
 Maintainer: rimsky-yamatov <ja.yamatov.dev@gmail.com>
-Installed-Size: 4580
+Installed-Size: 6436
 Depends: clang (>= 1:15)
-Filename: pool/main/z/zevic/zevic_0.6.0_arm64.deb
-Size: 896330
-MD5sum: 9b900a4751ebf0819486495e62787fe0
-SHA1: 69f8636787686b252b9af61e5c78982d2de6aa84
-SHA256: c852b3c5fc3a0444d44c052017e9d9e8eb0ece0795156acccf4b84e63f3f3ddb
+Filename: pool/main/z/zevic/zevic_0.7.0_arm64.deb
+Size: 1125762
+MD5sum: 3bcd9da71de13e1a4028b3600903ce0d
+SHA1: fb86d72b3710391a23949d10cc7ea164a0c9adac
+SHA256: 3ad827269cf229713727710e2f366fb901ac3f8f85da94e63e285bbb4c3fdffa
 Section: devel
 Priority: optional
 Description: Zevic programming language: compiler, package manager and formatter
  zevic compiles Zevic to LLVM IR and builds it with clang; zevpm is the
- package manager and zevfmt the formatter. The standard library is the
+ package manager and zevfmt the formatter; zevup, zevimg, zevdoc, zevpkg and zevls are the version manager, the boot-image builder, the documentation generator, the packager and the language server. The standard library is the
  Zevic package.
 
