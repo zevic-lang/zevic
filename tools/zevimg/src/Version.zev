@@ -1,4 +1,4 @@
 module Zevimg.Version
 
 // Generated from the file VERSION by `make` (do not edit).
-let Current: String = "0.7.0"
+let Current: String = "0.8.0"
