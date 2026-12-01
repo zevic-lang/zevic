@@ -486,6 +486,7 @@ fn compile(args: Array<String>) -> I32 {
     // a WebAssembly module without `module Main` is a library: the host calls its `export "C"` functions
     g.LibMode = libMode || opts.Freestanding || (Driver.TargetWasm(opts) && pg.FindModule("Main").IsNone())
     g.Freestanding = opts.Freestanding
+    g.Target = opts.Target
     let ll: Option<String> = Program.GenProgram(g)
     let text: String = match (ll) {
         Some(t) => t,

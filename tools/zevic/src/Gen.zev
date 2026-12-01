@@ -4,6 +4,8 @@ module Zevicc.Gen
 // So far: the state, names, declaration lookup and types from syntax.
 
 import Zevic.Console
+import Zevic.Env as OsEnv
+import Zevic.Process
 import Zevic.Text
 import Zevicc.Ast as Ast
 import Zevicc.Diag as Diag
@@ -74,6 +76,8 @@ class Gen {
     mut LibMode: Bool = false
     // `--freestanding`: no runtime, no garbage collector, no libc; the program is a library (no Main)
     mut Freestanding: Bool = false
+    // the `--target` name or triple (empty: this machine)
+    mut Target: String = ""
     mut NLambda: I64 = 0
     // wrapper functions already written (thunks and C callbacks), by name
     mut Thunks: Map<String, String> = Map.New()
@@ -1115,6 +1119,30 @@ fn HexN(v: U64, width: I64) -> String {
         i -= 1
     }
     out
+}
+
+// The code of `Unsafe.Asm` as the contents of an LLVM string: a newline too is \0A (llEscape does it).
+fn LlEscapeAsm(s: String) -> String {
+    llEscape(s)
+}
+
+// Is the code for an x86 processor? An explicit target says it; without one, this machine does.
+fn TargetIsX86(target: String) -> Bool {
+    mut t: String = target
+    if (t == "") {
+        if (OsEnv.Get("OS") == Some("Windows_NT")) {
+            return match (OsEnv.Get("PROCESSOR_ARCHITECTURE")) {
+                Some(a) => a == "AMD64" || a == "x86",
+                None => true,
+            }
+        }
+        match (Process.Run("uname", ["-m"])) {
+            Ok(o) => { t = o.Stdout },
+            Err(_) => { return true },
+        }
+    }
+    Text.StartsWith(t, "x86_64") || Text.StartsWith(t, "i386") || Text.StartsWith(t, "i686") || Text.StartsWith(t, "amd64")
+        || Text.Contains(t, "-x86_64") || Text.StartsWith(t, "linux-x64") || Text.StartsWith(t, "macos-x64") || Text.StartsWith(t, "windows-x64")
 }
 
 // A string as the contents of an LLVM constant: printable ASCII as it is, the rest as \XX.

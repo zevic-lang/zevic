@@ -4032,7 +4032,89 @@ fn checkRawElem(mut F: Ctx.FnCtx, pos: Token.Pos, et: Types.Type) -> Bool {
     true
 }
 
-// Unsafe.Alloc<T>(n), Unsafe.Free(p), Unsafe.Cast<U>(p), Unsafe.At<T>(address)
+// The text of a string literal that has no `${...}` in it.
+fn plainLiteral(mut F: Ctx.FnCtx, n: Ast.Node, what: String) -> Option<String> {
+    if (n.Kind != Ast.NK.Str) {
+        F.G.Diag.Error(n.Pos, "${what} must be a string literal")
+        return None
+    }
+    mut s: String = ""
+    for (part in n.List) {
+        if (part.Kind != Ast.NK.StrLit) {
+            F.G.Diag.Error(n.Pos, "${what} cannot contain `\${...}`")
+            return None
+        }
+        s = "${s}${part.Name}"
+    }
+    Some(s)
+}
+
+fn asmOperandOk(g: Gen.Gen, t: Types.Type) -> Bool {
+    t.IsInt() || t.IsFloat() || t.Kind == Types.TKind.Ptr
+}
+
+// Unsafe.Asm<T>("code", "constraints", args...): inline assembly (LLVM syntax: operands are $0, $1, ...; a `$` itself
+// is written `$$`). T is `Unit` or a number or pointer. Only in `unsafe`. On x86 the code is in Intel syntax.
+// The memory is always a clobber (the code may read or write anything), and so is the flags register on x86.
+fn genAsm(mut F: Ctx.FnCtx, call: Ast.Node, last: Ast.Node) -> Ctx.Val {
+    mut g: Gen.Gen = F.G
+    if (last.List2.Len() != 1 || call.List.Len() < 2) {
+        g.Diag.Error(call.Pos, "`Unsafe.Asm` needs the result type, the code and the constraints: `Unsafe.Asm<U64>(\"mov $0, cr3\", \"=r\")`")
+        genArgsForErrors(F, call)
+        return F.ErrVal()
+    }
+    let rt: Types.Type = Gen.ResolveType(g, F.File, F.Env, last.List2[0])
+    if (g.IsErr(rt)) {
+        return F.ErrVal()
+    }
+    let isUnit: Bool = rt.Id == g.Tt.Unit.Id
+    if (!isUnit && !asmOperandOk(g, rt)) {
+        g.Diag.Error(call.Pos, "`Unsafe.Asm` can give back `Unit`, a number or a pointer, not `${rt.Name}`")
+        return F.ErrVal()
+    }
+    let code: String = match (plainLiteral(F, call.List[0], "the code of `Unsafe.Asm`")) {
+        Some(c) => c,
+        None => return F.ErrVal(),
+    }
+    let cons: String = match (plainLiteral(F, call.List[1], "the constraints of `Unsafe.Asm`")) {
+        Some(c) => c,
+        None => return F.ErrVal(),
+    }
+    mut args: Array<String> = []
+    mut i: I64 = 2
+    while (i < call.List.Len()) {
+        let v: Ctx.Val = genExpr(F, call.List[i], None)
+        if (v.T.Id == g.Tt.Never.Id) {
+            return F.NeverVal(None)
+        }
+        if (g.IsErr(v.T)) {
+            return F.ErrVal()
+        }
+        if (!asmOperandOk(g, v.T)) {
+            g.Diag.Error(call.List[i].Pos, "an operand of `Unsafe.Asm` is a number or a pointer, found `${v.T.Name}`")
+            return F.ErrVal()
+        }
+        args.Push("${F.LlOf(v.T)} ${v.V}")
+        i += 1
+    }
+    let x86: Bool = Gen.TargetIsX86(g.Target)
+    mut clob: String = if (cons.Len() > 0) { "${cons},~{memory}" } else { "~{memory}" }
+    if (x86) {
+        clob = "${clob},~{dirflag},~{fpsr},~{flags}"
+    }
+    let dialect: String = if (x86) { " inteldialect" } else { "" }
+    let rl: String = if (isUnit) { "void" } else { F.LlOf(rt) }
+    let text: String = "asm sideeffect${dialect} \"${Gen.LlEscapeAsm(code)}\", \"${clob}\"(${Text.Join(args, ", ")})"
+    if (isUnit) {
+        F.Emit("call void ${text}")
+        return F.UnitVal()
+    }
+    let r: String = F.Tmp()
+    F.Emit("${r} = call ${rl} ${text}")
+    Ctx.Val.New(rt, r)
+}
+
+// Unsafe.Alloc<T>(n), Unsafe.Free(p), Unsafe.Cast<U>(p), Unsafe.At<T>(address), Unsafe.Asm<T>(code, constraints, args...)
 fn genUnsafeIntrinsic(mut F: Ctx.FnCtx, call: Ast.Node, d: Resolve.Decl, last: Ast.Node) -> Ctx.Val {
     mut g: Gen.Gen = F.G
     let what: String = "`Unsafe.${d.Name}`"
@@ -4127,6 +4209,9 @@ fn genUnsafeIntrinsic(mut F: Ctx.FnCtx, call: Ast.Node, d: Resolve.Decl, last: A
             return F.ErrVal()
         }
         return Ctx.Val.New(t, "{ ptr inttoptr (i64 ${addr.V} to ptr), ptr null }")
+    }
+    if (d.Name == "Asm") {
+        return genAsm(F, call, last)
     }
     if (d.Name == "Cast") {
         if (call.List.Len() != 1 || last.List2.Len() != 1) {
