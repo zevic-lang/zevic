@@ -425,6 +425,53 @@ fn BuildFreestanding(clang: String, home: String, llPath: String, outPath: Strin
     run(clang, args)
 }
 
+// A WebAssembly program with the runtime (`--target wasm32`): the runtime for WebAssembly (runtime/zevic_rt_wasm.c) and
+// our own collector (runtime/gc_own.c) are compiled for the target and linked with the program. The module has no start
+// function: the host calls `main` (if there is one) and every function written with `export "C"`, and gives the imports
+// of the module "zevic" (see zevic_rt_wasm.c). The stack is 1 MiB.
+fn BuildWasm(clang: String, home: String, llPath: String, outPath: String, o: BuildOpts) -> I32 {
+    mut cflags: Array<String> = ["-O2", "-w", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-fvisibility=hidden", "-I${home}/runtime"]
+    for (f in targetFlags(o)) { cflags.Push(f) }
+    for (f in o.CFlags) { cflags.Push(f) }
+    let sources: Array<String> = ["zevic_rt_wasm", "gc_own", "wasm_builtins", "wasm_math"]
+    mut objs: Array<String> = []
+    for (name in sources) {
+        let src: String = "${home}/runtime/${name}.c"
+        let key: Array<String> = [src, "${home}/runtime/zevic_rt.h", "${home}/runtime/zevic_gc.h", "${home}/runtime/zevic_num.h"]
+        match (cachedObject(clang, name, src, key, cflags)) {
+            Some(obj) => { objs.Push(obj) },
+            None => {
+                Console.Eprintln("error: cannot build `${src}` (is clang installed with the WebAssembly target?)")
+                return 1
+            },
+        }
+    }
+    mut args: Array<String> = [match (o.Opt) { Some(x) => x, None => "-O0" }, "-w", "-Wno-override-module", "-ffreestanding", "-fno-stack-protector"]
+    if (o.Debug) { args.Push("-g") }
+    for (f in targetFlags(o)) { args.Push(f) }
+    if (endsWith(outPath, ".o") || endsWith(outPath, ".obj")) {
+        args.Push("-c")
+        args.Push(llPath)
+        args.Push("-o")
+        args.Push(outPath)
+        return run(clang, args)
+    }
+    args.Push("-nostdlib")
+    args.Push("-fuse-ld=lld")
+    args.Push("-Wl,--no-entry")
+    args.Push("-Wl,--export-dynamic")
+    args.Push("-Wl,-z,stack-size=1048576")
+    for (f in o.LdFlags) { args.Push(f) }
+    args.Push(llPath)
+    for (obj in objs) { args.Push(obj) }
+    for (f in o.Inputs) { args.Push(f) }
+    for (d in o.IncDirs) { args.Push("-I${d}") }
+    for (d in o.Defines) { args.Push("-D${d}") }
+    args.Push("-o")
+    args.Push(outPath)
+    run(clang, args)
+}
+
 fn Build(clang: String, home: String, llPath: String, outPath: String, o: BuildOpts) -> I32 {
     mut hasCpp: Bool = false
     for (f in o.Inputs) {

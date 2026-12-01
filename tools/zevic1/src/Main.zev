@@ -421,10 +421,12 @@ fn compile(args: Array<String>) -> I32 {
         }
         i += 1
     }
-    // WebAssembly has no runtime and no C library here: the program is freestanding, and links to a .wasm module
-    if (Driver.TargetWasm(opts) && !testMode) { opts.Freestanding = true }
     if (opts.Freestanding && (testMode || libMode)) {
         Console.Eprintln("error: --freestanding cannot be combined with ${if (testMode) { "--test (a test program needs the runtime)" } else { "--lib (a freestanding program is already a library: give -o name.o for an object file)" }}")
+        return 1
+    }
+    if (Driver.TargetWasm(opts) && testMode) {
+        Console.Eprintln("error: --test does not work for WebAssembly yet (the test runner needs a process)")
         return 1
     }
     if (Driver.TargetWasm(opts) && (opts.LinkerScript != "" || opts.Entry != "")) {
@@ -481,7 +483,8 @@ fn compile(args: Array<String>) -> I32 {
     }
     mut g: Gen.Gen = Gen.Gen.New(pg, diag, Driver.CLongSize(opts))
     g.TestMode = testMode
-    g.LibMode = libMode || opts.Freestanding
+    // a WebAssembly module without `module Main` is a library: the host calls its `export "C"` functions
+    g.LibMode = libMode || opts.Freestanding || (Driver.TargetWasm(opts) && pg.FindModule("Main").IsNone())
     g.Freestanding = opts.Freestanding
     let ll: Option<String> = Program.GenProgram(g)
     let text: String = match (ll) {
@@ -534,7 +537,7 @@ fn compile(args: Array<String>) -> I32 {
     // For another target, the Zig that install.sh --with-zig put next to the compiler is used
     // unless a C compiler was asked for.
     mut cc: Option<String> = opts.Cc
-    if (opts.Target != "" && !opts.Freestanding && cc.IsNone() && Env.Get("ZEVIC_CLANG").IsNone()) {
+    if (opts.Target != "" && !opts.Freestanding && !Driver.TargetWasm(opts) && cc.IsNone() && Env.Get("ZEVIC_CLANG").IsNone()) {
         let bundled: String = "${home}/zig/zig${if (Driver.IsWindows()) { ".exe" } else { "" }}"
         if (Fs.Exists(bundled)) { cc = Some(bundled) }
     }
@@ -556,6 +559,8 @@ fn compile(args: Array<String>) -> I32 {
     }
     let rc: I32 = if (opts.Freestanding) {
         Driver.BuildFreestanding(clang, home, llPath, exe, opts)
+    } else if (Driver.TargetWasm(opts)) {
+        Driver.BuildWasm(clang, home, llPath, exe, opts)
     } else if (libMode) {
         Driver.BuildLib(clang, home, llPath, exe, opts)
     } else {
