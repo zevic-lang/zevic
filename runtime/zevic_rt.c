@@ -19,21 +19,7 @@
 
 #include "zevic_rt.h"
 
-#ifdef __wasi__
-/* WebAssembly (the playground): no collector, no threads, no sockets, no processes. Memory is never given
- * back, which is fine for a short program. */
-#include <stdlib.h>
-#define GC_INIT() ((void)0)
-#define GC_set_pages_executable(x) ((void)0)
-#define GC_MALLOC(n) calloc(1, (n))
-#define GC_MALLOC_ATOMIC(n) malloc(n)
-#define GC_MALLOC_UNCOLLECTABLE(n) calloc(1, (n))
-#define GC_malloc(n) calloc(1, (n))
-#define GC_malloc_uncollectable(n) calloc(1, (n))
-#define GC_FREE(p) ((void)0)
-#else
-#include "gc.h"
-#endif
+#include "zevic_gc.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -149,9 +135,7 @@ static char **rt_command_line(int *argc) {
 #endif
 
 void zevic_init(int argc, char **argv) {
-    /* The heap never holds code; macOS/arm64 refuses executable mappings ("Cannot allocate executable pages") */
-    GC_set_pages_executable(0);
-    GC_INIT();
+    zevic_gc_init();
     g_argc = argc;
     g_argv = argv;
 #ifdef _WIN32
@@ -180,7 +164,7 @@ void *zevic_calloc(int64_t n, int64_t size) {
 
 void *zevic_alloc(int64_t size) {
     if (size <= 0) size = 1;
-    void *p = GC_MALLOC((size_t)size); /* cleared, scanned for pointers */
+    void *p = zevic_gc_alloc((size_t)size); /* cleared, scanned for pointers */
     if (!p) {
         fputs("panic: out of memory\n", stderr);
         exit(101);
@@ -191,7 +175,7 @@ void *zevic_alloc(int64_t size) {
 /* Memory that holds no pointers (string bytes): the collector does not scan it. Not cleared. */
 void *zevic_alloc_atomic(int64_t size) {
     if (size <= 0) size = 1;
-    void *p = GC_MALLOC_ATOMIC((size_t)size);
+    void *p = zevic_gc_alloc_atomic((size_t)size);
     if (!p) {
         fputs("panic: out of memory\n", stderr);
         exit(101);
@@ -808,14 +792,14 @@ uint64_t zevic_handle_new(void *obj) {
     }
     if (g_handle_n == g_handle_cap) {
         uint64_t nc = g_handle_cap ? g_handle_cap * 2 : 64;
-        void **nt = GC_MALLOC_UNCOLLECTABLE((size_t)nc * sizeof(void *));
+        void **nt = zevic_gc_alloc_root((size_t)nc * sizeof(void *));
         if (!nt) {
             fputs("panic: out of memory\n", stderr);
             exit(101);
         }
         if (g_handles) {
             memcpy(nt, g_handles, (size_t)g_handle_n * sizeof(void *));
-            GC_FREE(g_handles);
+            zevic_gc_free_root(g_handles);
         }
         g_handles = nt;
         g_handle_cap = nc;
@@ -1953,7 +1937,7 @@ int32_t zevic_test_main(void) {
 }
 
 /* ---------------------------------------------------------------------------------------------
- * Threads, mutexes and condition variables (Zevic.Async). The collector is built with GC_THREADS, so
+ * Threads, mutexes and condition variables (Zevic.Async). The Boehm collector is built with GC_THREADS, so
  * threads started here are known to it. `fn(env)` is a Zevic closure: the code pointer and its environment.
  * ------------------------------------------------------------------------------------------- */
 #ifdef _WIN32
@@ -1964,21 +1948,17 @@ typedef struct { void (*fn)(void *); void *env; } zevic_thread_start_info;
    otherwise the collector could miss its stack and free objects it still uses. */
 static DWORD WINAPI zevic_thread_main(LPVOID p) {
     zevic_thread_start_info *si = p;
-    struct GC_stack_base sb;
-    int registered = 0;
-    if (GC_get_stack_base(&sb) == GC_SUCCESS && GC_register_my_thread(&sb) == GC_SUCCESS) {
-        registered = 1;
-    }
+    int registered = zevic_gc_thread_attach();
     si->fn(si->env);
     if (registered) {
-        GC_unregister_my_thread();
+        zevic_gc_thread_detach();
     }
     return 0;
 }
 
 void zevic_thread_start(void (*fn)(void *), void *env) {
     zevic_thread *t = malloc(sizeof *t);
-    zevic_thread_start_info *si = GC_malloc_uncollectable(sizeof *si);
+    zevic_thread_start_info *si = zevic_gc_alloc_root(sizeof *si);
     si->fn = fn;
     si->env = env;
     t->h = CreateThread(NULL, 0, zevic_thread_main, si, 0, NULL);
@@ -1988,7 +1968,7 @@ void zevic_thread_start(void (*fn)(void *), void *env) {
 
 /* Joinable threads (Zevic.Thread): the handle is returned and must be joined once. */
 void *zevic_thread_spawn(void (*fn)(void *), void *env) {
-    zevic_thread_start_info *si = GC_malloc_uncollectable(sizeof *si);
+    zevic_thread_start_info *si = zevic_gc_alloc_root(sizeof *si);
     si->fn = fn;
     si->env = env;
     HANDLE h = CreateThread(NULL, 0, zevic_thread_main, si, 0, NULL);
@@ -2036,7 +2016,7 @@ static void *zevic_thread_main(void *p) {
 
 void zevic_thread_start(void (*fn)(void *), void *env) {
     pthread_t t;
-    zevic_thread_start_info *si = GC_malloc(sizeof *si);
+    zevic_thread_start_info *si = zevic_gc_alloc(sizeof *si);
     si->fn = fn;
     si->env = env;
     if (pthread_create(&t, NULL, zevic_thread_main, si) != 0) {
@@ -2049,7 +2029,7 @@ void zevic_thread_start(void (*fn)(void *), void *env) {
 /* Joinable threads (Zevic.Thread): the handle is returned and must be joined once. */
 void *zevic_thread_spawn(void (*fn)(void *), void *env) {
     pthread_t *t = malloc(sizeof *t);
-    zevic_thread_start_info *si = GC_malloc_uncollectable(sizeof *si);
+    zevic_thread_start_info *si = zevic_gc_alloc_root(sizeof *si);
     si->fn = fn;
     si->env = env;
     if (pthread_create(t, NULL, zevic_thread_main, si) != 0) {
