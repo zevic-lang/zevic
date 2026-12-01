@@ -17,7 +17,7 @@ EXTRABIN := $(addprefix build/,$(EXTRA))
 
 all: build/zevic build/zevpm build/zevfmt $(EXTRABIN)
 
-.PHONY: test-interop all test clean install zevpm zevfmt fmt fmt-check bootstrap bootstrap-update
+.PHONY: test-gc test-interop all test clean install zevpm zevfmt fmt fmt-check bootstrap bootstrap-update
 
 $(SEED): bootstrap/zevic.ll runtime/zevic_rt.c
 	./tools/bootstrap-build.sh $@
@@ -78,7 +78,16 @@ $(TESTER): tests/zevtest.c
 	@mkdir -p build
 	$(CC) -std=c11 -O1 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -pthread $< -o $@
 
-test: $(BIN) $(PM2) $(FMT) $(TESTER)
+# The collector of `--target wasm32` and the number routines (printf, strtod) of its runtime, on this machine: the
+# numbers are checked against the C library.
+test-gc:
+	@mkdir -p build
+	$(CC) -std=c11 -O1 -Wall -DZEVIC_GC_OWN -DZEVIC_GC_HOSTED -Iruntime tests/gc/gc_own_test.c -o build/gc_own_test
+	./build/gc_own_test
+	$(CC) -std=c11 -O1 -Wall -Iruntime tests/gc/num_test.c -o build/num_test -lm
+	./build/num_test
+
+test: $(BIN) $(PM2) $(FMT) $(TESTER) test-gc
 	ZEVIC=$(BIN) ZEVPM=$(PM2) ZEVFMT=$(FMT) $(TESTER) golden
 	ZEVIC=$(BIN) ZEVPM=$(PM2) ZEVFMT=$(FMT) $(TESTER) zevpm
 	ZEVIC=$(BIN) ZEVPM=$(PM2) ZEVFMT=$(FMT) $(TESTER) examples

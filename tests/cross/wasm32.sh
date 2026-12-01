@@ -1,5 +1,6 @@
 #!/bin/sh
-# Build for WebAssembly (--target wasm32) and run the module with Node.
+# Build for WebAssembly (--target wasm32) and run the modules with Node: a bare module (--freestanding), programs with the
+# runtime and the collector, and a package built by zevpm.
 # Needs: lld (wasm-ld) and node.
 # Usage: tests/cross/wasm32.sh [path-to-zevic [path-to-zevpm]]
 set -eu
@@ -48,7 +49,7 @@ export "C" fn fill(p: *U8, n: CInt) -> CInt {
     n
 }
 ZEV
-"$ZEVIC" --target wasm32 "$TMP/calc.zev" -o "$TMP/calc.wasm"
+"$ZEVIC" --freestanding --target wasm32 "$TMP/calc.zev" -o "$TMP/calc.wasm"
 test -f "$TMP/calc.wasm" || { echo "FAIL: no calc.wasm"; exit 1; }
 head -c 4 "$TMP/calc.wasm" | od -An -c | grep -q 'm' || { echo "FAIL: not a wasm module"; exit 1; }
 cat > "$TMP/run.js" <<'JS'
@@ -65,10 +66,20 @@ WebAssembly.instantiate(fs.readFileSync(process.argv[2])).then(({ instance }) =>
 });
 JS
 node "$TMP/run.js" "$TMP/calc.wasm"
-# a package: zevpm names the module build/<Name>.wasm
+# with the runtime: the programs of examples/ (found next to this script) and the collector
+HERE="$(cd "$(dirname "$0")" && pwd)"
+EX="$HERE/../../examples"
+"$ZEVIC" --target wasm32 "$EX/02_fizzbuzz/src/Main.zev" -o "$TMP/fizz.wasm"
+node "$HERE/wasm_host.js" "$TMP/fizz.wasm" > "$TMP/fizz.out"
+test "$(sed -n 3p "$TMP/fizz.out")" = "Fizz" && test "$(sed -n 15p "$TMP/fizz.out")" = "FizzBuzz" || { echo "FAIL: fizzbuzz under wasm"; exit 1; }
+"$ZEVIC" --target wasm32 "$EX/05_shapes/src/Main.zev" -o "$TMP/shapes.wasm"
+node "$HERE/wasm_host.js" "$TMP/shapes.wasm" | grep -q "total = 24.0" || { echo "FAIL: shapes under wasm"; exit 1; }
+"$ZEVIC" --target wasm32 "$HERE/wasm_gc.zev" -o "$TMP/gc.wasm"
+node "$HERE/wasm_gc.js" "$TMP/gc.wasm"
+# a package: zevpm names the module build/wasm32/<Name>.wasm
 cd "$TMP"
 "$ZEVPM" new w >/dev/null
-cp "$TMP/calc.zev" w/src/Main.zev
+cp "$HERE/wasm_gc.zev" w/src/Main.zev
 cd w
 "$ZEVPM" build --target wasm32 >/dev/null
 test -f build/wasm32/W.wasm || test -f build/wasm32/w.wasm || { echo "FAIL: zevpm build --target wasm32"; ls -R build; exit 1; }
