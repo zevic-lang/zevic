@@ -1,0 +1,5 @@
+`Unsafe.Asm` can only be used inside an `unsafe { ... }` block
+an operand of `Unsafe.Asm` is a number or a pointer, found `String`
+the code of `Unsafe.Asm` must be a string literal
+`Unsafe.Asm` can give back `Unit`, a number or a pointer, not `String`
+`Unsafe.Asm` needs the result type, the code and the constraints: `Unsafe.Asm<U64>("mov $0, cr3", "=r")`

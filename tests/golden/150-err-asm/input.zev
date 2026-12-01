@@ -1,0 +1,20 @@
+module Main
+
+import Zevic.Unsafe
+
+fn Main() {
+    // outside unsafe
+    let a: U64 = Unsafe.Asm<U64>("nop", "=r")
+    unsafe {
+        let s: String = "x"
+        let code: String = "nop"
+        // an operand that is not a number or a pointer
+        Unsafe.Asm<Unit>("nop", "", s)
+        // the code is not a literal
+        Unsafe.Asm<Unit>(code, "")
+        // a result that is not a number
+        let t: String = Unsafe.Asm<String>("nop", "=r")
+        // the code and the constraints are missing
+        Unsafe.Asm<Unit>()
+    }
+}

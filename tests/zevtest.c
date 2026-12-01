@@ -1129,6 +1129,34 @@ static void sc_freestanding(const char *tmp) {
     expect(p.code != 0 && contains(p.err, "freestanding library is not supported"), "a freestanding lib is refused: %s", p.err);
 }
 
+static void sc_asm(const char *tmp) {
+    /* Unsafe.Asm: inline assembly. The code is for the processor of this machine. */
+    pm(tmp, true, "new", "asmapp", NULL);
+    char *app = join(tmp, "asmapp");
+#if defined(__x86_64__) || defined(_M_X64)
+    wr(join(app, "src/Main.zev"),
+       "module Main\n\nimport Zevic.Console\nimport Zevic.Text\nimport Zevic.Unsafe\n\nfn Main() {\n"
+       "    let r: U64 = unsafe { Unsafe.Asm<U64>(\"lea $0, [$1 + $1*2 + 7]\", \"=r,r\", 10_U64) }\n"
+       "    let a: U32 = unsafe { Unsafe.Asm<U32>(\"mov $0, 41\\ninc $0\", \"=r\") }\n"
+       "    let t: I64 = unsafe { Unsafe.Asm<I64>(\"add $0, 5\", \"=r,0\", 37) }\n"
+       "    unsafe { Unsafe.Asm<Unit>(\"nop\", \"\") }\n"
+       "    Console.Println(\"${r} ${a} ${t}\")\n}\n");
+#elif defined(__aarch64__) || defined(_M_ARM64)
+    wr(join(app, "src/Main.zev"),
+       "module Main\n\nimport Zevic.Console\nimport Zevic.Text\nimport Zevic.Unsafe\n\nfn Main() {\n"
+       "    let r: U64 = unsafe { Unsafe.Asm<U64>(\"add $0, $1, $1, lsl #1\\nadd $0, $0, #7\", \"=r,r\", 10_U64) }\n"
+       "    let a: U32 = unsafe { Unsafe.Asm<U32>(\"mov $0, #41\\nadd $0, $0, #1\", \"=r\") }\n"
+       "    let t: I64 = unsafe { Unsafe.Asm<I64>(\"add $0, $0, #5\", \"=r,0\", 37) }\n"
+       "    unsafe { Unsafe.Asm<Unit>(\"nop\", \"\") }\n"
+       "    Console.Println(\"${r} ${a} ${t}\")\n}\n");
+#else
+    (void)app;
+    return;
+#endif
+    Run p = pm(app, false, "run", NULL);
+    expect(p.code == 0 && contains(p.out, "37 42 42"), "inline assembly gives its results: %s%s", p.out, p.err);
+}
+
 static void sc_bind(const char *tmp) {
     /* `zevic bind` reads a C header; the module it writes is used with the C code and no shim */
     pm(tmp, true, "new", "app", NULL);
@@ -1398,6 +1426,7 @@ static void test_zevpm(void) {
     scenario("native_keys", sc_native_keys);
     scenario("target", sc_target);
     scenario("freestanding", sc_freestanding);
+    scenario("asm", sc_asm);
     scenario("bind", sc_bind);
     scenario("import_c", sc_import_c);
     scenario("import_c_struct", sc_import_c_struct);
