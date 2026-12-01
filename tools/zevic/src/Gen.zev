@@ -1,15 +1,15 @@
-module Zevic1.Gen
+module Zevicc.Gen
 
 // Type checking and LLVM IR generation: a port of zevic0/gen.c, in the order of that file.
 // So far: the state, names, declaration lookup and types from syntax.
 
 import Zevic.Console
 import Zevic.Text
-import Zevic1.Ast as Ast
-import Zevic1.Diag as Diag
-import Zevic1.Resolve as Resolve
-import Zevic1.Token as Token
-import Zevic1.Types as Types
+import Zevicc.Ast as Ast
+import Zevicc.Diag as Diag
+import Zevicc.Resolve as Resolve
+import Zevicc.Token as Token
+import Zevicc.Types as Types
 
 // A mapping from type parameter names to types, plus `Self`.
 class Env {

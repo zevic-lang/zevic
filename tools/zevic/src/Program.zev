@@ -1,15 +1,15 @@
-module Zevic1.Program
+module Zevicc.Program
 
 // Whole-program emission: a port of the end of zevic0/gen.c (emit_function, find_main, gen_program, gen_header).
 
 import Zevic.Text
-import Zevic1.Ast as Ast
-import Zevic1.Ctx as Ctx
-import Zevic1.Expr as Expr
-import Zevic1.Gen as Gen
-import Zevic1.Resolve as Resolve
-import Zevic1.Token as Token
-import Zevic1.Types as Types
+import Zevicc.Ast as Ast
+import Zevicc.Ctx as Ctx
+import Zevicc.Expr as Expr
+import Zevicc.Gen as Gen
+import Zevicc.Resolve as Resolve
+import Zevicc.Token as Token
+import Zevicc.Types as Types
 
 fn noPos() -> Token.Pos { Token.Pos.New(0, 0, 0) }
 

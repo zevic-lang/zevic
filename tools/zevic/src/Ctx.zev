@@ -1,13 +1,13 @@
-module Zevic1.Ctx
+module Zevicc.Ctx
 
 // The function context and IR emission: a port of the "Function context and IR emission" part of zevic0/gen.c.
 
 import Zevic.Text
-import Zevic1.Ast as Ast
-import Zevic1.Gen as Gen
-import Zevic1.Resolve as Resolve
-import Zevic1.Token as Token
-import Zevic1.Types as Types
+import Zevicc.Ast as Ast
+import Zevicc.Gen as Gen
+import Zevicc.Resolve as Resolve
+import Zevicc.Token as Token
+import Zevicc.Types as Types
 
 // A value and its LLVM operand ("%t3", "42", "{ ptr @.str.0, i64 5 }", "zeroinitializer").
 class Val {

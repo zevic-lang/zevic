@@ -5,7 +5,7 @@ It turns source code into **textual LLVM IR** and lets `clang` produce the machi
 
 - Language specification: [`docs/spec/zevic-spec.md`](docs/spec/zevic-spec.md)
 - Implementation plan: [`docs/plan.md`](docs/plan.md)
-- The compiler is written in Zevic itself (`tools/zevic1/`). The first compiler, `zevic0`, written in C (C11), now lives in its own repository, [zevic-lang/zevic-c](https://github.com/zevic-lang/zevic-c) (split off in v0.4.1).
+- The compiler is written in Zevic itself (`tools/zevic/`). The first compiler, `zevic0`, written in C (C11), now lives in its own repository, [zevic-lang/zevic-c](https://github.com/zevic-lang/zevic-c) (split off in v0.4.1).
 
 ```
 module Main

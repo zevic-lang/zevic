@@ -1,4 +1,4 @@
-module Zevic1.Driver
+module Zevicc.Driver
 
 // Running clang: a port of zevic0/driver.c (driver_find_clang, driver_build, driver_build_lib).
 
@@ -9,8 +9,8 @@ import Zevic.Fs
 import Zevic.Process
 import Zevic.Text
 import Zevic.Time
-import Zevic1.Gen as Gen
-import Zevic1.Home as Home
+import Zevicc.Gen as Gen
+import Zevicc.Home as Home
 
 class BuildOpts {
     mut Opt: Option<String> = None

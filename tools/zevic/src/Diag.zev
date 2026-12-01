@@ -1,4 +1,4 @@
-module Zevic1.Diag
+module Zevicc.Diag
 
 // The loaded source files and the error messages, in the format of zevic0 (util.c):
 //
@@ -8,8 +8,8 @@ module Zevic1.Diag
 
 import Zevic.Console
 import Zevic.Text
-import Zevic1.Suggest as Suggest
-import Zevic1.Token as Token
+import Zevicc.Suggest as Suggest
+import Zevicc.Token as Token
 
 class Diag {
     mut names: Array<String> = []

@@ -1,13 +1,13 @@
-module Zevic1.Parser
+module Zevicc.Parser
 
 // The parser: a port of zevic0/parser.c (recursive descent, the same messages, the same recovery).
 // C uses `longjmp` for errors; here every function returns a `Result`, and the `Err` only says "reported already".
 
 import Zevic.Text
-import Zevic1.Ast as Ast
-import Zevic1.Diag as Diag
-import Zevic1.Lexer as Lexer
-import Zevic1.Token as T
+import Zevicc.Ast as Ast
+import Zevicc.Diag as Diag
+import Zevicc.Lexer as Lexer
+import Zevicc.Token as T
 
 fn isUpper(s: String) -> Bool { s.Len() > 0 && s.ByteAt(0).ToI32() >= 65 && s.ByteAt(0).ToI32() <= 90 }
 

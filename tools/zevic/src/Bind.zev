@@ -1,4 +1,4 @@
-module Zevic1.Bind
+module Zevicc.Bind
 
 // `zevic bind`: writes a Zevic module from a C header (proposal 0012, first stage).
 // clang reads the header (`-ast-dump=json` for functions, structs, enums and typedefs; `-dD -E` for `#define`s), and the
@@ -11,7 +11,7 @@ import Zevic.Json
 import Zevic.Path
 import Zevic.Process
 import Zevic.Text
-import Zevic1.Names as Names
+import Zevicc.Names as Names
 
 // ---- what is read from the header ----
 

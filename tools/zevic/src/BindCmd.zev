@@ -1,13 +1,13 @@
-module Zevic1.BindCmd
+module Zevicc.BindCmd
 
-// `zevic bind header.h`: the command line of the Zevic1.Bind generator.
+// `zevic bind header.h`: the command line of the Zevicc.Bind generator.
 
 import Zevic.Console
 import Zevic.Fs
 import Zevic.Path
 import Zevic.Text
-import Zevic1.Bind as Bind
-import Zevic1.Driver as Driver
+import Zevicc.Bind as Bind
+import Zevicc.Driver as Driver
 
 fn usage() {
     Console.Eprintln("usage: zevic bind <header.h> [-o Name.zev] [--module Name] [--strip-prefix PREFIX]... [--shims file.c] [-I dir] [-D name[=value]]")

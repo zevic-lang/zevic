@@ -1,12 +1,12 @@
-module Zevic1.Ast
+module Zevicc.Ast
 
 // The syntax tree, as in zevic0/ast.h: one `Node` class whose fields mean different things for each kind
 // (the comments say how). `Dump` prints the tree in the format of `zevic0 --dump-ast`.
 
 import Zevic.Console
 import Zevic.Text
-import Zevic1.Token as Token
-import Zevic1.Types as Types
+import Zevicc.Token as Token
+import Zevicc.Types as Types
 
 enum NK {
     TypeName,

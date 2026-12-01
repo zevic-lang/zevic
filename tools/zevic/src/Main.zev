@@ -4,19 +4,19 @@ import Zevic.Console
 import Zevic.Env
 import Zevic.Fs
 import Zevic.Text
-import Zevic1.Ast as Ast
-import Zevic1.BindCmd as BindCmd
-import Zevic1.Diag as Diag
-import Zevic1.Driver as Driver
-import Zevic1.Gen as Gen
-import Zevic1.Home as Home
-import Zevic1.Lexer as Lexer
-import Zevic1.Parser as Parser
-import Zevic1.Program as Program
-import Zevic1.Resolve as Resolve
-import Zevic1.Token as Token
-import Zevic1.Types as Types
-import Zevic1.Version as Version
+import Zevicc.Ast as Ast
+import Zevicc.BindCmd as BindCmd
+import Zevicc.Diag as Diag
+import Zevicc.Driver as Driver
+import Zevicc.Gen as Gen
+import Zevicc.Home as Home
+import Zevicc.Lexer as Lexer
+import Zevicc.Parser as Parser
+import Zevicc.Program as Program
+import Zevicc.Resolve as Resolve
+import Zevicc.Token as Token
+import Zevicc.Types as Types
+import Zevicc.Version as Version
 
 fn dumpTokens(path: String) -> I32 {
     let text: String = match (Fs.ReadAll(path)) {

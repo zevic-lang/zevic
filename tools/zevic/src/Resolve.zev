@@ -1,4 +1,4 @@
-module Zevic1.Resolve
+module Zevicc.Resolve
 
 // Loading files and resolving modules and imports: a port of zevic0/module.c.
 
@@ -7,13 +7,13 @@ import Zevic.Env
 import Zevic.Fs
 import Zevic.Path
 import Zevic.Text
-import Zevic1.Ast as Ast
-import Zevic1.Bind as Bind
-import Zevic1.Diag as Diag
-import Zevic1.Names as Names
-import Zevic1.Parser as Parser
-import Zevic1.Token as Token
-import Zevic1.Types as Types
+import Zevicc.Ast as Ast
+import Zevicc.Bind as Bind
+import Zevicc.Diag as Diag
+import Zevicc.Names as Names
+import Zevicc.Parser as Parser
+import Zevicc.Token as Token
+import Zevicc.Types as Types
 
 class Decl {
     mut Node: Ast.Node

@@ -1,10 +1,10 @@
-module Zevic1.Lexer
+module Zevicc.Lexer
 
 // The lexer: a port of zevic0/lexer.c. It produces the same tokens (see `--dump-tokens`) and the same messages.
 
 import Zevic.Text
-import Zevic1.Diag as Diag
-import Zevic1.Token as Token
+import Zevicc.Diag as Diag
+import Zevicc.Token as Token
 
 // ---- small helpers ----
 

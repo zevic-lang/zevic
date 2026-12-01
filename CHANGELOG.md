@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- the compiler moved from `tools/zevic1` to `tools/zevic` (its package is `Zevicc`: `Zevic` is the standard library); the bootstrap stages are still called stage 1, stage 2
 - **WebAssembly** (proposal 0017): `zevic --target wasm32 f.zev -o f.wasm` makes a module (freestanding: no runtime, no GC) whose `export "C"` functions and memory are exported; `zevpm build --target wasm32`; `tests/cross/wasm32.sh` runs it under Node
 - **The runtime and a collector on WebAssembly** (proposals 0017, 0018): `zevic --target wasm32` links the runtime (`runtime/zevic_rt_wasm.c`, no C library: strings, arrays, `Handle`, exact `printf` and `strtod`) and our own collector (`runtime/gc_own.c`), so ordinary programs run (`main`, or a module without `Main` whose `export "C"` functions the host calls); the collection runs between host calls (`zevic_gc_collect`). `--freestanding --target wasm32` is the bare module. `tests/cross/wasm_host.js` is a host for Node
 - The collector is behind `runtime/zevic_gc.h`: Boehm is one back end (the default), so it can be replaced; `make test-gc` tests ours and the number routines

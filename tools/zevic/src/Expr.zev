@@ -1,15 +1,15 @@
-module Zevic1.Expr
+module Zevicc.Expr
 
 // Literals and runtime helpers: a port of zevic0/gen.c from "Literals" on (the rest follows).
 
 import Zevic.Math
 import Zevic.Text
-import Zevic1.Ast as Ast
-import Zevic1.Ctx as Ctx
-import Zevic1.Gen as Gen
-import Zevic1.Resolve as Resolve
-import Zevic1.Token as Token
-import Zevic1.Types as Types
+import Zevicc.Ast as Ast
+import Zevicc.Ctx as Ctx
+import Zevicc.Gen as Gen
+import Zevicc.Resolve as Resolve
+import Zevicc.Token as Token
+import Zevicc.Types as Types
 
 // The type a number literal takes when a union is expected: its only integer (or decimal) member; otherwise the
 // default type (`I64`, `F64`), which then has to be a member.

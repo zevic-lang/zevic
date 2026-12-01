@@ -1,4 +1,4 @@
-module Zevic1.Types
+module Zevicc.Types
 
 // Semantic types (port of zevic0/types.c). Types are interned in a TypeTable: equal types are the same object.
 

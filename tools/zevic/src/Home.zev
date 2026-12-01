@@ -1,4 +1,4 @@
-module Zevic1.Home
+module Zevicc.Home
 
 // Where the standard library and the runtime live (zevic0/driver.c: driver_find_home).
 

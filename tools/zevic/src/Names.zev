@@ -1,4 +1,4 @@
-module Zevic1.Names
+module Zevicc.Names
 
 // The names of the prelude, which user code cannot define.
 fn ReservedName(n: String) -> Bool {

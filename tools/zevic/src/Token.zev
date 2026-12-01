@@ -1,4 +1,4 @@
-module Zevic1.Token
+module Zevicc.Token
 
 // Tokens, as in zevic0/lexer.h. The names printed by `Name()` are the ones zevic0 prints.
 

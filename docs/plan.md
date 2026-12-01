@@ -387,7 +387,7 @@ zevic2                -compile-> zevic3
 
 ```
 zevic/
-  tools/zevic1/           the compiler written in Zevic (the C zevic0 is split off to zevic-lang/zevic-c)
+  tools/zevic/           the compiler written in Zevic (the C zevic0 is split off to zevic-lang/zevic-c)
   compiler/               the compiler written in Zevic (self-hosted version)
   runtime/
     zevic_rt.c  ...       the runtime

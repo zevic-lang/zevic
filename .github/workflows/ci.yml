@@ -66,8 +66,8 @@ jobs:
           E="${{ matrix.exe }}"
           VERSION="$(cat VERSION)"
           export ZEVIC_HOME="$PWD"
-          SRC=$(ls tools/zevic1/src/*.zev | sort)
-          grep -q "\"$VERSION\"" tools/zevic1/src/Version.zev
+          SRC=$(ls tools/zevic/src/*.zev | sort)
+          grep -q "\"$VERSION\"" tools/zevic/src/Version.zev
           grep -q "\"$VERSION\"" tools/zevpm/src/Version.zev
           grep -q "^version = \"$VERSION\"" packages/Zevic/zevic.toml
           mkdir -p build
@@ -115,11 +115,11 @@ jobs:
       - name: Bootstrap check
         run: |
           E="${{ matrix.exe }}"
-          SRC=$(ls tools/zevic1/src/*.zev | sort)
+          SRC=$(ls tools/zevic/src/*.zev | sort)
           "build/zevic$E" $SRC -o "build/zevic2$E"
-          "build/zevic$E" --emit-ll $SRC -o build/zevic1.ll
+          "build/zevic$E" --emit-ll $SRC -o build/stage1.ll
           "build/zevic2$E" --emit-ll $SRC -o build/zevic2.ll
-          cmp build/zevic1.ll build/zevic2.ll
+          cmp build/stage1.ll build/zevic2.ll
           cmp build/zevic2.ll bootstrap/zevic.ll
 
       - name: Package

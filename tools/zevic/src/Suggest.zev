@@ -1,4 +1,4 @@
-module Zevic1.Suggest
+module Zevicc.Suggest
 
 // "Did you mean ...?" for misspelled names: the closest candidate by edit distance.
 
