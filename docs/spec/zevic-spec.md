@@ -1145,7 +1145,7 @@ unsafe {
 - The code and the constraints are those of LLVM: the operands are written `$0`, `$1`, … (outputs first, then the arguments in order), a `$` itself is `$$`, and several instructions are separated by a newline (`\n`) or `;`. The constraints are a list separated by commas: `=r` is an output in any register, `r` an input, `{rax}` a named register, `0` the same register as operand 0, `i` a constant, `m` memory, `~{rcx}` a register the code changes. (This is the language of `llvm::InlineAsm`; the LLVM reference calls it "Inline Assembler Expressions".)
 - On x86 the code is written in **Intel syntax**; on every other processor the syntax of that processor's assembler. The code is for one processor: use `--target`, and keep a function per architecture (a kernel has one anyway).
 - The compiler always adds the memory and (on x86) the flags and the direction flag to the registers that the code may change, and the code is never removed or moved (`sideeffect`). So there is no need to write them, and `Unsafe.Asm` is also a compiler barrier.
-- Label names are chosen by the assembler per call: use the local numeric labels `1:` with `1b` and `1f`.
+- A label must be different in every place where the function is inlined: write it with the unique number of the call, `L${:uid}:` and `jnz L${:uid}` (in a Zevic string the `$` of `${` is written `\${`). The numeric labels `1:`/`1b` work only in the AT&T syntax, so not on x86.
 - A mistake in the code (a wrong instruction, a wrong constraint) is found by LLVM when the object is written, and the error comes from the assembler, not from Zevic.
 - It does not work in a program for WebAssembly.
 
