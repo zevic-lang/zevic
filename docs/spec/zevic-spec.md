@@ -1129,6 +1129,26 @@ let t: I64 = unsafe { Total(p, 3) }
 - An `unsafe fn` cannot be used as a value (`let f = Danger`), because the call would then be unchecked.
 - A method of an `interface` cannot be `unsafe`, and a method that is `unsafe` does not satisfy an interface method: a value of the interface could be called outside `unsafe`.
 
+### Inline assembly (`Unsafe.Asm`)
+
+`Unsafe.Asm<T>(code, constraints, args...)` puts machine instructions into a function (proposal 0019). It is for what no other construct can do: `cli`, `hlt`, `in` and `out`, reading a control register, a system call. It can only be used inside `unsafe`.
+
+```
+unsafe {
+    Unsafe.Asm<Unit>("cli", "")                                   // no result
+    let cr3: U64 = Unsafe.Asm<U64>("mov $0, cr3", "=r")           // a result
+    let v: U8 = Unsafe.Asm<U8>("in al, dx", "={al},{dx}", port)   // an operand, and a result in a fixed register
+}
+```
+
+- `T` is `Unit`, a number or a pointer. `code` and `constraints` are string literals (no `${...}`). The operands are numbers or pointers.
+- The code and the constraints are those of LLVM: the operands are written `$0`, `$1`, … (outputs first, then the arguments in order), a `$` itself is `$$`, and several instructions are separated by a newline (`\n`) or `;`. The constraints are a list separated by commas: `=r` is an output in any register, `r` an input, `{rax}` a named register, `0` the same register as operand 0, `i` a constant, `m` memory, `~{rcx}` a register the code changes. (This is the language of `llvm::InlineAsm`; the LLVM reference calls it "Inline Assembler Expressions".)
+- On x86 the code is written in **Intel syntax**; on every other processor the syntax of that processor's assembler. The code is for one processor: use `--target`, and keep a function per architecture (a kernel has one anyway).
+- The compiler always adds the memory and (on x86) the flags and the direction flag to the registers that the code may change, and the code is never removed or moved (`sideeffect`). So there is no need to write them, and `Unsafe.Asm` is also a compiler barrier.
+- Label names are chosen by the assembler per call: use the local numeric labels `1:` with `1b` and `1f`.
+- A mistake in the code (a wrong instruction, a wrong constraint) is found by LLVM when the object is written, and the error comes from the assembler, not from Zevic.
+- It does not work in a program for WebAssembly.
+
 ### Freestanding programs (no OS)
 
 `zevic --freestanding` compiles a program that does not use the runtime or the garbage collector, so that it can run without an operating system (a kernel, firmware, a boot loader).

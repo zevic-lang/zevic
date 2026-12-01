@@ -24,5 +24,5 @@ zevic --freestanding --target riscv64-unknown-elf -T linker.ld --entry _start ke
 ## Not in this proposal
 
 - A usable allocator or the standard library without an OS (a future `Zevic.Core` split could allow `String` and `Array` on a user-supplied allocator).
-- Interrupt handlers (`export "C"` plus assembly stubs work today), inline assembly, a testing story for kernels (an emulator in CI).
+- Interrupt handlers (`export "C"` plus assembly stubs work today), inline assembly (proposal 0019), a testing story for kernels (an emulator in CI).
 - Targets other than the ones clang supports.
