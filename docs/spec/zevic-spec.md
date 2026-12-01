@@ -1146,7 +1146,7 @@ zevic --freestanding --target riscv64-unknown-elf -T linker.ld --entry _start ke
 
 #### WebAssembly
 
-`zevic --target wasm32 calc.zev -o calc.wasm` (proposal 0017) builds a WebAssembly module. The target implies `--freestanding`. The module is linked with `wasm-ld` without a start function; every function written with `export "C"` is exported by its name, and so is the memory. `CLong` is 4 bytes. `zevic_panic` must be defined (see above). `zevpm build --target wasm32` writes `build/wasm32/<Name>.wasm`. Strings, arrays, classes and closures need the runtime and do not work yet.
+`zevic --target wasm32 prog.zev -o prog.wasm` (proposals 0017 and 0018) builds a WebAssembly module with the runtime (no C library) and our own collector. A program with `module Main` exports `main`; a module without `Main` is a library. Every `export "C"` function and the memory are exported. The host gives the module the imports `zevic.write`, `zevic.exit`, `zevic.time_ns` and `math.*`. The collector runs between two calls from the host: the host calls the exported `zevic_gc_collect()`. What needs an operating system (files, sockets, processes, threads) is a link error. `CLong` is 4 bytes. `--freestanding --target wasm32` builds a bare module (no runtime). `zevpm build --target wasm32` writes `build/wasm32/<Name>.wasm`.
 
 ### `zevic bind`: a module from a C header
 
