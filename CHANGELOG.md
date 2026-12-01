@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 (2026-12-02)
 - **Inline assembly** (proposal 0019): `Unsafe.Asm<T>("code", "constraints", args...)` in `unsafe` — LLVM's inline assembly, Intel syntax on x86; the memory and the flags are always clobbered
 - the compiler moved from `tools/zevic1` to `tools/zevic` (its package is `Zevicc`: `Zevic` is the standard library); the bootstrap stages are still called stage 1, stage 2
 - **WebAssembly** (proposal 0017): `zevic --target wasm32 f.zev -o f.wasm` makes a module (freestanding: no runtime, no GC) whose `export "C"` functions and memory are exported; `zevpm build --target wasm32`; `tests/cross/wasm32.sh` runs it under Node
