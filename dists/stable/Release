@@ -5,14 +5,14 @@ Codename: stable
 Architectures: amd64 arm64
 Components: main
 Description: Zevic programming language packages
-Date: Mon, 30 Nov 2026 08:57:29 UTC
+Date: Wed, 02 Dec 2026 08:30:27 UTC
 MD5Sum:
- 2a8ec7f4caf99232f038d2d1d28662da              806 main/binary-amd64/Packages
- fd7e06a6ec7c097404d1cd4330ad38be              523 main/binary-amd64/Packages.gz
- f00cab6f0286dc8f817c032a8328ae25              806 main/binary-arm64/Packages
- cb449168fe9c88f0582e52d5fe556ec9              523 main/binary-arm64/Packages.gz
+ 6f04b757764cc564d4bfbbfa79b1df1b              806 main/binary-amd64/Packages
+ 8926ea1b04acebd7995ec7aca45eeefb              523 main/binary-amd64/Packages.gz
+ eeb2df047ded5444709d70ab67b206b8              806 main/binary-arm64/Packages
+ 5790ec70aea5517c6c8f8abcf309b42e              524 main/binary-arm64/Packages.gz
 SHA256:
- bd1b0e74d0e481a5bb6372ba75e767ae60e7100b4f1aef65adb75c4aa40a0731              806 main/binary-amd64/Packages
- 0edca6fdbb92b039a7037e0ff90254de61aebc9f3fb0dee5183be249dc73282c              523 main/binary-amd64/Packages.gz
- f00ef13a6550d9893cb55ff6534c107a94b716065f5b66a206f3b9fb28a6f9f6              806 main/binary-arm64/Packages
- 146ac88432b9c3e189338650f2514e4882cceb7704afff913f94f1cad9a20b72              523 main/binary-arm64/Packages.gz
+ 818f32fc97dfd0d4e90f76dab0e82804e4a8b13eb1cadc48ab708fbe0a2fbfbf              806 main/binary-amd64/Packages
+ ad1247ede7de950199efa3b8c54997fb657882cd927a322939fbf5eff14ace89              523 main/binary-amd64/Packages.gz
+ a6fce8c56755af1a2a3fb7b78ee405a11fa5c91fba6b60320e7a84e2f19d032b              806 main/binary-arm64/Packages
+ f7032351e0142107999e648bf5fc221fe3713244764326f9574f7ab844be2112              524 main/binary-arm64/Packages.gz
