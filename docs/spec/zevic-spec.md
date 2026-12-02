@@ -1045,6 +1045,7 @@ Zevic manages memory with a GC (garbage collector). Users do not write deallocat
 ### Policy
 
 - The implementation uses the vendored **Boehm GC**. It is a conservative GC, so the compiler does not have to make stack maps.
+- On Linux, `zevic --gc own` (or `ZEVIC_GC=own`) links our own collector (`runtime/gc_own.c`) instead: also conservative, non-moving mark and sweep, with the threads stopped by a signal (proposal 0018). Boehm stays the default, and the only one on macOS and Windows for now.
 - `class`, `Array`, `Map`, `String` and the environments of closures are all placed on the GC heap. `struct` and `enum` are values, placed inside their owner (a variable, a field, an element of an array).
 - Allocation is concentrated in runtime functions. The code the compiler generates allocates in no other way.
 

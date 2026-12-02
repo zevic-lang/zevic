@@ -331,7 +331,7 @@ fn baseNoExt(path: String) -> String {
 
 fn usage() {
     Console.Eprintln("usage: zevic [options] <file.zev>... [-o output]")
-    Console.Eprintln("  --target <name|triple>  --sysroot <dir>  --test  --lib  --pic  --freestanding  --emit-ll  --emit-header <f>  --keep-ll  -O0|-O1|-O2 (default -O0)  -g  --cc <path>  --cxx <path>")
+    Console.Eprintln("  --target <name|triple>  --sysroot <dir>  --test  --lib  --pic  --gc own|boehm  --freestanding  --emit-ll  --emit-header <f>  --keep-ll  -O0|-O1|-O2 (default -O0)  -g  --cc <path>  --cxx <path>")
     Console.Eprintln("  -l<lib> -L<dir> -I<dir> -D<name>  and .c .cpp .S .o .a files to link")
     Console.Eprintln("  --freestanding (no runtime, no GC, no libc; -o name.o for an object file)  --linker-script|-T <file>  --entry <symbol>  --cflag <flag>  --ldflag <flag>")
 }
@@ -359,6 +359,13 @@ fn compile(args: Array<String>) -> I32 {
             opts.Pic = true
         } else if (a == "--freestanding") {
             opts.Freestanding = true
+        } else if (a == "--gc" && i + 1 < args.Len()) {
+            i += 1
+            opts.Gc = args[i]
+            if (opts.Gc != "own" && opts.Gc != "boehm") {
+                Console.Eprintln("error: --gc is `own` or `boehm`")
+                return 2
+            }
         } else if ((a == "--linker-script" || a == "-T") && i + 1 < args.Len()) {
             i += 1
             opts.LinkerScript = args[i]

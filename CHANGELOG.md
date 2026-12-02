@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+- **Our own collector on Linux** (proposal 0018, step 2): `zevic --gc own` (or `ZEVIC_GC=own`) links `runtime/gc_own.c` instead of Boehm's. It scans the static data, the registers and the stacks of all threads (they are stopped with a signal), collects by itself as the live data grows, and keeps pointers into the middle of an object and just after its end alive. The tests (golden, examples, zevpm) pass on it, and the compiler built on it compiles itself to the same IR. Boehm stays the default; macOS and Windows still use it. `make test-gc` and `make test-own`
 ## 0.8.0 (2026-12-02)
 - **Inline assembly** (proposal 0019): `Unsafe.Asm<T>("code", "constraints", args...)` in `unsafe` — LLVM's inline assembly, Intel syntax on x86; the memory and the flags are always clobbered
 - the compiler moved from `tools/zevic1` to `tools/zevic` (its package is `Zevicc`: `Zevic` is the standard library); the bootstrap stages are still called stage 1, stage 2

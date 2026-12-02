@@ -17,20 +17,49 @@
  *
  * ZEVIC_GC_HOSTED builds it for tests on an ordinary machine: the memory is one mmap, and the roots are the
  * registered ranges only.
+ *
+ * On a native target (Linux for now; the platform part is plat_* and the thread part below it) the heap is a
+ * reserved range of address space that is made usable as it grows. The roots are the static data (.data and .bss),
+ * the registers and the stack of every thread, the registered ranges and the root objects. A collection stops the
+ * other threads with a signal; each one leaves the signal frame, which holds all of its registers, on its own stack,
+ * and waits. A collection starts by itself when the bytes allocated since the last one pass a threshold that follows
+ * the size of the live data.
  */
+#if !defined(__wasm__) && !defined(_GNU_SOURCE)
+#define _GNU_SOURCE
+#endif
 #include "zevic_gc.h"
 
 #include <stdint.h>
+
+#if !defined(__wasm__) && !defined(ZEVIC_GC_HOSTED)
+#define ZEVIC_GC_NATIVE
+#endif
 
 #ifdef ZEVIC_GC_HOSTED
 #include <string.h>
 #include <sys/mman.h>
 #endif
 
+#ifdef ZEVIC_GC_NATIVE
+#include <errno.h>
+#include <pthread.h>
+#include <sched.h>
+#include <setjmp.h>
+#include <signal.h>
+#include <string.h>
+#include <sys/mman.h>
+#include <time.h>
+#endif
+
 #define BLOCK_SHIFT 13
 #define BLOCK_SIZE ((uintptr_t)1 << BLOCK_SHIFT)
 #define LARGE_LIMIT 2048
+#ifdef ZEVIC_GC_NATIVE
+#define MAX_BLOCKS 2097152 /* a heap of 16 GiB at most */
+#else
 #define MAX_BLOCKS 131072 /* a heap of 1 GiB at most */
+#endif
 #define MAX_CELLS 512
 #define MAX_RANGES 16
 #define MARK_STACK 4096
@@ -85,8 +114,12 @@ static inline block *blk(uint32_t i) { return (block *)(g_lo + ((uintptr_t)i << 
 static inline uintptr_t cells_of(uint32_t i) { return g_lo + ((uintptr_t)i << BLOCK_SHIFT) + FIRST_CELL; }
 
 static void zero(void *p, uintptr_t n) {
+#ifdef ZEVIC_GC_NATIVE
+    memset(p, 0, n);
+#else
     volatile unsigned char *b = p;
     for (uintptr_t i = 0; i < n; i++) b[i] = 0;
+#endif
 }
 
 /* ---- the memory ---- */
@@ -106,7 +139,7 @@ static int plat_start(void) {
 static int plat_grow(uint32_t n) { return g_blocks + n <= g_max; }
 static void plat_roots(void) {}
 
-#else /* WebAssembly */
+#elif defined(__wasm__)
 
 extern unsigned char __global_base, __data_end, __stack_high;
 
@@ -141,6 +174,167 @@ static void plat_roots(void) {
     volatile char here;
     scan_range((uintptr_t)&__global_base, (uintptr_t)&__data_end); /* static data */
     scan_range((uintptr_t)&here & ~(uintptr_t)3, (uintptr_t)&__stack_high); /* the shadow stack in use */
+}
+
+#else /* a native target */
+
+/* The heap is address space that was reserved at once and is made usable as it grows. */
+static uint32_t g_usable; /* blocks that are readable and writable */
+
+static int plat_start(void) {
+    uintptr_t size = (uintptr_t)MAX_BLOCKS << BLOCK_SHIFT;
+    void *p = mmap(0, size + BLOCK_SIZE, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+    if (p == MAP_FAILED) return 0;
+    g_lo = ((uintptr_t)p + BLOCK_SIZE - 1) & ~(BLOCK_SIZE - 1);
+    g_max = MAX_BLOCKS;
+    g_tail = mmap(0, MAX_BLOCKS * sizeof(uint16_t), PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE,
+                  -1, 0);
+    return g_tail != MAP_FAILED;
+}
+
+static int plat_grow(uint32_t n) {
+    if (g_blocks + n <= g_usable) return 1;
+    uint32_t want = g_blocks + n - g_usable;
+    if (want < 128) want = 128; /* 1 MiB at a time */
+    if (g_usable + want > g_max) want = g_max - g_usable;
+    if (g_blocks + n > g_usable + want) return 0;
+    if (mprotect((void *)(g_lo + ((uintptr_t)g_usable << BLOCK_SHIFT)), (size_t)want << BLOCK_SHIFT,
+                 PROT_READ | PROT_WRITE) != 0)
+        return 0;
+    g_usable += want;
+    return 1;
+}
+
+static void scan_range(uintptr_t lo, uintptr_t hi);
+
+/* ---- the threads ---- */
+
+#define MAX_THREADS 4096
+#ifdef SIGPWR
+#define SIG_SUSPEND SIGPWR
+#else
+#define SIG_SUSPEND SIGXCPU
+#endif
+
+typedef struct {
+    int active;
+    pthread_t id;
+    uintptr_t lo, hi; /* the stack: its far end (hi) is where scanning stops */
+    uintptr_t sp;     /* where a stopped thread was */
+} gthread;
+
+static gthread g_threads[MAX_THREADS];
+static int g_nthreads; /* slots in use: the highest active slot + 1 */
+static _Thread_local int tl_slot = -1;
+static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;   /* the allocator and the collector */
+static pthread_mutex_t g_tlock = PTHREAD_MUTEX_INITIALIZER;  /* the thread table */
+static volatile int g_stopped;                                /* 1: the world is stopped */
+static volatile int g_acks;                                   /* the threads that have stopped */
+static int g_handler_set;
+
+static void suspend_handler(int sig, siginfo_t *si, void *uc) {
+    (void)sig; (void)si; (void)uc;
+    int saved = errno;
+    int s = tl_slot;
+    if (s >= 0) {
+        volatile char here;
+        g_threads[s].sp = (uintptr_t)&here; /* the signal frame, with every register, lies above this */
+        __atomic_fetch_add(&g_acks, 1, __ATOMIC_SEQ_CST);
+        while (__atomic_load_n(&g_stopped, __ATOMIC_SEQ_CST)) {
+            struct timespec ts = {0, 20000};
+            nanosleep(&ts, 0);
+        }
+        __atomic_fetch_sub(&g_acks, 1, __ATOMIC_SEQ_CST);
+    }
+    errno = saved;
+}
+
+static int stack_of_self(uintptr_t *lo, uintptr_t *hi) {
+    pthread_attr_t a;
+    void *addr;
+    size_t size;
+    if (pthread_getattr_np(pthread_self(), &a) != 0) return 0;
+    int ok = pthread_attr_getstack(&a, &addr, &size) == 0;
+    pthread_attr_destroy(&a);
+    if (!ok) return 0;
+    *lo = (uintptr_t)addr;
+    *hi = (uintptr_t)addr + size;
+    return 1;
+}
+
+static int register_self(void) {
+    if (tl_slot >= 0) return 1;
+    uintptr_t lo, hi;
+    if (!stack_of_self(&lo, &hi)) return 0;
+    pthread_mutex_lock(&g_tlock);
+    int s = 0;
+    while (s < MAX_THREADS && g_threads[s].active) s++;
+    if (s == MAX_THREADS) {
+        pthread_mutex_unlock(&g_tlock);
+        return 0;
+    }
+    g_threads[s].active = 1;
+    g_threads[s].id = pthread_self();
+    g_threads[s].lo = lo;
+    g_threads[s].hi = hi;
+    if (s >= g_nthreads) g_nthreads = s + 1;
+    tl_slot = s;
+    pthread_mutex_unlock(&g_tlock);
+    return 1;
+}
+
+int zevic_gc_thread_attach(void) {
+    if (!g_started) zevic_gc_init();
+    if (tl_slot >= 0) return 0; /* already known */
+    return register_self();
+}
+
+void zevic_gc_thread_detach(void) {
+    if (tl_slot < 0) return;
+    pthread_mutex_lock(&g_tlock);
+    g_threads[tl_slot].active = 0;
+    while (g_nthreads > 0 && !g_threads[g_nthreads - 1].active) g_nthreads--;
+    tl_slot = -1;
+    pthread_mutex_unlock(&g_tlock);
+}
+
+/* Stop the other threads. The thread table stays locked until the world is started again. */
+static void stop_world(void) {
+    pthread_mutex_lock(&g_tlock);
+    __atomic_store_n(&g_stopped, 1, __ATOMIC_SEQ_CST);
+    int want = 0;
+    for (int i = 0; i < g_nthreads; i++) {
+        if (!g_threads[i].active || i == tl_slot) continue;
+        if (pthread_kill(g_threads[i].id, SIG_SUSPEND) == 0) want++;
+    }
+    while (__atomic_load_n(&g_acks, __ATOMIC_SEQ_CST) < want) sched_yield();
+}
+
+static void start_world(void) {
+    __atomic_store_n(&g_stopped, 0, __ATOMIC_SEQ_CST);
+    while (__atomic_load_n(&g_acks, __ATOMIC_SEQ_CST) > 0) sched_yield();
+    pthread_mutex_unlock(&g_tlock);
+}
+
+extern char __data_start[] __attribute__((weak));
+extern char _end[] __attribute__((weak));
+extern char edata[] __attribute__((weak));
+
+static uintptr_t g_self_sp;
+
+static void plat_roots(void) {
+    /* static data: .data and .bss of the program */
+    if (_end) {
+        uintptr_t lo = __data_start ? (uintptr_t)__data_start : (uintptr_t)edata;
+        if (lo && lo < (uintptr_t)_end) scan_range(lo, (uintptr_t)_end);
+    }
+    /* the stacks: this thread from its registers (see collect_now) and every other one from where it stopped */
+    for (int i = 0; i < g_nthreads; i++) {
+        if (!g_threads[i].active) continue;
+        uintptr_t lo = i == tl_slot ? g_self_sp : g_threads[i].sp;
+        if (lo < g_threads[i].lo || lo > g_threads[i].hi) lo = g_threads[i].lo;
+        scan_range(lo & ~(uintptr_t)(sizeof(void *) - 1), g_threads[i].hi);
+    }
 }
 
 #endif
@@ -245,13 +439,37 @@ static void *alloc_large(uintptr_t n, int atomic, int root) {
     return p;
 }
 
-static void *allocate(uintptr_t n, int atomic, int root) {
+#ifdef ZEVIC_GC_NATIVE
+#define LOCK() pthread_mutex_lock(&g_lock)
+#define UNLOCK() pthread_mutex_unlock(&g_lock)
+#else
+#define LOCK() ((void)0)
+#define UNLOCK() ((void)0)
+#endif
+
+static void *allocate_locked(uintptr_t n, int atomic, int root) {
     if (n == 0) n = 1;
+#ifdef ZEVIC_GC_NATIVE
+    n++; /* a pointer just after the end of an object (a slice) must not point into the next one */
+#endif
     if (!g_started) zevic_gc_init();
     if (!g_started) return 0;
     if (g_threshold && !g_collecting && g_allocated >= g_threshold) collect_now();
     void *p = n <= LARGE_LIMIT ? alloc_small(n, atomic, root) : alloc_large(n, atomic, root);
+#ifdef ZEVIC_GC_NATIVE
+    if (!p && !g_collecting) { /* out of memory: a collection may give some back */
+        collect_now();
+        p = n <= LARGE_LIMIT ? alloc_small(n, atomic, root) : alloc_large(n, atomic, root);
+    }
+#endif
     if (p) g_allocated += n;
+    return p;
+}
+
+static void *allocate(uintptr_t n, int atomic, int root) {
+    LOCK();
+    void *p = allocate_locked(n, atomic, root);
+    UNLOCK();
     return p;
 }
 
@@ -395,31 +613,73 @@ static void sweep(void) {
     }
 }
 
-static void collect_now(void) {
+static void collect_core(void) {
     if (!g_started || g_collecting) return;
     g_collecting = 1;
     g_sp = 0;
     g_overflow = 0;
+#ifdef ZEVIC_GC_NATIVE
+    stop_world();
+#endif
     mark_roots();
     mark_overflow();
+#ifdef ZEVIC_GC_NATIVE
+    start_world();
+#endif
     sweep();
     g_allocated = 0;
+#ifdef ZEVIC_GC_NATIVE
+    {
+        /* the next collection comes when as much as is alive has been allocated (at least 8 MiB) */
+        size_t live;
+        zevic_gc_stats(0, 0, &live);
+        g_threshold = live > ((size_t)8 << 20) ? live : ((size_t)8 << 20);
+    }
+#endif
     g_collecting = 0;
 }
+
+#ifdef ZEVIC_GC_NATIVE
+/* The registers of this thread must be where the scan of its stack sees them: setjmp (the registers that a call
+   keeps) and __builtin_unwind_init (all of them) put them in this frame, and the scan starts below it. */
+static __attribute__((noinline)) void collect_now(void) {
+    jmp_buf regs;
+    volatile char here;
+    __builtin_unwind_init();
+    setjmp(regs);
+    g_self_sp = (uintptr_t)&here < (uintptr_t)&regs ? (uintptr_t)&here : (uintptr_t)&regs;
+    collect_core();
+    __asm__ volatile("" : : "r"(&regs) : "memory");
+}
+#else
+static void collect_now(void) { collect_core(); }
+#endif
 
 /* ---- the interface ---- */
 
 void zevic_gc_init(void) {
     if (g_started) return;
     if (!plat_start()) return;
+#ifdef ZEVIC_GC_NATIVE
+    struct sigaction sa;
+    memset(&sa, 0, sizeof sa);
+    sa.sa_sigaction = suspend_handler;
+    sa.sa_flags = SA_SIGINFO | SA_RESTART;
+    sigfillset(&sa.sa_mask);
+    if (sigaction(SIG_SUSPEND, &sa, 0) == 0) g_handler_set = 1;
     g_started = 1;
+    register_self(); /* the thread that starts the collector: the main one */
+    g_threshold = (size_t)8 << 20;
+#else
+    g_started = 1;
+#endif
 }
 
 void *zevic_gc_alloc(size_t n) { return allocate(n, 0, 0); }
 void *zevic_gc_alloc_atomic(size_t n) { return allocate(n, 1, 0); }
 void *zevic_gc_alloc_root(size_t n) { return allocate(n, 0, 1); }
 
-void zevic_gc_free_root(void *p) {
+static void free_root_locked(void *p) {
     uintptr_t w = (uintptr_t)p;
     if (!g_started || w < g_lo || w >= g_lo + ((uintptr_t)g_blocks << BLOCK_SHIFT)) return;
     uint32_t i = (uint32_t)((w - g_lo) >> BLOCK_SHIFT);
@@ -433,10 +693,20 @@ void zevic_gc_free_root(void *p) {
     }
 }
 
+void zevic_gc_free_root(void *p) {
+    LOCK();
+    free_root_locked(p);
+    UNLOCK();
+}
+
 #ifdef __wasm__
 __attribute__((export_name("zevic_gc_collect")))
 #endif
-void zevic_gc_collect(void) { collect_now(); }
+void zevic_gc_collect(void) {
+    LOCK();
+    collect_now();
+    UNLOCK();
+}
 
 /* Collect by itself after this many bytes were allocated (0, the default: never; see the top of this file). */
 void zevic_gc_set_threshold(size_t bytes) { g_threshold = bytes; }

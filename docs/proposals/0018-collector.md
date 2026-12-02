@@ -16,6 +16,12 @@ Zevic's memory is managed by the Boehm collector (`runtime/third_party/bgc`). It
 ## The way to replacing Boehm
 
 1. (done) The interface, and the collector for WebAssembly, where the collection is between calls from the host.
-2. Native: roots by scanning the stacks and registers of the threads (it needs the thread hooks, `setjmp` for the registers, and the data segments of each platform: Linux, macOS, Windows), then `ZEVIC_GC_OWN` can be tried with `-DZEVIC_GC_OWN` on one platform at a time, and compared with Boehm on the tests and on the examples.
+2. (done on Linux, 2026-12-03; opt in with `--gc own`) Native: roots by scanning the stacks and registers of the threads (it needs the thread hooks, `setjmp` for the registers, and the data segments of each platform: Linux, macOS, Windows), then `ZEVIC_GC_OWN` can be tried with `-DZEVIC_GC_OWN` on one platform at a time, and compared with Boehm on the tests and on the examples.
 3. Precise roots: the compiler writes the pointers it holds into a shadow stack (LLVM `gcroot`), which also lets the collector run inside a call on WebAssembly. Then generations, if the measurements ask for them.
 4. Remove `runtime/third_party/bgc` when every platform has been on our collector for a release.
+
+### Native collector on Linux (step 2)
+
+`gc_own.c` has a native platform part. The heap is address space reserved at once (16 GiB, `PROT_NONE`) and made usable with `mprotect` as it grows. Roots: `.data` and `.bss` (`__data_start` to `_end`), the registers of the collecting thread (`setjmp` and `__builtin_unwind_init` put them in its frame) and the stack of every thread. A thread is known from `zevic_gc_thread_attach` (the runtime calls it at the start of each thread, and the first call of `zevic_gc_init` registers the main one). A collection holds the allocator lock, sends `SIGPWR` to the other threads, and each one waits in the handler; the signal frame, which holds all its registers, is on its own stack, so scanning from the handler's frame covers them. An allocation takes one byte more, so that a slice pointing just after the end of an object does not keep the next one. A collection starts when the bytes allocated since the last one reach the live bytes (at least 8 MiB).
+
+Not done: macOS (`mach` thread suspension, `getsectiondata`) and Windows (`SuspendThread`, the module's sections), so they keep Boehm; returning memory to the system (`madvise`); a lock-free fast path per thread; arm64 has been compiled for but not run (no qemu in the environment that wrote it).

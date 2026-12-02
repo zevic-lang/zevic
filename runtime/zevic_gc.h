@@ -69,8 +69,14 @@ void *zevic_gc_alloc_atomic(size_t n);
 void *zevic_gc_alloc_root(size_t n);
 void zevic_gc_free_root(void *p);
 void zevic_gc_collect(void);
+#if defined(__wasm__) || defined(ZEVIC_GC_HOSTED)
 static inline int zevic_gc_thread_attach(void) { return 0; }
 static inline void zevic_gc_thread_detach(void) {}
+#else
+/* a native target: a thread must be known to the collector, so that its stack is scanned */
+int zevic_gc_thread_attach(void);
+void zevic_gc_thread_detach(void);
+#endif
 
 /* only in this back end */
 void zevic_gc_set_threshold(size_t bytes);

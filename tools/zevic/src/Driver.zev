@@ -33,6 +33,8 @@ class BuildOpts {
     // --linker-script and --entry (freestanding programs)
     mut LinkerScript: String = ""
     mut Entry: String = ""
+    // --gc own|boehm: the collector that is linked ("" is ZEVIC_GC, and Boehm's without it)
+    mut Gc: String = ""
     // --cflag and --ldflag: passed to clang as they are
     mut CFlags: Array<String> = []
     mut LdFlags: Array<String> = []
@@ -54,6 +56,27 @@ fn TargetTriple(name: String) -> Option<String> {
 }
 
 // True when the program is built for Windows (the host unless a target is given).
+// Is the program for Linux? Without a target, is this machine one?
+fn TargetLinux(o: BuildOpts) -> Bool {
+    if (o.Target == "") {
+        if (isWindows()) { return false }
+        return match (Process.Run("uname", ["-s"])) {
+            Ok(r) => Text.StartsWith(r.Stdout, "Linux"),
+            Err(_) => false,
+        }
+    }
+    Text.Contains(o.Target, "linux")
+}
+
+// The collector to link: "own" (runtime/gc_own.c, Linux only for now) or "boehm".
+fn GcName(o: BuildOpts) -> String {
+    mut g: String = o.Gc
+    if (g == "") {
+        g = match (Env.Get("ZEVIC_GC")) { Some(x) => x, None => "boehm" }
+    }
+    if (g == "own" && TargetLinux(o) && !TargetWasm(o)) { "own" } else { "boehm" }
+}
+
 fn TargetWindows(o: BuildOpts) -> Bool {
     if (o.Target == "") { return isWindows() }
     Text.Contains(o.Target, "windows") || Text.Contains(o.Target, "mingw")
@@ -364,20 +387,30 @@ class Runtime {
 
 fn prepareRuntime(clang: String, home: String, pic: Bool, o: BuildOpts) -> Runtime {
     mut rt: Runtime = Runtime.New()
-    rt.Inc = "${home}/runtime/third_party/bgc/include"
+    let own: Bool = GcName(o) == "own"
+    rt.Inc = if (own) { "${home}/runtime" } else { "${home}/runtime/third_party/bgc/include" }
     rt.RtSrc = "${home}/runtime/zevic_rt.c"
-    rt.GcSrc = "${home}/runtime/third_party/bgc/extra/gc.c"
+    rt.GcSrc = if (own) { "${home}/runtime/gc_own.c" } else { "${home}/runtime/third_party/bgc/extra/gc.c" }
     mut cflags: Array<String> = ["-O2", "-w"]
-    for (f in threadFlags(TargetWindows(o))) {
-        cflags.Push(f)
+    if (own) {
+        cflags.Push("-DZEVIC_GC_OWN")
+        cflags.Push("-pthread")
+    } else {
+        for (f in threadFlags(TargetWindows(o))) {
+            cflags.Push(f)
+        }
     }
     for (f in targetFlags(o)) {
         cflags.Push(f)
     }
     if (pic) { cflags.Push("-fPIC") }
     cflags.Push("-I${rt.Inc}")
-    rt.RtObj = cachedObject(clang, "zevic_rt", rt.RtSrc, [rt.RtSrc, "${home}/runtime/zevic_rt.h"], cflags)
-    rt.GcObj = cachedObject(clang, "bgc", rt.GcSrc, ["${home}/runtime/third_party/bgc/VENDORED.txt"], cflags)
+    rt.RtObj = cachedObject(clang, "zevic_rt", rt.RtSrc, [rt.RtSrc, "${home}/runtime/zevic_rt.h", "${home}/runtime/zevic_gc.h"], cflags)
+    if (own) {
+        rt.GcObj = cachedObject(clang, "gc_own", rt.GcSrc, [rt.GcSrc, "${home}/runtime/zevic_gc.h"], cflags)
+    } else {
+        rt.GcObj = cachedObject(clang, "bgc", rt.GcSrc, ["${home}/runtime/third_party/bgc/VENDORED.txt"], cflags)
+    }
     rt
 }
 
@@ -484,6 +517,11 @@ fn Build(clang: String, home: String, llPath: String, outPath: String, o: BuildO
     if (o.Target != "") { args.Push("-fuse-ld=lld") }
     args.Push(llPath)
     let rt: Runtime = prepareRuntime(clang, home, false, o)
+    if (GcName(o) == "own") {
+        // the sources below (when there is no cache) are compiled with the link
+        args.Push("-DZEVIC_GC_OWN")
+        args.Push("-pthread")
+    }
     match (rt.RtObj) {
         Some(x) => args.Push(x),
         None => {
@@ -624,6 +662,7 @@ fn BuildLib(clang: String, home: String, llPath: String, outPath: String, o: Bui
     rtOpts.Opt = Some("-O2")
     rtOpts.Pic = o.Pic
     rtOpts.IncDirs.Push(rt.Inc)
+    if (GcName(o) == "own") { rtOpts.Defines.Push("ZEVIC_GC_OWN") }
     let rtObj: String = match (rt.RtObj) {
         Some(x) => x,
         None => {
