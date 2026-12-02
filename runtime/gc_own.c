@@ -42,6 +42,11 @@
 #endif
 
 #ifdef ZEVIC_GC_NATIVE
+#ifdef _WIN32
+#include <windows.h>
+#include <setjmp.h>
+#include <string.h>
+#else
 #include <errno.h>
 #include <pthread.h>
 #include <sched.h>
@@ -50,6 +55,7 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <time.h>
+#endif
 #endif
 
 #define BLOCK_SHIFT 13
@@ -176,7 +182,7 @@ static void plat_roots(void) {
     scan_range((uintptr_t)&here & ~(uintptr_t)3, (uintptr_t)&__stack_high); /* the shadow stack in use */
 }
 
-#else /* a native target */
+#elif !defined(_WIN32) /* POSIX: Linux */
 
 /* The heap is address space that was reserved at once and is made usable as it grows. */
 static uint32_t g_usable; /* blocks that are readable and writable */
@@ -337,6 +343,159 @@ static void plat_roots(void) {
     }
 }
 
+#else /* Windows */
+
+/* The heap is address space that was reserved at once and is committed as it grows. */
+static uint32_t g_usable; /* blocks that are committed */
+
+static int plat_start(void) {
+    uintptr_t size = (uintptr_t)MAX_BLOCKS << BLOCK_SHIFT;
+    void *p = VirtualAlloc(0, size + BLOCK_SIZE, MEM_RESERVE, PAGE_NOACCESS);
+    if (!p) return 0;
+    g_lo = ((uintptr_t)p + BLOCK_SIZE - 1) & ~(BLOCK_SIZE - 1);
+    g_max = MAX_BLOCKS;
+    g_tail = VirtualAlloc(0, MAX_BLOCKS * sizeof(uint16_t), MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    return g_tail != 0;
+}
+
+static int plat_grow(uint32_t n) {
+    if (g_blocks + n <= g_usable) return 1;
+    uint32_t want = g_blocks + n - g_usable;
+    if (want < 128) want = 128; /* 1 MiB at a time */
+    if (g_usable + want > g_max) want = g_max - g_usable;
+    if (g_blocks + n > g_usable + want) return 0;
+    if (!VirtualAlloc((void *)(g_lo + ((uintptr_t)g_usable << BLOCK_SHIFT)), (size_t)want << BLOCK_SHIFT, MEM_COMMIT,
+                      PAGE_READWRITE))
+        return 0;
+    g_usable += want;
+    return 1;
+}
+
+static void scan_range(uintptr_t lo, uintptr_t hi);
+
+/* ---- the threads ---- */
+
+#define MAX_THREADS 256
+
+typedef struct {
+    int active;
+    HANDLE h; /* a handle of its own to the thread, for SuspendThread */
+    uintptr_t lo, hi;
+    uintptr_t sp; /* where a stopped thread was */
+    int stopped;
+    CONTEXT ctx; /* its registers while it is stopped */
+} gthread;
+
+static gthread g_threads[MAX_THREADS];
+static int g_nthreads;
+static _Thread_local int tl_slot = -1;
+static SRWLOCK g_lock = SRWLOCK_INIT;  /* the allocator and the collector */
+static SRWLOCK g_tlock = SRWLOCK_INIT; /* the thread table */
+
+static int register_self(void) {
+    if (tl_slot >= 0) return 1;
+    HANDLE h = 0;
+    if (!DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &h, 0, FALSE,
+                         DUPLICATE_SAME_ACCESS))
+        return 0;
+    ULONG_PTR lo, hi;
+    GetCurrentThreadStackLimits(&lo, &hi);
+    AcquireSRWLockExclusive(&g_tlock);
+    int s = 0;
+    while (s < MAX_THREADS && g_threads[s].active) s++;
+    if (s == MAX_THREADS) {
+        ReleaseSRWLockExclusive(&g_tlock);
+        CloseHandle(h);
+        return 0;
+    }
+    g_threads[s].active = 1;
+    g_threads[s].h = h;
+    g_threads[s].lo = lo;
+    g_threads[s].hi = hi;
+    g_threads[s].stopped = 0;
+    if (s >= g_nthreads) g_nthreads = s + 1;
+    tl_slot = s;
+    ReleaseSRWLockExclusive(&g_tlock);
+    return 1;
+}
+
+int zevic_gc_thread_attach(void) {
+    if (!g_started) zevic_gc_init();
+    if (tl_slot >= 0) return 0; /* already known */
+    return register_self();
+}
+
+void zevic_gc_thread_detach(void) {
+    if (tl_slot < 0) return;
+    AcquireSRWLockExclusive(&g_tlock);
+    CloseHandle(g_threads[tl_slot].h);
+    g_threads[tl_slot].active = 0;
+    while (g_nthreads > 0 && !g_threads[g_nthreads - 1].active) g_nthreads--;
+    tl_slot = -1;
+    ReleaseSRWLockExclusive(&g_tlock);
+}
+
+/* Stop the other threads. The thread table stays locked until the world is started again. */
+static void stop_world(void) {
+    AcquireSRWLockExclusive(&g_tlock);
+    for (int i = 0; i < g_nthreads; i++) {
+        gthread *t = &g_threads[i];
+        t->stopped = 0;
+        if (!t->active || i == tl_slot) continue;
+        if (SuspendThread(t->h) == (DWORD)-1) continue;
+        memset(&t->ctx, 0, sizeof t->ctx);
+        t->ctx.ContextFlags = CONTEXT_CONTROL | CONTEXT_INTEGER; /* GetThreadContext also waits for the stop to be complete */
+        if (!GetThreadContext(t->h, &t->ctx)) {
+            ResumeThread(t->h);
+            continue;
+        }
+#if defined(__aarch64__) || defined(_M_ARM64)
+        t->sp = (uintptr_t)t->ctx.Sp;
+#elif defined(__x86_64__) || defined(_M_X64)
+        t->sp = (uintptr_t)t->ctx.Rsp;
+#else
+        t->sp = (uintptr_t)t->ctx.Esp;
+#endif
+        t->stopped = 1;
+    }
+}
+
+static void start_world(void) {
+    for (int i = 0; i < g_nthreads; i++) {
+        gthread *t = &g_threads[i];
+        if (t->stopped) {
+            ResumeThread(t->h);
+            t->stopped = 0;
+            memset(&t->ctx, 0, sizeof t->ctx); /* the old registers must not keep anything alive */
+        }
+    }
+    ReleaseSRWLockExclusive(&g_tlock);
+}
+
+static uintptr_t g_self_sp;
+
+static void plat_roots(void) {
+    /* static data: the sections of the program that can be written and are not code */
+    char *m = (char *)GetModuleHandleW(0);
+    IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(m + ((IMAGE_DOS_HEADER *)m)->e_lfanew);
+    IMAGE_SECTION_HEADER *sh = IMAGE_FIRST_SECTION(nt);
+    for (int i = 0; i < nt->FileHeader.NumberOfSections; i++) {
+        if ((sh[i].Characteristics & IMAGE_SCN_MEM_WRITE) && !(sh[i].Characteristics & IMAGE_SCN_MEM_EXECUTE)) {
+            uintptr_t lo = (uintptr_t)(m + sh[i].VirtualAddress);
+            scan_range(lo, lo + sh[i].Misc.VirtualSize);
+        }
+    }
+    /* the stacks and registers: this thread from its registers (see collect_now), the others from where they stopped */
+    for (int i = 0; i < g_nthreads; i++) {
+        gthread *t = &g_threads[i];
+        if (!t->active) continue;
+        uintptr_t lo = i == tl_slot ? g_self_sp : t->sp;
+        if (lo < t->lo || lo > t->hi) lo = t->lo;
+        scan_range(lo & ~(uintptr_t)(sizeof(void *) - 1), t->hi);
+        if (t->stopped) scan_range((uintptr_t)&t->ctx, (uintptr_t)&t->ctx + sizeof t->ctx);
+    }
+}
+
 #endif
 
 /* ---- blocks ---- */
@@ -440,8 +599,13 @@ static void *alloc_large(uintptr_t n, int atomic, int root) {
 }
 
 #ifdef ZEVIC_GC_NATIVE
+#ifdef _WIN32
+#define LOCK() AcquireSRWLockExclusive(&g_lock)
+#define UNLOCK() ReleaseSRWLockExclusive(&g_lock)
+#else
 #define LOCK() pthread_mutex_lock(&g_lock)
 #define UNLOCK() pthread_mutex_unlock(&g_lock)
+#endif
 #else
 #define LOCK() ((void)0)
 #define UNLOCK() ((void)0)
@@ -661,12 +825,14 @@ void zevic_gc_init(void) {
     if (g_started) return;
     if (!plat_start()) return;
 #ifdef ZEVIC_GC_NATIVE
+#ifndef _WIN32
     struct sigaction sa;
     memset(&sa, 0, sizeof sa);
     sa.sa_sigaction = suspend_handler;
     sa.sa_flags = SA_SIGINFO | SA_RESTART;
     sigfillset(&sa.sa_mask);
     if (sigaction(SIG_SUSPEND, &sa, 0) == 0) g_handler_set = 1;
+#endif
     g_started = 1;
     register_self(); /* the thread that starts the collector: the main one */
     g_threshold = (size_t)8 << 20;

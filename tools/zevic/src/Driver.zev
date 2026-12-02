@@ -68,13 +68,13 @@ fn TargetLinux(o: BuildOpts) -> Bool {
     Text.Contains(o.Target, "linux")
 }
 
-// The collector to link: "own" (runtime/gc_own.c, Linux only for now) or "boehm".
+// The collector to link: "own" (runtime/gc_own.c; Linux and Windows) or "boehm".
 fn GcName(o: BuildOpts) -> String {
     mut g: String = o.Gc
     if (g == "") {
         g = match (Env.Get("ZEVIC_GC")) { Some(x) => x, None => "boehm" }
     }
-    if (g == "own" && TargetLinux(o) && !TargetWasm(o)) { "own" } else { "boehm" }
+    if (g == "own" && (TargetLinux(o) || TargetWindows(o)) && !TargetWasm(o)) { "own" } else { "boehm" }
 }
 
 fn TargetWindows(o: BuildOpts) -> Bool {
@@ -394,7 +394,7 @@ fn prepareRuntime(clang: String, home: String, pic: Bool, o: BuildOpts) -> Runti
     mut cflags: Array<String> = ["-O2", "-w"]
     if (own) {
         cflags.Push("-DZEVIC_GC_OWN")
-        cflags.Push("-pthread")
+        if (!TargetWindows(o)) { cflags.Push("-pthread") }
     } else {
         for (f in threadFlags(TargetWindows(o))) {
             cflags.Push(f)
@@ -520,7 +520,7 @@ fn Build(clang: String, home: String, llPath: String, outPath: String, o: BuildO
     if (GcName(o) == "own") {
         // the sources below (when there is no cache) are compiled with the link
         args.Push("-DZEVIC_GC_OWN")
-        args.Push("-pthread")
+        if (!TargetWindows(o)) { args.Push("-pthread") }
     }
     match (rt.RtObj) {
         Some(x) => args.Push(x),
