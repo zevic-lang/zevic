@@ -81,6 +81,7 @@ typedef struct {
     uint32_t next; /* the next block with free cells of the same class (a block number + 1; 0: none) */
     uint32_t hint; /* every cell before this one is allocated */
     uint32_t atomic;
+    uint32_t inv; /* small: ceil(2^32 / cell), to find a cell number without a division */
     uint8_t alloc[MAX_CELLS / 8];
     uint8_t mark[MAX_CELLS / 8];
     uint8_t root[MAX_CELLS / 8];
@@ -232,7 +233,7 @@ typedef struct {
 static gthread g_threads[MAX_THREADS];
 static int g_nthreads; /* slots in use: the highest active slot + 1 */
 static _Thread_local int tl_slot = -1;
-static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;   /* the allocator and the collector */
+static volatile int g_lockv;                                  /* the allocator and the collector */
 static pthread_mutex_t g_tlock = PTHREAD_MUTEX_INITIALIZER;  /* the thread table */
 static volatile int g_stopped;                                /* 1: the world is stopped */
 static volatile int g_acks;                                   /* the threads that have stopped */
@@ -531,17 +532,24 @@ static uint32_t take_blocks(uint32_t n) {
     return first + 1;
 }
 
-static int class_of(uintptr_t n) {
-    for (int c = 0; c < NCLASSES; c++)
-        if (n <= g_classes[c]) return c;
-    return -1;
+static uint8_t g_class_tab[LARGE_LIMIT / 16 + 1]; /* the class of a size: [(n + 15) / 16] */
+
+static void init_class_tab(void) {
+    for (uintptr_t i = 0; i <= LARGE_LIMIT / 16; i++) {
+        int c = 0;
+        while (g_classes[c] < i * 16) c++;
+        g_class_tab[i] = (uint8_t)c;
+    }
 }
+
+static inline int class_of(uintptr_t n) { return g_class_tab[(n + 15) >> 4]; }
 
 static void init_small(uint32_t i, int c, int atomic) {
     block *b = blk(i);
     zero(b, sizeof *b);
     b->kind = K_SMALL;
     b->cell = g_classes[c];
+    b->inv = (uint32_t)((((uint64_t)1 << 32) + g_classes[c] - 1) / g_classes[c]);
     b->ncells = (uint32_t)((BLOCK_SIZE - FIRST_CELL) / g_classes[c]);
     b->atomic = (uint32_t)atomic;
 }
@@ -564,7 +572,16 @@ static void *alloc_small(uintptr_t n, int atomic, int root) {
         }
         block *b = blk(*head - 1);
         uint32_t i = b->hint;
-        while (i < b->ncells && bit(b->alloc, i)) i++;
+        while (i < b->ncells) { /* the next free cell, 64 cells at a time */
+            uint64_t w;
+            __builtin_memcpy(&w, b->alloc + ((i >> 6) << 3), 8);
+            uint64_t f = ~w >> (i & 63);
+            if (f) {
+                i += (uint32_t)__builtin_ctzll(f);
+                break;
+            }
+            i = ((i >> 6) + 1) << 6;
+        }
         if (i >= b->ncells) { /* full: the next block */
             *head = b->next;
             b->next = 0;
@@ -575,7 +592,14 @@ static void *alloc_small(uintptr_t n, int atomic, int root) {
         b->nused++;
         b->hint = i + 1;
         void *p = (void *)(cells_of(*head - 1) + (uintptr_t)i * b->cell);
-        if (!atomic) zero(p, b->cell);
+        if (!atomic) {
+            if (b->cell <= 128) { /* a few words: no call */
+                uint64_t *w = p;
+                for (uint32_t k = 0; k < b->cell / 8; k++) w[k] = 0;
+            } else {
+                zero(p, b->cell);
+            }
+        }
         return p;
     }
 }
@@ -603,8 +627,11 @@ static void *alloc_large(uintptr_t n, int atomic, int root) {
 #define LOCK() AcquireSRWLockExclusive(&g_lock)
 #define UNLOCK() ReleaseSRWLockExclusive(&g_lock)
 #else
-#define LOCK() pthread_mutex_lock(&g_lock)
-#define UNLOCK() pthread_mutex_unlock(&g_lock)
+/* a spin lock: a mutex costs much more than the allocation it protects, and the lock is held for a few instructions
+   (or for a collection, which stops the other threads, whether they spin here or not) */
+#define LOCK() \
+    while (__atomic_exchange_n(&g_lockv, 1, __ATOMIC_ACQUIRE)) sched_yield()
+#define UNLOCK() __atomic_store_n(&g_lockv, 0, __ATOMIC_RELEASE)
 #endif
 #else
 #define LOCK() ((void)0)
@@ -658,7 +685,7 @@ static void mark_word(uintptr_t w) {
     if (b->kind == K_SMALL) {
         uintptr_t off = w - (g_lo + ((uintptr_t)i << BLOCK_SHIFT));
         if (off < FIRST_CELL) return;
-        uint32_t c = (uint32_t)((off - FIRST_CELL) / b->cell);
+        uint32_t c = (uint32_t)(((off - FIRST_CELL) * b->inv) >> 32); /* exact: the offset is under 8192 */
         if (c >= b->ncells || !bit(b->alloc, c) || bit(b->mark, c)) return;
         set_bit(b->mark, c);
         if (!b->atomic) push(cells_of(i) + (uintptr_t)c * b->cell, b->cell);
@@ -741,14 +768,10 @@ static void sweep(void) {
         block *b = blk(i);
         if (b->kind == K_SMALL) {
             uint32_t used = 0;
-            for (uint32_t c = 0; c < b->ncells; c++) {
-                if (!bit(b->alloc, c)) continue;
-                if (bit(b->mark, c)) {
-                    used++;
-                } else {
-                    clr_bit(b->alloc, c);
-                    clr_bit(b->root, c);
-                }
+            for (uint32_t k = 0; k < (b->ncells + 7) / 8; k++) { /* what was not marked is free: byte by byte */
+                b->alloc[k] &= b->mark[k];
+                b->root[k] &= b->mark[k];
+                used += (uint32_t)__builtin_popcount(b->alloc[k]);
             }
             for (uint32_t k = 0; k < MAX_CELLS / 8; k++) b->mark[k] = 0;
             b->nused = used;
@@ -824,6 +847,7 @@ static void collect_now(void) { collect_core(); }
 void zevic_gc_init(void) {
     if (g_started) return;
     if (!plat_start()) return;
+    init_class_tab();
 #ifdef ZEVIC_GC_NATIVE
 #ifndef _WIN32
     struct sigaction sa;
