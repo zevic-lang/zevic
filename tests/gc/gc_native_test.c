@@ -159,6 +159,31 @@ static void test_release(void) {
 }
 #endif
 
+/* free runs of odd sizes between live objects: giving the free memory back must not touch the live one */
+static void test_release_neighbours(void) {
+    enum { N = 3000, SIZE = 20000 };
+    unsigned char **all = zevic_gc_alloc(N * sizeof(char *));
+    for (int i = 0; i < N; i++) {
+        all[i] = zevic_gc_alloc(SIZE + (i % 7) * 8192);
+        for (int k = 0; k < SIZE; k += 97) all[i][k] = (unsigned char)(i + k);
+    }
+    for (int i = 0; i < N; i++)
+        if (i % 5 != 0 && i % 5 != 1) all[i] = 0; /* runs of 3 free objects between pairs of live ones */
+    zevic_gc_collect();
+    zevic_gc_collect();
+    for (int r = 0; r < 3; r++) { /* the memory is used again, and collected again */
+        for (int i = 0; i < 500; i++) {
+            unsigned char *t = zevic_gc_alloc(SIZE);
+            t[0] = 1;
+        }
+        zevic_gc_collect();
+    }
+    for (int i = 0; i < N; i++) {
+        if (!all[i]) continue;
+        for (int k = 0; k < SIZE; k += 97) CHECK(all[i][k] == (unsigned char)(i + k));
+    }
+}
+
 static void test_root_objects(void) {
     void **r = zevic_gc_alloc_root(sizeof(void *));
     *r = build(1000);
@@ -177,6 +202,7 @@ int main(void) {
 #ifdef __linux__
     test_release();
 #endif
+    test_release_neighbours();
     test_root_objects();
     test_parallel();
     test_threads();

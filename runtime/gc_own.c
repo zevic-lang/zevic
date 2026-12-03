@@ -1316,12 +1316,23 @@ static void tune_factor(uint64_t start, uint64_t end) {
 static uint8_t g_rel[MAX_BLOCKS / 8];
 
 static void release_pages(uintptr_t addr, size_t n) {
+    /* only whole pages (a page may be bigger than a block: 16 KiB on an Apple processor); a system call rounds a
+       range outwards, and that would take the memory of the blocks next to it */
 #ifdef _WIN32
-    VirtualAlloc((void *)addr, n, MEM_RESET, PAGE_READWRITE);
-#elif defined(__APPLE__)
-    madvise((void *)addr, n, MADV_FREE);
+    SYSTEM_INFO si;
+    GetSystemInfo(&si);
+    uintptr_t ps = si.dwPageSize;
 #else
-    madvise((void *)addr, n, MADV_DONTNEED);
+    uintptr_t ps = (uintptr_t)sysconf(_SC_PAGESIZE);
+#endif
+    uintptr_t a = (addr + ps - 1) & ~(ps - 1), e = (addr + n) & ~(ps - 1);
+    if (e <= a) return;
+#ifdef _WIN32
+    VirtualAlloc((void *)a, e - a, MEM_RESET, PAGE_READWRITE);
+#elif defined(__APPLE__)
+    madvise((void *)a, e - a, MADV_FREE);
+#else
+    madvise((void *)a, e - a, MADV_DONTNEED);
 #endif
 }
 
