@@ -3,7 +3,7 @@
 # With qemu-system-riscv64 installed, it also boots it and checks the output.
 # usage: examples/hello-os/run.sh [path-to-zevic]   (run from the repository root)
 set -eu
-ZEVIC=${1:-build/zevic}
+ZEVIC=${1:-build/zevicc}
 HERE=examples/hello-os
 OUT=${TMPDIR:-/tmp}/zevic-hello-os.$$
 mkdir -p "$OUT"

@@ -1,4 +1,4 @@
-// Runs a Zevic WebAssembly module (zevic --target wasm32) under Node: node wasm_host.js module.wasm [export [args...]]
+// Runs a Zevic WebAssembly module (zevicc --target wasm32) under Node: node wasm_host.js module.wasm [export [args...]]
 // It gives the module the imports of the runtime (see runtime/zevic_rt_wasm.c) and calls `main` or the export.
 const fs = require("fs");
 const file = process.argv[2];

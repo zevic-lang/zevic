@@ -61,25 +61,25 @@ jobs:
         run: clang --version
 
       # the seed compiler comes from the committed LLVM IR with clang alone; it builds the compiler from its sources
-      - name: Build zevic
+      - name: Build zevicc
         run: |
           E="${{ matrix.exe }}"
           VERSION="$(cat VERSION)"
           export ZEVIC_HOME="$PWD"
-          SRC=$(ls tools/zevic/src/*.zev | sort)
-          grep -q "\"$VERSION\"" tools/zevic/src/Version.zev
+          SRC=$(ls tools/zevicc/src/*.zev | sort)
+          grep -q "\"$VERSION\"" tools/zevicc/src/Version.zev
           grep -q "\"$VERSION\"" tools/zevpm/src/Version.zev
           grep -q "^version = \"$VERSION\"" packages/Zevic/zevic.toml
           mkdir -p build
           sh tools/bootstrap-build.sh "build/zevic-seed$E"
-          "build/zevic-seed$E" $SRC -o "build/zevic$E"
-          "build/zevic$E" --version
-          "build/zevic$E" tools/zevpm/src/*.zev -o "build/zevpm$E"
+          "build/zevic-seed$E" $SRC -o "build/zevicc$E"
+          "build/zevicc$E" --version
+          "build/zevicc$E" tools/zevpm/src/*.zev -o "build/zevpm$E"
           "build/zevpm$E" --version
-          "build/zevic$E" tools/zevfmt/src/*.zev -o "build/zevfmt$E"
+          "build/zevicc$E" tools/zevfmt/src/*.zev -o "build/zevfmt$E"
           for t in zevup zevimg zevdoc zevpkg zevls; do
             grep -q "\"$VERSION\"" "tools/$t/src/Version.zev"
-            "build/zevic$E" tools/$t/src/*.zev tools/common/src/*.zev -o "build/$t$E"
+            "build/zevicc$E" tools/$t/src/*.zev tools/common/src/*.zev -o "build/$t$E"
             "build/$t$E" --version
           done
           # the test runner is C
@@ -88,7 +88,7 @@ jobs:
 
       - name: Test
         run: |
-          export ZEVIC="build/zevic${{ matrix.exe }}" ZEVPM="build/zevpm${{ matrix.exe }}" ZEVFMT="build/zevfmt${{ matrix.exe }}" ZEVUP="build/zevup${{ matrix.exe }}" ZEVIMG="build/zevimg${{ matrix.exe }}" ZEVDOC="build/zevdoc${{ matrix.exe }}" ZEVPKG="build/zevpkg${{ matrix.exe }}" ZEVLS="build/zevls${{ matrix.exe }}"
+          export ZEVIC="build/zevicc${{ matrix.exe }}" ZEVPM="build/zevpm${{ matrix.exe }}" ZEVFMT="build/zevfmt${{ matrix.exe }}" ZEVUP="build/zevup${{ matrix.exe }}" ZEVIMG="build/zevimg${{ matrix.exe }}" ZEVDOC="build/zevdoc${{ matrix.exe }}" ZEVPKG="build/zevpkg${{ matrix.exe }}" ZEVLS="build/zevls${{ matrix.exe }}"
           T="build/zevtest${{ matrix.exe }}"
           "$T" golden
           "$T" zevpm
@@ -104,7 +104,7 @@ jobs:
         if: matrix.name == 'linux-x64' || matrix.name == 'windows-x64' || matrix.name == 'macos-x64' || matrix.name == 'macos-arm64'
         run: |
           E="${{ matrix.exe }}"
-          export ZEVIC="build/zevic$E" ZEVPM="build/zevpm$E" ZEVFMT="build/zevfmt$E" ZEVUP="build/zevup$E" ZEVIMG="build/zevimg$E" ZEVDOC="build/zevdoc$E" ZEVPKG="build/zevpkg$E" ZEVLS="build/zevls$E"
+          export ZEVIC="build/zevicc$E" ZEVPM="build/zevpm$E" ZEVFMT="build/zevfmt$E" ZEVUP="build/zevup$E" ZEVIMG="build/zevimg$E" ZEVDOC="build/zevdoc$E" ZEVPKG="build/zevpkg$E" ZEVLS="build/zevls$E"
           if [ "${{ runner.os }}" != "Windows" ]; then
             clang -std=gnu11 -O1 -Wall -DZEVIC_GC_OWN -Iruntime tests/gc/gc_native_test.c runtime/gc_own.c -pthread -o build/gc_native_test
             build/gc_native_test
@@ -118,28 +118,28 @@ jobs:
       # not a test: the collectors against each other on this runner (it has more processors than a small machine)
       - name: Collector benchmark
         if: matrix.name == 'linux-x64'
-        run: sh tests/bench/run.sh build/zevic
+        run: sh tests/bench/run.sh build/zevicc
 
       - name: Cross-build for Linux arm64 and run it under qemu
         if: matrix.name == 'linux-x64'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user lld
-          tests/cross/linux-arm64.sh build/zevic build/zevpm
+          tests/cross/linux-arm64.sh build/zevicc build/zevpm
 
       - name: WebAssembly (--target wasm32) under Node
         if: matrix.name == 'linux-x64'
         run: |
           sudo apt-get install -y -q lld
-          tests/cross/wasm32.sh build/zevic build/zevpm
+          tests/cross/wasm32.sh build/zevicc build/zevpm
 
       # the fixed point: the compiler built by the seed writes the IR the seed came from
       - name: Bootstrap check
         run: |
           E="${{ matrix.exe }}"
-          SRC=$(ls tools/zevic/src/*.zev | sort)
-          "build/zevic$E" $SRC -o "build/zevic2$E"
-          "build/zevic$E" --emit-ll $SRC -o build/stage1.ll
+          SRC=$(ls tools/zevicc/src/*.zev | sort)
+          "build/zevicc$E" $SRC -o "build/zevic2$E"
+          "build/zevicc$E" --emit-ll $SRC -o build/stage1.ll
           "build/zevic2$E" --emit-ll $SRC -o build/zevic2.ll
           cmp build/stage1.ll build/zevic2.ll
           cmp build/zevic2.ll bootstrap/zevic.ll
@@ -150,7 +150,7 @@ jobs:
           VERSION="$(cat VERSION)"
           NAME="zevic-${VERSION}-${{ matrix.name }}"
           mkdir -p "dist/$NAME/bin" dist/extra
-          cp "build/zevic${{ matrix.exe }}" "build/zevpm${{ matrix.exe }}" "build/zevfmt${{ matrix.exe }}" "dist/$NAME/bin/"
+          cp "build/zevicc${{ matrix.exe }}" "build/zevpm${{ matrix.exe }}" "build/zevfmt${{ matrix.exe }}" "dist/$NAME/bin/"
           for t in zevup zevimg zevdoc zevpkg zevls; do cp "build/$t${{ matrix.exe }}" "dist/$NAME/bin/"; done
           cp -r packages runtime examples "dist/$NAME/"
           cp LICENSE README.md CHANGELOG.md VERSION "dist/$NAME/"
@@ -187,13 +187,13 @@ jobs:
           $setup = "$PWD\dist\extra\zevic-$v-${{ matrix.name }}-setup.exe"
           $dir = "$PWD\inst"
           Start-Process -Wait $setup -ArgumentList "/VERYSILENT","/NORESTART","/DIR=$dir","/TASKS=zig"
-          & "$dir\bin\zevic.exe" --version
+          & "$dir\bin\zevicc.exe" --version
           if (-not (Test-Path "$dir\zig\zig.exe")) { Get-Content "$dir\zig-install.log" -ErrorAction SilentlyContinue; Get-ChildItem $dir | Out-String | Write-Host; throw "the zig task did not install Zig" }
-          & "$dir\bin\zevic.exe" --target linux-x64 "$PWD\examples\01_hello\src\Main.zev" -o "$PWD\hello-linux"
+          & "$dir\bin\zevicc.exe" --target linux-x64 "$PWD\examples\01_hello\src\Main.zev" -o "$PWD\hello-linux"
           if ($LASTEXITCODE -ne 0) { throw "cross build with the installed Zig failed" }
           & "$dir\unins000.exe" /VERYSILENT | Out-Null
           Start-Sleep 3
-          if (Test-Path "$dir\bin\zevic.exe") { throw "uninstall left files behind" }
+          if (Test-Path "$dir\bin\zevicc.exe") { throw "uninstall left files behind" }
           if (Test-Path "$dir\zig") { throw "uninstall left Zig behind" }
 
       - name: Smoke test the package
@@ -206,9 +206,9 @@ jobs:
           unset ZEVIC ZEVIC_HOME ZEVPM ZEVFMT
           mkdir -p "$RUNNER_TEMP/smoke work"
           cd "$RUNNER_TEMP/smoke work"
-          zevic --version
+          zevicc --version
           zevpm --version
-          zevic "$PKG/examples/01_hello/src/Main.zev" -o hello${{ matrix.exe }}
+          zevicc "$PKG/examples/01_hello/src/Main.zev" -o hello${{ matrix.exe }}
           ./hello${{ matrix.exe }}
           zevpm new smoke
           cd smoke
@@ -225,11 +225,11 @@ jobs:
           export PATH="$RUNNER_TEMP/inst prefix/bin:$PATH"
           unset ZEVIC ZEVIC_HOME ZEVPM ZEVFMT
           mkdir -p "$RUNNER_TEMP/inst work" && cd "$RUNNER_TEMP/inst work"
-          zevic --version
-          zevic "$PKG/examples/01_hello/src/Main.zev" -o hello && ./hello
+          zevicc --version
+          zevicc "$PKG/examples/01_hello/src/Main.zev" -o hello && ./hello
           zevpm new app && cd app && zevpm run && zevpm test
           sh "$PKG/install.sh" --uninstall --prefix "$RUNNER_TEMP/inst prefix"
-          test ! -e "$RUNNER_TEMP/inst prefix/bin/zevic"
+          test ! -e "$RUNNER_TEMP/inst prefix/bin/zevicc"
       - name: Smoke test the installer (Windows)
         if: runner.os == 'Windows'
         run: |
@@ -240,8 +240,8 @@ jobs:
           export PATH="$(cygpath -u "$PREFIX")/bin:$PATH"
           unset ZEVIC ZEVIC_HOME ZEVPM ZEVFMT
           mkdir -p "$RUNNER_TEMP/inst work" && cd "$RUNNER_TEMP/inst work"
-          zevic --version
-          zevic "$PKG/examples/01_hello/src/Main.zev" -o hello.exe && ./hello.exe
+          zevicc --version
+          zevicc "$PKG/examples/01_hello/src/Main.zev" -o hello.exe && ./hello.exe
           zevpm new app && cd app && zevpm run && zevpm test
           powershell -NoProfile -ExecutionPolicy Bypass -File "$WPKG\\install.ps1" -Uninstall -Prefix "$PREFIX"
       - name: Smoke test --with-zig (Linux, macOS)
@@ -252,7 +252,7 @@ jobs:
           export PATH="$RUNNER_TEMP/zig prefix/bin:$PATH"
           unset ZEVIC ZEVIC_HOME ZEVPM ZEVFMT
           mkdir -p "$RUNNER_TEMP/zig work" && cd "$RUNNER_TEMP/zig work"
-          zevic --target windows-x64 "$PKG/examples/01_hello/src/Main.zev" -o hello.exe
+          zevicc --target windows-x64 "$PKG/examples/01_hello/src/Main.zev" -o hello.exe
           file hello.exe | grep -q "PE32+"
           sh "$PKG/install.sh" --uninstall --prefix "$RUNNER_TEMP/zig prefix"
           test ! -e "$RUNNER_TEMP/zig prefix/lib/zevic/zig"
@@ -266,7 +266,7 @@ jobs:
           export PATH="$(cygpath -u "$PREFIX")/bin:$PATH"
           unset ZEVIC ZEVIC_HOME ZEVPM ZEVFMT
           mkdir -p "$RUNNER_TEMP/zig work" && cd "$RUNNER_TEMP/zig work"
-          zevic --target linux-x64 "$PKG/examples/01_hello/src/Main.zev" -o hello-linux
+          zevicc --target linux-x64 "$PKG/examples/01_hello/src/Main.zev" -o hello-linux
           file hello-linux | grep -q "ELF 64-bit"
           powershell -NoProfile -ExecutionPolicy Bypass -File "$WPKG\\install.ps1" -Uninstall -Prefix "$PREFIX"
       - name: Smoke test the .deb (Linux)
@@ -275,21 +275,21 @@ jobs:
           sudo apt-get install -y ./dist/extra/zevic_*.deb
           unset ZEVIC ZEVIC_HOME ZEVPM ZEVFMT
           mkdir -p "$RUNNER_TEMP/deb work" && cd "$RUNNER_TEMP/deb work"
-          command -v zevic
-          zevic --version
-          zevic "$GITHUB_WORKSPACE/examples/01_hello/src/Main.zev" -o hello && ./hello
+          command -v zevicc
+          zevicc --version
+          zevicc "$GITHUB_WORKSPACE/examples/01_hello/src/Main.zev" -o hello && ./hello
           zevpm new app && cd app && zevpm run && zevpm test
           sudo apt-get remove -y zevic
           hash -r
-          ! command -v zevic
+          ! command -v zevicc
       - name: Smoke test the .pkg (macOS)
         if: runner.os == 'macOS'
         run: |
           sudo installer -pkg dist/extra/zevic-*.pkg -target /
           unset ZEVIC ZEVIC_HOME ZEVPM ZEVFMT
           mkdir -p "$RUNNER_TEMP/pkg work" && cd "$RUNNER_TEMP/pkg work"
-          /usr/local/bin/zevic --version
-          /usr/local/bin/zevic "$GITHUB_WORKSPACE/examples/01_hello/src/Main.zev" -o hello && ./hello
+          /usr/local/bin/zevicc --version
+          /usr/local/bin/zevicc "$GITHUB_WORKSPACE/examples/01_hello/src/Main.zev" -o hello && ./hello
           export PATH="/usr/local/bin:$PATH"
           zevpm new app && cd app && zevpm run && zevpm test
 

@@ -5,7 +5,7 @@ anything that exposes `extern "C"` functions.
 
 | Direction | How | Files |
 |---|---|---|
-| C++ → Zevic | `zevic --lib` gives `libwordlib.a` and a header; link it | `cpp/host.cpp` |
+| C++ → Zevic | `zevicc --lib` gives `libwordlib.a` and a header; link it | `cpp/host.cpp` |
 | Rust → Zevic | `extern "C"` block, `-l static=wordlib` | `rust/host.rs` |
 | Go → Zevic | cgo with `#include` of the header | `go/main.go` |
 | Python → Zevic | `--lib --pic`, make a shared library, `ctypes` | `python/host.py` |

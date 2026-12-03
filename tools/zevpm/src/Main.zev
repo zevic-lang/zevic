@@ -46,14 +46,14 @@ fn findZevic() -> Result<String, Error> {
         Some(z) => if (!z.IsEmpty()) { return Ok(z) },
         None => {},
     }
-    let sibling: String = Os.Join(Os.ExeDir(), "zevic${Os.ExeSuffix()}")
+    let sibling: String = Os.Join(Os.ExeDir(), "zevicc${Os.ExeSuffix()}")
     if (Fs.IsFile(sibling)) {
         return Ok(sibling)
     }
-    if (Os.FindInPath("zevic")) {
-        return Ok("zevic")
+    if (Os.FindInPath("zevicc")) {
+        return Ok("zevicc")
     }
-    Err(tool("cannot find `zevic` (it belongs next to zevpm, or on PATH; or set ZEVIC)"))
+    Err(tool("cannot find `zevicc` (it belongs next to zevpm, or on PATH; or set ZEVIC)"))
 }
 
 fn numbers(s: String) -> Array<I64> {
@@ -160,7 +160,7 @@ fn addLib(mut libs: Array<String>, name: String) {
 }
 
 // Builds the package and returns the path of what was made. `test` builds the test runner instead.
-// `target` is a name of `zevic --target` ("" for the machine zevpm runs on). A build for another system goes to
+// `target` is a name of `zevicc --target` ("" for the machine zevpm runs on). A build for another system goes to
 // build/<target>/, so that it never overwrites the build for this one.
 fn build(m: Toml.Manifest, release: Bool, test: Bool, target: String) -> Result<String, Error> {
     buildMode(m, release, test, target, false)

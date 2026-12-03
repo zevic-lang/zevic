@@ -1,7 +1,7 @@
 #!/bin/sh
 # The collectors against each other: Boehm's, our own, and our own with 3 helper threads for the marking.
-# usage: tests/bench/run.sh [zevic] (the compiler; build/zevic by default). Prints the median of 5 runs and the peak memory.
-Z=${1:-build/zevic}
+# usage: tests/bench/run.sh [zevic] (the compiler; build/zevicc by default). Prints the median of 5 runs and the peak memory.
+Z=${1:-build/zevicc}
 D=$(mktemp -d)
 echo "processors: $(nproc 2>/dev/null || sysctl -n hw.ncpu)"
 for b in trees strings; do

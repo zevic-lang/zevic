@@ -24,7 +24,7 @@ The list of what is likely to break (kept in the project as `v1-breaking-changes
 - The LLVM IR that `--emit-ll` writes. It is an internal format.
 - The text of the error messages and the notes (they keep getting better). Tools should use the exit code.
 - The details of `zevfmt` output: see 4 below.
-- The options of the compiler that are marked "experimental" in `zevic --help`, and the modules and functions marked `Experimental` in the specification.
+- The options of the compiler that are marked "experimental" in `zevicc --help`, and the modules and functions marked `Experimental` in the specification.
 - The speed, the size of the executable, and the layout of the memory.
 - Anything that the specification does not describe.
 

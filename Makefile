@@ -1,31 +1,31 @@
 CC      ?= clang
-# The compiler is written in Zevic (tools/zevic). A seed compiler is built from the committed
+# The compiler is written in Zevic (tools/zevicc). A seed compiler is built from the committed
 # LLVM IR (bootstrap/zevic.ll) with clang alone; the seed builds the compiler from its sources, and
 # `make bootstrap` checks that the result writes the very same IR. The C implementation that came
 # before lives in zevic-lang/zevic-c.
 VERSION := $(shell cat VERSION)
-Z1SRC   := $(sort $(wildcard tools/zevic/src/*.zev))
-# SEED: the first compiler, built from bootstrap/zevic.ll by clang alone. It only builds build/zevic
+Z1SRC   := $(sort $(wildcard tools/zevicc/src/*.zev))
+# SEED: the first compiler, built from bootstrap/zevic.ll by clang alone. It only builds build/zevicc
 # and is not a deliverable; keep it under build/bootstrap/.
-SEED    := build/bootstrap/zevic
-BIN     := build/zevic
+SEED    := build/bootstrap/zevicc
+BIN     := build/zevicc
 export ZEVIC_HOME := $(CURDIR)
 
 # The other tools (tools/<name>/src/*.zev) share tools/common; each is built by zevic into build/<name>.
 EXTRA   := $(patsubst tools/%/src,%,$(wildcard tools/zevup/src tools/zevimg/src tools/zevdoc/src tools/zevpkg/src tools/zevls/src))
 EXTRABIN := $(addprefix build/,$(EXTRA))
 
-all: build/zevic build/zevpm build/zevfmt $(EXTRABIN)
+all: build/zevicc build/zevpm build/zevfmt $(EXTRABIN)
 
 .PHONY: test-gc test-interop all test clean install zevpm zevfmt fmt fmt-check bootstrap bootstrap-update
 
 $(SEED): bootstrap/zevic.ll runtime/zevic_rt.c
 	./tools/bootstrap-build.sh $@
 
-tools/zevic/src/Version.zev: VERSION
+tools/zevicc/src/Version.zev: VERSION
 	@printf 'module Zevicc.Version\n\n// Generated from the file VERSION by `make` (do not edit).\nlet Current: String = "%s"\n' "$(VERSION)" > $@
 
-$(BIN): $(SEED) $(Z1SRC) tools/zevic/src/Version.zev $(wildcard packages/Zevic/src/*.zev) runtime/zevic_rt.c
+$(BIN): $(SEED) $(Z1SRC) tools/zevicc/src/Version.zev $(wildcard packages/Zevic/src/*.zev) runtime/zevic_rt.c
 	./$(SEED) $(Z1SRC) -o $@
 
 # zevpm written in Zevic (tools/zevpm), built by zevic
@@ -109,16 +109,16 @@ clean:
 
 # ---- the fixed point ----
 # The compiler built by the seed writes the IR the seed was made from. `make bootstrap` checks it (stage 2 too).
-Z2      := build/zevic2
+Z2      := build/zevicc2
 
 $(Z2): $(BIN)
 	./$(BIN) $(Z1SRC) -o $@
 
 bootstrap: $(Z2)
 	./$(BIN) --emit-ll $(Z1SRC) -o build/stage1.ll
-	./$(Z2) --emit-ll $(Z1SRC) -o build/zevic2.ll
-	cmp build/stage1.ll build/zevic2.ll
-	cmp build/zevic2.ll bootstrap/zevic.ll
+	./$(Z2) --emit-ll $(Z1SRC) -o build/zevicc2.ll
+	cmp build/stage1.ll build/zevicc2.ll
+	cmp build/zevicc2.ll bootstrap/zevic.ll
 	@echo "bootstrap: stage 1 and stage 2 write identical LLVM IR, equal to bootstrap/zevic.ll"
 
 # refresh bootstrap/zevic.ll after the compiler changed (then run `make bootstrap`)

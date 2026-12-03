@@ -3,11 +3,11 @@ source_filename = "zevic"
 
 @.str.0 = private unnamed_addr constant [5 x i8] c"bind\00"
 @.str.1 = private unnamed_addr constant [10 x i8] c"--version\00"
-@.str.2 = private unnamed_addr constant [7 x i8] c"zevic \00"
+@.str.2 = private unnamed_addr constant [8 x i8] c"zevicc \00"
 @.str.3 = private unnamed_addr constant [6 x i8] c"0.8.0\00"
 @.str.4 = private unnamed_addr constant [15 x i8] c"--print-stdlib\00"
 @.str.5 = private unnamed_addr constant [16 x i8] c"/packages/Zevic\00"
-@.str.6 = private unnamed_addr constant [53 x i8] c"zevic: error: cannot find the Zevic standard library\00"
+@.str.6 = private unnamed_addr constant [54 x i8] c"zevicc: error: cannot find the Zevic standard library\00"
 @.str.7 = private unnamed_addr constant [7 x i8] c"--help\00"
 @.str.8 = private unnamed_addr constant [3 x i8] c"-h\00"
 @.str.9 = private unnamed_addr constant [17 x i8] c"--selftest-types\00"
@@ -15,7 +15,7 @@ source_filename = "zevic"
 @.str.11 = private unnamed_addr constant [11 x i8] c"--dump-ast\00"
 @.str.12 = private unnamed_addr constant [13 x i8] c"--dump-types\00"
 @.str.13 = private unnamed_addr constant [15 x i8] c"--dump-modules\00"
-@.str.14 = private unnamed_addr constant [81 x i8] c"usage: zevic --dump-tokens <file> | --dump-ast <file> | --dump-modules <file>...\00"
+@.str.14 = private unnamed_addr constant [82 x i8] c"usage: zevicc --dump-tokens <file> | --dump-ast <file> | --dump-modules <file>...\00"
 @.str.15 = private unnamed_addr constant [17 x i8] c"integer overflow\00"
 @.str.16 = private unnamed_addr constant [14 x i8] c"Zevic/Env.zev\00"
 @.str.17 = private unnamed_addr constant [9 x i8] c"TypeName\00"
@@ -87,7 +87,7 @@ source_filename = "zevic"
 @.str.83 = private unnamed_addr constant [7 x i8] c"Import\00"
 @.str.84 = private unnamed_addr constant [1 x i8] c"\00"
 @.str.85 = private unnamed_addr constant [3 x i8] c"  \00"
-@.str.86 = private unnamed_addr constant [24 x i8] c"tools/zevic/src/Ast.zev\00"
+@.str.86 = private unnamed_addr constant [25 x i8] c"tools/zevicc/src/Ast.zev\00"
 @.str.87 = private unnamed_addr constant [3 x i8] c":\0A\00"
 @.str.88 = private unnamed_addr constant [2 x i8] c"\22\00"
 @.str.89 = private unnamed_addr constant [26 x i8] c"string index out of range\00"
@@ -141,7 +141,7 @@ source_filename = "zevic"
 @.str.137 = private unnamed_addr constant [9 x i8] c"qualType\00"
 @.str.138 = private unnamed_addr constant [12 x i8] c"spellingLoc\00"
 @.str.139 = private unnamed_addr constant [13 x i8] c"expansionLoc\00"
-@.str.140 = private unnamed_addr constant [25 x i8] c"tools/zevic/src/Bind.zev\00"
+@.str.140 = private unnamed_addr constant [26 x i8] c"tools/zevicc/src/Bind.zev\00"
 @.str.141 = private unnamed_addr constant [5 x i8] c"file\00"
 @.str.142 = private unnamed_addr constant [3 x i8] c"fn\00"
 @.str.143 = private unnamed_addr constant [4 x i8] c"let\00"
@@ -359,17 +359,17 @@ source_filename = "zevic"
 @.str.355 = private unnamed_addr constant [13 x i8] c"extern \22C\22 {\00"
 @.str.356 = private unnamed_addr constant [14 x i8] c"// Not bound:\00"
 @.str.357 = private unnamed_addr constant [6 x i8] c"//   \00"
-@.str.358 = private unnamed_addr constant [130 x i8] c"usage: zevic bind <header.h> [-o Name.zev] [--module Name] [--strip-prefix PREFIX]... [--shims file.c] [-I dir] [-D name[=value]]\00"
+@.str.358 = private unnamed_addr constant [131 x i8] c"usage: zevicc bind <header.h> [-o Name.zev] [--module Name] [--strip-prefix PREFIX]... [--shims file.c] [-I dir] [-D name[=value]]\00"
 @.str.359 = private unnamed_addr constant [111 x i8] c"  Reads a C header with clang and writes a Zevic module: an `extern \22C\22` block with a public function for each\00"
 @.str.360 = private unnamed_addr constant [79 x i8] c"  C function, `extern struct`s, and constants from enums and plain `#define`s.\00"
-@.str.361 = private unnamed_addr constant [15 x i8] c"zevic: error: \00"
+@.str.361 = private unnamed_addr constant [16 x i8] c"zevicc: error: \00"
 @.str.362 = private unnamed_addr constant [3 x i8] c"-o\00"
 @.str.363 = private unnamed_addr constant [8 x i8] c"--shims\00"
 @.str.364 = private unnamed_addr constant [9 x i8] c"--module\00"
 @.str.365 = private unnamed_addr constant [15 x i8] c"--strip-prefix\00"
 @.str.366 = private unnamed_addr constant [3 x i8] c"-I\00"
 @.str.367 = private unnamed_addr constant [3 x i8] c"-D\00"
-@.str.368 = private unnamed_addr constant [28 x i8] c"tools/zevic/src/BindCmd.zev\00"
+@.str.368 = private unnamed_addr constant [29 x i8] c"tools/zevicc/src/BindCmd.zev\00"
 @.str.369 = private unnamed_addr constant [2 x i8] c"`\00"
 @.str.370 = private unnamed_addr constant [16 x i8] c"` needs a value\00"
 @.str.371 = private unnamed_addr constant [17 x i8] c"unknown option `\00"
@@ -381,14 +381,14 @@ source_filename = "zevic"
 @.str.377 = private unnamed_addr constant [63 x i8] c"`: C functions for what the header passes by value.\0A#include \22\00"
 @.str.378 = private unnamed_addr constant [3 x i8] c"\22\0A\00"
 @.str.379 = private unnamed_addr constant [14 x i8] c"cannot write \00"
-@.str.380 = private unnamed_addr constant [19 x i8] c"zevic bind: wrote \00"
+@.str.380 = private unnamed_addr constant [20 x i8] c"zevicc bind: wrote \00"
 @.str.381 = private unnamed_addr constant [3 x i8] c" (\00"
 @.str.382 = private unnamed_addr constant [13 x i8] c" functions, \00"
 @.str.383 = private unnamed_addr constant [13 x i8] c" constants, \00"
 @.str.384 = private unnamed_addr constant [11 x i8] c" structs, \00"
 @.str.385 = private unnamed_addr constant [12 x i8] c" not bound)\00"
 @.str.386 = private unnamed_addr constant [3 x i8] c"%t\00"
-@.str.387 = private unnamed_addr constant [24 x i8] c"tools/zevic/src/Ctx.zev\00"
+@.str.387 = private unnamed_addr constant [25 x i8] c"tools/zevicc/src/Ctx.zev\00"
 @.str.388 = private unnamed_addr constant [5 x i8] c"dead\00"
 @.str.389 = private unnamed_addr constant [13 x i8] c"  br label %\00"
 @.str.390 = private unnamed_addr constant [11 x i8] c"br label %\00"
@@ -407,7 +407,7 @@ source_filename = "zevic"
 @.str.403 = private unnamed_addr constant [9 x i8] c" = load \00"
 @.str.404 = private unnamed_addr constant [7 x i8] c", ptr \00"
 @.str.405 = private unnamed_addr constant [7 x i8] c"store \00"
-@.str.406 = private unnamed_addr constant [25 x i8] c"tools/zevic/src/Diag.zev\00"
+@.str.406 = private unnamed_addr constant [26 x i8] c"tools/zevicc/src/Diag.zev\00"
 @.str.407 = private unnamed_addr constant [10 x i8] c"<unknown>\00"
 @.str.408 = private unnamed_addr constant [4 x i8] c"\0A  \00"
 @.str.409 = private unnamed_addr constant [2 x i8] c"\09\00"
@@ -451,7 +451,7 @@ source_filename = "zevic"
 @.str.447 = private unnamed_addr constant [11 x i8] c"--sysroot=\00"
 @.str.448 = private unnamed_addr constant [3 x i8] c"OS\00"
 @.str.449 = private unnamed_addr constant [11 x i8] c"Windows_NT\00"
-@.str.450 = private unnamed_addr constant [27 x i8] c"tools/zevic/src/Driver.zev\00"
+@.str.450 = private unnamed_addr constant [28 x i8] c"tools/zevicc/src/Driver.zev\00"
 @.str.451 = private unnamed_addr constant [4 x i8] c"zig\00"
 @.str.452 = private unnamed_addr constant [8 x i8] c"zig.exe\00"
 @.str.453 = private unnamed_addr constant [5 x i8] c"/zig\00"
@@ -468,11 +468,11 @@ source_filename = "zevic"
 @.str.464 = private unnamed_addr constant [12 x i8] c"Apple clang\00"
 @.str.465 = private unnamed_addr constant [15 x i8] c"clang version \00"
 @.str.466 = private unnamed_addr constant [8 x i8] c"error: \00"
-@.str.467 = private unnamed_addr constant [75 x i8] c"zevic needs clang 15 or newer to build programs. Install LLVM with one of:\00"
+@.str.467 = private unnamed_addr constant [76 x i8] c"zevicc needs clang 15 or newer to build programs. Install LLVM with one of:\00"
 @.str.468 = private unnamed_addr constant [43 x i8] c"  Ubuntu / Debian:  sudo apt install clang\00"
 @.str.469 = private unnamed_addr constant [45 x i8] c"  Windows:          winget install LLVM.LLVM\00"
 @.str.470 = private unnamed_addr constant [38 x i8] c"  macOS:            brew install llvm\00"
-@.str.471 = private unnamed_addr constant [76 x i8] c"Then run zevic again. If clang is installed somewhere else, set ZEVIC_CLANG\00"
+@.str.471 = private unnamed_addr constant [77 x i8] c"Then run zevicc again. If clang is installed somewhere else, set ZEVIC_CLANG\00"
 @.str.472 = private unnamed_addr constant [33 x i8] c"to its path or pass --cc <path>.\00"
 @.str.473 = private unnamed_addr constant [12 x i8] c"ZEVIC_CLANG\00"
 @.str.474 = private unnamed_addr constant [6 x i8] c"clang\00"
@@ -570,7 +570,7 @@ source_filename = "zevic"
 @.str.566 = private unnamed_addr constant [12 x i8] c"/zevic_rt.o\00"
 @.str.567 = private unnamed_addr constant [7 x i8] c"/bgc.o\00"
 @.str.568 = private unnamed_addr constant [101 x i8] c"error: cannot make the archive (`llvm-lib`, `llvm-ar` and `ar` all failed; install LLVM or binutils)\00"
-@.str.569 = private unnamed_addr constant [25 x i8] c"tools/zevic/src/Expr.zev\00"
+@.str.569 = private unnamed_addr constant [26 x i8] c"tools/zevicc/src/Expr.zev\00"
 @.str.570 = private unnamed_addr constant [11 x i8] c"expected `\00"
 @.str.571 = private unnamed_addr constant [29 x i8] c"`, found an integer (write `\00"
 @.str.572 = private unnamed_addr constant [26 x i8] c".0` for a decimal number)\00"
@@ -1372,7 +1372,7 @@ source_filename = "zevic"
 @.str.1368 = private unnamed_addr constant [4 x i8] c"}\0A\0A\00"
 @.str.1369 = private unnamed_addr constant [42 x i8] c" = insertvalue { ptr, ptr } undef, ptr @\22\00"
 @.str.1370 = private unnamed_addr constant [5 x i8] c"\22, 0\00"
-@.str.1371 = private unnamed_addr constant [24 x i8] c"tools/zevic/src/Gen.zev\00"
+@.str.1371 = private unnamed_addr constant [25 x i8] c"tools/zevicc/src/Gen.zev\00"
 @.str.1372 = private unnamed_addr constant [6 x i8] c"error\00"
 @.str.1373 = private unnamed_addr constant [11 x i8] c"Zevic.Core\00"
 @.str.1374 = private unnamed_addr constant [25 x i8] c"` is private to module `\00"
@@ -1450,12 +1450,12 @@ source_filename = "zevic"
 @.str.1446 = private unnamed_addr constant [10 x i8] c" x i8] c\22\00"
 @.str.1447 = private unnamed_addr constant [6 x i8] c"\5C00\22\0A\00"
 @.str.1448 = private unnamed_addr constant [6 x i8] c"Zevic\00"
-@.str.1449 = private unnamed_addr constant [25 x i8] c"tools/zevic/src/Home.zev\00"
+@.str.1449 = private unnamed_addr constant [26 x i8] c"tools/zevicc/src/Home.zev\00"
 @.str.1450 = private unnamed_addr constant [27 x i8] c"/packages/Zevic/zevic.toml\00"
 @.str.1451 = private unnamed_addr constant [11 x i8] c"ZEVIC_HOME\00"
 @.str.1452 = private unnamed_addr constant [16 x i8] c"/../share/zevic\00"
 @.str.1453 = private unnamed_addr constant [4 x i8] c"/..\00"
-@.str.1454 = private unnamed_addr constant [26 x i8] c"tools/zevic/src/Lexer.zev\00"
+@.str.1454 = private unnamed_addr constant [27 x i8] c"tools/zevicc/src/Lexer.zev\00"
 @.str.1455 = private unnamed_addr constant [27 x i8] c"unfinished escape sequence\00"
 @.str.1456 = private unnamed_addr constant [40 x i8] c"`\5Cx` must be followed by two hex digits\00"
 @.str.1457 = private unnamed_addr constant [73 x i8] c"`\5CxNN` in a string must be 00 to 7F (use `\5Cu{...}` for other characters)\00"
@@ -1494,8 +1494,8 @@ source_filename = "zevic"
 @.str.1490 = private unnamed_addr constant [42 x i8] c"the closing `\22\22\22` must be on its own line\00"
 @.str.1491 = private unnamed_addr constant [70 x i8] c"a line in a multi-line string is indented less than the closing `\22\22\22`\00"
 @.str.1492 = private unnamed_addr constant [69 x i8] c"unterminated string (a string cannot span lines; use `\22\22\22` for that)\00"
-@.str.1493 = private unnamed_addr constant [27 x i8] c"zevic: error: cannot read \00"
-@.str.1494 = private unnamed_addr constant [25 x i8] c"tools/zevic/src/Main.zev\00"
+@.str.1493 = private unnamed_addr constant [28 x i8] c"zevicc: error: cannot read \00"
+@.str.1494 = private unnamed_addr constant [26 x i8] c"tools/zevicc/src/Main.zev\00"
 @.str.1495 = private unnamed_addr constant [10 x i8] c" (quoted)\00"
 @.str.1496 = private unnamed_addr constant [3 x i8] c" _\00"
 @.str.1497 = private unnamed_addr constant [5 x i8] c"expr\00"
@@ -1552,7 +1552,7 @@ source_filename = "zevic"
 @.str.1548 = private unnamed_addr constant [7 x i8] c" bits \00"
 @.str.1549 = private unnamed_addr constant [7 x i8] c"ZEVIC_\00"
 @.str.1550 = private unnamed_addr constant [5 x i8] c".zev\00"
-@.str.1551 = private unnamed_addr constant [49 x i8] c"usage: zevic [options] <file.zev>... [-o output]\00"
+@.str.1551 = private unnamed_addr constant [50 x i8] c"usage: zevicc [options] <file.zev>... [-o output]\00"
 @.str.1552 = private unnamed_addr constant [195 x i8] c"  --target <name|triple>  --sysroot <dir>  --test  --lib  --pic  --gc own|boehm  --freestanding  --emit-ll  --emit-header <f>  --keep-ll  -O0|-O1|-O2 (default -O0)  -g  --cc <path>  --cxx <path>\00"
 @.str.1553 = private unnamed_addr constant [71 x i8] c"  -l<lib> -L<dir> -I<dir> -D<name>  and .c .cpp .S .o .a files to link\00"
 @.str.1554 = private unnamed_addr constant [154 x i8] c"  --freestanding (no runtime, no GC, no libc; -o name.o for an object file)  --linker-script|-T <file>  --entry <symbol>  --cflag <flag>  --ldflag <flag>\00"
@@ -1590,10 +1590,10 @@ source_filename = "zevic"
 @.str.1586 = private unnamed_addr constant [67 x i8] c"error: --linker-script and --entry are for --freestanding programs\00"
 @.str.1587 = private unnamed_addr constant [10 x i8] c"_test.zev\00"
 @.str.1588 = private unnamed_addr constant [11 x i8] c"zevic-shim\00"
-@.str.1589 = private unnamed_addr constant [82 x i8] c"zevic: error: cannot make a temporary directory for the C functions of `import C`\00"
+@.str.1589 = private unnamed_addr constant [83 x i8] c"zevicc: error: cannot make a temporary directory for the C functions of `import C`\00"
 @.str.1590 = private unnamed_addr constant [12 x i8] c"/import_c.c\00"
 @.str.1591 = private unnamed_addr constant [44 x i8] c"// Written by the compiler for `import C`.\0A\00"
-@.str.1592 = private unnamed_addr constant [28 x i8] c"zevic: error: cannot write \00"
+@.str.1592 = private unnamed_addr constant [29 x i8] c"zevicc: error: cannot write \00"
 @.str.1593 = private unnamed_addr constant [7 x i8] c" error\00"
 @.str.1594 = private unnamed_addr constant [2 x i8] c"s\00"
 @.str.1595 = private unnamed_addr constant [7 x i8] c" found\00"
@@ -1612,8 +1612,8 @@ source_filename = "zevic"
 @.str.1608 = private unnamed_addr constant [10 x i8] c"ErrorKind\00"
 @.str.1609 = private unnamed_addr constant [14 x i8] c"StringBuilder\00"
 @.str.1610 = private unnamed_addr constant [5 x i8] c"Same\00"
-@.str.1611 = private unnamed_addr constant [26 x i8] c"tools/zevic/src/Names.zev\00"
-@.str.1612 = private unnamed_addr constant [27 x i8] c"tools/zevic/src/Parser.zev\00"
+@.str.1611 = private unnamed_addr constant [27 x i8] c"tools/zevicc/src/Names.zev\00"
+@.str.1612 = private unnamed_addr constant [28 x i8] c"tools/zevicc/src/Parser.zev\00"
 @.str.1613 = private unnamed_addr constant [13 x i8] c"syntax error\00"
 @.str.1614 = private unnamed_addr constant [9 x i8] c"a number\00"
 @.str.1615 = private unnamed_addr constant [9 x i8] c"a string\00"
@@ -1725,7 +1725,7 @@ source_filename = "zevic"
 @.str.1721 = private unnamed_addr constant [10 x i8] c"ptr %this\00"
 @.str.1722 = private unnamed_addr constant [22 x i8] c"store ptr %this, ptr \00"
 @.str.1723 = private unnamed_addr constant [6 x i8] c"%this\00"
-@.str.1724 = private unnamed_addr constant [28 x i8] c"tools/zevic/src/Program.zev\00"
+@.str.1724 = private unnamed_addr constant [29 x i8] c"tools/zevicc/src/Program.zev\00"
 @.str.1725 = private unnamed_addr constant [14 x i8] c"` has no body\00"
 @.str.1726 = private unnamed_addr constant [65 x i8] c"the function result (the body must end with a value or `return`)\00"
 @.str.1727 = private unnamed_addr constant [72 x i8] c"no entry point: a program needs `module Main` with a public `fn Main()`\00"
@@ -1772,7 +1772,7 @@ source_filename = "zevic"
 @.str.1768 = private unnamed_addr constant [38 x i8] c"\0A#ifdef __cplusplus\0A}\0A#endif\0A\0A#endif\0A\00"
 @.str.1769 = private unnamed_addr constant [3 x i8] c"::\00"
 @.str.1770 = private unnamed_addr constant [27 x i8] c"declaration without a file\00"
-@.str.1771 = private unnamed_addr constant [28 x i8] c"tools/zevic/src/Resolve.zev\00"
+@.str.1771 = private unnamed_addr constant [29 x i8] c"tools/zevicc/src/Resolve.zev\00"
 @.str.1772 = private unnamed_addr constant [6 x i8] c"test.\00"
 @.str.1773 = private unnamed_addr constant [32 x i8] c"` is already defined in module \00"
 @.str.1774 = private unnamed_addr constant [28 x i8] c"the first definition is at \00"
@@ -1800,7 +1800,7 @@ source_filename = "zevic"
 @.str.1796 = private unnamed_addr constant [17 x i8] c"the short name `\00"
 @.str.1797 = private unnamed_addr constant [57 x i8] c"` clashes with another import; use the full name or `as`\00"
 @.str.1798 = private unnamed_addr constant [18 x i8] c"circular import: \00"
-@.str.1799 = private unnamed_addr constant [28 x i8] c"tools/zevic/src/Suggest.zev\00"
+@.str.1799 = private unnamed_addr constant [29 x i8] c"tools/zevicc/src/Suggest.zev\00"
 @.str.1800 = private unnamed_addr constant [12 x i8] c"end of file\00"
 @.str.1801 = private unnamed_addr constant [8 x i8] c"newline\00"
 @.str.1802 = private unnamed_addr constant [11 x i8] c"identifier\00"
@@ -1836,7 +1836,7 @@ source_filename = "zevic"
 @.str.1832 = private unnamed_addr constant [4 x i8] c"..=\00"
 @.str.1833 = private unnamed_addr constant [3 x i8] c"->\00"
 @.str.1834 = private unnamed_addr constant [3 x i8] c"=>\00"
-@.str.1835 = private unnamed_addr constant [26 x i8] c"tools/zevic/src/Types.zev\00"
+@.str.1835 = private unnamed_addr constant [27 x i8] c"tools/zevicc/src/Types.zev\00"
 @.str.1836 = private unnamed_addr constant [3 x i8] c"i8\00"
 @.str.1837 = private unnamed_addr constant [2 x i8] c"'\00"
 @.str.1838 = private unnamed_addr constant [4 x i8] c" | \00"
@@ -2028,7 +2028,7 @@ and.end.6:
   br i1 %t24, label %then.7, label %endif.9
 then.7:
   %t25 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t25, ptr @.str.2, i64 6)
+  call void @zevic_sb_add(ptr %t25, ptr @.str.2, i64 7)
   call void @zevic_sb_add(ptr %t25, ptr @.str.3, i64 5)
   call void @zevic_sb_finish(ptr %s1, ptr %t25)
   %t26 = load { ptr, i64 }, ptr %s1
@@ -2082,7 +2082,7 @@ arm.next.16:
   %t52 = icmp eq i32 %t51, 1
   br i1 %t52, label %pat.tag.19, label %arm.next.18
 pat.tag.19:
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.6, i64 52 })
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.6, i64 53 })
   call void @"zevic_Zevic_Env_Exit"(i32 2)
   unreachable
 arm.next.18:
@@ -2254,7 +2254,7 @@ then.54:
   call void @"zevic_Zevic_Env_Exit"(i32 %t149)
   unreachable
 endif.56:
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.14, i64 80 })
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.14, i64 81 })
   call void @"zevic_Zevic_Env_Exit"(i32 2)
   unreachable
 }
@@ -11839,7 +11839,7 @@ panic.36:
 
 define void @"zevic_Zevicc_BindCmd_usage"() {
 entry:
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.358, i64 129 })
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.358, i64 130 })
   call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.359, i64 110 })
   call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.360, i64 78 })
   ret void
@@ -11851,7 +11851,7 @@ entry:
   %s1 = alloca { ptr, i64 }, align 8
   store { ptr, i64 } %p0, ptr %s0
   %t0 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t0, ptr @.str.361, i64 14)
+  call void @zevic_sb_add(ptr %t0, ptr @.str.361, i64 15)
   %t1 = load { ptr, i64 }, ptr %s0
   %t2 = extractvalue { ptr, i64 } %t1, 0
   %t3 = extractvalue { ptr, i64 } %t1, 1
@@ -12505,7 +12505,7 @@ arm.next.101:
   unreachable
 match.end.98:
   %t349 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t349, ptr @.str.380, i64 18)
+  call void @zevic_sb_add(ptr %t349, ptr @.str.380, i64 19)
   %t350 = load { ptr, i64 }, ptr %s2
   %t351 = extractvalue { ptr, i64 } %t350, 0
   %t352 = extractvalue { ptr, i64 } %t350, 1
@@ -15552,11 +15552,11 @@ entry:
   call void @zevic_sb_finish(ptr %s1, ptr %t0)
   %t4 = load { ptr, i64 }, ptr %s1
   call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t4)
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.467, i64 74 })
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.467, i64 75 })
   call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.468, i64 42 })
   call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.469, i64 44 })
   call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.470, i64 37 })
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.471, i64 75 })
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.471, i64 76 })
   call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.472, i64 32 })
   ret void
 }
@@ -96978,7 +96978,7 @@ pat.tag.4:
   %t16 = getelementptr inbounds { i32, [2 x i64] }, ptr %s1, i32 0, i32 1
   %t17 = getelementptr inbounds { ptr }, ptr %t16, i32 0, i32 0
   %t18 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t18, ptr @.str.1493, i64 26)
+  call void @zevic_sb_add(ptr %t18, ptr @.str.1493, i64 27)
   %t19 = load { ptr, i64 }, ptr %s0
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
@@ -97457,7 +97457,7 @@ pat.tag.4:
   %t16 = getelementptr inbounds { i32, [2 x i64] }, ptr %s1, i32 0, i32 1
   %t17 = getelementptr inbounds { ptr }, ptr %t16, i32 0, i32 0
   %t18 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t18, ptr @.str.1493, i64 26)
+  call void @zevic_sb_add(ptr %t18, ptr @.str.1493, i64 27)
   %t19 = load { ptr, i64 }, ptr %s0
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
@@ -97592,7 +97592,7 @@ arm.next.1:
   %t11 = icmp eq i32 %t10, 1
   br i1 %t11, label %pat.tag.4, label %arm.next.3
 pat.tag.4:
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.6, i64 52 })
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.6, i64 53 })
   %t13 = getelementptr inbounds { i32, [1 x i64] }, ptr %s5, i32 0, i32 0
   store i32 1, ptr %t13
   %t14 = insertvalue { i32 } undef, i32 2, 0
@@ -97899,7 +97899,7 @@ arm.next.32:
   br i1 %t196, label %pat.tag.35, label %arm.next.34
 pat.tag.35:
   %t198 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t198, ptr @.str.1493, i64 26)
+  call void @zevic_sb_add(ptr %t198, ptr @.str.1493, i64 27)
   %t199 = load { ptr, i64 }, ptr %s20
   %t200 = extractvalue { ptr, i64 } %t199, 0
   %t201 = extractvalue { ptr, i64 } %t199, 1
@@ -101594,7 +101594,7 @@ panic.22:
 
 define void @"zevic_Main_usage"() {
 entry:
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.1551, i64 48 })
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.1551, i64 49 })
   call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.1552, i64 194 })
   call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.1553, i64 70 })
   call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.1554, i64 153 })
@@ -103107,7 +103107,7 @@ pat.tag.262:
   %t782 = getelementptr inbounds { ptr }, ptr %t781, i32 0, i32 0
   %t783 = getelementptr inbounds { i32, [2 x i64] }, ptr %s46, i32 0, i32 1
   %t784 = getelementptr inbounds { ptr }, ptr %t783, i32 0, i32 0
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.1589, i64 81 })
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.1589, i64 82 })
   ret i32 2
 arm.next.261:
   unreachable
@@ -103155,7 +103155,7 @@ pat.tag.267:
   %t812 = getelementptr inbounds { i32, [1 x i64] }, ptr %s52, i32 0, i32 1
   %t813 = getelementptr inbounds { ptr }, ptr %t812, i32 0, i32 0
   %t814 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t814, ptr @.str.1592, i64 27)
+  call void @zevic_sb_add(ptr %t814, ptr @.str.1592, i64 28)
   %t815 = load { ptr, i64 }, ptr %s50
   %t816 = extractvalue { ptr, i64 } %t815, 0
   %t817 = extractvalue { ptr, i64 } %t815, 1

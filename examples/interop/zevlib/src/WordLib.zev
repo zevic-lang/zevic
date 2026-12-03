@@ -1,6 +1,6 @@
 module WordLib
 
-// A small Zevic library for other languages: `zevic --lib` turns it into a
+// A small Zevic library for other languages: `zevicc --lib` turns it into a
 // static archive (the Zevic runtime travels inside) and a C header.
 
 import Zevic.Text

@@ -1,6 +1,6 @@
 module Zevicc.Bind
 
-// `zevic bind`: writes a Zevic module from a C header (proposal 0012, first stage).
+// `zevicc bind`: writes a Zevic module from a C header (proposal 0012, first stage).
 // clang reads the header (`-ast-dump=json` for functions, structs, enums and typedefs; `-dD -E` for `#define`s), and the
 // result is an `extern "C"` block, public wrapper functions, `extern struct`s and constants.
 
@@ -784,7 +784,7 @@ fn Generate(o: Options) -> Result<Output, String> {
     writeFunctions(st, ext, used)
     writeConstants(st, consts, used, headerMacros(pp.Stdout, header))
     mut lines: Array<String> = []
-    lines.Push("// Made by `zevic bind ${Path.FileName(header)}`. Edit it by hand if you like; run `zevic bind` again to make it anew.")
+    lines.Push("// Made by `zevicc bind ${Path.FileName(header)}`. Edit it by hand if you like; run `zevicc bind` again to make it anew.")
     lines.Push("module ${o.Module}\n")
     if (st.NeedsUnsafe) {
         lines.Push("import Zevic.Unsafe\n")

@@ -1,10 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Breaking: the compiler's command is `zevicc`** (it was `zevic`). The language, the `ZEVIC_*` variables, `zevic.toml` and the other tools (`zevpm`, `zevfmt`, `zevls`, `zevup`) keep their names. The error prefix and `--version` say `zevicc` too. `zevup` links `zevic` to `zevicc` for now, so old scripts keep working; scripts should use `zevicc`. The packages, the installers and CI look for `zevicc` (and fall back to `zevic` for an older installation).
 - **Our own collector is the default** on Linux, Windows and macOS (proposal 0018, step 2). `runtime/gc_own.c` replaces Boehm's: conservative, non-moving mark and sweep that scans the static data, the registers and the stacks of all threads (stopped with a signal on Linux, `SuspendThread` on Windows, `thread_suspend` on macOS), keeps pointers into the middle of an object and just after its end alive, collects by itself, marks with helper threads on machines with 4 or more processors, gives threads their own allocation caches, tunes how often it collects to the time the collections take, and gives free memory back to the system. `--gc boehm` (or `ZEVIC_GC=boehm`) links the vendored Boehm collector as before; the other targets (WASI, ...) keep it. The golden tests, the examples and zevpm pass on both (`make test-boehm` runs them on Boehm's), and the compiler on the own collector compiles itself to the same IR. `make test-gc` has the collector's own tests, `tests/bench/run.sh` compares the two.
 ## 0.8.0 (2026-12-02)
 - **Inline assembly** (proposal 0019): `Unsafe.Asm<T>("code", "constraints", args...)` in `unsafe` — LLVM's inline assembly, Intel syntax on x86; the memory and the flags are always clobbered
-- the compiler moved from `tools/zevic1` to `tools/zevic` (its package is `Zevicc`: `Zevic` is the standard library); the bootstrap stages are still called stage 1, stage 2
+- the compiler moved from `tools/zevic1` to `tools/zevicc` (its package is `Zevicc`: `Zevic` is the standard library); the bootstrap stages are still called stage 1, stage 2
 - **WebAssembly** (proposal 0017): `zevic --target wasm32 f.zev -o f.wasm` makes a module (freestanding: no runtime, no GC) whose `export "C"` functions and memory are exported; `zevpm build --target wasm32`; `tests/cross/wasm32.sh` runs it under Node
 - **The runtime and a collector on WebAssembly** (proposals 0017, 0018): `zevic --target wasm32` links the runtime (`runtime/zevic_rt_wasm.c`, no C library: strings, arrays, `Handle`, exact `printf` and `strtod`) and our own collector (`runtime/gc_own.c`), so ordinary programs run (`main`, or a module without `Main` whose `export "C"` functions the host calls); the collection runs between host calls (`zevic_gc_collect`). `--freestanding --target wasm32` is the bare module. `tests/cross/wasm_host.js` is a host for Node
 - The collector is behind `runtime/zevic_gc.h`: Boehm is one back end (the default), so it can be replaced; `make test-gc` tests ours and the number routines
@@ -72,7 +73,7 @@
 ## 0.4.5
 
 - Termux and other systems without a writable `/tmp`: the compiler writes its process output under `$TMPDIR` (falling back to `/tmp`). Before, every process call failed there and clang was reported as not found
-- Local builds: `make` produces `build/zevpm` (was `build/zevpm2`); the internal seed compiler moved to `build/bootstrap/zevic`
+- Local builds: `make` produces `build/zevpm` (was `build/zevpm2`); the internal seed compiler moved to `build/bootstrap/zevicc`
 
 ## 0.4.4
 

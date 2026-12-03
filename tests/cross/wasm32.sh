@@ -4,7 +4,7 @@
 # Needs: lld (wasm-ld) and node.
 # Usage: tests/cross/wasm32.sh [path-to-zevic [path-to-zevpm]]
 set -eu
-ZEVIC="${1:-build/zevic}"
+ZEVIC="${1:-build/zevicc}"
 ZEVPM="${2:-build/zevpm}"
 ZEVIC="$(cd "$(dirname "$ZEVIC")" && pwd)/$(basename "$ZEVIC")"
 ZEVPM="$(cd "$(dirname "$ZEVPM")" && pwd)/$(basename "$ZEVPM")"

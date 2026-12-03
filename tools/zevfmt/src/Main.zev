@@ -33,12 +33,12 @@ fn dirOf(path: String) -> String {
 
 // The compiler used to check that a file parses: next to this program, or else the one on the PATH.
 fn zevicPath() -> String {
-    let near: String = dirOf(Env.ExePath()) + "/zevic" + exeSuffix()
-    if (Fs.IsFile(near)) { near } else { "zevic" }
+    let near: String = dirOf(Env.ExePath()) + "/zevicc" + exeSuffix()
+    if (Fs.IsFile(near)) { near } else { "zevicc" }
 }
 
 // Returns the syntax error of `src`, or None when it parses. Uses the compiler's own parser through
-// `zevic --dump-ast`, so the formatter accepts exactly the language the compiler accepts.
+// `zevicc --dump-ast`, so the formatter accepts exactly the language the compiler accepts.
 fn syntaxError(path: String) -> Option<String> {
     match (Process.Run(zevicPath(), ["--dump-ast", path])) {
         Ok(o) => if (o.Code == 0) { None } else { Some(Text.TrimEnd(o.Stderr)) },

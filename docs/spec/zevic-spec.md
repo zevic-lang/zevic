@@ -1045,7 +1045,7 @@ Zevic manages memory with a GC (garbage collector). Users do not write deallocat
 ### Policy
 
 - The implementation uses the vendored **Boehm GC**. It is a conservative GC, so the compiler does not have to make stack maps.
-- By default (Linux, Windows, macOS) the collector is our own (`runtime/gc_own.c`): also conservative, non-moving mark and sweep, with the threads stopped for the collection (proposal 0018). `zevic --gc boehm` (or `ZEVIC_GC=boehm`) links the vendored Boehm GC instead; the other targets use that.
+- By default (Linux, Windows, macOS) the collector is our own (`runtime/gc_own.c`): also conservative, non-moving mark and sweep, with the threads stopped for the collection (proposal 0018). `zevicc --gc boehm` (or `ZEVIC_GC=boehm`) links the vendored Boehm GC instead; the other targets use that.
 - `class`, `Array`, `Map`, `String` and the environments of closures are all placed on the GC heap. `struct` and `enum` are values, placed inside their owner (a variable, a field, an element of an array).
 - Allocation is concentrated in runtime functions. The code the compiler generates allocates in no other way.
 
@@ -1152,7 +1152,7 @@ unsafe {
 
 ### Freestanding programs (no OS)
 
-`zevic --freestanding` compiles a program that does not use the runtime or the garbage collector, so that it can run without an operating system (a kernel, firmware, a boot loader).
+`zevicc --freestanding` compiles a program that does not use the runtime or the garbage collector, so that it can run without an operating system (a kernel, firmware, a boot loader).
 
 ```
 zevic --freestanding --target riscv64-unknown-elf -T linker.ld --entry _start kernel.zev boot.S -o kernel.elf
@@ -1167,21 +1167,21 @@ zevic --freestanding --target riscv64-unknown-elf -T linker.ld --entry _start ke
 
 #### WebAssembly
 
-`zevic --target wasm32 prog.zev -o prog.wasm` (proposals 0017 and 0018) builds a WebAssembly module with the runtime (no C library) and our own collector. A program with `module Main` exports `main`; a module without `Main` is a library. Every `export "C"` function and the memory are exported. The host gives the module the imports `zevic.write`, `zevic.exit`, `zevic.time_ns` and `math.*`. The collector runs between two calls from the host: the host calls the exported `zevic_gc_collect()`. What needs an operating system (files, sockets, processes, threads) is a link error. `CLong` is 4 bytes. `--freestanding --target wasm32` builds a bare module (no runtime). `zevpm build --target wasm32` writes `build/wasm32/<Name>.wasm`.
+`zevicc --target wasm32 prog.zev -o prog.wasm` (proposals 0017 and 0018) builds a WebAssembly module with the runtime (no C library) and our own collector. A program with `module Main` exports `main`; a module without `Main` is a library. Every `export "C"` function and the memory are exported. The host gives the module the imports `zevic.write`, `zevic.exit`, `zevic.time_ns` and `math.*`. The collector runs between two calls from the host: the host calls the exported `zevic_gc_collect()`. What needs an operating system (files, sockets, processes, threads) is a link error. `CLong` is 4 bytes. `--freestanding --target wasm32` builds a bare module (no runtime). `zevpm build --target wasm32` writes `build/wasm32/<Name>.wasm`.
 
-### `zevic bind`: a module from a C header
+### `zevicc bind`: a module from a C header
 
 ```
 zevic bind sqlite3.h --module Sqlite3 --strip-prefix sqlite3_ --strip-prefix SQLITE_ -o src/Sqlite3.zev
 ```
 
-clang reads the header, and `zevic bind` writes a Zevic module: an `extern "C"` block with a public function for each C function (`sqlite3_open` is `Sqlite3.Open`), an `extern struct` for each plain struct, and `let` constants for enum values and for `#define`s that are numbers or strings. Only what the header itself declares is written, not what it includes.
+clang reads the header, and `zevicc bind` writes a Zevic module: an `extern "C"` block with a public function for each C function (`sqlite3_open` is `Sqlite3.Open`), an `extern struct` for each plain struct, and `let` constants for enum values and for `#define`s that are numbers or strings. Only what the header itself declares is written, not what it includes.
 
 - Types become C types: `int` is `CInt`, `const char *` is `CString`, `size_t` is `CSizeT`, a pointer to a struct that is not written (an opaque handle such as `sqlite3 *`) is `*CVoid`, a function pointer is `fn(...) -> ...`, an enum is `CInt`.
 - `--strip-prefix` (can be given many times, the case does not matter) takes a prefix off the names. A name that would be a name of the prelude (`SQLITE_OK` is `Ok`) keeps its prefix (`SqliteOk`).
 - What cannot be bound is listed in a comment at the end of the file: variadic functions, unions, bit fields, `long double`.
-- A function that passes or returns a struct by value is bound through a C shim: a C function that takes pointers and calls the real one (`void zevic_shim_f(T *a, R *out) { *out = f(*a); }`), so the C compiler does the calling convention. The Zevic function has the plain signature. `zevic bind` writes the shims to the file of `--shims file.c`, which is compiled with the program; `import C` does it by itself. A function that also takes a callback, or a parameter type that is an array or function pointer written inside a struct-by-value function, is listed as not bound.
-- `-I`, `-D`: passed to clang. The module is plain text: edit it, or run `zevic bind` again.
+- A function that passes or returns a struct by value is bound through a C shim: a C function that takes pointers and calls the real one (`void zevic_shim_f(T *a, R *out) { *out = f(*a); }`), so the C compiler does the calling convention. The Zevic function has the plain signature. `zevicc bind` writes the shims to the file of `--shims file.c`, which is compiled with the program; `import C` does it by itself. A function that also takes a callback, or a parameter type that is an array or function pointer written inside a struct-by-value function, is listed as not bound.
+- `-I`, `-D`: passed to clang. The module is plain text: edit it, or run `zevicc bind` again.
 
 ### `import C`: the header is the declaration
 
@@ -1193,7 +1193,7 @@ fn Main() {
 }
 ```
 
-`import C "header.h" as Name` does at compile time what `zevic bind` writes to a file: clang reads the header and the module `C.Name` is made from it, used as `Name`. No file is written and no C is needed. `strip` lists prefixes to take off the names, as `--strip-prefix` does. The rules of the mapping (types, constants, what is not bound) are those of `zevic bind`.
+`import C "header.h" as Name` does at compile time what `zevicc bind` writes to a file: clang reads the header and the module `C.Name` is made from it, used as `Name`. No file is written and no C is needed. `strip` lists prefixes to take off the names, as `--strip-prefix` does. The rules of the mapping (types, constants, what is not bound) are those of `zevicc bind`.
 
 - The header is looked for next to the file that imports it, then relative to the current directory, then as `<header.h>` in the include directories (`-I`, `[native] include_dirs`) and the system's. `-D` flags of the build are given to clang.
 - clang must be installed when a program says `import C`; programs that do not are not affected.
@@ -1374,7 +1374,7 @@ h.Release()                                     // remove it when no longer need
 ### Building and linking
 
 ```
-zevic hello.zev native/hello.c -o hello
+zevicc hello.zev native/hello.c -o hello
 ```
 
 - Files listed on the command line are handled according to their **extension** (the table below).
@@ -1660,10 +1660,10 @@ a == b   a.Compare(b) -> I32                      // via Equatable and Comparabl
 ### Usage
 
 ```
-zevic hello.zev -o hello                 # build
-zevic hello.zev native/a.c -o hello      # together with C
-zevic hello.zev --emit-ll -o hello.ll    # emit only the LLVM IR
-zevic --version
+zevicc hello.zev -o hello                 # build
+zevicc hello.zev native/a.c -o hello      # together with C
+zevicc hello.zev --emit-ll -o hello.ll    # emit only the LLVM IR
+zevicc --version
 ```
 
 | Option | Meaning |

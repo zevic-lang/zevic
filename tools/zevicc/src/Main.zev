@@ -22,7 +22,7 @@ fn dumpTokens(path: String) -> I32 {
     let text: String = match (Fs.ReadAll(path)) {
         Ok(t) => t,
         Err(_) => {
-            Console.Eprintln("zevic: error: cannot read ${path}")
+            Console.Eprintln("zevicc: error: cannot read ${path}")
             return 2
         },
     }
@@ -67,7 +67,7 @@ fn dumpAst(path: String) -> I32 {
     let text: String = match (Fs.ReadAll(path)) {
         Ok(t) => t,
         Err(_) => {
-            Console.Eprintln("zevic: error: cannot read ${path}")
+            Console.Eprintln("zevicc: error: cannot read ${path}")
             return 2
         },
     }
@@ -85,7 +85,7 @@ fn loadProgram(files: Array<String>, cflags: Array<String>, mut diag: Diag.Diag)
     let home: String = match (Home.Find()) {
         Some(h) => h,
         None => {
-            Console.Eprintln("zevic: error: cannot find the Zevic standard library")
+            Console.Eprintln("zevicc: error: cannot find the Zevic standard library")
             return Err(2)
         },
     }
@@ -113,7 +113,7 @@ fn loadProgram(files: Array<String>, cflags: Array<String>, mut diag: Diag.Diag)
         match (Resolve.LoadFile(pg, diag, f, false)) {
             Some(_) => {},
             None => {
-                Console.Eprintln("zevic: error: cannot read ${f}")
+                Console.Eprintln("zevicc: error: cannot read ${f}")
                 return Err(2)
             },
         }
@@ -330,7 +330,7 @@ fn baseNoExt(path: String) -> String {
 }
 
 fn usage() {
-    Console.Eprintln("usage: zevic [options] <file.zev>... [-o output]")
+    Console.Eprintln("usage: zevicc [options] <file.zev>... [-o output]")
     Console.Eprintln("  --target <name|triple>  --sysroot <dir>  --test  --lib  --pic  --gc own|boehm  --freestanding  --emit-ll  --emit-header <f>  --keep-ll  -O0|-O1|-O2 (default -O0)  -g  --cc <path>  --cxx <path>")
     Console.Eprintln("  -l<lib> -L<dir> -I<dir> -D<name>  and .c .cpp .S .o .a files to link")
     Console.Eprintln("  --freestanding (no runtime, no GC, no libc; -o name.o for an object file)  --linker-script|-T <file>  --entry <symbol>  --cflag <flag>  --ldflag <flag>")
@@ -474,7 +474,7 @@ fn compile(args: Array<String>) -> I32 {
         let dir: String = match (Fs.MakeTempDir("zevic-shim")) {
             Ok(d) => d,
             Err(_) => {
-                Console.Eprintln("zevic: error: cannot make a temporary directory for the C functions of `import C`")
+                Console.Eprintln("zevicc: error: cannot make a temporary directory for the C functions of `import C`")
                 return 2
             },
         }
@@ -482,7 +482,7 @@ fn compile(args: Array<String>) -> I32 {
         match (Fs.WriteAll(cpath, "// Written by the compiler for `import C`.\n" + Text.Join(pg.CShims, "\n"))) {
             Ok(_) => {},
             Err(_) => {
-                Console.Eprintln("zevic: error: cannot write ${cpath}")
+                Console.Eprintln("zevicc: error: cannot write ${cpath}")
                 return 2
             },
         }
@@ -592,7 +592,7 @@ fn Main(args: Array<String>) {
         Env.Exit(BindCmd.Run(args.Slice(1, args.Len())))
     }
     if (args.Len() == 1 && args[0] == "--version") {
-        Console.Println("zevic ${Version.Current}")
+        Console.Println("zevicc ${Version.Current}")
         Env.Exit(0)
     }
     if (args.Len() == 1 && args[0] == "--print-stdlib") {
@@ -602,7 +602,7 @@ fn Main(args: Array<String>) {
                 Env.Exit(0)
             },
             None => {
-                Console.Eprintln("zevic: error: cannot find the Zevic standard library")
+                Console.Eprintln("zevicc: error: cannot find the Zevic standard library")
                 Env.Exit(2)
             },
         }
@@ -629,6 +629,6 @@ fn Main(args: Array<String>) {
     if (args.Len() >= 1 && args[0] != "--dump-tokens") {
         Env.Exit(compile(args))
     }
-    Console.Eprintln("usage: zevic --dump-tokens <file> | --dump-ast <file> | --dump-modules <file>...")
+    Console.Eprintln("usage: zevicc --dump-tokens <file> | --dump-ast <file> | --dump-modules <file>...")
     Env.Exit(2)
 }

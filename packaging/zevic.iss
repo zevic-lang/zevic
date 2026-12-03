@@ -2,7 +2,7 @@
 ; Build:  iscc /DAppVersion=0.4.1 /DPlatform=windows-x64 /DArch=x64compatible /DSourceDir=dist\zevic-0.4.1-windows-x64 /DOutputDir=dist\extra packaging\zevic.iss
 ;         (/DPlatform=windows-arm64 /DArch=arm64 for Windows on Arm)
 ; Silent install (winget uses this):  zevic-setup.exe /VERYSILENT /NORESTART
-; Optional task "zig" (off by default; /TASKS="zig" when silent) downloads Zig for `zevic --target`.
+; Optional task "zig" (off by default; /TASKS="zig" when silent) downloads Zig for `zevicc --target`.
 ; The install is per-user (no administrator rights) and adds {app}\bin to the user PATH.
 #ifndef AppVersion
   #define AppVersion "0.0.0"
@@ -36,7 +36,7 @@ UninstallDisplayName=Zevic {#AppVersion}
 WizardStyle=modern
 
 [Tasks]
-Name: "zig"; Description: "Install Zig (downloaded, checked against ziglang.org's SHA-256) so that zevic can build for other systems (--target)"; Flags: unchecked
+Name: "zig"; Description: "Install Zig (downloaded, checked against ziglang.org's SHA-256) so that zevicc can build for other systems (--target)"; Flags: unchecked
 
 [Files]
 Source: "{#SourceDir}\bin\*"; DestDir: "{app}\bin"; Flags: ignoreversion recursesubdirs

@@ -3,9 +3,9 @@
 #   sh install.sh [--prefix DIR] [--with-zig | --no-zig] [--zig-version V]
 #                                    default DIR: $HOME/.local
 # --with-zig  also installs Zig (checked against ziglang.org's SHA-256) next to zevic;
-#             `zevic --target windows-x64 ...` then cross-compiles without clang cross
+#             `zevicc --target windows-x64 ...` then cross-compiles without clang cross
 #             toolchains. Asked in a terminal.
-# Copies the release to DIR/lib/zevic and links zevic, zevpm, zevfmt, zevup, zevimg, zevdoc, zevpkg, zevls into DIR/bin.
+# Copies the release to DIR/lib/zevic and links zevicc, zevic (the old name), zevpm, zevfmt, zevup, zevimg, zevdoc, zevpkg, zevls into DIR/bin.
 # Uninstall: sh install.sh --uninstall [--prefix DIR]
 set -eu
 PREFIX="${HOME:-/usr/local}/.local"
@@ -26,13 +26,13 @@ done
 LIB="$PREFIX/lib/zevic"
 BIN="$PREFIX/bin"
 if [ "$UNINSTALL" = 1 ]; then
-    for t in zevic zevpm zevfmt zevup zevimg zevdoc zevpkg zevls; do rm -f "$BIN/$t"; done
+    for t in zevicc zevic zevpm zevfmt zevup zevimg zevdoc zevpkg zevls; do rm -f "$BIN/$t"; done
     rm -rf "$LIB"
     echo "zevic removed from $PREFIX"
     exit 0
 fi
 SRC="$(cd "$(dirname "$0")" && pwd)"
-if [ ! -x "$SRC/bin/zevic" ] || [ ! -f "$SRC/runtime/zevic_rt.c" ]; then
+if [ ! -x "$SRC/bin/zevicc" ] || [ ! -f "$SRC/runtime/zevic_rt.c" ]; then
     echo "install.sh: run it from the unpacked release (bin/ and runtime/ must be next to it)" >&2
     exit 1
 fi
@@ -42,7 +42,9 @@ cp -R "$SRC/bin" "$SRC/packages" "$SRC/runtime" "$LIB/"
 for f in examples LICENSE README.md CHANGELOG.md VERSION; do
     [ -e "$SRC/$f" ] && cp -R "$SRC/$f" "$LIB/"
 done
-for t in zevic zevpm zevfmt zevup zevimg zevdoc zevpkg zevls; do ln -sf "$LIB/bin/$t" "$BIN/$t"; done
+for t in zevicc zevpm zevfmt zevup zevimg zevdoc zevpkg zevls; do ln -sf "$LIB/bin/$t" "$BIN/$t"; done
+# zevic is the old name of zevicc, for now
+ln -sf "$LIB/bin/zevicc" "$BIN/zevic"
 install_zig() {
     case "$(uname -s)" in Linux) zos=linux ;; Darwin) zos=macos ;; *) echo "zig: unsupported OS" >&2; return 1 ;; esac
     case "$(uname -m)" in x86_64|amd64) zarch=x86_64 ;; arm64|aarch64) zarch=aarch64 ;; *) echo "zig: unsupported CPU" >&2; return 1 ;; esac

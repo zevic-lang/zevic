@@ -192,11 +192,11 @@ fn clangMajor(path: String) -> I64 {
 
 fn printInstallHelp(why: String) {
     Console.Eprintln("error: ${why}")
-    Console.Eprintln("zevic needs clang 15 or newer to build programs. Install LLVM with one of:")
+    Console.Eprintln("zevicc needs clang 15 or newer to build programs. Install LLVM with one of:")
     Console.Eprintln("  Ubuntu / Debian:  sudo apt install clang")
     Console.Eprintln("  Windows:          winget install LLVM.LLVM")
     Console.Eprintln("  macOS:            brew install llvm")
-    Console.Eprintln("Then run zevic again. If clang is installed somewhere else, set ZEVIC_CLANG")
+    Console.Eprintln("Then run zevicc again. If clang is installed somewhere else, set ZEVIC_CLANG")
     Console.Eprintln("to its path or pass --cc <path>.")
 }
 

@@ -1,4 +1,4 @@
-/* The Zevic runtime for WebAssembly (`zevic --target wasm32`): no C library, no operating system. It has what the
+/* The Zevic runtime for WebAssembly (`zevicc --target wasm32`): no C library, no operating system. It has what the
  * programs that print, compute and build strings need; the rest (files, processes, sockets, threads, the clock
  * beyond what the host gives) is not there, and a program that uses it fails to link with "undefined symbol".
  *

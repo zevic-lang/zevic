@@ -29,8 +29,9 @@ let Usage: String = "zevup - the Zevic version manager\n" +
     "The versions live in ~/.zevic (or $ZEVUP_HOME). Put ~/.zevic/bin on your PATH.\n" +
     "$ZEVUP_MIRROR is a URL or a directory that holds v<version>/zevic-<version>-<platform>.tar.gz.\n"
 
-// The programs a release holds; zevup links them into ~/.zevic/bin.
-let Tools: Array<String> = ["zevic", "zevpm", "zevfmt", "zevimg", "zevdoc", "zevpkg", "zevls"]
+// The programs a release holds; zevup links them into ~/.zevic/bin. `zevic` is the old name of `zevicc`: an old release
+// has it, and for a new one it is linked to zevicc (see link).
+let Tools: Array<String> = ["zevicc", "zevic", "zevpm", "zevfmt", "zevimg", "zevdoc", "zevpkg", "zevls"]
 
 fn fail(msg: String) -> I32 {
     Console.Eprintln("zevup: ${msg}")
@@ -341,8 +342,11 @@ fn doInstall(arg: String) -> Result<String, Error> {
 fn link(v: String) -> Result<Unit, Error> {
     Fs.CreateDirAll(binDir())?
     for (t in Tools) {
-        let src: String = Os.Join(Os.Join(versionDir(v), "bin"), "${t}${Os.ExeSuffix()}")
-        if (!Fs.IsFile(src)) { continue }
+        mut src: String = Os.Join(Os.Join(versionDir(v), "bin"), "${t}${Os.ExeSuffix()}")
+        if (!Fs.IsFile(src)) {
+            if (t != "zevic" || !Fs.IsFile(Os.Join(Os.Join(versionDir(v), "bin"), "zevicc${Os.ExeSuffix()}"))) { continue }
+            src = Os.Join(Os.Join(versionDir(v), "bin"), "zevicc${Os.ExeSuffix()}") // the old name of zevicc
+        }
         let dst: String = Os.Join(binDir(), "${t}${Os.ExeSuffix()}")
         if (Fs.IsSymlink(dst) || Fs.Exists(dst)) { Fs.Remove(dst)? }
         if (Env.IsWindows()) {
@@ -458,7 +462,7 @@ fn cmdRun(args: Array<String>) -> I32 {
 fn cmdWhich(args: Array<String>) -> I32 {
     match (current()) {
         Some(v) => {
-            let t: String = if (args.IsEmpty()) { "zevic" } else { args[0] }
+            let t: String = if (args.IsEmpty()) { "zevicc" } else { args[0] }
             Console.Println(Os.Join(Os.Join(versionDir(v), "bin"), "${t}${Os.ExeSuffix()}"))
             0
         },

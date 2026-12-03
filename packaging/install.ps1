@@ -3,7 +3,7 @@
 #   .\install.ps1 [-WithZig | -NoZig] [-ZigVersion V]
 #   .\install.ps1 -ZigOnly [-Prefix DIR]   only add Zig to an existing install
 #   .\install.ps1 -Uninstall
-# -WithZig installs Zig (checked against ziglang.org's SHA-256) next to zevic; `zevic --target ...`
+# -WithZig installs Zig (checked against ziglang.org's SHA-256) next to zevic; `zevicc --target ...`
 # then cross-compiles with it. Asked when interactive.
 # Copies the release to DIR and adds DIR\bin to the user PATH.
 param([string]$Prefix = (Join-Path $env:LOCALAPPDATA 'Zevic'), [switch]$Uninstall, [switch]$ZigOnly, [switch]$WithZig, [switch]$NoZig, [string]$ZigVersion = '0.17.1')
@@ -52,7 +52,7 @@ if ($Uninstall) {
     exit 0
 }
 $src = $PSScriptRoot
-if (-not (Test-Path (Join-Path $src 'bin\zevic.exe')) -or -not (Test-Path (Join-Path $src 'runtime\zevic_rt.c'))) {
+if (-not (Test-Path (Join-Path $src 'bin\zevicc.exe')) -or -not (Test-Path (Join-Path $src 'runtime\zevic_rt.c'))) {
     throw 'Run install.ps1 from the unpacked release (bin and runtime must be next to it).'
 }
 if (Test-Path $Prefix) { Remove-Item -Recurse -Force $Prefix }

@@ -70,7 +70,7 @@ fn ProjectRoot(path: String) -> Option<String> {
 
 fn Prepare(mut s: Server) {
     if (s.Stdlib.IsEmpty()) {
-        let (code, out): (I32, String) = Os.RunCapture([programNear("zevic"), "--print-stdlib"])
+        let (code, out): (I32, String) = Os.RunCapture([programNear("zevicc"), "--print-stdlib"])
         if (code == 0 && Fs.IsDir(Text.Trim(out))) {
             s.Stdlib = Text.Trim(out)
             indexDir(s, s.Stdlib, false)

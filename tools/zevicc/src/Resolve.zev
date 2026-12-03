@@ -245,7 +245,7 @@ fn dirOfPath(path: String) -> String {
     "."
 }
 
-// `import C "header.h" as Name`: the module `C.Name`, written from the header (what `zevic bind` writes) and loaded.
+// `import C "header.h" as Name`: the module `C.Name`, written from the header (what `zevicc bind` writes) and loaded.
 fn importC(mut pg: Program, mut diag: Diag.Diag, info: FileInfo, im: Ast.Node) -> Option<Module> {
     let modName: String = "C.${im.Name}"
     let known: Option<Module> = pg.FindModule(modName)

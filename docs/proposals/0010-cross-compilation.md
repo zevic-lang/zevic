@@ -72,7 +72,7 @@ Not planned: building for macOS from Linux or Windows without a macOS SDK (the S
 
 ## Impact
 
-- `tools/zevic`: the option, the target table, the size of `CLong`, the executable suffix, the libraries, the cache key, the triple in the IR. `bootstrap/zevic.ll` is regenerated.
+- `tools/zevicc`: the option, the target table, the size of `CLong`, the executable suffix, the libraries, the cache key, the triple in the IR. `bootstrap/zevic.ll` is regenerated.
 - `tools/zevpm`: `--target` and `build/<name>/`.
 - The specification: a chapter "Cross-compilation" and the names in the table. **The names and the `--target` option become part of the public interface that 1.0 freezes** (proposal 0009), so they are to be settled before 1.0.
 - Tests: golden tests for the host target and for a wrong name; CI jobs that build `linux-arm64` from `linux-x64` with `gcc-aarch64-linux-gnu`, run it with `qemu-user`, and build `windows-x64` from Linux with `zig cc` (build only).

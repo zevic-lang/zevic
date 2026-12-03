@@ -5,7 +5,7 @@ It turns source code into **textual LLVM IR** and lets `clang` produce the machi
 
 - Language specification: [`docs/spec/zevic-spec.md`](docs/spec/zevic-spec.md)
 - Implementation plan: [`docs/plan.md`](docs/plan.md)
-- The compiler is written in Zevic itself (`tools/zevic/`). The first compiler, `zevic0`, written in C (C11), now lives in its own repository, [zevic-lang/zevic-c](https://github.com/zevic-lang/zevic-c) (split off in v0.4.1).
+- The compiler is written in Zevic itself (`tools/zevicc/`). The first compiler, `zevic0`, written in C (C11), now lives in its own repository, [zevic-lang/zevic-c](https://github.com/zevic-lang/zevic-c) (split off in v0.4.1).
 
 ```
 module Main
@@ -45,21 +45,21 @@ You need `make` and **clang 15 or newer**. The first compiler (the seed) is buil
 If clang is missing or too old, it prints the installation instructions above and exits.
 
 ```sh
-make            # builds build/zevic, build/zevpm and build/zevfmt (build/bootstrap/zevic is an internal seed)
+make            # builds build/zevicc, build/zevpm and build/zevfmt (build/bootstrap/zevicc is an internal seed)
 make bootstrap  # checks that the compiler emits the same IR as bootstrap/zevic.ll (the fixed point)
 make test       # runs the golden tests, the zevpm tests and the examples
-./build/zevic examples/01_hello/src/Main.zev -o hello && ./hello
+./build/zevicc examples/01_hello/src/Main.zev -o hello && ./hello
 ```
 
 ## Usage
 
 ```sh
-zevic hello.zev -o hello                # build
-zevic hello.zev native/a.c -o hello     # build C files together (.c .cpp .o .a)
-zevic app.zev -Iinc -DDEBUG -L. -lfoo   # -I -D -L -l go straight to the compiler / linker
-zevic app.zev --emit-header zevic.h     # also write a C header for the export "C" functions
-zevic hello.zev --emit-ll -o hello.ll   # emit only the LLVM IR
-zevic --version
+zevicc hello.zev -o hello                # build
+zevicc hello.zev native/a.c -o hello     # build C files together (.c .cpp .o .a)
+zevicc app.zev -Iinc -DDEBUG -L. -lfoo   # -I -D -L -l go straight to the compiler / linker
+zevicc app.zev --emit-header zevic.h     # also write a C header for the export "C" functions
+zevicc hello.zev --emit-ll -o hello.ll   # emit only the LLVM IR
+zevicc --version
 ```
 
 The standard library (the `Zevic` package, `packages/Zevic/`) and the runtime (`runtime/`) are looked up in `share/zevic/` next to the executable,

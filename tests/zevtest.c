@@ -7,7 +7,7 @@
  *   zevtest install              the release layout: only `bin` on PATH, started from another directory
  *   zevtest all                  all of the above
  *
- * Environment: ZEVIC, ZEVPM, ZEVFMT (paths of the executables; default build/zevic[.exe] ...),
+ * Environment: ZEVIC, ZEVPM, ZEVFMT (paths of the executables; default build/zevicc[.exe] ...),
  *              ZEVIC_TEST_TIMEOUT (seconds per command, default 180), CC (C compiler for the library test).
  * Exit code: 0 when everything passed, 1 otherwise. */
 
@@ -1158,7 +1158,7 @@ static void sc_asm(const char *tmp) {
 }
 
 static void sc_bind(const char *tmp) {
-    /* `zevic bind` reads a C header; the module it writes is used with the C code and no shim */
+    /* `zevicc bind` reads a C header; the module it writes is used with the C code and no shim */
     pm(tmp, true, "new", "app", NULL);
     char *app = join(tmp, "app");
     wr(join(app, "native/lib.h"),
@@ -1447,7 +1447,7 @@ static void sc_install(const char *tmp) {
     char *root = join(tmp, "zevic release");
     char *bin = join(root, "bin");
     mkdirs(bin);
-    copy_file(g_zevic, join(bin, "zevic" EXE));
+    copy_file(g_zevic, join(bin, "zevicc" EXE));
     copy_file(g_zevpm, join(bin, "zevpm" EXE));
     copy_file(g_zevfmt, join(bin, "zevfmt" EXE));
     copy_tree("packages", join(root, "packages"));
@@ -1465,18 +1465,18 @@ static void sc_install(const char *tmp) {
     mkdirs(work);
 
     /* the compiler finds the standard library and the runtime from the place of its executable */
-    Run v = sh(work, true, "zevic", "--version", NULL);
-    expect(contains(v.out, "zevic "), "zevic --version: %s", v.out);
-    Run sd = sh(work, true, "zevic", "--print-stdlib", NULL);
+    Run v = sh(work, true, "zevicc", "--version", NULL);
+    expect(contains(v.out, "zevicc "), "zevicc --version: %s", v.out);
+    Run sd = sh(work, true, "zevicc", "--print-stdlib", NULL);
     expect(contains(sd.out, "packages"), "zevic --print-stdlib: %s", sd.out);
     wr(join(work, "hello.zev"), "module Main\n\nimport Zevic.Console\n\nfn Main() {\n    Console.Println(\"hi ${1 + 2}\")\n}\n");
-    Run c = sh(work, false, "zevic", "hello.zev", "-o", "hello" EXE, NULL);
+    Run c = sh(work, false, "zevicc", "hello.zev", "-o", "hello" EXE, NULL);
     expect(c.code == 0, "zevic hello.zev from a directory next to nothing:\n%s%s", c.out, c.err);
     Run h = sh(work, true, join(work, "hello" EXE), NULL);
     expect(contains(h.out, "hi 3"), "the program runs: %s", h.out);
     /* the same with an absolute path to the source and with backslashes (Windows) */
     char *abs_src = absolute(join(work, "hello.zev"));
-    c = sh(work, false, "zevic", IS_WIN ? with_slashes(abs_src, true) : abs_src, "-o", "hello2" EXE, NULL);
+    c = sh(work, false, "zevicc", IS_WIN ? with_slashes(abs_src, true) : abs_src, "-o", "hello2" EXE, NULL);
     expect(c.code == 0, "zevic <absolute path>:\n%s%s", c.out, c.err);
 
     /* zevpm reads zevic.toml and starts the compiler it finds next to itself */
@@ -1511,12 +1511,12 @@ static void sc_install(const char *tmp) {
     expect(f5.code == 0 && contains(f5.out, "module Main"), "zevfmt prints the formatted file:\n%s%s", f5.out, f5.err);
 
     /* an example of the release builds */
-    Run e = sh(work, false, "zevic", join(root, "examples/01_hello/src/Main.zev"), "-o", "ex" EXE, NULL);
+    Run e = sh(work, false, "zevicc", join(root, "examples/01_hello/src/Main.zev"), "-o", "ex" EXE, NULL);
     expect(e.code == 0, "zevic examples/01_hello/src/Main.zev:\n%s%s", e.out, e.err);
 
     /* started by its full path, without PATH */
     set_env("PATH", oldpath);
-    Run full = sh(work, false, join(bin, "zevic" EXE), "hello.zev", "-o", "hello3" EXE, NULL);
+    Run full = sh(work, false, join(bin, "zevicc" EXE), "hello.zev", "-o", "hello3" EXE, NULL);
     expect(full.code == 0, "zevic by its full path:\n%s%s", full.out, full.err);
     Run fullpm = sh(proj, false, join(bin, "zevpm" EXE), "run", NULL);
     expect(fullpm.code == 0, "zevpm by its full path:\n%s%s", fullpm.out, fullpm.err);
@@ -1695,7 +1695,7 @@ int main(int argc, char **argv) {
     }
     const char *t = getenv("ZEVIC_TEST_TIMEOUT");
     if (t && atoi(t) > 0) g_timeout = atoi(t);
-    g_zevic = exe_path("ZEVIC", "zevic");
+    g_zevic = exe_path("ZEVIC", "zevicc");
     g_zevpm = exe_path("ZEVPM", "zevpm");
     g_zevfmt = exe_path("ZEVFMT", "zevfmt");
     g_zevup = exe_path("ZEVUP", "zevup");

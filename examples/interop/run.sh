@@ -3,7 +3,7 @@
 # then calls Rust and C++ code from Zevic. A language whose toolchain is missing is skipped.
 # usage: examples/interop/run.sh [path-to-zevic]   (run from the repository root)
 set -eu
-ZEVIC=${1:-build/zevic}
+ZEVIC=${1:-build/zevicc}
 HERE=examples/interop
 OUT=${TMPDIR:-/tmp}/zevic-interop.$$
 mkdir -p "$OUT"

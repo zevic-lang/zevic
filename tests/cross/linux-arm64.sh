@@ -3,7 +3,7 @@
 # Needs: gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user lld (Debian/Ubuntu package names).
 # Usage: tests/cross/linux-arm64.sh [path-to-zevic [path-to-zevpm]]
 set -eu
-ZEVIC="${1:-build/zevic}"
+ZEVIC="${1:-build/zevicc}"
 ZEVPM="${2:-build/zevpm}"
 SYSROOT=/usr/aarch64-linux-gnu   # the run-time libraries for qemu; for the build clang finds the Debian cross layout through --gcc-install-dir
 TMP="$(mktemp -d)"

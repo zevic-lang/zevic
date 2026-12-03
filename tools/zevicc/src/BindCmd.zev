@@ -1,6 +1,6 @@
 module Zevicc.BindCmd
 
-// `zevic bind header.h`: the command line of the Zevicc.Bind generator.
+// `zevicc bind header.h`: the command line of the Zevicc.Bind generator.
 
 import Zevic.Console
 import Zevic.Fs
@@ -10,13 +10,13 @@ import Zevicc.Bind as Bind
 import Zevicc.Driver as Driver
 
 fn usage() {
-    Console.Eprintln("usage: zevic bind <header.h> [-o Name.zev] [--module Name] [--strip-prefix PREFIX]... [--shims file.c] [-I dir] [-D name[=value]]")
+    Console.Eprintln("usage: zevicc bind <header.h> [-o Name.zev] [--module Name] [--strip-prefix PREFIX]... [--shims file.c] [-I dir] [-D name[=value]]")
     Console.Eprintln("  Reads a C header with clang and writes a Zevic module: an `extern \"C\"` block with a public function for each")
     Console.Eprintln("  C function, `extern struct`s, and constants from enums and plain `#define`s.")
 }
 
 fn fail(msg: String) -> I32 {
-    Console.Eprintln("zevic: error: ${msg}")
+    Console.Eprintln("zevicc: error: ${msg}")
     2
 }
 
@@ -71,7 +71,7 @@ fn Run(args: Array<String>) -> I32 {
     if (modName.IsEmpty()) { modName = Bind.Pascal(Path.Stem(header)) }
     let clang: String = match (Driver.FindClang(None)) {
         Some(c) => c,
-        None => return fail("cannot find clang (zevic bind uses it to read the header)"),
+        None => return fail("cannot find clang (zevicc bind uses it to read the header)"),
     }
     mut o: Bind.Options = Bind.Options.New(clang, header, modName)
     o.Prefixes.Extend(prefixes)
@@ -85,7 +85,7 @@ fn Run(args: Array<String>) -> I32 {
             return fail("the header passes structs by value, which needs a C file: give `--shims file.c` (it is compiled with the program)")
         }
         let inc: String = Path.Absolute(header)
-        match (Fs.WriteAll(shimPath, "// Written by `zevic bind ${Path.FileName(header)}`: C functions for what the header passes by value.\n#include \"${inc}\"\n${out.Shims}\n")) {
+        match (Fs.WriteAll(shimPath, "// Written by `zevicc bind ${Path.FileName(header)}`: C functions for what the header passes by value.\n#include \"${inc}\"\n${out.Shims}\n")) {
             Ok(_) => {},
             Err(_) => return fail("cannot write ${shimPath}"),
         }
@@ -97,7 +97,7 @@ fn Run(args: Array<String>) -> I32 {
             Ok(_) => {},
             Err(_) => return fail("cannot write ${outPath}"),
         }
-        Console.Eprintln("zevic bind: wrote ${outPath} (${out.Functions} functions, ${out.Constants} constants, ${out.Structs} structs, ${out.Skipped} not bound)")
+        Console.Eprintln("zevicc bind: wrote ${outPath} (${out.Functions} functions, ${out.Constants} constants, ${out.Structs} structs, ${out.Skipped} not bound)")
     }
     0
 }

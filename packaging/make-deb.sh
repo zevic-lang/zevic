@@ -8,7 +8,9 @@ VERSION="$(cat "$SRC/VERSION")"
 ROOT="$(mktemp -d)"
 mkdir -p "$ROOT/usr/lib/zevic" "$ROOT/usr/bin" "$ROOT/DEBIAN"
 cp -R "$SRC/bin" "$SRC/packages" "$SRC/runtime" "$SRC/examples" "$SRC/LICENSE" "$SRC/README.md" "$SRC/CHANGELOG.md" "$SRC/VERSION" "$ROOT/usr/lib/zevic/"
-for t in zevic zevpm zevfmt zevup zevimg zevdoc zevpkg zevls; do ln -s "../lib/zevic/bin/$t" "$ROOT/usr/bin/$t"; done
+for t in zevicc zevpm zevfmt zevup zevimg zevdoc zevpkg zevls; do ln -s "../lib/zevic/bin/$t" "$ROOT/usr/bin/$t"; done
+# zevic is the old name of zevicc, for now
+ln -s zevicc "$ROOT/usr/bin/zevic"
 SIZE="$(du -sk "$ROOT/usr" | cut -f1)"
 cat > "$ROOT/DEBIAN/control" <<CTL
 Package: zevic

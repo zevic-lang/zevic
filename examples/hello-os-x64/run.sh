@@ -2,7 +2,7 @@
 # Builds the x86_64 kernel (no runtime, no GC) and checks the image.
 # usage: examples/hello-os-x64/run.sh [path-to-zevic]   (run from the repository root)
 set -eu
-ZEVIC=${1:-build/zevic}
+ZEVIC=${1:-build/zevicc}
 HERE=examples/hello-os-x64
 OUT=${TMPDIR:-/tmp}/zevic-hello-os-x64.$$
 mkdir -p "$OUT"

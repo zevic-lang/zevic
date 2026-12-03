@@ -15,7 +15,7 @@ Based on the specification ("Zevic language specification"), this plan implement
 | --- | --- | --- | --- |
 | Phase 0 | Preparation (name, repositories, environment) | the repositories exist and CI is green | |
 | Phase 1 | Experiments with hand-written LLVM IR | Hello World runs from a `.ll` | |
-| Stage 1 | Hello World | `zevic hello.zev -o hello` works | v0.0.1 |
+| Stage 1 | Hello World | `zevicc hello.zev -o hello` works | v0.0.1 |
 | Stage 2 | Computation and control | FizzBuzz and factorial work | v0.0.2 |
 | Stage 3 | Data and minimal generics | `struct`, `enum`, `match`, minimal generics, the standard library's `Option`, `Result`, `Array` and `String` | v0.0.3 |
 | Stage 4 | Classes and C interop | `class`, `interface`, generic constraints, the standard library's `Map`, `extern` and `export` | v0.1.0 (public) |
@@ -139,7 +139,7 @@ fn Main() {
 - [ ] `tests/run.py` runs all the tests and shows the differences
 - [ ] Error cases: no `module`, no `Main`, several of them, an undefined name, a syntax error
 
-**Done when**: `zevic hello.zev -o hello` works and passes in CI (Linux). **v0.0.1**.
+**Done when**: `zevicc hello.zev -o hello` works and passes in CI (Linux). **v0.0.1**.
 
 ---
 
@@ -344,7 +344,7 @@ zevic2                -compile-> zevic3
 
 ### 7-4. The remaining tools
 
-- [x] `zevfmt` (`tools/zevfmt/`. Keeps comments and newlines. Idempotence and an unchanged AST are tested. The syntax check reuses the compiler's parser through `zevic --dump-ast`.)
+- [x] `zevfmt` (`tools/zevfmt/`. Keeps comments and newlines. Idempotence and an unchanged AST are tested. The syntax check reuses the compiler's parser through `zevicc --dump-ast`.)
 - [x] Rewrite `zevpm` in Zevic (`tools/zevpm/`. The C version `zevpm/` is kept as a frozen version, and the same integration tests run on both.)
 - [x] `zevic0` (the C version) was split into a separate repository (zevic-lang/zevic-c) in v0.4.1. This repository builds with only `bootstrap/zevic.ll` and clang.
 
@@ -387,7 +387,7 @@ zevic2                -compile-> zevic3
 
 ```
 zevic/
-  tools/zevic/           the compiler written in Zevic (the C zevic0 is split off to zevic-lang/zevic-c)
+  tools/zevicc/           the compiler written in Zevic (the C zevic0 is split off to zevic-lang/zevic-c)
   compiler/               the compiler written in Zevic (self-hosted version)
   runtime/
     zevic_rt.c  ...       the runtime
