@@ -48,6 +48,11 @@
 #include <stdlib.h>
 #include <string.h>
 #else
+#ifdef __APPLE__
+#include <mach/mach.h>
+#include <mach-o/dyld.h>
+#include <mach-o/loader.h>
+#endif
 #include <errno.h>
 #include <pthread.h>
 #include <sched.h>
@@ -57,6 +62,7 @@
 #include <sys/mman.h>
 #include <stdlib.h>
 #include <time.h>
+#include <unistd.h>
 #endif
 #endif
 
@@ -192,7 +198,7 @@ static void plat_roots(void) {
     scan_range((uintptr_t)&here & ~(uintptr_t)3, (uintptr_t)&__stack_high); /* the shadow stack in use */
 }
 
-#elif !defined(_WIN32) /* POSIX: Linux */
+#elif !defined(_WIN32) && !defined(__APPLE__) /* POSIX: Linux */
 
 /* The heap is address space that was reserved at once and is made usable as it grows. */
 static uint32_t g_usable; /* blocks that are readable and writable */
@@ -350,6 +356,172 @@ static void plat_roots(void) {
         uintptr_t lo = i == tl_slot ? g_self_sp : g_threads[i].sp;
         if (lo < g_threads[i].lo || lo > g_threads[i].hi) lo = g_threads[i].lo;
         scan_range(lo & ~(uintptr_t)(sizeof(void *) - 1), g_threads[i].hi);
+    }
+}
+
+#elif defined(__APPLE__) /* macOS */
+
+/* The heap is address space that was reserved at once and is made usable as it grows. */
+static uint32_t g_usable;
+
+static int plat_start(void) {
+    uintptr_t size = (uintptr_t)MAX_BLOCKS << BLOCK_SHIFT;
+    void *p = mmap(0, size + BLOCK_SIZE, PROT_NONE, MAP_PRIVATE | MAP_ANON | MAP_NORESERVE, -1, 0);
+    if (p == MAP_FAILED) return 0;
+    g_lo = ((uintptr_t)p + BLOCK_SIZE - 1) & ~(BLOCK_SIZE - 1);
+    g_max = MAX_BLOCKS;
+    g_tail = mmap(0, MAX_BLOCKS * sizeof(uint16_t), PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON | MAP_NORESERVE, -1,
+                  0);
+    return g_tail != MAP_FAILED;
+}
+
+static int plat_grow(uint32_t n) {
+    if (g_blocks + n <= g_usable) return 1;
+    uint32_t want = g_blocks + n - g_usable;
+    if (want < 128) want = 128; /* 1 MiB at a time */
+    if (g_usable + want > g_max) want = g_max - g_usable;
+    if (g_blocks + n > g_usable + want) return 0;
+    if (mprotect((void *)(g_lo + ((uintptr_t)g_usable << BLOCK_SHIFT)), (size_t)want << BLOCK_SHIFT,
+                 PROT_READ | PROT_WRITE) != 0)
+        return 0;
+    g_usable += want;
+    return 1;
+}
+
+static void scan_range(uintptr_t lo, uintptr_t hi);
+
+/* ---- the threads: stopped with Mach (thread_suspend), their registers read with thread_get_state ---- */
+
+#define MAX_THREADS 4096
+
+#if defined(__aarch64__)
+typedef arm_thread_state64_t gstate;
+#define STATE_FLAVOR ARM_THREAD_STATE64
+#define STATE_COUNT ARM_THREAD_STATE64_COUNT
+#define STATE_SP(s) ((uintptr_t)arm_thread_state64_get_sp(s))
+#define RED_ZONE 0
+#else
+typedef x86_thread_state64_t gstate;
+#define STATE_FLAVOR x86_THREAD_STATE64
+#define STATE_COUNT x86_THREAD_STATE64_COUNT
+#define STATE_SP(s) ((uintptr_t)(s).__rsp)
+#define RED_ZONE 128 /* the 128 bytes below the stack pointer that a leaf function uses */
+#endif
+
+typedef struct {
+    int active;
+    mach_port_t port;
+    uintptr_t lo, hi;
+    uintptr_t sp;
+    int stopped;
+    gstate st; /* its registers while it is stopped */
+} gthread;
+
+static gthread g_threads[MAX_THREADS];
+static int g_nthreads;
+static _Thread_local int tl_slot = -1;
+static volatile int g_lockv;   /* the allocator and the collector */
+static volatile int g_tlockv;  /* the thread table */
+
+static void tlock(void) {
+    while (__atomic_exchange_n(&g_tlockv, 1, __ATOMIC_ACQUIRE)) sched_yield();
+}
+static void tunlock(void) { __atomic_store_n(&g_tlockv, 0, __ATOMIC_RELEASE); }
+
+static int register_self(void) {
+    if (tl_slot >= 0) return 1;
+    pthread_t me = pthread_self();
+    uintptr_t hi = (uintptr_t)pthread_get_stackaddr_np(me);
+    uintptr_t lo = hi - pthread_get_stacksize_np(me);
+    tlock();
+    int s = 0;
+    while (s < MAX_THREADS && g_threads[s].active) s++;
+    if (s == MAX_THREADS) {
+        tunlock();
+        return 0;
+    }
+    g_threads[s].active = 1;
+    g_threads[s].port = pthread_mach_thread_np(me);
+    g_threads[s].lo = lo;
+    g_threads[s].hi = hi;
+    g_threads[s].stopped = 0;
+    if (s >= g_nthreads) g_nthreads = s + 1;
+    tl_slot = s;
+    tunlock();
+    return 1;
+}
+
+int zevic_gc_thread_attach(void) {
+    if (!g_started) zevic_gc_init();
+    if (tl_slot >= 0) return 0; /* already known */
+    return register_self();
+}
+
+void zevic_gc_thread_detach(void) {
+    if (tl_slot < 0) return;
+    tlock();
+    g_threads[tl_slot].active = 0;
+    while (g_nthreads > 0 && !g_threads[g_nthreads - 1].active) g_nthreads--;
+    tl_slot = -1;
+    tunlock();
+}
+
+/* Stop the other threads. The thread table stays locked until the world is started again. */
+static void stop_world(void) {
+    tlock();
+    for (int i = 0; i < g_nthreads; i++) {
+        gthread *t = &g_threads[i];
+        t->stopped = 0;
+        if (!t->active || i == tl_slot) continue;
+        if (thread_suspend(t->port) != KERN_SUCCESS) continue;
+        mach_msg_type_number_t count = STATE_COUNT;
+        if (thread_get_state(t->port, STATE_FLAVOR, (thread_state_t)&t->st, &count) != KERN_SUCCESS) {
+            thread_resume(t->port);
+            continue;
+        }
+        t->sp = STATE_SP(t->st);
+        t->stopped = 1;
+    }
+}
+
+static void start_world(void) {
+    for (int i = 0; i < g_nthreads; i++) {
+        gthread *t = &g_threads[i];
+        if (t->stopped) {
+            thread_resume(t->port);
+            t->stopped = 0;
+            zero(&t->st, sizeof t->st); /* the old registers must not keep anything alive */
+        }
+    }
+    tunlock();
+}
+
+static uintptr_t g_self_sp;
+
+static void plat_roots(void) {
+    /* static data: the __DATA segments of the program (the slide is what ASLR added) */
+    const struct mach_header_64 *mh = (const struct mach_header_64 *)_dyld_get_image_header(0);
+    intptr_t slide = _dyld_get_image_vmaddr_slide(0);
+    const struct load_command *lc = (const struct load_command *)(mh + 1);
+    for (uint32_t i = 0; i < mh->ncmds; i++) {
+        if (lc->cmd == LC_SEGMENT_64) {
+            const struct segment_command_64 *sg = (const struct segment_command_64 *)lc;
+            if (sg->segname[0] == '_' && sg->segname[1] == '_' && sg->segname[2] == 'D' && sg->segname[3] == 'A' &&
+                sg->segname[4] == 'T' && sg->segname[5] == 'A' && sg->segname[6] == 0 && (sg->initprot & VM_PROT_WRITE)) {
+                uintptr_t lo = (uintptr_t)(sg->vmaddr + slide);
+                scan_range(lo, lo + (uintptr_t)sg->vmsize);
+            }
+        }
+        lc = (const struct load_command *)((const char *)lc + lc->cmdsize);
+    }
+    for (int i = 0; i < g_nthreads; i++) {
+        gthread *t = &g_threads[i];
+        if (!t->active) continue;
+        uintptr_t lo = i == tl_slot ? g_self_sp : t->sp;
+        if (lo > t->lo + RED_ZONE && i != tl_slot) lo -= RED_ZONE;
+        if (lo < t->lo || lo > t->hi) lo = t->lo;
+        scan_range(lo & ~(uintptr_t)(sizeof(void *) - 1), t->hi);
+        if (t->stopped) scan_range((uintptr_t)&t->st, (uintptr_t)&t->st + sizeof t->st);
     }
 }
 
@@ -1048,7 +1220,7 @@ void zevic_gc_init(void) {
     if (!plat_start()) return;
     init_class_tab();
 #ifdef ZEVIC_GC_NATIVE
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__APPLE__)
     struct sigaction sa;
     memset(&sa, 0, sizeof sa);
     sa.sa_sigaction = suspend_handler;

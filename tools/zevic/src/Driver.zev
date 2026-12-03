@@ -68,13 +68,25 @@ fn TargetLinux(o: BuildOpts) -> Bool {
     Text.Contains(o.Target, "linux")
 }
 
-// The collector to link: "own" (runtime/gc_own.c; Linux and Windows) or "boehm".
+// Is the program for macOS? Without a target, is this machine one?
+fn TargetMacos(o: BuildOpts) -> Bool {
+    if (o.Target == "") {
+        if (isWindows()) { return false }
+        return match (Process.Run("uname", ["-s"])) {
+            Ok(r) => Text.StartsWith(r.Stdout, "Darwin"),
+            Err(_) => false,
+        }
+    }
+    Text.Contains(o.Target, "darwin") || Text.Contains(o.Target, "apple") || Text.Contains(o.Target, "macos")
+}
+
+// The collector to link: "own" (runtime/gc_own.c; Linux, Windows and macOS) or "boehm".
 fn GcName(o: BuildOpts) -> String {
     mut g: String = o.Gc
     if (g == "") {
         g = match (Env.Get("ZEVIC_GC")) { Some(x) => x, None => "boehm" }
     }
-    if (g == "own" && (TargetLinux(o) || TargetWindows(o)) && !TargetWasm(o)) { "own" } else { "boehm" }
+    if (g == "own" && (TargetLinux(o) || TargetWindows(o) || TargetMacos(o)) && !TargetWasm(o)) { "own" } else { "boehm" }
 }
 
 fn TargetWindows(o: BuildOpts) -> Bool {
