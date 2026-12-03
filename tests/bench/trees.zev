@@ -1,0 +1,36 @@
+module Main
+
+import Zevic.Console
+
+// binary trees: allocation heavy, short-lived plus one long-lived tree
+class Tree {
+    mut Left: Option<Tree> = None
+    mut Right: Option<Tree> = None
+}
+
+fn make(d: I32) -> Tree {
+    mut t: Tree = Tree.New()
+    if (d > 0) {
+        t.Left = Some(make(d - 1))
+        t.Right = Some(make(d - 1))
+    }
+    t
+}
+
+fn check(t: Tree) -> I64 {
+    mut n: I64 = 1
+    match (t.Left) { Some(l) => { n += check(l) }, None => {} }
+    match (t.Right) { Some(r) => { n += check(r) }, None => {} }
+    n
+}
+
+fn Main() {
+    let long: Tree = make(20)
+    mut total: I64 = 0
+    mut i: I32 = 0
+    while (i < 200) {
+        total += check(make(14))
+        i += 1
+    }
+    Console.Println("total=${total} long=${check(long)}")
+}

@@ -113,6 +113,11 @@ jobs:
           "$T" examples
           "$T" zevpm
 
+      # not a test: the collectors against each other on this runner (it has more processors than a small machine)
+      - name: Collector benchmark
+        if: matrix.name == 'linux-x64'
+        run: sh tests/bench/run.sh build/zevic
+
       - name: Cross-build for Linux arm64 and run it under qemu
         if: matrix.name == 'linux-x64'
         run: |

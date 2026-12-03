@@ -1,0 +1,17 @@
+module Main
+
+import Zevic.Console
+
+// strings and arrays: many small, varied sizes; a live map-like array of strings
+fn Main() {
+    mut keep: Array<String> = []
+    mut total: I64 = 0
+    mut i: I64 = 0
+    while (i < 2000000) {
+        let s: String = "item-${i}-${i * 7}"
+        if (i % 50 == 0) { keep.Push(s) }
+        total += s.Len()
+        i += 1
+    }
+    Console.Println("total=${total} kept=${keep.Len()}")
+}

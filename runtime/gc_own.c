@@ -146,6 +146,21 @@ static void zero(void *p, uintptr_t n) {
 
 /* ---- the memory ---- */
 
+
+#ifdef ZEVIC_GC_NATIVE
+/* the cache of a thread (see tc_alloc) */
+#define TC_BATCH 32
+
+typedef struct {
+    void *slot[2][NCLASSES][TC_BATCH];
+    uint8_t n[2][NCLASSES];
+} tcache;
+
+static _Thread_local tcache tl_cache;
+static void tc_flush(void);
+static volatile int g_multi; /* a second thread has been registered: the caches are used (alone, the lock costs less than the cache) */
+#endif
+
 #ifdef ZEVIC_GC_HOSTED
 
 static int plat_start(void) {
@@ -243,6 +258,7 @@ typedef struct {
     pthread_t id;
     uintptr_t lo, hi; /* the stack: its far end (hi) is where scanning stops */
     uintptr_t sp;     /* where a stopped thread was */
+    tcache *tc;
 } gthread;
 
 static gthread g_threads[MAX_THREADS];
@@ -299,8 +315,10 @@ static int register_self(void) {
     g_threads[s].id = pthread_self();
     g_threads[s].lo = lo;
     g_threads[s].hi = hi;
+    g_threads[s].tc = &tl_cache;
     if (s >= g_nthreads) g_nthreads = s + 1;
     tl_slot = s;
+    if (g_nthreads > 1 || s > 0) g_multi = 1;
     pthread_mutex_unlock(&g_tlock);
     return 1;
 }
@@ -313,6 +331,7 @@ int zevic_gc_thread_attach(void) {
 
 void zevic_gc_thread_detach(void) {
     if (tl_slot < 0) return;
+    tc_flush();
     pthread_mutex_lock(&g_tlock);
     g_threads[tl_slot].active = 0;
     while (g_nthreads > 0 && !g_threads[g_nthreads - 1].active) g_nthreads--;
@@ -414,6 +433,7 @@ typedef struct {
     uintptr_t lo, hi;
     uintptr_t sp;
     int stopped;
+    tcache *tc;
     gstate st; /* its registers while it is stopped */
 } gthread;
 
@@ -444,9 +464,11 @@ static int register_self(void) {
     g_threads[s].port = pthread_mach_thread_np(me);
     g_threads[s].lo = lo;
     g_threads[s].hi = hi;
+    g_threads[s].tc = &tl_cache;
     g_threads[s].stopped = 0;
     if (s >= g_nthreads) g_nthreads = s + 1;
     tl_slot = s;
+    if (g_nthreads > 1 || s > 0) g_multi = 1;
     tunlock();
     return 1;
 }
@@ -459,6 +481,7 @@ int zevic_gc_thread_attach(void) {
 
 void zevic_gc_thread_detach(void) {
     if (tl_slot < 0) return;
+    tc_flush();
     tlock();
     g_threads[tl_slot].active = 0;
     while (g_nthreads > 0 && !g_threads[g_nthreads - 1].active) g_nthreads--;
@@ -565,6 +588,7 @@ typedef struct {
     uintptr_t lo, hi;
     uintptr_t sp; /* where a stopped thread was */
     int stopped;
+    tcache *tc;
     CONTEXT ctx; /* its registers while it is stopped */
 } gthread;
 
@@ -594,9 +618,11 @@ static int register_self(void) {
     g_threads[s].h = h;
     g_threads[s].lo = lo;
     g_threads[s].hi = hi;
+    g_threads[s].tc = &tl_cache;
     g_threads[s].stopped = 0;
     if (s >= g_nthreads) g_nthreads = s + 1;
     tl_slot = s;
+    if (g_nthreads > 1 || s > 0) g_multi = 1;
     ReleaseSRWLockExclusive(&g_tlock);
     return 1;
 }
@@ -609,6 +635,7 @@ int zevic_gc_thread_attach(void) {
 
 void zevic_gc_thread_detach(void) {
     if (tl_slot < 0) return;
+    tc_flush();
     AcquireSRWLockExclusive(&g_tlock);
     CloseHandle(g_threads[tl_slot].h);
     g_threads[tl_slot].active = 0;
@@ -736,13 +763,14 @@ static void init_small(uint32_t i, int c, int atomic) {
 }
 
 static inline int bit(const uint8_t *v, uint32_t i) { return (v[i >> 3] >> (i & 7)) & 1; }
+static inline void clear_bit(uint8_t *v, uint32_t i) { v[i >> 3] &= (uint8_t)~(1u << (i & 7)); }
 static inline void set_bit(uint8_t *v, uint32_t i) { v[i >> 3] |= (uint8_t)(1u << (i & 7)); }
 static inline void clr_bit(uint8_t *v, uint32_t i) { v[i >> 3] &= (uint8_t)~(1u << (i & 7)); }
 
 static void collect_now(void);
 
-static void *alloc_small(uintptr_t n, int atomic, int root) {
-    int c = class_of(n);
+/* The next free cell of a class (not zeroed); 0 when there is no memory. */
+static void *claim_one(int c, int atomic, int root) {
     uint32_t *head = &g_partial[atomic][c];
     for (;;) {
         if (*head == 0) {
@@ -772,17 +800,24 @@ static void *alloc_small(uintptr_t n, int atomic, int root) {
         if (root) set_bit(b->root, i);
         b->nused++;
         b->hint = i + 1;
-        void *p = (void *)(cells_of(*head - 1) + (uintptr_t)i * b->cell);
-        if (!atomic) {
-            if (b->cell <= 128) { /* a few words: no call */
-                uint64_t *w = p;
-                for (uint32_t k = 0; k < b->cell / 8; k++) w[k] = 0;
-            } else {
-                zero(p, b->cell);
-            }
-        }
-        return p;
+        return (void *)(cells_of(*head - 1) + (uintptr_t)i * b->cell);
     }
+}
+
+static inline void zero_cell(void *p, uintptr_t cell) {
+    if (cell <= 128) { /* a few words: no call */
+        uint64_t *w = p;
+        for (uint32_t k = 0; k < cell / 8; k++) w[k] = 0;
+    } else {
+        zero(p, cell);
+    }
+}
+
+static void *alloc_small(uintptr_t n, int atomic, int root) {
+    int c = class_of(n);
+    void *p = claim_one(c, atomic, root);
+    if (p && !atomic) zero_cell(p, g_classes[c]);
+    return p;
 }
 
 static void *alloc_large(uintptr_t n, int atomic, int root) {
@@ -819,6 +854,77 @@ static void *alloc_large(uintptr_t n, int atomic, int root) {
 #define UNLOCK() ((void)0)
 #endif
 
+
+#ifdef ZEVIC_GC_NATIVE
+/* ---- the cache of a thread ----
+ * A thread takes a few free cells of a class at once (under the lock) and hands them out without it. The cells are
+ * allocated as far as the collector can see, and the collector marks every cell that is in a cache, so a cell that a
+ * thread is about to hand out is never found free; a cell that it has just taken out of the cache is in a register or
+ * on its stack, where the collector finds it. A thread that ends gives its cells back. */
+static void tc_refill(int atomic, int c) { /* the lock is held */
+    tcache *tc = &tl_cache;
+    if (g_threshold && !g_collecting && g_allocated >= g_threshold) collect_now();
+    int k = 0;
+    while (k < TC_BATCH) {
+        void *p = claim_one(c, atomic, 0);
+        if (!p) break;
+        tc->slot[atomic][c][k++] = p;
+    }
+    tc->n[atomic][c] = (uint8_t)k;
+    g_allocated += (uintptr_t)k * g_classes[c];
+}
+
+static void tc_flush(void) { /* a thread ends: its cells are free again */
+    if (!g_started) return;
+    tcache *tc = &tl_cache;
+    LOCK();
+    for (int a = 0; a < 2; a++)
+        for (int c = 0; c < NCLASSES; c++)
+            while (tc->n[a][c] > 0) {
+                uintptr_t w = (uintptr_t)tc->slot[a][c][--tc->n[a][c]];
+                uint32_t i = (uint32_t)((w - g_lo) >> BLOCK_SHIFT);
+                i -= g_tail[i];
+                block *b = blk(i);
+                uint32_t cell = (uint32_t)(((uint64_t)(w - (g_lo + ((uintptr_t)i << BLOCK_SHIFT)) - FIRST_CELL) * b->inv) >> 32);
+                clear_bit(b->alloc, cell);
+                if (b->nused) b->nused--;
+                if (cell < b->hint) b->hint = cell;
+            }
+    UNLOCK();
+}
+
+static inline void *tc_alloc(uintptr_t n, int atomic) { /* n is small; the thread is known to the collector */
+    int c = class_of(n);
+    tcache *tc = &tl_cache;
+    if (tc->n[atomic][c] == 0) {
+        LOCK();
+        tc_refill(atomic, c);
+        UNLOCK();
+        if (tc->n[atomic][c] == 0) return 0;
+    }
+    void *p = tc->slot[atomic][c][--tc->n[atomic][c]];
+    if (!atomic) zero_cell(p, g_classes[c]);
+    return p;
+}
+
+/* The collector, with the world stopped: every cell in a cache stays allocated (its contents are not scanned). */
+static void mark_caches(void) {
+    for (int i = 0; i < g_nthreads; i++) {
+        if (!g_threads[i].active || !g_threads[i].tc) continue;
+        tcache *tc = g_threads[i].tc;
+        for (int a = 0; a < 2; a++)
+            for (int c = 0; c < NCLASSES; c++)
+                for (int k = 0; k < tc->n[a][c]; k++) {
+                    uintptr_t w = (uintptr_t)tc->slot[a][c][k];
+                    uint32_t bi = (uint32_t)((w - g_lo) >> BLOCK_SHIFT);
+                    block *b = blk(bi);
+                    uint32_t cell = (uint32_t)(((uint64_t)(w - (g_lo + ((uintptr_t)bi << BLOCK_SHIFT)) - FIRST_CELL) * b->inv) >> 32);
+                    set_bit(b->mark, cell);
+                }
+    }
+}
+#endif
+
 static void *allocate_locked(uintptr_t n, int atomic, int root) {
     if (n == 0) n = 1;
 #ifdef ZEVIC_GC_NATIVE
@@ -839,6 +945,12 @@ static void *allocate_locked(uintptr_t n, int atomic, int root) {
 }
 
 static void *allocate(uintptr_t n, int atomic, int root) {
+#ifdef ZEVIC_GC_NATIVE
+    if (g_multi && !root && tl_slot >= 0 && n < LARGE_LIMIT) { /* n + 1 (see allocate_locked) still fits a small cell */
+        void *p = tc_alloc(n + 1, atomic);
+        if (p) return p;
+    }
+#endif
     LOCK();
     void *p = allocate_locked(n, atomic, root);
     UNLOCK();
@@ -1167,6 +1279,7 @@ static void collect_core(void) {
 #ifdef ZEVIC_GC_NATIVE
     int nh = start_helpers();
     stop_world();
+    mark_caches();
     g_par = nh > 0;
 #endif
     mark_roots();
@@ -1191,7 +1304,11 @@ static void collect_core(void) {
         size_t live;
         zevic_gc_stats(0, 0, &live);
         g_live = live;
-        g_threshold = live > ((size_t)8 << 20) ? live : ((size_t)8 << 20);
+        /* at least 8 MiB for each thread that runs: more threads allocate faster, and each collection costs the same */
+        int nt = 0;
+        for (int i = 0; i < g_nthreads; i++) nt += g_threads[i].active;
+        size_t min = ((size_t)8 << 20) * (size_t)(nt < 1 ? 1 : nt > 8 ? 8 : nt);
+        g_threshold = live > min ? live : min;
     }
 #endif
     g_collecting = 0;
