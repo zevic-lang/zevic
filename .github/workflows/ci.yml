@@ -116,7 +116,7 @@ jobs:
           "$T" zevpm
 
       - name: Collector diagnosis on macOS arm64
-        if: matrix.name == 'macos-arm64'
+        if: always() && matrix.name == 'macos-arm64'
         continue-on-error: true
         run: |
           for v in "X=1" "ZEVIC_GC_MARKERS=0" "ZEVIC_GC_NO_RELEASE=1" "ZEVIC_GC=boehm"; do
