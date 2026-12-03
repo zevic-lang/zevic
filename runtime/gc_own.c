@@ -1012,10 +1012,25 @@ static void scan_range_k(worker *k, uintptr_t lo, uintptr_t hi) {
 
 static void scan_range(uintptr_t lo, uintptr_t hi) { scan_range_k(&g_mainw, lo, hi); }
 
+/* The objects that are to be scanned wait in a small queue after their lines have been asked for, so that they are
+   in the cache when it is their turn (a stack alone gives back the object that was pushed a moment ago). */
+#define PQ 8
+
 static void drain_k(worker *k) {
-    while (k->sp > 0) {
-        k->sp--;
-        scan_range_k(k, k->st[k->sp].p, k->st[k->sp].p + k->st[k->sp].n);
+    mentry q[PQ];
+    int qh = 0, qn = 0;
+    for (;;) {
+        while (qn < PQ && k->sp > 0) {
+            k->sp--;
+            q[(qh + qn) & (PQ - 1)] = k->st[k->sp];
+            __builtin_prefetch((const void *)q[(qh + qn) & (PQ - 1)].p);
+            qn++;
+        }
+        if (qn == 0) break;
+        mentry e = q[qh];
+        qh = (qh + 1) & (PQ - 1);
+        qn--;
+        scan_range_k(k, e.p, e.p + e.n);
     }
 }
 
@@ -1103,9 +1118,20 @@ static void qlock(void) {
 static void qunlock(void) { __atomic_store_n(&g_qlock, 0, __ATOMIC_RELEASE); }
 
 static void drain_sharing(worker *k) {
-    while (k->sp > 0) {
-        k->sp--;
-        scan_range_k(k, k->st[k->sp].p, k->st[k->sp].p + k->st[k->sp].n);
+    mentry q[PQ];
+    int qh = 0, qn = 0;
+    for (;;) {
+        while (qn < PQ && k->sp > 0) {
+            k->sp--;
+            q[(qh + qn) & (PQ - 1)] = k->st[k->sp];
+            __builtin_prefetch((const void *)q[(qh + qn) & (PQ - 1)].p);
+            qn++;
+        }
+        if (qn == 0) break;
+        mentry e = q[qh];
+        qh = (qh + 1) & (PQ - 1);
+        qn--;
+        scan_range_k(k, e.p, e.p + e.n);
         if (k->sp >= 4 && g_shared_n < 8 * g_nworkers) { /* keep the shared stack stocked: give the oldest (the biggest) */
             int d = k->sp / 2 < 16 ? k->sp / 2 : 16;
             qlock();
