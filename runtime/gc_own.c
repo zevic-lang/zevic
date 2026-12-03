@@ -45,6 +45,7 @@
 #ifdef _WIN32
 #include <windows.h>
 #include <setjmp.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #else
@@ -60,6 +61,7 @@
 #include <signal.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 #include <unistd.h>
@@ -941,6 +943,13 @@ static void *allocate_locked(uintptr_t n, int atomic, int root) {
     }
 #endif
     if (p) g_allocated += n <= LARGE_LIMIT ? g_classes[class_of(n)] : n; /* what it takes: the size of the cell */
+#ifdef ZEVIC_GC_NATIVE
+    else {
+        size_t bl, fr, by;
+        zevic_gc_stats(&bl, &fr, &by);
+        fprintf(stderr, "gc: no memory for %zu bytes (heap %zu blocks, %zu free, %zu bytes in use, usable %u)\n", (size_t)n, bl, fr, by, g_usable);
+    }
+#endif
     return p;
 }
 
@@ -1144,7 +1153,7 @@ static void worker_run(worker *k) {
 
 #ifdef _WIN32
 static DWORD WINAPI helper_main(LPVOID arg) {
-    while (!g_phase) YIELD();
+    while (!__atomic_load_n(&g_phase, __ATOMIC_ACQUIRE)) YIELD(); /* acquire: g_par and the roots found so far are seen */
     if (g_phase == 1) worker_run((worker *)arg);
     return 0;
 }
@@ -1167,7 +1176,7 @@ static void join(int i) {
 }
 #else
 static void *helper_main(void *arg) {
-    while (!g_phase) YIELD();
+    while (!__atomic_load_n(&g_phase, __ATOMIC_ACQUIRE)) YIELD(); /* acquire: g_par and the roots found so far are seen */
     if (g_phase == 1) worker_run((worker *)arg);
     return 0;
 }
@@ -1337,6 +1346,9 @@ static void release_pages(uintptr_t addr, size_t n) {
 }
 
 static void release_excess(void) {
+    static int off = -1;
+    if (off < 0) off = getenv("ZEVIC_GC_NO_RELEASE") != 0; /* for finding a fault */
+    if (off) return;
     uint32_t freeb = 0, relb = 0;
     for (uint32_t i = 0; i < g_blocks; i++) {
         int fr = !is_tail(i) && blk(i)->kind == K_FREE;

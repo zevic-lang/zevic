@@ -115,6 +115,16 @@ jobs:
           "$T" examples
           "$T" zevpm
 
+      - name: Collector diagnosis on macOS arm64
+        if: matrix.name == 'macos-arm64'
+        continue-on-error: true
+        run: |
+          for v in "X=1" "ZEVIC_GC_MARKERS=0" "ZEVIC_GC_NO_RELEASE=1" "ZEVIC_GC=boehm"; do
+            echo "== $v"
+            env "$v" build/zevfmt -check tools/zevic/src/Expr.zev 2>&1 | tail -3 || true
+          done
+          sysctl hw.ncpu hw.pagesize
+
       # not a test: the collectors against each other on this runner (it has more processors than a small machine)
       - name: Collector benchmark
         if: matrix.name == 'linux-x64'
