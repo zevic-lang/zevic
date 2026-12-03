@@ -442,8 +442,8 @@ source_filename = "zevic"
 @.str.438 = private unnamed_addr constant [6 x i8] c"apple\00"
 @.str.439 = private unnamed_addr constant [6 x i8] c"macos\00"
 @.str.440 = private unnamed_addr constant [9 x i8] c"ZEVIC_GC\00"
-@.str.441 = private unnamed_addr constant [6 x i8] c"boehm\00"
-@.str.442 = private unnamed_addr constant [4 x i8] c"own\00"
+@.str.441 = private unnamed_addr constant [4 x i8] c"own\00"
+@.str.442 = private unnamed_addr constant [6 x i8] c"boehm\00"
 @.str.443 = private unnamed_addr constant [8 x i8] c"windows\00"
 @.str.444 = private unnamed_addr constant [6 x i8] c"mingw\00"
 @.str.445 = private unnamed_addr constant [5 x i8] c"wasm\00"
@@ -14730,14 +14730,14 @@ pat.tag.7:
 arm.next.6:
   unreachable
 match.end.3:
-  %t21 = phi { ptr, i64 } [ %t17, %pat.tag.5 ], [ { ptr @.str.441, i64 5 }, %pat.tag.7 ]
+  %t21 = phi { ptr, i64 } [ %t17, %pat.tag.5 ], [ { ptr @.str.441, i64 3 }, %pat.tag.7 ]
   store { ptr, i64 } %t21, ptr %s1
   br label %endif.2
 endif.2:
   %t22 = load { ptr, i64 }, ptr %s1
   %t24 = extractvalue { ptr, i64 } %t22, 0
   %t25 = extractvalue { ptr, i64 } %t22, 1
-  %t26 = call i32 @zevic_str_eq(ptr %t24, i64 %t25, ptr @.str.442, i64 3)
+  %t26 = call i32 @zevic_str_eq(ptr %t24, i64 %t25, ptr @.str.441, i64 3)
   %t23 = icmp ne i32 %t26, 0
   br i1 %t23, label %and.rhs.8, label %and.end.9
 and.rhs.8:
@@ -14774,7 +14774,7 @@ then.16:
 else.17:
   br label %endif.18
 endif.18:
-  %t40 = phi { ptr, i64 } [ { ptr @.str.442, i64 3 }, %then.16 ], [ { ptr @.str.441, i64 5 }, %else.17 ]
+  %t40 = phi { ptr, i64 } [ { ptr @.str.441, i64 3 }, %then.16 ], [ { ptr @.str.442, i64 5 }, %else.17 ]
   ret { ptr, i64 } %t40
 }
 
@@ -15001,10 +15001,10 @@ and.end.1:
   %t32 = phi i1 [ false, %entry ], [ %t26, %ok.4 ]
   ret i1 %t32
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 123)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 124)
   unreachable
 panic.5:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.450, i32 123)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.450, i32 124)
   unreachable
 }
 
@@ -15182,13 +15182,13 @@ endif.26:
   %t57 = load { ptr, i64 }, ptr %s0
   ret { ptr, i64 } %t57
 panic.6:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 137)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 138)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 137)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 138)
   unreachable
 panic.10:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.450, i32 138)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.450, i32 139)
   unreachable
 }
 
@@ -15288,13 +15288,13 @@ while.end.2:
   %t49 = load ptr, ptr %s1
   ret ptr %t49
 panic.6:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.450, i32 151)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.450, i32 152)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.450, i32 153)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.450, i32 154)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 158)
   unreachable
 }
 
@@ -15513,28 +15513,28 @@ match.end.14:
   %t113 = phi i64 [ %t109, %while.end.21 ], [ -1, %pat.tag.41 ]
   ret i64 %t113
 panic.18:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 180)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 181)
   unreachable
 panic.25:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 182)
-  unreachable
-panic.29:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 182)
-  unreachable
-panic.31:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 183)
-  unreachable
-panic.33:
   call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 183)
   unreachable
+panic.29:
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 183)
+  unreachable
+panic.31:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 184)
+  unreachable
+panic.33:
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 184)
+  unreachable
 panic.35:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 183)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 184)
   unreachable
 panic.37:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 183)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 184)
   unreachable
 panic.39:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 184)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 185)
   unreachable
 }
 
@@ -15813,10 +15813,10 @@ endif.43:
   %t108 = load { i32, [2 x i64] }, ptr %s17
   ret { i32, [2 x i64] } %t108
 panic.20:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 224)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 225)
   unreachable
 panic.40:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 242)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 243)
   unreachable
 }
 
@@ -15872,10 +15872,10 @@ while.end.2:
   %t23 = load i64, ptr %s2
   ret i64 %t23
 panic.4:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 258)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 259)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 259)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 260)
   unreachable
 }
 
@@ -15966,13 +15966,13 @@ endif.19:
   %t39 = call i1 @"zevic_Zevic_Fs_IsDir"({ ptr, i64 } %t38)
   ret i1 %t39
 panic.4:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 267)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 268)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.450, i32 269)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.450, i32 270)
   unreachable
 panic.16:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 274)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 275)
   unreachable
 }
 
@@ -16673,10 +16673,10 @@ match.end.26:
   %t157 = phi { i32, [2 x i64] } [ %t137, %pat.tag.28 ], [ %t156, %endif.33 ]
   ret { i32, [2 x i64] } %t157
 panic.9:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 337)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 338)
   unreachable
 panic.22:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 349)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 350)
   unreachable
 }
 
@@ -16870,37 +16870,37 @@ ok.36:
   %t83 = load { ptr, i64 }, ptr %s8
   ret { ptr, i64 } %t83
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 376)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 377)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 380)
-  unreachable
-panic.13:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 380)
-  unreachable
-panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 380)
-  unreachable
-panic.19:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 380)
-  unreachable
-panic.21:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 381)
   unreachable
-panic.23:
+panic.13:
   call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 381)
   unreachable
-panic.28:
+panic.17:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 381)
+  unreachable
+panic.19:
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 381)
+  unreachable
+panic.21:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 382)
   unreachable
+panic.23:
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 382)
+  unreachable
+panic.28:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 383)
+  unreachable
 panic.30:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 385)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 386)
   unreachable
 panic.35:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.450, i32 389)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.450, i32 390)
   unreachable
 panic.37:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.450, i32 389)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.450, i32 390)
   unreachable
 }
 
@@ -16957,7 +16957,7 @@ entry:
   %t11 = call { ptr, i64 } @"zevic_Zevicc_Driver_GcName"(ptr %t10)
   %t13 = extractvalue { ptr, i64 } %t11, 0
   %t14 = extractvalue { ptr, i64 } %t11, 1
-  %t15 = call i32 @zevic_str_eq(ptr %t13, i64 %t14, ptr @.str.442, i64 3)
+  %t15 = call i32 @zevic_str_eq(ptr %t13, i64 %t14, ptr @.str.441, i64 3)
   %t12 = icmp ne i32 %t15, 0
   store i1 %t12, ptr %s7
   %t16 = load ptr, ptr %s6
@@ -17255,10 +17255,10 @@ endif.27:
   %t189 = load ptr, ptr %s6
   ret ptr %t189
 panic.16:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 411)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 412)
   unreachable
 panic.21:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 415)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 416)
   unreachable
 }
 
@@ -17686,22 +17686,22 @@ for.end.55:
   %t214 = call i32 @"zevic_Zevicc_Driver_run"({ ptr, i64 } %t212, ptr %t213)
   ret i32 %t214
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 435)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 436)
   unreachable
 panic.20:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 438)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 439)
   unreachable
 panic.42:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 463)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 464)
   unreachable
 panic.47:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 465)
-  unreachable
-panic.52:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 466)
   unreachable
-panic.57:
+panic.52:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 467)
+  unreachable
+panic.57:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 468)
   unreachable
 }
 
@@ -18301,31 +18301,31 @@ for.end.60:
   %t302 = call i32 @"zevic_Zevicc_Driver_run"({ ptr, i64 } %t300, ptr %t301)
   ret i32 %t302
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 479)
-  unreachable
-panic.9:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 480)
   unreachable
+panic.9:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 481)
+  unreachable
 panic.14:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 483)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 484)
   unreachable
 panic.32:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 496)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 497)
   unreachable
 panic.42:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 509)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 510)
   unreachable
 panic.47:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 511)
-  unreachable
-panic.52:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 512)
   unreachable
-panic.57:
+panic.52:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 513)
   unreachable
-panic.62:
+panic.57:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 514)
+  unreachable
+panic.62:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 515)
   unreachable
 }
 
@@ -18554,7 +18554,7 @@ endif.31:
   %t96 = call { ptr, i64 } @"zevic_Zevicc_Driver_GcName"(ptr %t95)
   %t98 = extractvalue { ptr, i64 } %t96, 0
   %t99 = extractvalue { ptr, i64 } %t96, 1
-  %t100 = call i32 @zevic_str_eq(ptr %t98, i64 %t99, ptr @.str.442, i64 3)
+  %t100 = call i32 @zevic_str_eq(ptr %t98, i64 %t99, ptr @.str.441, i64 3)
   %t97 = icmp ne i32 %t100, 0
   br i1 %t97, label %then.32, label %endif.34
 then.32:
@@ -18897,25 +18897,25 @@ endif.80:
   %t284 = call i32 @"zevic_Zevicc_Driver_run"({ ptr, i64 } %t282, ptr %t283)
   ret i32 %t284
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 522)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 523)
   unreachable
 panic.28:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 528)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 529)
   unreachable
 panic.52:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 559)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 560)
   unreachable
 panic.62:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 571)
-  unreachable
-panic.67:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 572)
   unreachable
-panic.72:
+panic.67:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 573)
   unreachable
-panic.77:
+panic.72:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 574)
+  unreachable
+panic.77:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 575)
   unreachable
 }
 
@@ -19047,16 +19047,16 @@ endif.24:
   %t58 = phi { i32, [2 x i64] } [ %t55, %then.22 ], [ %t57, %else.23 ]
   ret { i32, [2 x i64] } %t58
 panic.4:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 590)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 591)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 590)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.450, i32 591)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 591)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 592)
   unreachable
 panic.18:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.450, i32 596)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.450, i32 597)
   unreachable
 }
 
@@ -19271,13 +19271,13 @@ for.end.26:
   %t100 = call i32 @"zevic_Zevicc_Driver_run"({ ptr, i64 } %t98, ptr %t99)
   ret i32 %t100
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 604)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 605)
   unreachable
 panic.23:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 610)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 611)
   unreachable
 panic.28:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 611)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 612)
   unreachable
 }
 
@@ -19514,10 +19514,10 @@ for.end.21:
   %t107 = load i32, ptr %s8
   ret i32 %t107
 panic.23:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 630)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 631)
   unreachable
 panic.34:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 635)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 636)
   unreachable
 }
 
@@ -19911,7 +19911,7 @@ while.end.5:
   %t206 = call { ptr, i64 } @"zevic_Zevicc_Driver_GcName"(ptr %t205)
   %t208 = extractvalue { ptr, i64 } %t206, 0
   %t209 = extractvalue { ptr, i64 } %t206, 1
-  %t210 = call i32 @zevic_str_eq(ptr %t208, i64 %t209, ptr @.str.442, i64 3)
+  %t210 = call i32 @zevic_str_eq(ptr %t208, i64 %t209, ptr @.str.441, i64 3)
   %t207 = icmp ne i32 %t210, 0
   br i1 %t207, label %then.29, label %endif.31
 then.29:
@@ -20111,13 +20111,13 @@ endif.53:
   %t322 = load i32, ptr %s33
   ret i32 %t322
 panic.10:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 656)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 657)
   unreachable
 panic.28:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 669)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 670)
   unreachable
 panic.58:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 709)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.450, i32 710)
   unreachable
 }
 
@@ -102017,7 +102017,7 @@ ok.37:
   %t192 = load { ptr, i64 }, ptr %t191
   %t194 = extractvalue { ptr, i64 } %t192, 0
   %t195 = extractvalue { ptr, i64 } %t192, 1
-  %t196 = call i32 @zevic_str_eq(ptr %t194, i64 %t195, ptr @.str.442, i64 3)
+  %t196 = call i32 @zevic_str_eq(ptr %t194, i64 %t195, ptr @.str.441, i64 3)
   %t193 = icmp eq i32 %t196, 0
   br i1 %t193, label %and.rhs.39, label %and.end.40
 and.rhs.39:
@@ -102026,7 +102026,7 @@ and.rhs.39:
   %t199 = load { ptr, i64 }, ptr %t198
   %t201 = extractvalue { ptr, i64 } %t199, 0
   %t202 = extractvalue { ptr, i64 } %t199, 1
-  %t203 = call i32 @zevic_str_eq(ptr %t201, i64 %t202, ptr @.str.441, i64 5)
+  %t203 = call i32 @zevic_str_eq(ptr %t201, i64 %t202, ptr @.str.442, i64 5)
   %t200 = icmp eq i32 %t203, 0
   br label %and.end.40
 and.end.40:

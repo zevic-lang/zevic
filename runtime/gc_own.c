@@ -940,7 +940,7 @@ static void *allocate_locked(uintptr_t n, int atomic, int root) {
         p = n <= LARGE_LIMIT ? alloc_small(n, atomic, root) : alloc_large(n, atomic, root);
     }
 #endif
-    if (p) g_allocated += n;
+    if (p) g_allocated += n <= LARGE_LIMIT ? g_classes[class_of(n)] : n; /* what it takes: the size of the cell */
     return p;
 }
 
@@ -1271,12 +1271,99 @@ static void sweep(void) {
     }
 }
 
+
+#ifdef ZEVIC_GC_NATIVE
+/* How often to collect: after a collection the next one comes when g_factor times the live bytes have been allocated.
+ * The factor is 1 at first; when the collections take little of the time (under 15 %) it goes down (to 1/4), so that
+ * the heap is smaller, and when they take much (over 30 %) it goes up again (to 1). */
+static double g_factor = 1.0;
+static uint64_t g_last_end; /* when the last collection ended (ns) */
+
+static uint64_t now_ns(void) {
+#ifdef _WIN32
+    LARGE_INTEGER f, c;
+    QueryPerformanceFrequency(&f);
+    QueryPerformanceCounter(&c);
+    return (uint64_t)((double)c.QuadPart * 1e9 / (double)f.QuadPart);
+#else
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000000u + (uint64_t)ts.tv_nsec;
+#endif
+}
+
+static void tune_factor(uint64_t start, uint64_t end) {
+    if (g_last_end && start > g_last_end) {
+        double gc = (double)(end - start), mut = (double)(start - g_last_end);
+        double overhead = gc / (gc + mut);
+        if (overhead > 0.30) {
+            g_factor *= 1.25;
+            if (g_factor > 1.0) g_factor = 1.0;
+        } else if (overhead < 0.15) {
+            g_factor *= 0.8;
+            if (g_factor < 0.25) g_factor = 0.25;
+        }
+    }
+    g_last_end = end;
+}
+#endif
+
+
+#ifdef ZEVIC_GC_NATIVE
+/* ---- giving memory back ----
+ * After a collection, the free blocks that the next cycle will not need (it allocates g_threshold bytes) are given
+ * back to the system, the highest ones first; g_rel remembers which have been, so that they are not given twice. */
+static uint8_t g_rel[MAX_BLOCKS / 8];
+
+static void release_pages(uintptr_t addr, size_t n) {
+#ifdef _WIN32
+    VirtualAlloc((void *)addr, n, MEM_RESET, PAGE_READWRITE);
+#elif defined(__APPLE__)
+    madvise((void *)addr, n, MADV_FREE);
+#else
+    madvise((void *)addr, n, MADV_DONTNEED);
+#endif
+}
+
+static void release_excess(void) {
+    uint32_t freeb = 0, relb = 0;
+    for (uint32_t i = 0; i < g_blocks; i++) {
+        int fr = !is_tail(i) && blk(i)->kind == K_FREE;
+        if (fr) {
+            freeb++;
+            if (bit(g_rel, i)) relb++;
+        } else if (bit(g_rel, i)) {
+            clr_bit(g_rel, i); /* in use again */
+        }
+    }
+    uint32_t keep = (uint32_t)(g_threshold >> BLOCK_SHIFT) + 16;
+    uint32_t fresh = freeb - relb;
+    if (fresh <= keep) return;
+    uint32_t excess = fresh - keep;
+    uint32_t i = g_blocks;
+    while (i > 0 && excess > 0) {
+        i--;
+        if (is_tail(i) || blk(i)->kind != K_FREE || bit(g_rel, i)) continue;
+        uint32_t hi = i; /* the run of free blocks that ends here */
+        while (i > 0 && !is_tail(i - 1) && blk(i - 1)->kind == K_FREE && !bit(g_rel, i - 1)) i--;
+        uint32_t len = hi - i + 1;
+        if (len < 16) continue; /* not worth a call */
+        uint32_t n = len < excess ? len : excess;
+        uint32_t from = hi + 1 - n;
+        release_pages(g_lo + ((uintptr_t)from << BLOCK_SHIFT), (size_t)n << BLOCK_SHIFT);
+        for (uint32_t k = from; k <= hi; k++) set_bit(g_rel, k);
+        excess -= n;
+    }
+}
+#endif
+
 static void collect_core(void) {
     if (!g_started || g_collecting) return;
     g_collecting = 1;
     g_mainw.sp = 0;
     g_overflow = 0;
 #ifdef ZEVIC_GC_NATIVE
+    uint64_t t_start = now_ns();
     int nh = start_helpers();
     stop_world();
     mark_caches();
@@ -1299,8 +1386,9 @@ static void collect_core(void) {
     sweep();
     g_allocated = 0;
 #ifdef ZEVIC_GC_NATIVE
+    tune_factor(t_start, now_ns());
     {
-        /* the next collection comes when as much as is alive has been allocated (at least 8 MiB) */
+        /* the next collection comes when a part of what is alive (g_factor of it) has been allocated, at least 8 MiB */
         size_t live;
         zevic_gc_stats(0, 0, &live);
         g_live = live;
@@ -1308,7 +1396,9 @@ static void collect_core(void) {
         int nt = 0;
         for (int i = 0; i < g_nthreads; i++) nt += g_threads[i].active;
         size_t min = ((size_t)8 << 20) * (size_t)(nt < 1 ? 1 : nt > 8 ? 8 : nt);
-        g_threshold = live > min ? live : min;
+        size_t want = (size_t)((double)live * g_factor);
+        g_threshold = want > min ? want : min;
+        release_excess();
     }
 #endif
     g_collecting = 0;

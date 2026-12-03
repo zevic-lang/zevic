@@ -90,11 +90,11 @@ test-gc:
 	  $(CC) -std=gnu11 -O1 -Wall -DZEVIC_GC_OWN -Iruntime tests/gc/gc_native_test.c runtime/gc_own.c -pthread -o build/gc_native_test && \
 	  ./build/gc_native_test; fi
 
-# The programs of the tests on our own collector instead of Boehm's (Linux, Windows and macOS: --gc own)
-test-own: $(BIN) $(PM2) $(FMT) $(TESTER)
-	ZEVIC_GC=own ZEVIC=$(BIN) ZEVPM=$(PM2) ZEVFMT=$(FMT) $(TESTER) golden
-	ZEVIC_GC=own ZEVIC=$(BIN) ZEVPM=$(PM2) ZEVFMT=$(FMT) $(TESTER) examples
-	ZEVIC_GC=own ZEVIC=$(BIN) ZEVPM=$(PM2) ZEVFMT=$(FMT) $(TESTER) zevpm
+# The tests on the Boehm collector (--gc boehm) instead of our own, which is the default
+test-boehm: $(BIN) $(PM2) $(FMT) $(TESTER)
+	ZEVIC_GC=boehm ZEVIC=$(BIN) ZEVPM=$(PM2) ZEVFMT=$(FMT) $(TESTER) golden
+	ZEVIC_GC=boehm ZEVIC=$(BIN) ZEVPM=$(PM2) ZEVFMT=$(FMT) $(TESTER) examples
+	ZEVIC_GC=boehm ZEVIC=$(BIN) ZEVPM=$(PM2) ZEVFMT=$(FMT) $(TESTER) zevpm
 
 test: $(BIN) $(PM2) $(FMT) $(TESTER) test-gc
 	ZEVIC=$(BIN) ZEVPM=$(PM2) ZEVFMT=$(FMT) $(TESTER) golden

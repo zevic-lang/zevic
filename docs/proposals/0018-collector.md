@@ -31,3 +31,9 @@ Measured on Linux x86-64 (2 cores), best of 3, `-O2`, own against Boehm (paralle
 macOS (2026-12-03): the heap is `mmap`, the roots are the writable `__DATA` segments of the main image (found by walking the load commands, plus the slide), the stack is `pthread_get_stackaddr_np`/`pthread_get_stacksize_np`, and a collection stops the other threads with `thread_suspend` and reads their registers with `thread_get_state` (the state is scanned too; x86-64 also scans the 128-byte red zone). It was written without a Mac at hand and is checked by the CI (the golden tests, the examples, zevpm and `gc_native_test` with `ZEVIC_GC=own`).
 
 Not done: returning memory to the system (`madvise`); a lock-free fast path per thread; arm64 has been compiled for but not run (no qemu in the environment that wrote it).
+
+### Default, memory (2026-12-03)
+
+The own collector is the default on Linux, Windows and macOS. Boehm stays in the tree for the other targets and `--gc boehm`; the CI runs the golden tests, the examples and zevpm on it. After a collection the next one comes when `factor x live` bytes (counted as the size of the cells) have been allocated, at least 8 MiB for each running thread; the factor starts at 1, goes down to 1/4 while the collections take under 15 % of the time and up again when they take over 30 %. Free blocks that the next cycle will not need (more than the threshold) are given back (`madvise`, `MADV_FREE` on macOS, `MEM_RESET` on Windows). With one thread the cells come from the shared lists under a spin lock; with more, from a cache of each thread.
+
+Still open: the binary-tree benchmark uses about twice the memory of Boehm (the collections cost too much of the time for the factor to go down: the marking of a big live tree), and the next step is the hybrid: a precise heap (type maps from the compiler) with conservative stacks, registers and globals.

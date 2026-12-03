@@ -98,16 +98,18 @@ jobs:
           "$T" tools
           "build/zevfmt${{ matrix.exe }}" -check packages examples tools
 
-      # our own collector (runtime/gc_own.c) in place of Boehm's: the same tests, and the test of the collector itself
-      - name: Tests on the own collector (--gc own)
+      # the own collector (runtime/gc_own.c) is the default; its own test, and the same tests on the Boehm collector,
+      # which is still there (--gc boehm)
+      - name: Collector tests (own, and the tests on Boehm's)
         if: matrix.name == 'linux-x64' || matrix.name == 'windows-x64' || matrix.name == 'macos-x64' || matrix.name == 'macos-arm64'
         run: |
           E="${{ matrix.exe }}"
-          export ZEVIC="build/zevic$E" ZEVPM="build/zevpm$E" ZEVFMT="build/zevfmt$E" ZEVUP="build/zevup$E" ZEVIMG="build/zevimg$E" ZEVDOC="build/zevdoc$E" ZEVPKG="build/zevpkg$E" ZEVLS="build/zevls$E" ZEVIC_GC=own
+          export ZEVIC="build/zevic$E" ZEVPM="build/zevpm$E" ZEVFMT="build/zevfmt$E" ZEVUP="build/zevup$E" ZEVIMG="build/zevimg$E" ZEVDOC="build/zevdoc$E" ZEVPKG="build/zevpkg$E" ZEVLS="build/zevls$E"
           if [ "${{ runner.os }}" != "Windows" ]; then
             clang -std=gnu11 -O1 -Wall -DZEVIC_GC_OWN -Iruntime tests/gc/gc_native_test.c runtime/gc_own.c -pthread -o build/gc_native_test
             build/gc_native_test
           fi
+          export ZEVIC_GC=boehm
           T="build/zevtest$E"
           "$T" golden
           "$T" examples

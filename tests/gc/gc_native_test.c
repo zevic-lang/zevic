@@ -130,6 +130,35 @@ static void test_parallel(void) {
     CHECK(zevic_gc_parallel_collections() > before);
 }
 
+#ifdef __linux__
+static size_t rss_bytes(void) {
+    FILE *f = fopen("/proc/self/statm", "r");
+    long a = 0, b = 0;
+    if (f) {
+        if (fscanf(f, "%ld %ld", &a, &b) != 2) b = 0;
+        fclose(f);
+    }
+    return (size_t)b * 4096;
+}
+
+/* much memory was needed and is free: after a collection it goes back to the system */
+static void test_release(void) {
+    char **keep = zevic_gc_alloc(300 * sizeof(char *));
+    for (int i = 0; i < 300; i++) {
+        keep[i] = zevic_gc_alloc((size_t)1 << 20);
+        keep[i][0] = 1;
+        keep[i][(1 << 20) - 1] = 1;
+    }
+    size_t high = rss_bytes();
+    CHECK(high > ((size_t)300 << 20)); /* it was needed */
+    for (int i = 0; i < 300; i++) keep[i] = 0;
+    keep = 0;
+    zevic_gc_collect();
+    zevic_gc_collect();
+    CHECK(rss_bytes() < high / 2);
+}
+#endif
+
 static void test_root_objects(void) {
     void **r = zevic_gc_alloc_root(sizeof(void *));
     *r = build(1000);
@@ -145,6 +174,9 @@ int main(void) {
     test_stack_and_global();
     test_interior();
     test_large();
+#ifdef __linux__
+    test_release();
+#endif
     test_root_objects();
     test_parallel();
     test_threads();

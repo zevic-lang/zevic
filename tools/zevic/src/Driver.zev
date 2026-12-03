@@ -80,11 +80,12 @@ fn TargetMacos(o: BuildOpts) -> Bool {
     Text.Contains(o.Target, "darwin") || Text.Contains(o.Target, "apple") || Text.Contains(o.Target, "macos")
 }
 
-// The collector to link: "own" (runtime/gc_own.c; Linux, Windows and macOS) or "boehm".
+// The collector to link: "own" (runtime/gc_own.c; Linux, Windows and macOS: the default there) or "boehm" (the
+// vendored one; the default for the other targets). --gc and ZEVIC_GC choose.
 fn GcName(o: BuildOpts) -> String {
     mut g: String = o.Gc
     if (g == "") {
-        g = match (Env.Get("ZEVIC_GC")) { Some(x) => x, None => "boehm" }
+        g = match (Env.Get("ZEVIC_GC")) { Some(x) => x, None => "own" }
     }
     if (g == "own" && (TargetLinux(o) || TargetWindows(o) || TargetMacos(o)) && !TargetWasm(o)) { "own" } else { "boehm" }
 }
