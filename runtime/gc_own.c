@@ -45,6 +45,7 @@
 #ifdef _WIN32
 #include <windows.h>
 #include <setjmp.h>
+#include <stdlib.h>
 #include <string.h>
 #else
 #include <errno.h>
@@ -54,6 +55,7 @@
 #include <signal.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <stdlib.h>
 #include <time.h>
 #endif
 #endif
@@ -68,7 +70,7 @@
 #endif
 #define MAX_CELLS 512
 #define MAX_RANGES 16
-#define MARK_STACK 4096
+#define MARK_STACK 8192
 
 enum { K_FREE = 0, K_SMALL = 1, K_LARGE = 2 };
 
@@ -110,11 +112,18 @@ static struct {
 } g_ranges[MAX_RANGES];
 static int g_nranges;
 
-static struct {
+typedef struct {
     uintptr_t p, n;
-} g_stack[MARK_STACK];
-static int g_sp;
-static int g_overflow;
+} mentry;
+
+typedef struct {
+    mentry st[MARK_STACK];
+    int sp;
+} worker;
+
+static worker g_mainw;     /* the thread that collects */
+static volatile int g_overflow;
+static int g_par;          /* the marking is done by several threads: mark bits are set atomically */
 
 static inline int is_tail(uint32_t i) { return g_tail[i] != 0; }
 static inline block *blk(uint32_t i) { return (block *)(g_lo + ((uintptr_t)i << BLOCK_SHIFT)); }
@@ -666,18 +675,27 @@ static void *allocate(uintptr_t n, int atomic, int root) {
 
 /* ---- marking ---- */
 
-static void push(uintptr_t p, uintptr_t n) {
-    if (g_sp == MARK_STACK) {
+static void push(worker *k, uintptr_t p, uintptr_t n) {
+    if (k->sp == MARK_STACK) {
         g_overflow = 1; /* the object stays marked; mark_overflow will scan it */
         return;
     }
-    g_stack[g_sp].p = p;
-    g_stack[g_sp].n = n;
-    g_sp++;
+    k->st[k->sp].p = p;
+    k->st[k->sp].n = n;
+    k->sp++;
+}
+
+/* Set a mark bit; 1 if it was clear. With several marking threads, the test and the set are one atomic step. */
+static inline int mark_new(uint8_t *v, uint32_t i) {
+    uint8_t m = (uint8_t)(1u << (i & 7));
+    if (g_par) return !(__atomic_fetch_or(&v[i >> 3], m, __ATOMIC_RELAXED) & m);
+    if (v[i >> 3] & m) return 0;
+    v[i >> 3] |= m;
+    return 1;
 }
 
 /* A word that may point into an object: mark the object. */
-static void mark_word(uintptr_t w) {
+static void mark_word(worker *k, uintptr_t w) {
     if (w < g_lo || w >= g_lo + ((uintptr_t)g_blocks << BLOCK_SHIFT)) return;
     uint32_t i = (uint32_t)((w - g_lo) >> BLOCK_SHIFT);
     i -= g_tail[i];
@@ -685,27 +703,32 @@ static void mark_word(uintptr_t w) {
     if (b->kind == K_SMALL) {
         uintptr_t off = w - (g_lo + ((uintptr_t)i << BLOCK_SHIFT));
         if (off < FIRST_CELL) return;
-        uint32_t c = (uint32_t)(((off - FIRST_CELL) * b->inv) >> 32); /* exact: the offset is under 8192 */
-        if (c >= b->ncells || !bit(b->alloc, c) || bit(b->mark, c)) return;
-        set_bit(b->mark, c);
-        if (!b->atomic) push(cells_of(i) + (uintptr_t)c * b->cell, b->cell);
+        uint32_t c = (uint32_t)(((uint64_t)(off - FIRST_CELL) * b->inv) >> 32); /* exact: the offset is under 8192 */
+        if (c >= b->ncells || !bit(b->alloc, c) || !mark_new(b->mark, c)) return;
+        if (!b->atomic) push(k, cells_of(i) + (uintptr_t)c * b->cell, b->cell);
     } else if (b->kind == K_LARGE) {
-        if (w < cells_of(i) || bit(b->mark, 0)) return;
-        set_bit(b->mark, 0);
-        if (!b->atomic) push(cells_of(i), b->cell);
+        if (w < cells_of(i) || !mark_new(b->mark, 0)) return;
+        if (!b->atomic) push(k, cells_of(i), b->cell);
     }
 }
 
-static void scan_range(uintptr_t lo, uintptr_t hi) {
+static void scan_range_k(worker *k, uintptr_t lo, uintptr_t hi) {
     lo = (lo + sizeof(void *) - 1) & ~(uintptr_t)(sizeof(void *) - 1);
-    for (; lo + sizeof(void *) <= hi; lo += sizeof(void *)) mark_word(*(const uintptr_t *)lo);
+    for (; lo + sizeof(void *) <= hi; lo += sizeof(void *)) mark_word(k, *(const uintptr_t *)lo);
 }
 
-static void drain(void) {
-    while (g_sp > 0) {
-        g_sp--;
-        scan_range(g_stack[g_sp].p, g_stack[g_sp].p + g_stack[g_sp].n);
+static void scan_range(uintptr_t lo, uintptr_t hi) { scan_range_k(&g_mainw, lo, hi); }
+
+static void drain_k(worker *k) {
+    while (k->sp > 0) {
+        k->sp--;
+        scan_range_k(k, k->st[k->sp].p, k->st[k->sp].p + k->st[k->sp].n);
     }
+}
+
+/* While the roots are found, the objects are scanned at once, unless the threads will do it together afterwards. */
+static void drain(void) {
+    if (!g_par || g_mainw.sp > MARK_STACK / 2) drain_k(&g_mainw);
 }
 
 /* The mark stack was full: scan every marked object that holds pointers again, until nothing is lost. */
@@ -720,11 +743,11 @@ static void mark_overflow(void) {
                     if (bit(b->mark, c)) {
                         uintptr_t p = cells_of(i) + (uintptr_t)c * b->cell;
                         scan_range(p, p + b->cell);
-                        drain();
+                        drain_k(&g_mainw);
                     }
             } else if (b->kind == K_LARGE && !b->atomic && bit(b->mark, 0)) {
                 scan_range(cells_of(i), cells_of(i) + b->cell);
-                drain();
+                drain_k(&g_mainw);
             }
         }
     }
@@ -740,12 +763,12 @@ static void mark_roots(void) {
                 for (uint32_t k = c; k < c + 8 && k < b->ncells; k++)
                     if (bit(b->root, k) && bit(b->alloc, k) && !bit(b->mark, k)) {
                         set_bit(b->mark, k);
-                        if (!b->atomic) push(cells_of(i) + (uintptr_t)k * b->cell, b->cell);
+                        if (!b->atomic) push(&g_mainw, cells_of(i) + (uintptr_t)k * b->cell, b->cell);
                     }
             }
         } else if (b->kind == K_LARGE && bit(b->root, 0) && !bit(b->mark, 0)) {
             set_bit(b->mark, 0);
-            if (!b->atomic) push(cells_of(i), b->cell);
+            if (!b->atomic) push(&g_mainw, cells_of(i), b->cell);
         }
         drain();
     }
@@ -756,6 +779,170 @@ static void mark_roots(void) {
     plat_roots();
     drain();
 }
+
+
+/* ---- marking by several threads ---- */
+
+/* When a lot is alive, the threads that collect and some helpers (made for this collection, before the others are
+ * stopped: a thread cannot be made while one of the stopped threads may hold a lock of the C library) take the
+ * objects that are to be scanned from each other: a worker that has many gives some away, and one that has none
+ * takes from the shared stack. The marking is over when every worker waits and nothing is shared. */
+#ifdef ZEVIC_GC_NATIVE
+#define MAX_HELPERS 3
+#define SHARED_MAX 8192
+#define PAR_LIVE ((size_t)24 << 20) /* the helpers start when at least this much was alive at the last collection */
+
+static mentry g_shared[SHARED_MAX];
+static volatile int g_shared_n, g_idle, g_nworkers, g_phase;
+static volatile int g_qlock;
+static worker *g_helpw[MAX_HELPERS];
+static size_t g_live; /* the bytes that were alive after the last collection */
+
+#ifdef _WIN32
+#define YIELD() SwitchToThread()
+#else
+#define YIELD() sched_yield()
+#endif
+
+static void qlock(void) {
+    while (__atomic_exchange_n(&g_qlock, 1, __ATOMIC_ACQUIRE)) YIELD();
+}
+static void qunlock(void) { __atomic_store_n(&g_qlock, 0, __ATOMIC_RELEASE); }
+
+static void drain_sharing(worker *k) {
+    while (k->sp > 0) {
+        k->sp--;
+        scan_range_k(k, k->st[k->sp].p, k->st[k->sp].p + k->st[k->sp].n);
+        if (k->sp >= 4 && g_shared_n < 8 * g_nworkers) { /* keep the shared stack stocked: give the oldest (the biggest) */
+            int d = k->sp / 2 < 16 ? k->sp / 2 : 16;
+            qlock();
+            for (int j = 0; j < d && g_shared_n < SHARED_MAX; j++) g_shared[g_shared_n++] = k->st[j];
+            for (int j = d; j < k->sp; j++) k->st[j - d] = k->st[j];
+            k->sp -= d;
+            qunlock();
+        }
+    }
+}
+
+static int take_shared(worker *k) { /* the lock is held */
+    int t = g_shared_n < 4 ? g_shared_n : 4;
+    for (int j = 0; j < t; j++) k->st[k->sp++] = g_shared[--g_shared_n];
+    return t;
+}
+
+static void worker_run(worker *k) {
+    for (;;) {
+        drain_sharing(k);
+        qlock();
+        if (g_shared_n > 0) {
+            take_shared(k);
+            qunlock();
+            continue;
+        }
+        g_idle++;
+        qunlock();
+        for (;;) {
+            if (g_shared_n > 0) {
+                qlock();
+                if (g_shared_n > 0) {
+                    g_idle--;
+                    take_shared(k);
+                    qunlock();
+                    break;
+                }
+                qunlock();
+            }
+            if (g_idle == g_nworkers) return;
+            YIELD();
+        }
+    }
+}
+
+#ifdef _WIN32
+static DWORD WINAPI helper_main(LPVOID arg) {
+    while (!g_phase) YIELD();
+    if (g_phase == 1) worker_run((worker *)arg);
+    return 0;
+}
+static HANDLE g_helpt[MAX_HELPERS];
+static int ncpu(void) {
+    SYSTEM_INFO si;
+    GetSystemInfo(&si);
+    return (int)si.dwNumberOfProcessors;
+}
+static worker *new_worker(void) {
+    return VirtualAlloc(0, sizeof(worker), MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+}
+static int spawn(int i) {
+    g_helpt[i] = CreateThread(0, 0, helper_main, g_helpw[i], 0, 0);
+    return g_helpt[i] != 0;
+}
+static void join(int i) {
+    WaitForSingleObject(g_helpt[i], INFINITE);
+    CloseHandle(g_helpt[i]);
+}
+#else
+static void *helper_main(void *arg) {
+    while (!g_phase) YIELD();
+    if (g_phase == 1) worker_run((worker *)arg);
+    return 0;
+}
+static pthread_t g_helpt[MAX_HELPERS];
+static int ncpu(void) {
+    long n = sysconf(_SC_NPROCESSORS_ONLN);
+    return n < 1 ? 1 : (int)n;
+}
+static worker *new_worker(void) {
+    void *p = mmap(0, sizeof(worker), PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    return p == MAP_FAILED ? 0 : p;
+}
+static int spawn(int i) { return pthread_create(&g_helpt[i], 0, helper_main, g_helpw[i]) == 0; }
+static void join(int i) { pthread_join(g_helpt[i], 0); }
+#endif
+
+static int g_helpers = -1; /* how many helpers; -1: not decided */
+
+/* ZEVIC_GC_MARKERS=n makes it n helpers whatever the size of the heap (for tests and measuring). Without it: on a
+   machine with at least 4 processors, 3 helpers when a lot is alive; on fewer, none, because the helpers that wait
+   for work take the processor from the thread that has it. */
+static int decide_helpers(void) {
+    const char *e = getenv("ZEVIC_GC_MARKERS");
+    if (e && e[0] >= '0' && e[0] <= '3') return -(e[0] - '0') - 2; /* forced: below -1 */
+    int c = ncpu();
+    return c >= 4 ? MAX_HELPERS : 0;
+}
+
+/* Start the helpers; how many started. They wait for g_phase. */
+static int start_helpers(void) {
+    if (g_helpers == -1) g_helpers = decide_helpers();
+    int want = g_helpers;
+    if (want < -1) want = -want - 2; /* forced */
+    else if (g_live < PAR_LIVE) want = 0;
+    int n = 0;
+    g_phase = 0;
+    for (int i = 0; i < want; i++) {
+        if (!g_helpw[i] && !(g_helpw[i] = new_worker())) break;
+        g_helpw[i]->sp = 0;
+        if (!spawn(i)) break;
+        n++;
+    }
+    return n;
+}
+
+static size_t g_par_count; /* the collections that used helpers */
+size_t zevic_gc_parallel_collections(void) { return g_par_count; }
+
+static void mark_parallel(int nh) {
+    g_par_count++;
+    g_nworkers = nh + 1;
+    g_idle = 0;
+    g_shared_n = 0;
+    __atomic_store_n(&g_phase, 1, __ATOMIC_SEQ_CST);
+    worker_run(&g_mainw);
+    for (int i = 0; i < nh; i++) join(i);
+    g_phase = 0;
+}
+#endif
 
 /* ---- sweeping ---- */
 
@@ -803,13 +990,24 @@ static void sweep(void) {
 static void collect_core(void) {
     if (!g_started || g_collecting) return;
     g_collecting = 1;
-    g_sp = 0;
+    g_mainw.sp = 0;
     g_overflow = 0;
 #ifdef ZEVIC_GC_NATIVE
+    int nh = start_helpers();
     stop_world();
+    g_par = nh > 0;
 #endif
     mark_roots();
+#ifdef ZEVIC_GC_NATIVE
+    if (nh > 0) mark_parallel(nh);
+    g_par = 0;
+#endif
     mark_overflow();
+    /* the mark stack and the shared stack are in static data, which is a root: clear what is left in them */
+    zero(g_mainw.st, sizeof g_mainw.st);
+#ifdef ZEVIC_GC_NATIVE
+    zero(g_shared, sizeof g_shared);
+#endif
 #ifdef ZEVIC_GC_NATIVE
     start_world();
 #endif
@@ -820,6 +1018,7 @@ static void collect_core(void) {
         /* the next collection comes when as much as is alive has been allocated (at least 8 MiB) */
         size_t live;
         zevic_gc_stats(0, 0, &live);
+        g_live = live;
         g_threshold = live > ((size_t)8 << 20) ? live : ((size_t)8 << 20);
     }
 #endif

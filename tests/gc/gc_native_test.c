@@ -117,6 +117,19 @@ static void test_threads(void) {
     CHECK(check_list(mine, 50000));
 }
 
+/* much alive: the collections are marked by several threads (when the machine has them) */
+static void test_parallel(void) {
+    node *big = build(4000000);
+    node *tree[64];
+    for (int i = 0; i < 64; i++) tree[i] = build(20000 + i);
+    size_t before = zevic_gc_parallel_collections();
+    churn((size_t)300 << 20);
+    zevic_gc_collect();
+    CHECK(check_list(big, 4000000));
+    for (int i = 0; i < 64; i++) CHECK(check_list(tree[i], 20000 + i));
+    CHECK(zevic_gc_parallel_collections() > before);
+}
+
 static void test_root_objects(void) {
     void **r = zevic_gc_alloc_root(sizeof(void *));
     *r = build(1000);
@@ -127,11 +140,13 @@ static void test_root_objects(void) {
 }
 
 int main(void) {
+    setenv("ZEVIC_GC_MARKERS", "3", 1); /* the helpers are used, whatever this machine has */
     zevic_gc_init();
     test_stack_and_global();
     test_interior();
     test_large();
     test_root_objects();
+    test_parallel();
     test_threads();
     if (g_fail) return 1;
     printf("gc_native: all tests passed\n");

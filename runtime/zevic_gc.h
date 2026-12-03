@@ -83,6 +83,9 @@ void zevic_gc_set_threshold(size_t bytes);
 void zevic_gc_add_roots(void *lo, void *hi);
 void zevic_gc_remove_roots(void *lo);
 void zevic_gc_stats(size_t *blocks, size_t *free_blocks, size_t *bytes);
+#if !defined(__wasm__) && !defined(ZEVIC_GC_HOSTED)
+size_t zevic_gc_parallel_collections(void); /* how many collections were marked by several threads */
+#endif
 
 #endif
 
