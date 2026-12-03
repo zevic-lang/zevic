@@ -353,8 +353,8 @@ source_filename = "zevic"
 @.str.349 = private unnamed_addr constant [41 x i8] c"cannot read the syntax tree from clang: \00"
 @.str.350 = private unnamed_addr constant [4 x i8] c"-dD\00"
 @.str.351 = private unnamed_addr constant [3 x i8] c"-E\00"
-@.str.352 = private unnamed_addr constant [24 x i8] c"// Made by `zevic bind \00"
-@.str.353 = private unnamed_addr constant [72 x i8] c"`. Edit it by hand if you like; run `zevic bind` again to make it anew.\00"
+@.str.352 = private unnamed_addr constant [25 x i8] c"// Made by `zevicc bind \00"
+@.str.353 = private unnamed_addr constant [73 x i8] c"`. Edit it by hand if you like; run `zevicc bind` again to make it anew.\00"
 @.str.354 = private unnamed_addr constant [21 x i8] c"import Zevic.Unsafe\0A\00"
 @.str.355 = private unnamed_addr constant [13 x i8] c"extern \22C\22 {\00"
 @.str.356 = private unnamed_addr constant [14 x i8] c"// Not bound:\00"
@@ -375,9 +375,9 @@ source_filename = "zevic"
 @.str.371 = private unnamed_addr constant [17 x i8] c"unknown option `\00"
 @.str.372 = private unnamed_addr constant [68 x i8] c"only one header (to use several, write a header that includes them)\00"
 @.str.373 = private unnamed_addr constant [13 x i8] c"cannot read \00"
-@.str.374 = private unnamed_addr constant [58 x i8] c"cannot find clang (zevic bind uses it to read the header)\00"
+@.str.374 = private unnamed_addr constant [59 x i8] c"cannot find clang (zevicc bind uses it to read the header)\00"
 @.str.375 = private unnamed_addr constant [114 x i8] c"the header passes structs by value, which needs a C file: give `--shims file.c` (it is compiled with the program)\00"
-@.str.376 = private unnamed_addr constant [27 x i8] c"// Written by `zevic bind \00"
+@.str.376 = private unnamed_addr constant [28 x i8] c"// Written by `zevicc bind \00"
 @.str.377 = private unnamed_addr constant [63 x i8] c"`: C functions for what the header passes by value.\0A#include \22\00"
 @.str.378 = private unnamed_addr constant [3 x i8] c"\22\0A\00"
 @.str.379 = private unnamed_addr constant [14 x i8] c"cannot write \00"
@@ -11651,13 +11651,13 @@ match.end.13:
   store ptr %t451, ptr %s29
   %t455 = load ptr, ptr %s29
   %t456 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t456, ptr @.str.352, i64 23)
+  call void @zevic_sb_add(ptr %t456, ptr @.str.352, i64 24)
   %t457 = load { ptr, i64 }, ptr %s1
   %t458 = call { ptr, i64 } @"zevic_Zevic_Path_FileName"({ ptr, i64 } %t457)
   %t459 = extractvalue { ptr, i64 } %t458, 0
   %t460 = extractvalue { ptr, i64 } %t458, 1
   call void @zevic_sb_add(ptr %t456, ptr %t459, i64 %t460)
-  call void @zevic_sb_add(ptr %t456, ptr @.str.353, i64 71)
+  call void @zevic_sb_add(ptr %t456, ptr @.str.353, i64 72)
   call void @zevic_sb_finish(ptr %s30, ptr %t456)
   %t461 = load { ptr, i64 }, ptr %s30
   call void @"zevic_Array<String>_Push"(ptr %t455, { ptr, i64 } %t461)
@@ -12287,7 +12287,7 @@ arm.next.75:
   %t211 = icmp eq i32 %t210, 1
   br i1 %t211, label %pat.tag.78, label %arm.next.77
 pat.tag.78:
-  %t213 = call i32 @"zevic_Zevicc_BindCmd_fail"({ ptr, i64 } { ptr @.str.374, i64 57 })
+  %t213 = call i32 @"zevic_Zevicc_BindCmd_fail"({ ptr, i64 } { ptr @.str.374, i64 58 })
   ret i32 %t213
 arm.next.77:
   unreachable
@@ -12395,7 +12395,7 @@ endif.89:
   store { ptr, i64 } %t280, ptr %s21
   %t281 = load { ptr, i64 }, ptr %s4
   %t282 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t282, ptr @.str.376, i64 26)
+  call void @zevic_sb_add(ptr %t282, ptr @.str.376, i64 27)
   %t283 = load { ptr, i64 }, ptr %s1
   %t284 = call { ptr, i64 } @"zevic_Zevic_Path_FileName"({ ptr, i64 } %t283)
   %t285 = extractvalue { ptr, i64 } %t284, 0
