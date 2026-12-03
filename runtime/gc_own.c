@@ -234,7 +234,7 @@ static int plat_start(void) {
 static int plat_grow(uint32_t n) {
     if (g_blocks + n <= g_usable) return 1;
     uint32_t want = g_blocks + n - g_usable;
-    if (want < 128) want = 128; /* 1 MiB at a time */
+    want = (want + 127) & ~(uint32_t)127; /* whole MiB: the usable part ends on a page boundary (16 KiB pages) */
     if (g_usable + want > g_max) want = g_max - g_usable;
     if (g_blocks + n > g_usable + want) return 0;
     if (mprotect((void *)(g_lo + ((uintptr_t)g_usable << BLOCK_SHIFT)), (size_t)want << BLOCK_SHIFT,
@@ -399,7 +399,7 @@ static int plat_start(void) {
 static int plat_grow(uint32_t n) {
     if (g_blocks + n <= g_usable) return 1;
     uint32_t want = g_blocks + n - g_usable;
-    if (want < 128) want = 128; /* 1 MiB at a time */
+    want = (want + 127) & ~(uint32_t)127; /* whole MiB: the usable part ends on a page boundary (16 KiB pages) */
     if (g_usable + want > g_max) want = g_max - g_usable;
     if (g_blocks + n > g_usable + want) return 0;
     if (mprotect((void *)(g_lo + ((uintptr_t)g_usable << BLOCK_SHIFT)), (size_t)want << BLOCK_SHIFT,
@@ -568,7 +568,7 @@ static int plat_start(void) {
 static int plat_grow(uint32_t n) {
     if (g_blocks + n <= g_usable) return 1;
     uint32_t want = g_blocks + n - g_usable;
-    if (want < 128) want = 128; /* 1 MiB at a time */
+    want = (want + 127) & ~(uint32_t)127; /* whole MiB: the usable part ends on a page boundary (16 KiB pages) */
     if (g_usable + want > g_max) want = g_max - g_usable;
     if (g_blocks + n > g_usable + want) return 0;
     if (!VirtualAlloc((void *)(g_lo + ((uintptr_t)g_usable << BLOCK_SHIFT)), (size_t)want << BLOCK_SHIFT, MEM_COMMIT,
