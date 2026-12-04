@@ -1,0 +1,149 @@
+module Zevic.Glob
+
+// Wildcard patterns for names and paths, like the shell's.
+//
+//     Glob.Match("*.zev", "Main.zev")            // true
+//     Glob.Match("src/**/*.zev", "src/a/b/C.zev") // true
+//     Glob.Match("file[0-9].txt", "file7.txt")   // true
+//     Glob.Find("src", "**/*.zev")?              // the matching files below a directory
+//
+//     *      any run of characters except `/`
+//     **     any run of characters, `/` included (`a/**/b` also matches `a/b`)
+//     ?      one character except `/`
+//     [abc]  one of the characters; `[a-z]` a range; `[!abc]` or `[^abc]` anything else
+//     \x     the character x itself
+//
+// The pattern and the text are compared byte by byte, so `?` stands for one byte (an ASCII character).
+
+import Zevic.Fs
+import Zevic.Path
+import Zevic.Text
+
+// Matches a character class that starts after the `[` at `p`. Returns the position after `]`, or -1 when the
+// class is not closed; `hit` says whether byte c is in it.
+fn classEnd(pat: String, p: I64) -> I64 {
+    mut i: I64 = p
+    if (i < pat.Len() && (pat.ByteAt(i) == b'!' || pat.ByteAt(i) == b'^')) { i += 1 }
+    if (i < pat.Len() && pat.ByteAt(i) == b']') { i += 1 }
+    while (i < pat.Len() && pat.ByteAt(i) != b']') { i += 1 }
+    if (i >= pat.Len()) { -1 } else { i + 1 }
+}
+
+fn classHas(pat: String, p: I64, end: I64, c: U8) -> Bool {
+    mut i: I64 = p
+    mut neg: Bool = false
+    if (pat.ByteAt(i) == b'!' || pat.ByteAt(i) == b'^') {
+        neg = true
+        i += 1
+    }
+    mut hit: Bool = false
+    mut first: Bool = true
+    while (i < end - 1) {
+        let lo: U8 = pat.ByteAt(i)
+        if (i + 2 < end - 1 && pat.ByteAt(i + 1) == b'-') {
+            let hi: U8 = pat.ByteAt(i + 2)
+            if (c >= lo && c <= hi) { hit = true }
+            i += 3
+        } else {
+            if (c == lo) { hit = true }
+            i += 1
+        }
+        first = false
+    }
+    hit != neg
+}
+
+fn matchAt(pat: String, pi: I64, text: String, ti: I64) -> Bool {
+    mut p: I64 = pi
+    mut t: I64 = ti
+    while (p < pat.Len()) {
+        let pc: U8 = pat.ByteAt(p)
+        if (pc == b'*') {
+            let double: Bool = p + 1 < pat.Len() && pat.ByteAt(p + 1) == b'*'
+            if (double) {
+                mut q: I64 = p + 2
+                // `**/` also matches nothing at all
+                if (q < pat.Len() && pat.ByteAt(q) == b'/') {
+                    if (matchAt(pat, q + 1, text, t)) { return true }
+                }
+                // try every length, `/` included
+                mut k: I64 = t
+                while (k <= text.Len()) {
+                    if (matchAt(pat, q, text, k)) { return true }
+                    k += 1
+                }
+                return false
+            }
+            // one `*`: any run without `/`
+            mut k: I64 = t
+            loop {
+                if (matchAt(pat, p + 1, text, k)) { return true }
+                if (k >= text.Len() || text.ByteAt(k) == b'/') { return false }
+                k += 1
+            }
+        }
+        if (t >= text.Len()) { return false }
+        let c: U8 = text.ByteAt(t)
+        if (pc == b'?') {
+            if (c == b'/') { return false }
+            p += 1
+            t += 1
+        } else if (pc == b'[') {
+            let end: I64 = classEnd(pat, p + 1)
+            if (end < 0) {
+                // an unclosed `[` is an ordinary character
+                if (c != pc) { return false }
+                p += 1
+                t += 1
+            } else {
+                if (c == b'/' || !classHas(pat, p + 1, end, c)) { return false }
+                p = end
+                t += 1
+            }
+        } else if (pc == b'\\' && p + 1 < pat.Len()) {
+            if (c != pat.ByteAt(p + 1)) { return false }
+            p += 2
+            t += 1
+        } else {
+            if (c != pc) { return false }
+            p += 1
+            t += 1
+        }
+    }
+    t == text.Len()
+}
+
+// Does the whole text match the pattern?
+fn Match(pattern: String, text: String) -> Bool { matchAt(pattern, 0, text, 0) }
+
+// Does the pattern contain anything but plain characters?
+fn HasWildcard(pattern: String) -> Bool {
+    mut i: I64 = 0
+    while (i < pattern.Len()) {
+        let c: U8 = pattern.ByteAt(i)
+        if (c == b'*' || c == b'?' || c == b'[' || c == b'\\') { return true }
+        i += 1
+    }
+    false
+}
+
+fn walk(root: String, rel: String, mut out: Array<String>) -> Result<Unit, Error> {
+    let dir: String = if (rel == "") { root } else { Path.Join(root, rel) }
+    mut names: Array<String> = Fs.List(dir)?
+    names.Sort()
+    for (name in names) {
+        let r: String = if (rel == "") { name } else { rel + "/" + name }
+        out.Push(r)
+        if (Fs.IsDir(Path.Join(root, r))) { walk(root, r, out)? }
+    }
+    Ok(())
+}
+
+// The files and directories below `dir` whose path (relative to dir, with `/`) matches the pattern, sorted.
+fn Find(dir: String, pattern: String) -> Result<Array<String>, Error> {
+    mut all: Array<String> = []
+    walk(dir, "", all)?
+    mut out: Array<String> = []
+    for (p in all) { if (Match(pattern, p)) { out.Push(p) } }
+    Ok(out)
+}

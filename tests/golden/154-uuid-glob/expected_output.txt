@@ -1,0 +1,28 @@
+956eeb2f-2632-47bd-83f1-66b233e3ef28 4 36 false
+018bcfe5-6800 7 -1 1
+550e8400-e29b-41d4-a716-446655440000 4 true true false
+uuid "": expected 36 characters, or 32 without hyphens
+uuid "550e8400-e29b-41d4-a716-44665544000": expected 36 characters, or 32 without hyphens
+uuid "550e8400_e29b-41d4-a716-446655440000": the hyphens are not in the right places
+uuid "zz0e8400-e29b-41d4-a716-446655440000": not hexadecimal
+*.zev Main.zev true
+*.zev a/Main.zev false
+**/*.zev a/b/Main.zev true
+**/*.zev Main.zev true
+src/** src/a/b true
+a/**/b a/b true
+a/**/b a/x/y/b true
+file[0-9].txt file7.txt true
+file[0-9].txt filex.txt false
+[!a-c]x dx true
+[!a-c]x bx false
+?.c a.c true
+?.c /.c false
+a\*b a*b true
+a\*b axb false
+[ab [ab true
+  true
+*  true
+x* x true
+*a*b* xxaxxbxx true
+false true

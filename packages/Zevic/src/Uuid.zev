@@ -1,0 +1,116 @@
+module Zevic.Uuid
+
+// UUIDs (RFC 9562): random (version 4), time-ordered (version 7), reading and writing the text form.
+//
+//     mut rng: Random.Rng = Random.Rng.Seeded()
+//     let id: Uuid.Uuid = Uuid.V4(rng)
+//     id.ToString()                      // "3f2b8c1e-5d4a-4b7e-9c0d-1a2b3c4d5e6f"
+//     Uuid.Parse("550e8400-e29b-41d4-a716-446655440000")?.Version()    // 4
+//
+// The numbers come from `Random.Rng`, which is not secret. Do not use these ids as passwords or tokens.
+
+import Zevic.Bytes
+import Zevic.Encoding
+import Zevic.Random
+import Zevic.Time
+
+struct Uuid : Comparable, Hashable {
+    mut bytes: Array<U8>      // always 16 bytes
+
+    fn Init(bytes: Array<U8>) {
+        if (bytes.Len() != 16) { Panic("Uuid: expected 16 bytes, got ${bytes.Len()}") }
+        this.bytes = bytes
+    }
+
+    fn Bytes() -> Array<U8> { this.bytes.Slice(0, 16) }
+
+    // 4 for random, 7 for time-ordered, and so on (the top four bits of byte 6).
+    fn Version() -> I32 { (this.bytes[6] >> 4).ToI32() }
+
+    fn IsNil() -> Bool {
+        for (b in this.bytes) { if (b != 0) { return false } }
+        true
+    }
+
+    // The 36 characters in lower case: 8-4-4-4-12 hex digits.
+    fn ToString() -> String {
+        let h: String = Encoding.HexEncode(this.bytes)
+        h.Slice(0, 8) + "-" + h.Slice(8, 12) + "-" + h.Slice(12, 16) + "-" + h.Slice(16, 20) + "-" + h.Slice(20, 32)
+    }
+
+    fn Equals(other: Uuid) -> Bool { this.bytes == other.bytes }
+
+    // Byte by byte; version 7 ids are in the order they were made.
+    fn Compare(other: Uuid) -> I32 {
+        mut i: I64 = 0
+        while (i < 16) {
+            if (this.bytes[i] != other.bytes[i]) { return if (this.bytes[i] < other.bytes[i]) { -1 } else { 1 } }
+            i += 1
+        }
+        0
+    }
+
+    fn Hash() -> U64 {
+        mut h: U64 = 0xCBF29CE484222325_U64
+        for (b in this.bytes) { h = (h ^ b.ToU64()).WrapMul(0x100000001B3_U64) }
+        h
+    }
+}
+
+// All zeros.
+fn Nil() -> Uuid { Uuid.New(Bytes.Zeros(16)) }
+
+fn stamp(mut bytes: Array<U8>, version: U8) -> Uuid {
+    // the version in the top bits of byte 6 and the variant `10` in the top bits of byte 8
+    bytes[6] = (bytes[6] & 0x0F) | (version << 4)
+    bytes[8] = (bytes[8] & 0x3F) | 0x80
+    Uuid.New(bytes)
+}
+
+fn randomBytes(mut rng: Random.Rng, n: I64) -> Array<U8> {
+    mut out: Array<U8> = []
+    while (out.Len() < n) {
+        let x: U64 = rng.NextU64()
+        mut k: I32 = 0
+        while (k < 8 && out.Len() < n) {
+            out.Push(((x >> (k * 8)) & 0xFF_U64).ToU8Wrap())
+            k += 1
+        }
+    }
+    out
+}
+
+// A random UUID (version 4).
+fn V4(mut rng: Random.Rng) -> Uuid { stamp(randomBytes(rng, 16), 4) }
+
+// A UUID made from a Unix time in milliseconds and random bits (version 7): sorting them sorts by time.
+fn V7At(mut rng: Random.Rng, unixMillis: I64) -> Uuid {
+    mut b: Array<U8> = randomBytes(rng, 16)
+    let t: U64 = unixMillis.ToU64Wrap()
+    mut i: I64 = 0
+    while (i < 6) {
+        b[i] = ((t >> ((5 - i).ToI32Wrap() * 8)) & 0xFF_U64).ToU8Wrap()
+        i += 1
+    }
+    stamp(b, 7)
+}
+
+// A version 7 UUID for the present moment.
+fn V7(mut rng: Random.Rng) -> Uuid { V7At(rng, Time.UnixMillis()) }
+
+// Reads the 36 character form (hyphens in the right places, either case) or 32 hex digits without hyphens.
+fn Parse(text: String) -> Result<Uuid, Error> {
+    mut hex: String = text
+    if (text.Len() == 36) {
+        if (text.ByteAt(8) != b'-' || text.ByteAt(13) != b'-' || text.ByteAt(18) != b'-' || text.ByteAt(23) != b'-') {
+            return Err(Error.New(ErrorKind.Invalid, "uuid \"${text}\": the hyphens are not in the right places"))
+        }
+        hex = text.Slice(0, 8) + text.Slice(9, 13) + text.Slice(14, 18) + text.Slice(19, 23) + text.Slice(24, 36)
+    } else if (text.Len() != 32) {
+        return Err(Error.New(ErrorKind.Invalid, "uuid \"${text}\": expected 36 characters, or 32 without hyphens"))
+    }
+    match (Encoding.HexDecode(hex)) {
+        Ok(b) => Ok(Uuid.New(b)),
+        Err(_) => Err(Error.New(ErrorKind.Invalid, "uuid \"${text}\": not hexadecimal")),
+    }
+}

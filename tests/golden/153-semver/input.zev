@@ -1,0 +1,28 @@
+module Main
+import Zevic.Console
+import Zevic.Semver
+
+fn P(s: String) -> Semver.Version { Semver.Parse(s).Unwrap() }
+fn M(r: String, v: String) -> String { match (Semver.Matches(r, P(v))) { Ok(b) => "${b}", Err(e) => "error: ${e.Message()}" } }
+
+fn Main() {
+    let v: Semver.Version = P("v1.4.2-beta.1+build5")
+    Console.Println("${v.Major} ${v.Minor} ${v.Patch} ${v.Pre} ${v.Build} ${v.ToString()}")
+    let order: Array<String> = ["1.0.0-alpha", "1.0.0-alpha.1", "1.0.0-alpha.beta", "1.0.0-beta", "1.0.0-beta.2", "1.0.0-beta.11", "1.0.0-rc.1", "1.0.0", "1.0.1", "1.10.0", "2.0.0"]
+    mut ok: Bool = true
+    mut i: I64 = 1
+    while (i < order.Len()) {
+        if (P(order[i - 1]).Compare(P(order[i])) != -1 || P(order[i]).Compare(P(order[i - 1])) != 1) { ok = false; Console.Println("bad order at ${order[i]}") }
+        i += 1
+    }
+    Console.Println("order ${ok} ${P("1.0.0+a").Equals(P("1.0.0+b"))}")
+    for (bad in ["1.2", "1.2.x", "01.2.3", "1.2.3-", "1.2.3-a..b", "1.2.3-01", "1.2.3+!"]) {
+        match (Semver.Parse(bad)) { Ok(_) => Console.Println("accepted ${bad}"), Err(e) => Console.Println(e.Message()) }
+    }
+    Console.Println("${P("1.2.3").BumpMinor().ToString()} ${P("1.2.3").BumpMajor().ToString()} ${P("1.2.3").BumpPatch().ToString()}")
+    for ((r, w) in [("^1.2", "1.9.0"), ("^1.2", "2.0.0"), ("^0.2.3", "0.2.9"), ("^0.2.3", "0.3.0"), ("^0.0.3", "0.0.4"), ("~1.2.3", "1.2.9"), ("~1.2.3", "1.3.0"), ("~1", "1.9.9"), (">=1.2.0 <2.0.0", "1.5.0"), (">=1.2.0 <2.0.0", "2.0.0"), (">1", "1.9.0"), (">1", "2.0.0"), ("<=1.2", "1.2.9"), ("<=1.2", "1.3.0"), ("=1.0.0", "1.0.0"), ("*", "9.9.9"), ("1.x", "1.4.0"), ("^1.0.0", "1.1.0-beta"), ("^1.0.0-beta", "1.1.0-beta"), ("^x.y", "1.0.0")]) {
+        Console.Println("${r} ${w} ${M(r, w)}")
+    }
+    let best: Option<Semver.Version> = Semver.MaxMatching("^1.2", [P("1.2.0"), P("1.9.1"), P("2.0.0"), P("1.3.0")]).Unwrap()
+    Console.Println(best.Unwrap().ToString())
+}

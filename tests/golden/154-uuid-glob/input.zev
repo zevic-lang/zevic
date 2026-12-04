@@ -1,0 +1,24 @@
+module Main
+import Zevic.Console
+import Zevic.Uuid
+import Zevic.Random
+import Zevic.Glob
+
+fn Main() {
+    mut rng: Random.Rng = Random.Rng.New(42)
+    let a: Uuid.Uuid = Uuid.V4(rng)
+    let b: Uuid.Uuid = Uuid.V4(rng)
+    Console.Println("${a.ToString()} ${a.Version()} ${a.ToString().Len()} ${a.Equals(b)}")
+    let t1: Uuid.Uuid = Uuid.V7At(rng, 1700000000000)
+    let t2: Uuid.Uuid = Uuid.V7At(rng, 1700000000001)
+    Console.Println("${t1.ToString().Slice(0, 13)} ${t1.Version()} ${t1.Compare(t2)} ${t2.Compare(t1)}")
+    let p: Uuid.Uuid = Uuid.Parse("550E8400-e29b-41d4-A716-446655440000").Unwrap()
+    Console.Println("${p.ToString()} ${p.Version()} ${Uuid.Parse("550e8400e29b41d4a716446655440000").Unwrap().Equals(p)} ${Uuid.Nil().IsNil()} ${p.IsNil()}")
+    for (bad in ["", "550e8400-e29b-41d4-a716-44665544000", "550e8400_e29b-41d4-a716-446655440000", "zz0e8400-e29b-41d4-a716-446655440000"]) {
+        match (Uuid.Parse(bad)) { Ok(_) => Console.Println("accepted"), Err(e) => Console.Println(e.Message()) }
+    }
+    for ((pat, s) in [("*.zev", "Main.zev"), ("*.zev", "a/Main.zev"), ("**/*.zev", "a/b/Main.zev"), ("**/*.zev", "Main.zev"), ("src/**", "src/a/b"), ("a/**/b", "a/b"), ("a/**/b", "a/x/y/b"), ("file[0-9].txt", "file7.txt"), ("file[0-9].txt", "filex.txt"), ("[!a-c]x", "dx"), ("[!a-c]x", "bx"), ("?.c", "a.c"), ("?.c", "/.c"), ("a\\*b", "a*b"), ("a\\*b", "axb"), ("[ab", "[ab"), ("", ""), ("*", ""), ("x*", "x"), ("*a*b*", "xxaxxbxx")]) {
+        Console.Println("${pat} ${s} ${Glob.Match(pat, s)}")
+    }
+    Console.Println("${Glob.HasWildcard("a/b")} ${Glob.HasWildcard("a/*")}")
+}
