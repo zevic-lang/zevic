@@ -1,0 +1,150 @@
+module Zevic.Bits
+
+// Bit tricks on unsigned integers, for low-level code: counting, rotating, swapping bytes, powers of two and
+// alignment. The functions work on `U64`; some have a `U32` version with `32` at the end of the name. Bit
+// positions and counts are `I32`, as for the shift operators.
+//
+//     Bits.CountOnes(0xF0F0_U64)          // 8
+//     Bits.AlignUp(13_U64, 8_U64)         // 16
+//     Bits.RotateLeft32(0x80000001_U32, 4)
+
+// The number of 1 bits.
+fn CountOnes(x: U64) -> I32 {
+    mut v: U64 = x
+    mut n: I32 = 0
+    while (v != 0_U64) {
+        v = v & (v - 1_U64)
+        n += 1
+    }
+    n
+}
+
+fn CountOnes32(x: U32) -> I32 { CountOnes(x.ToU64()) }
+
+// The number of 0 bits above the highest 1 bit (64 for zero).
+fn LeadingZeros(x: U64) -> I32 {
+    if (x == 0_U64) { return 64 }
+    mut n: I32 = 0
+    mut v: U64 = x
+    while ((v & 0x8000000000000000_U64) == 0_U64) {
+        v = v << 1
+        n += 1
+    }
+    n
+}
+
+fn LeadingZeros32(x: U32) -> I32 { LeadingZeros(x.ToU64()) - 32 }
+
+// The number of 0 bits below the lowest 1 bit (64 for zero).
+fn TrailingZeros(x: U64) -> I32 {
+    if (x == 0_U64) { return 64 }
+    mut n: I32 = 0
+    mut v: U64 = x
+    while ((v & 1_U64) == 0_U64) {
+        v = v >> 1
+        n += 1
+    }
+    n
+}
+
+fn TrailingZeros32(x: U32) -> I32 { if (x == 0_U32) { 32 } else { TrailingZeros(x.ToU64()) } }
+
+// The number of bits needed to write x (0 for zero).
+fn BitLength(x: U64) -> I32 { 64 - LeadingZeros(x) }
+
+fn RotateLeft(x: U64, k: I32) -> U64 {
+    let s: I32 = ((k % 64) + 64) % 64
+    if (s == 0) { return x }
+    (x << s) | (x >> (64 - s))
+}
+
+fn RotateRight(x: U64, k: I32) -> U64 { RotateLeft(x, 0 - k) }
+
+fn RotateLeft32(x: U32, k: I32) -> U32 {
+    let s: I32 = ((k % 32) + 32) % 32
+    if (s == 0) { return x }
+    let v: U64 = x.ToU64()
+    (((v << s) | (v >> (32 - s))) & 0xFFFFFFFF_U64).ToU32Wrap()
+}
+
+fn RotateRight32(x: U32, k: I32) -> U32 { RotateLeft32(x, 0 - k) }
+
+// Reverses the order of the bytes (big endian <-> little endian).
+fn SwapBytes64(x: U64) -> U64 {
+    mut r: U64 = 0_U64
+    mut v: U64 = x
+    mut i: I32 = 0
+    while (i < 8) {
+        r = (r << 8) | (v & 0xFF_U64)
+        v = v >> 8
+        i += 1
+    }
+    r
+}
+
+fn SwapBytes32(x: U32) -> U32 {
+    mut r: U64 = 0_U64
+    mut v: U64 = x.ToU64()
+    mut i: I32 = 0
+    while (i < 4) {
+        r = (r << 8) | (v & 0xFF_U64)
+        v = v >> 8
+        i += 1
+    }
+    r.ToU32Wrap()
+}
+
+fn SwapBytes16(x: U16) -> U16 { (((x.ToU64() & 0xFF_U64) << 8) | (x.ToU64() >> 8)).ToU16Wrap() }
+
+// Reverses the order of all 64 bits.
+fn Reverse(x: U64) -> U64 {
+    mut r: U64 = 0_U64
+    mut v: U64 = x
+    mut i: I32 = 0
+    while (i < 64) {
+        r = (r << 1) | (v & 1_U64)
+        v = v >> 1
+        i += 1
+    }
+    r
+}
+
+fn IsPowerOfTwo(x: U64) -> Bool { x != 0_U64 && (x & (x - 1_U64)) == 0_U64 }
+
+// The smallest power of two that is at least x (1 for zero). Panics when it does not fit in 64 bits.
+fn NextPowerOfTwo(x: U64) -> U64 {
+    if (x <= 1_U64) { return 1_U64 }
+    if (x > 0x8000000000000000_U64) { Panic("Bits.NextPowerOfTwo: ${x} is too large") }
+    1_U64 << (64 - LeadingZeros(x - 1_U64))
+}
+
+// The base 2 logarithm rounded down (Panics for zero).
+fn Log2(x: U64) -> I32 {
+    if (x == 0_U64) { Panic("Bits.Log2: zero has no logarithm") }
+    63 - LeadingZeros(x)
+}
+
+// Rounds up / down to a multiple of `align` (a power of two; Panics otherwise).
+fn AlignUp(x: U64, align: U64) -> U64 {
+    if (!IsPowerOfTwo(align)) { Panic("Bits.AlignUp: ${align} is not a power of two") }
+    (x + (align - 1_U64)) & ~(align - 1_U64)
+}
+
+fn AlignDown(x: U64, align: U64) -> U64 {
+    if (!IsPowerOfTwo(align)) { Panic("Bits.AlignDown: ${align} is not a power of two") }
+    x & ~(align - 1_U64)
+}
+
+fn IsAligned(x: U64, align: U64) -> Bool { x == AlignDown(x, align) }
+
+// Bit `i` (0 is the lowest) of x, and x with that bit set, cleared or flipped.
+fn Get(x: U64, i: I32) -> Bool { ((x >> i) & 1_U64) == 1_U64 }
+fn Set(x: U64, i: I32) -> U64 { x | (1_U64 << i) }
+fn Clear(x: U64, i: I32) -> U64 { x & ~(1_U64 << i) }
+fn Flip(x: U64, i: I32) -> U64 { x ^ (1_U64 << i) }
+
+// The bits from `low` (inclusive) with `count` bits, moved down to bit 0.
+fn Extract(x: U64, low: I32, count: I32) -> U64 {
+    if (count >= 64) { return x >> low }
+    (x >> low) & ((1_U64 << count) - 1_U64)
+}

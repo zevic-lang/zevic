@@ -1,0 +1,10 @@
+module Main
+import Zevic.Console
+import Zevic.Bits
+fn Main() {
+    Console.Println("${Bits.CountOnes(0xF0F0_U64)} ${Bits.LeadingZeros(1_U64)} ${Bits.TrailingZeros(8_U64)} ${Bits.BitLength(255_U64)}")
+    Console.Println("${Bits.RotateLeft(0x8000000000000001_U64, 1)} ${Bits.RotateRight(1_U64, 1)} ${Bits.RotateLeft32(0x80000001_U32, 4)}")
+    Console.Println("${Bits.SwapBytes32(0x11223344_U32)} ${Bits.SwapBytes16(0x1122_U16)} ${Bits.SwapBytes64(1_U64)}")
+    Console.Println("${Bits.IsPowerOfTwo(64_U64)} ${Bits.NextPowerOfTwo(65_U64)} ${Bits.Log2(1000_U64)} ${Bits.AlignUp(13_U64, 8_U64)} ${Bits.AlignDown(13_U64, 8_U64)}")
+    Console.Println("${Bits.Get(5_U64, 2)} ${Bits.Set(0_U64, 3)} ${Bits.Clear(15_U64, 0)} ${Bits.Flip(5_U64, 1)} ${Bits.Extract(0xABCD_U64, 4, 8)} ${Bits.Reverse(1_U64)}")
+}

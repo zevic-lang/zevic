@@ -1,0 +1,24 @@
+module Main
+import Zevic.Console
+import Zevic.Deque
+import Zevic.Heap
+
+fn Arr(xs: Array<I64>) -> String { "[" + xs.Map((x: I64) => "${x}").Join(",") + "]" }
+fn Opt(o: Option<I64>) -> String { match (o) { Some(x) => "Some(${x})", None => "None" } }
+
+fn Main() {
+    mut q: Deque.Deque<I64> = Deque.Deque.New()
+    mut i: I64 = 0
+    while (i < 20) { q.PushBack(i); i += 1 }
+    q.PushFront(-1)
+    Console.Println("${q.Len()} ${Opt(q.Front())} ${Opt(q.Back())} ${Opt(q.Get(5))} ${Opt(q.Get(99))}")
+    mut s: I64 = 0
+    while (q.Len() > 3) { s += q.PopFront().Unwrap(); s += q.PopBack().Unwrap() }
+    Console.Println("${s} ${Arr(q.ToArray())}")
+    for (x in q) { Console.Println("${x}") }
+    mut h: Heap.Heap<I64> = Heap.Heap.From([5, 3, 9, 1, 7, 1, 8])
+    Console.Println("${Opt(h.Peek())} ${h.Len()} ${Arr(h.Drain())}")
+    mut hs: Heap.Heap<String> = Heap.Heap.New()
+    hs.Push("pear"); hs.Push("apple"); hs.Push("fig")
+    Console.Println("${hs.Pop().Unwrap()} ${hs.Pop().Unwrap()} ${hs.Pop().Unwrap()} ${hs.Pop().IsNone()}")
+}

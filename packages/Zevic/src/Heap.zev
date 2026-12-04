@@ -1,0 +1,76 @@
+module Zevic.Heap
+
+// A priority queue (binary heap): `Pop` gives the smallest element by `Compare`, in O(log n).
+// For the largest first, compare the other way round (a wrapper type) or use `PopMax` on a `MaxHeap`.
+//
+//     mut h: Heap.Heap<I64> = Heap.Heap.New()
+//     h.Push(5)
+//     h.Push(1)
+//     h.Pop()               // Some(1)
+
+class Heap<T: Comparable> {
+    mut items: Array<T>
+
+    fn Init() { this.items = [] }
+
+    static fn From(xs: Array<T>) -> Heap<T> {
+        mut h: Heap<T> = Heap.New()
+        for (x in xs) { h.Push(x) }
+        h
+    }
+
+    fn Len() -> I64 { this.items.Len() }
+    fn IsEmpty() -> Bool { this.items.IsEmpty() }
+
+    // The smallest element, without removing it.
+    fn Peek() -> Option<T> { if (this.items.IsEmpty()) { None } else { Some(this.items[0]) } }
+
+    mut fn Push(x: T) {
+        this.items.Push(x)
+        mut i: I64 = this.items.Len() - 1
+        while (i > 0) {
+            let p: I64 = (i - 1) / 2
+            if (this.items[i].Compare(this.items[p]) >= 0) { break }
+            this.items.Swap(i, p)
+            i = p
+        }
+    }
+
+    mut fn Pop() -> Option<T> {
+        let n: I64 = this.items.Len()
+        if (n == 0) { return None }
+        let top: T = this.items[0]
+        let last: T = this.items[n - 1]
+        this.items.Pop()
+        if (n > 1) {
+            this.items[0] = last
+            let m: I64 = n - 1
+            mut i: I64 = 0
+            loop {
+                let l: I64 = 2 * i + 1
+                let r: I64 = l + 1
+                mut s: I64 = i
+                if (l < m && this.items[l].Compare(this.items[s]) < 0) { s = l }
+                if (r < m && this.items[r].Compare(this.items[s]) < 0) { s = r }
+                if (s == i) { break }
+                this.items.Swap(i, s)
+                i = s
+            }
+        }
+        Some(top)
+    }
+
+    mut fn Clear() { this.items = [] }
+
+    // All elements, smallest first, emptying the heap.
+    mut fn Drain() -> Array<T> {
+        mut out: Array<T> = []
+        loop {
+            match (this.Pop()) {
+                Some(x) => out.Push(x),
+                None => break,
+            }
+        }
+        out
+    }
+}

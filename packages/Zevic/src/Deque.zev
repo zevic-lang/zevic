@@ -1,0 +1,102 @@
+module Zevic.Deque
+
+// A double-ended queue in a ring buffer: adding and removing at either end takes constant time.
+//
+//     mut q: Deque.Deque<I64> = Deque.Deque.New()
+//     q.PushBack(1)
+//     q.PushFront(0)
+//     q.PopFront()          // Some(0)
+//     q[0]                  // 1
+
+class Deque<T> : Iterable<T> {
+    mut items: Array<Option<T>>
+    mut head: I64
+    mut count: I64
+
+    fn Init() {
+        this.items = []
+        this.head = 0
+        this.count = 0
+    }
+
+    fn Len() -> I64 { this.count }
+    fn IsEmpty() -> Bool { this.count == 0 }
+
+    fn slot(i: I64) -> I64 { (this.head + i) % this.items.Len() }
+
+    mut fn grow() {
+        if (this.count < this.items.Len()) { return }
+        let cap: I64 = if (this.items.Len() == 0) { 8 } else { this.items.Len() * 2 }
+        mut next: Array<Option<T>> = []
+        mut i: I64 = 0
+        while (i < this.count) {
+            next.Push(this.items[this.slot(i)])
+            i += 1
+        }
+        while (next.Len() < cap) { next.Push(None) }
+        this.items = next
+        this.head = 0
+    }
+
+    mut fn PushBack(x: T) {
+        this.grow()
+        this.items[this.slot(this.count)] = Some(x)
+        this.count += 1
+    }
+
+    mut fn PushFront(x: T) {
+        this.grow()
+        this.head = (this.head + this.items.Len() - 1) % this.items.Len()
+        this.items[this.head] = Some(x)
+        this.count += 1
+    }
+
+    mut fn PopFront() -> Option<T> {
+        if (this.count == 0) { return None }
+        let x: Option<T> = this.items[this.head]
+        this.items[this.head] = None
+        this.head = (this.head + 1) % this.items.Len()
+        this.count -= 1
+        x
+    }
+
+    mut fn PopBack() -> Option<T> {
+        if (this.count == 0) { return None }
+        let i: I64 = this.slot(this.count - 1)
+        let x: Option<T> = this.items[i]
+        this.items[i] = None
+        this.count -= 1
+        x
+    }
+
+    fn Front() -> Option<T> { if (this.count == 0) { None } else { this.items[this.head] } }
+    fn Back() -> Option<T> { if (this.count == 0) { None } else { this.items[this.slot(this.count - 1)] } }
+
+    // The element at position i, counted from the front (None when out of range).
+    fn Get(i: I64) -> Option<T> {
+        if (i < 0 || i >= this.count) { return None }
+        this.items[this.slot(i)]
+    }
+
+    mut fn Clear() {
+        this.items = []
+        this.head = 0
+        this.count = 0
+    }
+
+    // The elements from front to back as an array.
+    fn ToArray() -> Array<T> {
+        mut out: Array<T> = []
+        mut i: I64 = 0
+        while (i < this.count) {
+            match (this.items[this.slot(i)]) {
+                Some(x) => out.Push(x),
+                None => {},
+            }
+            i += 1
+        }
+        out
+    }
+
+    fn Iter() -> Iterator<T> { this.ToArray().Iter() }
+}
