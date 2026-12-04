@@ -4,7 +4,7 @@ import Zevic.Bytes
 import Zevic.Encoding
 
 // Checksums and hashes of bytes. CRC-32 and Adler-32 find accidental damage; they are not secure.
-// SHA-256 and HMAC-SHA-256 are cryptographic. Text versions work on the UTF-8 bytes of a String.
+// SHA-256, SHA-384, SHA-512 and HMAC are cryptographic (MD5 and SHA-1 are not any more). Text versions work on the UTF-8 bytes of a String.
 
 extern "zevic" {
     fn zevic_crc32(p: *U8, n: I64, prev: U32) -> U32
@@ -56,3 +56,310 @@ fn HmacSha256(key: Array<U8>, msg: Array<U8>) -> Array<U8> {
     outer.Extend(Sha256(inner))
     Sha256(outer)
 }
+
+// ---- More hashes, written in Zevic (no C code): MD5, SHA-1, SHA-384, SHA-512, FNV-1a and generic HMAC ----
+//
+// MD5 and SHA-1 are broken for security (collisions can be made): use them only for old formats and checksums.
+
+fn rotl32(x: U32, k: I32) -> U32 { (x << k) | (x >> (32 - k)) }
+fn rotr64(x: U64, k: I32) -> U64 { (x >> k) | (x << (64 - k)) }
+
+// The message, a 0x80 byte, zeros, and the length in bits in the last `lenBytes` bytes of the last block.
+fn padMessage(msg: Array<U8>, block: I64, lenBytes: I64, bigEndian: Bool) -> Array<U8> {
+    mut out: Array<U8> = msg.Slice(0, msg.Len())
+    out.Push(0x80)
+    while ((out.Len() + lenBytes) % block != 0) { out.Push(0) }
+    let bits: U64 = msg.Len().ToU64Wrap().WrapMul(8_U64)
+    if (bigEndian) {
+        mut k: I64 = 0
+        while (k < lenBytes - 8) { out.Push(0); k += 1 }
+        Bytes.PushU64BE(out, bits)
+    } else {
+        Bytes.PushU64LE(out, bits)
+    }
+    out
+}
+
+let sha512K: Array<U64> = [
+    0x428A2F98D728AE22_U64, 0x7137449123EF65CD_U64,
+    0xB5C0FBCFEC4D3B2F_U64, 0xE9B5DBA58189DBBC_U64,
+    0x3956C25BF348B538_U64, 0x59F111F1B605D019_U64,
+    0x923F82A4AF194F9B_U64, 0xAB1C5ED5DA6D8118_U64,
+    0xD807AA98A3030242_U64, 0x12835B0145706FBE_U64,
+    0x243185BE4EE4B28C_U64, 0x550C7DC3D5FFB4E2_U64,
+    0x72BE5D74F27B896F_U64, 0x80DEB1FE3B1696B1_U64,
+    0x9BDC06A725C71235_U64, 0xC19BF174CF692694_U64,
+    0xE49B69C19EF14AD2_U64, 0xEFBE4786384F25E3_U64,
+    0x0FC19DC68B8CD5B5_U64, 0x240CA1CC77AC9C65_U64,
+    0x2DE92C6F592B0275_U64, 0x4A7484AA6EA6E483_U64,
+    0x5CB0A9DCBD41FBD4_U64, 0x76F988DA831153B5_U64,
+    0x983E5152EE66DFAB_U64, 0xA831C66D2DB43210_U64,
+    0xB00327C898FB213F_U64, 0xBF597FC7BEEF0EE4_U64,
+    0xC6E00BF33DA88FC2_U64, 0xD5A79147930AA725_U64,
+    0x06CA6351E003826F_U64, 0x142929670A0E6E70_U64,
+    0x27B70A8546D22FFC_U64, 0x2E1B21385C26C926_U64,
+    0x4D2C6DFC5AC42AED_U64, 0x53380D139D95B3DF_U64,
+    0x650A73548BAF63DE_U64, 0x766A0ABB3C77B2A8_U64,
+    0x81C2C92E47EDAEE6_U64, 0x92722C851482353B_U64,
+    0xA2BFE8A14CF10364_U64, 0xA81A664BBC423001_U64,
+    0xC24B8B70D0F89791_U64, 0xC76C51A30654BE30_U64,
+    0xD192E819D6EF5218_U64, 0xD69906245565A910_U64,
+    0xF40E35855771202A_U64, 0x106AA07032BBD1B8_U64,
+    0x19A4C116B8D2D0C8_U64, 0x1E376C085141AB53_U64,
+    0x2748774CDF8EEB99_U64, 0x34B0BCB5E19B48A8_U64,
+    0x391C0CB3C5C95A63_U64, 0x4ED8AA4AE3418ACB_U64,
+    0x5B9CCA4F7763E373_U64, 0x682E6FF3D6B2B8A3_U64,
+    0x748F82EE5DEFB2FC_U64, 0x78A5636F43172F60_U64,
+    0x84C87814A1F0AB72_U64, 0x8CC702081A6439EC_U64,
+    0x90BEFFFA23631E28_U64, 0xA4506CEBDE82BDE9_U64,
+    0xBEF9A3F7B2C67915_U64, 0xC67178F2E372532B_U64,
+    0xCA273ECEEA26619C_U64, 0xD186B8C721C0C207_U64,
+    0xEADA7DD6CDE0EB1E_U64, 0xF57D4F7FEE6ED178_U64,
+    0x06F067AA72176FBA_U64, 0x0A637DC5A2C898A6_U64,
+    0x113F9804BEF90DAE_U64, 0x1B710B35131C471B_U64,
+    0x28DB77F523047D84_U64, 0x32CAAB7B40C72493_U64,
+    0x3C9EBE0A15C9BEBC_U64, 0x431D67C49C100D4C_U64,
+    0x4CC5D4BECB3E42B6_U64, 0x597F299CFC657E2A_U64,
+    0x5FCB6FAB3AD6FAEC_U64, 0x6C44198C4A475817_U64,
+]
+let sha512Iv: Array<U64> = [0x6A09E667F3BCC908_U64, 0xBB67AE8584CAA73B_U64, 0x3C6EF372FE94F82B_U64, 0xA54FF53A5F1D36F1_U64, 0x510E527FADE682D1_U64, 0x9B05688C2B3E6C1F_U64, 0x1F83D9ABFB41BD6B_U64, 0x5BE0CD19137E2179_U64]
+let sha384Iv: Array<U64> = [0xCBBB9D5DC1059ED8_U64, 0x629A292A367CD507_U64, 0x9159015A3070DD17_U64, 0x152FECD8F70E5939_U64, 0x67332667FFC00B31_U64, 0x8EB44A8768581511_U64, 0xDB0C2E0D64F98FA7_U64, 0x47B5481DBEFA4FA4_U64]
+let md5K: Array<U32> = [
+    0xD76AA478_U32, 0xE8C7B756_U32, 0x242070DB_U32, 0xC1BDCEEE_U32,
+    0xF57C0FAF_U32, 0x4787C62A_U32, 0xA8304613_U32, 0xFD469501_U32,
+    0x698098D8_U32, 0x8B44F7AF_U32, 0xFFFF5BB1_U32, 0x895CD7BE_U32,
+    0x6B901122_U32, 0xFD987193_U32, 0xA679438E_U32, 0x49B40821_U32,
+    0xF61E2562_U32, 0xC040B340_U32, 0x265E5A51_U32, 0xE9B6C7AA_U32,
+    0xD62F105D_U32, 0x02441453_U32, 0xD8A1E681_U32, 0xE7D3FBC8_U32,
+    0x21E1CDE6_U32, 0xC33707D6_U32, 0xF4D50D87_U32, 0x455A14ED_U32,
+    0xA9E3E905_U32, 0xFCEFA3F8_U32, 0x676F02D9_U32, 0x8D2A4C8A_U32,
+    0xFFFA3942_U32, 0x8771F681_U32, 0x6D9D6122_U32, 0xFDE5380C_U32,
+    0xA4BEEA44_U32, 0x4BDECFA9_U32, 0xF6BB4B60_U32, 0xBEBFBC70_U32,
+    0x289B7EC6_U32, 0xEAA127FA_U32, 0xD4EF3085_U32, 0x04881D05_U32,
+    0xD9D4D039_U32, 0xE6DB99E5_U32, 0x1FA27CF8_U32, 0xC4AC5665_U32,
+    0xF4292244_U32, 0x432AFF97_U32, 0xAB9423A7_U32, 0xFC93A039_U32,
+    0x655B59C3_U32, 0x8F0CCC92_U32, 0xFFEFF47D_U32, 0x85845DD1_U32,
+    0x6FA87E4F_U32, 0xFE2CE6E0_U32, 0xA3014314_U32, 0x4E0811A1_U32,
+    0xF7537E82_U32, 0xBD3AF235_U32, 0x2AD7D2BB_U32, 0xEB86D391_U32,
+]
+
+let md5S: Array<I32> = [
+    7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+    5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+    4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+    6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
+]
+
+// MD5: the 16 bytes of the hash (RFC 1321). Not secure.
+fn Md5(b: Array<U8>) -> Array<U8> {
+    let data: Array<U8> = padMessage(b, 64, 8, false)
+    mut a0: U32 = 0x67452301_U32
+    mut b0: U32 = 0xEFCDAB89_U32
+    mut c0: U32 = 0x98BADCFE_U32
+    mut d0: U32 = 0x10325476_U32
+    mut off: I64 = 0
+    while (off < data.Len()) {
+        mut a: U32 = a0
+        mut bb: U32 = b0
+        mut c: U32 = c0
+        mut d: U32 = d0
+        mut i: I64 = 0
+        while (i < 64) {
+            mut f: U32 = 0_U32
+            mut g: I64 = 0
+            if (i < 16) { f = (bb & c) | (~bb & d); g = i }
+            else if (i < 32) { f = (d & bb) | (~d & c); g = (5 * i + 1) % 16 }
+            else if (i < 48) { f = bb ^ c ^ d; g = (3 * i + 5) % 16 }
+            else { f = c ^ (bb | ~d); g = (7 * i) % 16 }
+            f = f.WrapAdd(a).WrapAdd(md5K[i]).WrapAdd(Bytes.ReadU32LE(data, off + g * 4))
+            a = d
+            d = c
+            c = bb
+            bb = bb.WrapAdd(rotl32(f, md5S[i]))
+            i += 1
+        }
+        a0 = a0.WrapAdd(a)
+        b0 = b0.WrapAdd(bb)
+        c0 = c0.WrapAdd(c)
+        d0 = d0.WrapAdd(d)
+        off += 64
+    }
+    mut out: Array<U8> = []
+    Bytes.PushU32LE(out, a0)
+    Bytes.PushU32LE(out, b0)
+    Bytes.PushU32LE(out, c0)
+    Bytes.PushU32LE(out, d0)
+    out
+}
+
+fn Md5Hex(b: Array<U8>) -> String { Encoding.HexEncode(Md5(b)) }
+fn Md5String(s: String) -> String { Md5Hex(Bytes.FromString(s)) }
+
+// SHA-1: the 20 bytes of the hash (FIPS 180-4). Not secure.
+fn Sha1(b: Array<U8>) -> Array<U8> {
+    let data: Array<U8> = padMessage(b, 64, 8, true)
+    mut h0: U32 = 0x67452301_U32
+    mut h1: U32 = 0xEFCDAB89_U32
+    mut h2: U32 = 0x98BADCFE_U32
+    mut h3: U32 = 0x10325476_U32
+    mut h4: U32 = 0xC3D2E1F0_U32
+    mut w: Array<U32> = Array<U32>.Repeat(0_U32, 80)
+    mut off: I64 = 0
+    while (off < data.Len()) {
+        mut t: I64 = 0
+        while (t < 16) {
+            w[t] = Bytes.ReadU32BE(data, off + t * 4)
+            t += 1
+        }
+        while (t < 80) {
+            w[t] = rotl32(w[t - 3] ^ w[t - 8] ^ w[t - 14] ^ w[t - 16], 1)
+            t += 1
+        }
+        mut a: U32 = h0
+        mut bb: U32 = h1
+        mut c: U32 = h2
+        mut d: U32 = h3
+        mut e: U32 = h4
+        t = 0
+        while (t < 80) {
+            mut f: U32 = 0_U32
+            mut k: U32 = 0_U32
+            if (t < 20) { f = (bb & c) | (~bb & d); k = 0x5A827999_U32 }
+            else if (t < 40) { f = bb ^ c ^ d; k = 0x6ED9EBA1_U32 }
+            else if (t < 60) { f = (bb & c) | (bb & d) | (c & d); k = 0x8F1BBCDC_U32 }
+            else { f = bb ^ c ^ d; k = 0xCA62C1D6_U32 }
+            let tmp: U32 = rotl32(a, 5).WrapAdd(f).WrapAdd(e).WrapAdd(k).WrapAdd(w[t])
+            e = d
+            d = c
+            c = rotl32(bb, 30)
+            bb = a
+            a = tmp
+            t += 1
+        }
+        h0 = h0.WrapAdd(a)
+        h1 = h1.WrapAdd(bb)
+        h2 = h2.WrapAdd(c)
+        h3 = h3.WrapAdd(d)
+        h4 = h4.WrapAdd(e)
+        off += 64
+    }
+    mut out: Array<U8> = []
+    Bytes.PushU32BE(out, h0)
+    Bytes.PushU32BE(out, h1)
+    Bytes.PushU32BE(out, h2)
+    Bytes.PushU32BE(out, h3)
+    Bytes.PushU32BE(out, h4)
+    out
+}
+
+fn Sha1Hex(b: Array<U8>) -> String { Encoding.HexEncode(Sha1(b)) }
+fn Sha1String(s: String) -> String { Sha1Hex(Bytes.FromString(s)) }
+
+fn sha512Core(b: Array<U8>, iv: Array<U64>, outWords: I64) -> Array<U8> {
+    let data: Array<U8> = padMessage(b, 128, 16, true)
+    mut h: Array<U64> = iv.Slice(0, 8)
+    mut w: Array<U64> = Array<U64>.Repeat(0_U64, 80)
+    mut off: I64 = 0
+    while (off < data.Len()) {
+        mut t: I64 = 0
+        while (t < 16) {
+            w[t] = Bytes.ReadU64BE(data, off + t * 8)
+            t += 1
+        }
+        while (t < 80) {
+            let s0: U64 = rotr64(w[t - 15], 1) ^ rotr64(w[t - 15], 8) ^ (w[t - 15] >> 7)
+            let s1: U64 = rotr64(w[t - 2], 19) ^ rotr64(w[t - 2], 61) ^ (w[t - 2] >> 6)
+            w[t] = w[t - 16].WrapAdd(s0).WrapAdd(w[t - 7]).WrapAdd(s1)
+            t += 1
+        }
+        mut a: U64 = h[0]
+        mut bb: U64 = h[1]
+        mut c: U64 = h[2]
+        mut d: U64 = h[3]
+        mut e: U64 = h[4]
+        mut f: U64 = h[5]
+        mut g: U64 = h[6]
+        mut hh: U64 = h[7]
+        t = 0
+        while (t < 80) {
+            let s1: U64 = rotr64(e, 14) ^ rotr64(e, 18) ^ rotr64(e, 41)
+            let ch: U64 = (e & f) ^ (~e & g)
+            let t1: U64 = hh.WrapAdd(s1).WrapAdd(ch).WrapAdd(sha512K[t]).WrapAdd(w[t])
+            let s0: U64 = rotr64(a, 28) ^ rotr64(a, 34) ^ rotr64(a, 39)
+            let maj: U64 = (a & bb) ^ (a & c) ^ (bb & c)
+            let t2: U64 = s0.WrapAdd(maj)
+            hh = g
+            g = f
+            f = e
+            e = d.WrapAdd(t1)
+            d = c
+            c = bb
+            bb = a
+            a = t1.WrapAdd(t2)
+            t += 1
+        }
+        h[0] = h[0].WrapAdd(a)
+        h[1] = h[1].WrapAdd(bb)
+        h[2] = h[2].WrapAdd(c)
+        h[3] = h[3].WrapAdd(d)
+        h[4] = h[4].WrapAdd(e)
+        h[5] = h[5].WrapAdd(f)
+        h[6] = h[6].WrapAdd(g)
+        h[7] = h[7].WrapAdd(hh)
+        off += 128
+    }
+    mut out: Array<U8> = []
+    mut i: I64 = 0
+    while (i < outWords) {
+        Bytes.PushU64BE(out, h[i])
+        i += 1
+    }
+    out
+}
+
+// SHA-512: the 64 bytes of the hash.
+fn Sha512(b: Array<U8>) -> Array<U8> { sha512Core(b, sha512Iv, 8) }
+fn Sha512Hex(b: Array<U8>) -> String { Encoding.HexEncode(Sha512(b)) }
+fn Sha512String(s: String) -> String { Sha512Hex(Bytes.FromString(s)) }
+
+// SHA-384: the 48 bytes of the hash.
+fn Sha384(b: Array<U8>) -> Array<U8> { sha512Core(b, sha384Iv, 6) }
+fn Sha384Hex(b: Array<U8>) -> String { Encoding.HexEncode(Sha384(b)) }
+fn Sha384String(s: String) -> String { Sha384Hex(Bytes.FromString(s)) }
+
+// FNV-1a: a fast hash for hash tables (not secure). The 32 and 64 bit versions.
+fn Fnv1a32(b: Array<U8>) -> U32 {
+    mut h: U32 = 0x811C9DC5_U32
+    for (x in b) { h = (h ^ x.ToU32()).WrapMul(0x01000193_U32) }
+    h
+}
+
+fn Fnv1a64(b: Array<U8>) -> U64 {
+    mut h: U64 = 0xCBF29CE484222325_U64
+    for (x in b) { h = (h ^ x.ToU64()).WrapMul(0x100000001B3_U64) }
+    h
+}
+
+fn Fnv1a32String(s: String) -> U32 { Fnv1a32(Bytes.FromString(s)) }
+fn Fnv1a64String(s: String) -> U64 { Fnv1a64(Bytes.FromString(s)) }
+
+fn hmacWith(key: Array<U8>, msg: Array<U8>, block: I64, hash: fn(Array<U8>) -> Array<U8>) -> Array<U8> {
+    mut k: Array<U8> = key
+    if (k.Len() > block) { k = hash(k) }
+    mut inner: Array<U8> = []
+    mut outer: Array<U8> = []
+    mut i: I64 = 0
+    while (i < block) {
+        let kb: U8 = if (i < k.Len()) { k[i] } else { 0 }
+        inner.Push(kb ^ 0x36)
+        outer.Push(kb ^ 0x5C)
+        i += 1
+    }
+    inner.Extend(msg)
+    outer.Extend(hash(inner))
+    hash(outer)
+}
+
+// HMAC (RFC 2104) with SHA-1 (20 bytes) and SHA-512 (64 bytes). HMAC-SHA-256 is `HmacSha256` above.
+fn HmacSha1(key: Array<U8>, msg: Array<U8>) -> Array<U8> { hmacWith(key, msg, 64, Sha1) }
+fn HmacSha512(key: Array<U8>, msg: Array<U8>) -> Array<U8> { hmacWith(key, msg, 128, Sha512) }

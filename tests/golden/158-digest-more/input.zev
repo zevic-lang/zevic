@@ -1,0 +1,19 @@
+module Main
+import Zevic.Console
+import Zevic.Digest
+import Zevic.Bytes
+import Zevic.Encoding
+import Zevic.Text
+
+fn Main() {
+    for (s in ["", "abc", "The quick brown fox jumps over the lazy dog", Text.Repeat("a", 1000)]) {
+        Console.Println("${Digest.Md5String(s)} ${Digest.Sha1String(s)}")
+        Console.Println("${Digest.Sha384String(s)}")
+        Console.Println("${Digest.Sha512String(s)}")
+    }
+    Console.Println("${Digest.Fnv1a32String("")} ${Digest.Fnv1a32String("a")} ${Digest.Fnv1a64String("")} ${Digest.Fnv1a64String("foobar")}")
+    let key: Array<U8> = Bytes.FromString("key")
+    let msg: Array<U8> = Bytes.FromString("The quick brown fox jumps over the lazy dog")
+    Console.Println(Encoding.HexEncode(Digest.HmacSha1(key, msg)))
+    Console.Println(Encoding.HexEncode(Digest.HmacSha512(key, msg)))
+}
