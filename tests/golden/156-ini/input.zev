@@ -1,0 +1,24 @@
+module Main
+import Zevic.Console
+import Zevic.Ini
+
+fn Main() {
+    let src: String = "; top comment\nname = demo\n\n[server]\nport = 8080\nhost: example.com\ndebug = Yes\nmsg = \"  padded \\\"x\\\"\\n\"\n# another\n[empty]\n[server]\nport = 9090\n"
+    let ini: Ini.Ini = Ini.Parse(src).Unwrap()
+    Console.Println(ini.Sections().Join("|"))
+    Console.Println("${ini.Get("", "name").Unwrap()} ${ini.Get("server", "port").Unwrap()} ${ini.Get("server", "host").Unwrap()} ${ini.Get("nope", "x").IsNone()}")
+    Console.Println("${ini.GetI64("server", "port").Unwrap().Unwrap()} ${ini.GetBool("server", "debug").Unwrap().Unwrap()} ${ini.GetOr("server", "zzz", "dflt")}")
+    Console.Println(ini.Keys("server").Join(","))
+    Console.Println("[${ini.Get("server", "msg").Unwrap()}]")
+    match (ini.GetI64("server", "host")) { Ok(_) => Console.Println("?"), Err(e) => Console.Println(e.Message()) }
+    match (ini.GetBool("server", "port")) { Ok(_) => Console.Println("?"), Err(e) => Console.Println(e.Message()) }
+    mut m: Ini.Ini = ini
+    m.Set("new", "k", "v")
+    m.Set("", "name", "changed")
+    Console.Print(m.ToString())
+    let again: Ini.Ini = Ini.Parse(m.ToString()).Unwrap()
+    Console.Println("${again.Get("server", "msg").Unwrap() == ini.Get("server", "msg").Unwrap()} ${again.Get("", "name").Unwrap()}")
+    for (bad in ["[open", "[]", "novalue", "=x", "k = \"unclosed", "k = \"a\\q\""]) {
+        match (Ini.Parse(bad)) { Ok(_) => Console.Println("accepted"), Err(e) => Console.Println(e.Message()) }
+    }
+}

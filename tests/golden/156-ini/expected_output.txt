@@ -1,0 +1,27 @@
+|server|empty
+demo 9090 example.com true
+9090 true dflt
+port,host,debug,msg
+[  padded "x"
+]
+ini: [server] host = "example.com" is not a whole number
+ini: [server] port = "9090" is not a yes/no value
+name = changed
+
+[server]
+port = 9090
+host = example.com
+debug = Yes
+msg = "  padded \"x\"\n"
+
+[empty]
+
+[new]
+k = v
+true changed
+ini line 1: the section header is not closed with ]
+ini line 1: empty section name
+ini line 1: expected key = value
+ini line 1: the key is empty
+ini line 1: a quoted value is not closed
+ini line 1: unknown escape \q

@@ -1,0 +1,200 @@
+module Zevic.Ini
+
+// INI files: `[section]` headers, `key = value` lines and `;` or `#` comments.
+//
+//     let ini: Ini.Ini = Ini.Parse("name = demo\n[server]\nport = 8080\n")?
+//     ini.Get("", "name")             // Some("demo")   (keys before any section are in the section "")
+//     ini.Get("server", "port")       // Some("8080")
+//     ini.GetI64("server", "port")?   // Some(8080)
+//
+// Both `=` and `:` separate a key from its value. Spaces around names and values are dropped. A value in double
+// quotes keeps its spaces and may use `\n`, `\t`, `\"` and `\\`. A comment starts a line; it does not start in
+// the middle of a value. A key that comes twice keeps the last value. Section and key names are case sensitive.
+
+import Zevic.Convert
+import Zevic.Text
+
+fn invalid(msg: String) -> Error { Error.New(ErrorKind.Invalid, msg) }
+
+struct section {
+    mut Name: String
+    mut Keys: Array<String>
+    mut Values: Map<String, String>
+
+    fn Init(name: String) {
+        this.Name = name
+        this.Keys = []
+        this.Values = Map<String, String>.New()
+    }
+}
+
+class Ini {
+    mut sections: Array<section>
+
+    fn Init() { this.sections = [] }
+
+    fn find(name: String) -> Option<I64> {
+        mut i: I64 = 0
+        while (i < this.sections.Len()) {
+            if (this.sections[i].Name == name) { return Some(i) }
+            i += 1
+        }
+        None
+    }
+
+    // The section names in file order ("" first when there are keys before the first header).
+    fn Sections() -> Array<String> {
+        mut out: Array<String> = []
+        for (s in this.sections) { out.Push(s.Name) }
+        out
+    }
+
+    fn HasSection(name: String) -> Bool { this.find(name).IsSome() }
+
+    // The keys of a section in file order (empty for a missing section).
+    fn Keys(sec: String) -> Array<String> {
+        match (this.find(sec)) {
+            Some(i) => this.sections[i].Keys.Slice(0, this.sections[i].Keys.Len()),
+            None => [],
+        }
+    }
+
+    fn Get(sec: String, key: String) -> Option<String> {
+        match (this.find(sec)) {
+            Some(i) => this.sections[i].Values.Get(key),
+            None => None,
+        }
+    }
+
+    fn GetOr(sec: String, key: String, fallback: String) -> String { this.Get(sec, key).UnwrapOr(fallback) }
+
+    // A whole number; None when the key is missing, an Error when it is not a number.
+    fn GetI64(sec: String, key: String) -> Result<Option<I64>, Error> {
+        match (this.Get(sec, key)) {
+            Some(s) => match (Convert.StringToI64(s)) {
+                Ok(n) => Ok(Some(n)),
+                Err(_) => Err(invalid("ini: [${sec}] ${key} = \"${s}\" is not a whole number")),
+            },
+            None => Ok(None),
+        }
+    }
+
+    // true/false, yes/no, on/off or 1/0 (any case); None when the key is missing.
+    fn GetBool(sec: String, key: String) -> Result<Option<Bool>, Error> {
+        match (this.Get(sec, key)) {
+            Some(s) => {
+                let v: String = Text.ToLower(s)
+                if (v == "true" || v == "yes" || v == "on" || v == "1") { return Ok(Some(true)) }
+                if (v == "false" || v == "no" || v == "off" || v == "0") { return Ok(Some(false)) }
+                Err(invalid("ini: [${sec}] ${key} = \"${s}\" is not a yes/no value"))
+            },
+            None => Ok(None),
+        }
+    }
+
+    // Adds or replaces a value (the section is made when needed).
+    mut fn Set(sec: String, key: String, value: String) {
+        mut idx: I64 = 0
+        match (this.find(sec)) {
+            Some(i) => { idx = i },
+            None => {
+                this.sections.Push(section.New(sec))
+                idx = this.sections.Len() - 1
+            },
+        }
+        if (!this.sections[idx].Values.Contains(key)) { this.sections[idx].Keys.Push(key) }
+        this.sections[idx].Values.Set(key, value)
+    }
+
+    // Writes the file again: values with spaces at the edges or special characters are quoted.
+    fn ToString() -> String {
+        mut sb: StringBuilder = StringBuilder.New()
+        mut first: Bool = true
+        for (s in this.sections) {
+            if (s.Name != "") {
+                if (!first) { sb.Append("\n") }
+                sb.Append("[" + s.Name + "]\n")
+            }
+            for (k in s.Keys) { sb.Append(k + " = " + quote(s.Values.GetOr(k, "")) + "\n") }
+            first = false
+        }
+        sb.ToString()
+    }
+}
+
+fn needsQuote(v: String) -> Bool {
+    if (v == "") { return false }
+    if (v != Text.Trim(v)) { return true }
+    if (v.ByteAt(0) == b'"') { return true }
+    mut i: I64 = 0
+    while (i < v.Len()) {
+        let c: U8 = v.ByteAt(i)
+        if (c == b'\n' || c == b'\t' || c == b'\\' || c == b'\r') { return true }
+        i += 1
+    }
+    false
+}
+
+fn quote(v: String) -> String {
+    if (!needsQuote(v)) { return v }
+    mut s: String = Text.Replace(v, "\\", "\\\\")
+    s = Text.Replace(s, "\"", "\\\"")
+    s = Text.Replace(s, "\n", "\\n")
+    s = Text.Replace(s, "\t", "\\t")
+    s = Text.Replace(s, "\r", "\\r")
+    "\"" + s + "\""
+}
+
+fn unquote(v: String, line: I64) -> Result<String, Error> {
+    if (!Text.StartsWith(v, "\"")) { return Ok(v) }
+    if (v.Len() < 2 || v.ByteAt(v.Len() - 1) != b'"') { return Err(invalid("ini line ${line}: a quoted value is not closed")) }
+    let body: String = v.Slice(1, v.Len() - 1)
+    mut sb: StringBuilder = StringBuilder.New()
+    mut i: I64 = 0
+    while (i < body.Len()) {
+        let c: U8 = body.ByteAt(i)
+        if (c == b'\\' && i + 1 < body.Len()) {
+            let d: U8 = body.ByteAt(i + 1)
+            if (d == b'n') { sb.Append("\n") } else if (d == b't') { sb.Append("\t") } else if (d == b'r') { sb.Append("\r") } else if (d == b'"') { sb.Append("\"") } else if (d == b'\\') { sb.Append("\\") } else {
+                return Err(invalid("ini line ${line}: unknown escape \\${body.Slice(i + 1, i + 2)}"))
+            }
+            i += 2
+        } else {
+            sb.Append(body.Slice(i, i + 1))
+            i += 1
+        }
+    }
+    Ok(sb.ToString())
+}
+
+fn Parse(text: String) -> Result<Ini, Error> {
+    mut ini: Ini = Ini.New()
+    mut current: String = ""
+    mut n: I64 = 0
+    for (raw in Text.Lines(text)) {
+        n += 1
+        mut line: String = Text.Trim(raw)
+        if (n == 1 && Text.StartsWith(line, "\u{FEFF}")) { line = Text.Trim(line.Slice(3, line.Len())) }
+        if (line == "" || Text.StartsWith(line, ";") || Text.StartsWith(line, "#")) { continue }
+        if (Text.StartsWith(line, "[")) {
+            if (line.ByteAt(line.Len() - 1) != b']') { return Err(invalid("ini line ${n}: the section header is not closed with ]")) }
+            current = Text.Trim(line.Slice(1, line.Len() - 1))
+            if (current == "") { return Err(invalid("ini line ${n}: empty section name")) }
+            if (!ini.HasSection(current)) { ini.sections.Push(section.New(current)) }
+            continue
+        }
+        // the first = or :
+        mut at: I64 = -1
+        mut i: I64 = 0
+        while (i < line.Len()) {
+            if (line.ByteAt(i) == b'=' || line.ByteAt(i) == b':') { at = i; break }
+            i += 1
+        }
+        if (at < 0) { return Err(invalid("ini line ${n}: expected key = value")) }
+        let key: String = Text.Trim(line.Slice(0, at))
+        if (key == "") { return Err(invalid("ini line ${n}: the key is empty")) }
+        let value: String = unquote(Text.Trim(line.Slice(at + 1, line.Len())), n)?
+        ini.Set(current, key, value)
+    }
+    Ok(ini)
+}
