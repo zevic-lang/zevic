@@ -1,0 +1,18 @@
+module Main
+import Zevic.Console
+import Zevic.Html
+import Zevic.Time
+
+fn D(s: String) { match (Time.ParseDuration(s)) { Ok(d) => Console.Println("${s} -> ${d.Nanos()} -> ${Time.FormatDuration(d)}"), Err(e) => Console.Println(e.Message()) } }
+
+fn Main() {
+    Console.Println(Html.Escape("a < b & \"c\" > 'd'"))
+    Console.Println(Html.Escape("plain"))
+    Console.Println(Html.Unescape("&lt;p&gt; &amp; &#65;&#x42; &eacute; &unknown; &#xZZ; &amp &#1114112; end&"))
+    Console.Println(Html.Unescape(Html.Escape("round <trip> & \"quotes\" 'x'")))
+    Console.Println(Html.StripTags("<p class=\"x\">Hello <b>you</b>!</p><!-- hidden --><script>var a = '<b>';</script>Tail &amp; more<br/>"))
+    for (s in ["1h30m", "90s", "1.5h", "250ms", "10us", "5ns", "-2m", "0", "1h2m3.5s", "1.000000001s", "", "5", "5x", "abc", ".s", "1h 2m"]) { D(s) }
+    for (n in [0, 1, 999, 1000, 1500, 999999, 1000000, 2500000, 1000000000, 1500000000, 61000000000, 3600000000000, 3723000000000, -90000000000]) {
+        Console.Println("${n} ${Time.FormatDuration(Time.Duration.FromNanos(n))}")
+    }
+}

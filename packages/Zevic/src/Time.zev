@@ -1,6 +1,7 @@
 module Zevic.Time
 
-// Time: a span (`Duration`), a point on a steady clock (`Instant`), the wall clock and `Sleep`.
+// Time: a span (`Duration`, with `FormatDuration` and `ParseDuration`), a point on a steady clock (`Instant`), the wall
+// clock and `Sleep`.
 
 extern "zevic" {
     fn zevic_time_monotonic_ns() -> I64
@@ -50,3 +51,115 @@ fn UnixMillis() -> I64 { zevic_time_unix_ns() / 1000000 }
 fn UnixSeconds() -> I64 { zevic_time_unix_ns() / 1000000000 }
 
 fn Sleep(d: Duration) { zevic_sleep_ns(d.nanos) }
+
+// ---- Writing and reading durations ----
+
+fn zeroPad(n: I64, w: I64) -> String {
+    mut t: String = "${n}"
+    while (t.Len() < w) { t = "0" + t }
+    t
+}
+
+// A short readable form: "1h30m5s", "1h", "250ms", "1.5s", "42us", "0s". Units that are zero are left out;
+// seconds and below keep up to 9 decimals without trailing zeros.
+fn FormatDuration(d: Duration) -> String {
+    mut n: I64 = d.Nanos()
+    if (n == 0) { return "0s" }
+    mut sign: String = ""
+    if (n < 0) {
+        sign = "-"
+        n = -n
+    }
+    if (n < 1000) { return sign + "${n}ns" }
+    if (n < 1000000) { return sign + trimDecimals(n, 1000, "us") }
+    if (n < 1000000000) { return sign + trimDecimals(n, 1000000, "ms") }
+    let totalSecs: I64 = n / 1000000000
+    let frac: I64 = n % 1000000000
+    let h: I64 = totalSecs / 3600
+    let m: I64 = (totalSecs % 3600) / 60
+    let secs: I64 = totalSecs % 60
+    mut out: String = sign
+    if (h > 0) { out += "${h}h" }
+    if (m > 0) { out += "${m}m" }
+    if (secs > 0 || frac > 0) {
+        out += "${secs}"
+        if (frac > 0) {
+            mut f: String = zeroPad(frac, 9)
+            while (f.ByteAt(f.Len() - 1) == b'0') { f = f.Slice(0, f.Len() - 1) }
+            out += "." + f
+        }
+        out += "s"
+    }
+    out
+}
+
+fn trimDecimals(n: I64, unit: I64, name: String) -> String {
+    let whole: I64 = n / unit
+    let rest: I64 = n % unit
+    if (rest == 0) { return "${whole}${name}" }
+    mut width: I64 = 0
+    mut u: I64 = unit
+    while (u > 1) { u = u / 10; width += 1 }
+    mut f: String = zeroPad(rest, width)
+    while (f.ByteAt(f.Len() - 1) == b'0') { f = f.Slice(0, f.Len() - 1) }
+    "${whole}.${f}${name}"
+}
+
+fn durationError(text: String, why: String) -> Error {
+    Error.New(ErrorKind.Invalid, "duration \"${text}\": ${why}")
+}
+
+// Reads "1h30m", "90s", "1.5h", "250ms", "10us", "5ns" or "-2m"; parts add up (units: h m s ms us ns).
+// A number with no unit is an error, except a plain "0".
+fn ParseDuration(text: String) -> Result<Duration, Error> {
+    mut s: String = text
+    mut neg: Bool = false
+    if (s.Len() > 0 && (s.ByteAt(0) == b'-' || s.ByteAt(0) == b'+')) {
+        neg = s.ByteAt(0) == b'-'
+        s = s.Slice(1, s.Len())
+    }
+    if (s == "") { return Err(durationError(text, "it is empty")) }
+    if (s == "0") { return Ok(Duration.New(0)) }
+    mut total: I64 = 0
+    mut i: I64 = 0
+    while (i < s.Len()) {
+        // number: digits with an optional fraction
+        let start: I64 = i
+        mut whole: I64 = 0
+        while (i < s.Len() && s.ByteAt(i) >= b'0' && s.ByteAt(i) <= b'9') {
+            whole = whole * 10 + (s.ByteAt(i) - b'0').ToI64()
+            i += 1
+        }
+        mut fracDigits: String = ""
+        if (i < s.Len() && s.ByteAt(i) == b'.') {
+            i += 1
+            let fs: I64 = i
+            while (i < s.Len() && s.ByteAt(i) >= b'0' && s.ByteAt(i) <= b'9') { i += 1 }
+            fracDigits = s.Slice(fs, i)
+        }
+        if (i == start || (i == start + 1 && fracDigits == "" && s.ByteAt(start) == b'.')) { return Err(durationError(text, "a number is expected at position ${start}")) }
+        // unit
+        let us: I64 = i
+        while (i < s.Len() && !(s.ByteAt(i) >= b'0' && s.ByteAt(i) <= b'9') && s.ByteAt(i) != b'.') { i += 1 }
+        let unit: String = s.Slice(us, i)
+        mut mult: I64 = 0
+        if (unit == "h") { mult = 3600000000000 }
+        else if (unit == "m") { mult = 60000000000 }
+        else if (unit == "s") { mult = 1000000000 }
+        else if (unit == "ms") { mult = 1000000 }
+        else if (unit == "us") { mult = 1000 }
+        else if (unit == "ns") { mult = 1 }
+        else { return Err(durationError(text, if (unit == "") { "a unit is missing after the number" } else { "unknown unit \"${unit}\"" })) }
+        total += whole * mult
+        // the fraction, digit by digit (extra digits beyond a nanosecond are dropped)
+        mut scale: I64 = mult
+        mut fi: I64 = 0
+        while (fi < fracDigits.Len()) {
+            scale = scale / 10
+            if (scale == 0) { break }
+            total += (fracDigits.ByteAt(fi) - b'0').ToI64() * scale
+            fi += 1
+        }
+    }
+    Ok(Duration.New(if (neg) { -total } else { total }))
+}

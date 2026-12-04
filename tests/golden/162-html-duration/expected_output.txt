@@ -1,0 +1,35 @@
+a &lt; b &amp; &quot;c&quot; &gt; &#39;d&#39;
+plain
+<p> & AB é &unknown; &#xZZ; &amp &#1114112; end&
+round <trip> & "quotes" 'x'
+Hello you!Tail & more
+1h30m -> 5400000000000 -> 1h30m
+90s -> 90000000000 -> 1m30s
+1.5h -> 5400000000000 -> 1h30m
+250ms -> 250000000 -> 250ms
+10us -> 10000 -> 10us
+5ns -> 5 -> 5ns
+-2m -> -120000000000 -> -2m
+0 -> 0 -> 0s
+1h2m3.5s -> 3723500000000 -> 1h2m3.5s
+1.000000001s -> 1000000001 -> 1.000000001s
+duration "": it is empty
+duration "5": a unit is missing after the number
+duration "5x": unknown unit "x"
+duration "abc": a number is expected at position 0
+duration ".s": a number is expected at position 0
+duration "1h 2m": unknown unit "h "
+0 0s
+1 1ns
+999 999ns
+1000 1us
+1500 1.5us
+999999 999.999us
+1000000 1ms
+2500000 2.5ms
+1000000000 1s
+1500000000 1.5s
+61000000000 1m1s
+3600000000000 1h
+3723000000000 1h2m3s
+-90000000000 -1m30s

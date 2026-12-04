@@ -1,0 +1,148 @@
+module Zevic.Html
+
+// Escaping text for HTML and XML, and the reverse.
+//
+//     Html.Escape("a < b & \"c\"")            // a &lt; b &amp; &quot;c&quot;
+//     Html.Unescape("&lt;p&gt;&#65;&eacute;") // <p>Aé
+//     Html.StripTags("<p>Hello <b>you</b></p>")   // Hello you
+//
+// `Escape` is safe for text between tags and for attribute values in double or single quotes.
+
+import Zevic.Convert
+import Zevic.Chars
+import Zevic.Text
+
+fn Escape(s: String) -> String {
+    mut sb: StringBuilder = StringBuilder.New()
+    mut start: I64 = 0
+    mut i: I64 = 0
+    while (i < s.Len()) {
+        let c: U8 = s.ByteAt(i)
+        mut rep: String = ""
+        if (c == b'&') { rep = "&amp;" }
+        else if (c == b'<') { rep = "&lt;" }
+        else if (c == b'>') { rep = "&gt;" }
+        else if (c == b'"') { rep = "&quot;" }
+        else if (c == b'\'') { rep = "&#39;" }
+        if (rep != "") {
+            sb.Append(s.Slice(start, i))
+            sb.Append(rep)
+            start = i + 1
+        }
+        i += 1
+    }
+    sb.Append(s.Slice(start, s.Len()))
+    sb.ToString()
+}
+
+fn named(name: String) -> Option<String> {
+    if (name == "amp") { return Some("&") }
+    if (name == "lt") { return Some("<") }
+    if (name == "gt") { return Some(">") }
+    if (name == "quot") { return Some("\"") }
+    if (name == "apos") { return Some("'") }
+    if (name == "nbsp") { return Some("\u{A0}") }
+    if (name == "copy") { return Some("\u{A9}") }
+    if (name == "reg") { return Some("\u{AE}") }
+    if (name == "hellip") { return Some("\u{2026}") }
+    if (name == "mdash") { return Some("\u{2014}") }
+    if (name == "ndash") { return Some("\u{2013}") }
+    if (name == "eacute") { return Some("\u{E9}") }
+    if (name == "euro") { return Some("\u{20AC}") }
+    None
+}
+
+// Names (`&amp;` `&lt;` `&gt;` `&quot;` `&apos;` and a few common ones) and numbers (`&#65;`, `&#x41;`) become
+// characters. Anything that is not a valid reference stays as it is.
+fn Unescape(s: String) -> String {
+    mut sb: StringBuilder = StringBuilder.New()
+    mut i: I64 = 0
+    while (i < s.Len()) {
+        if (s.ByteAt(i) == b'&') {
+            mut j: I64 = i + 1
+            while (j < s.Len() && j - i <= 10 && s.ByteAt(j) != b';' && s.ByteAt(j) != b'&') { j += 1 }
+            if (j < s.Len() && s.ByteAt(j) == b';') {
+                let body: String = s.Slice(i + 1, j)
+                mut rep: Option<String> = None
+                if (body.Len() > 1 && body.ByteAt(0) == b'#') {
+                    let hex: Bool = body.ByteAt(1) == b'x' || body.ByteAt(1) == b'X'
+                    let digits: String = if (hex) { body.Slice(2, body.Len()) } else { body.Slice(1, body.Len()) }
+                    mut v: I64 = 0
+                    mut ok: Bool = digits != ""
+                    for (ch in Text.ToChars(digits)) {
+                        let d: Option<I32> = Chars.DigitValue(ch, if (hex) { 16 } else { 10 })
+                        match (d) {
+                            Some(x) => { v = v * (if (hex) { 16 } else { 10 }) + x.ToI64() },
+                            None => { ok = false },
+                        }
+                        if (v > 0x10FFFF) { ok = false; break }
+                    }
+                    if (ok) {
+                        match (Chars.FromU32(v.ToU32Wrap())) {
+                            Some(c) => { rep = Some(c.ToString()) },
+                            None => {},
+                        }
+                    }
+                } else {
+                    rep = named(body)
+                }
+                match (rep) {
+                    Some(r) => {
+                        sb.Append(r)
+                        i = j + 1
+                        continue
+                    },
+                    None => {},
+                }
+            }
+        }
+        // copy up to the next `&`
+        let start: I64 = i
+        i += 1
+        while (i < s.Len() && s.ByteAt(i) != b'&') { i += 1 }
+        sb.Append(s.Slice(start, i))
+    }
+    sb.ToString()
+}
+
+// The text without tags and comments (`<...>`), with the character references decoded. The content of
+// `script` and `style` elements is dropped. This is for showing a summary, not for making HTML safe: use `Escape` for that.
+fn StripTags(s: String) -> String {
+    mut sb: StringBuilder = StringBuilder.New()
+    mut i: I64 = 0
+    while (i < s.Len()) {
+        if (s.ByteAt(i) == b'<') {
+            if (i + 4 <= s.Len() && s.Slice(i, i + 4) == "<!--") {
+                mut end: I64 = i + 4
+                while (end + 2 < s.Len() && s.Slice(end, end + 3) != "-->") { end += 1 }
+                i = if (end + 2 < s.Len()) { end + 3 } else { s.Len() }
+                continue
+            }
+            mut j: I64 = i + 1
+            while (j < s.Len() && s.ByteAt(j) != b'>') { j += 1 }
+            let tag: String = s.Slice(i + 1, if (j < s.Len()) { j } else { s.Len() })
+            let lower: String = tagName(tag)
+            i = if (j < s.Len()) { j + 1 } else { s.Len() }
+            if (lower == "script" || lower == "style") {
+                // skip to the closing tag
+                let close: String = "</" + lower
+                while (i < s.Len()) {
+                    if (s.ByteAt(i) == b'<' && i + close.Len() <= s.Len() && Text.ToLower(s.Slice(i, i + close.Len())) == close) { break }
+                    i += 1
+                }
+            }
+            continue
+        }
+        let start: I64 = i
+        i += 1
+        while (i < s.Len() && s.ByteAt(i) != b'<') { i += 1 }
+        sb.Append(s.Slice(start, i))
+    }
+    Unescape(sb.ToString())
+}
+
+fn tagName(tag: String) -> String {
+    mut i: I64 = 0
+    while (i < tag.Len() && tag.ByteAt(i) != b' ' && tag.ByteAt(i) != b'/' && tag.ByteAt(i) != b'\n' && tag.ByteAt(i) != b'\t') { i += 1 }
+    Text.ToLower(tag.Slice(0, i))
+}
