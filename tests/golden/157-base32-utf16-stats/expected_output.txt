@@ -1,0 +1,23 @@
+ true 
+MY====== true CO======
+MZXQ==== true CPNG====
+MZXW6=== true CPNMU===
+MZXW6YQ= true CPNMUOG=
+MZXW6YTB true CPNMUOJ1
+MZXW6YTBOI====== true CPNMUOJ1E8======
+foo foo
+Base32: the length is not valid
+Base32: invalid character at position 5
+Base32: too much padding
+4 97 8364 55357 56832 4 a€😀
+0041d83dde00 41003dd800de
+AB A
+UTF-16: a high surrogate at unit 0 has no low surrogate after it
+UTF-16: a low surrogate at unit 0 has no high surrogate before it
+UTF-16: a high surrogate at unit 0 has no low surrogate after it
+5.0000 4.5000 2.0000 2.1381 4.0000 4.0000
+2.0000 9.0000 2.0000 4.0000 7.6000 9.0000
+None None None 0.0
+1.0000 -1.0000 None
+2.0000 1.0000
+1.0

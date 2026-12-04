@@ -2,7 +2,7 @@ module Zevic.Encoding
 
 import Zevic.Bytes
 
-// Text forms of bytes: hexadecimal, Base64 (RFC 4648) and percent-encoding for URLs and forms.
+// Text forms of bytes: hexadecimal, Base64 and Base32 (RFC 4648) and percent-encoding for URLs and forms.
 // The Decode functions return an error for text that is not valid; they never panic.
 
 let hexLower: String = "0123456789abcdef"
@@ -220,3 +220,86 @@ fn UrlDecode(s: String) -> Result<String, Error> { percentDecode(s, false) }
 
 // Like UrlDecode, but "+" is a space.
 fn FormDecode(s: String) -> Result<String, Error> { percentDecode(s, true) }
+
+// ---- Base32 (RFC 4648) ----
+
+let b32Std: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+let b32Hex: String = "0123456789ABCDEFGHIJKLMNOPQRSTUV"
+
+fn b32Encode(b: Array<U8>, alphabet: String, pad: Bool) -> String {
+    mut sb: StringBuilder = StringBuilder.New()
+    mut acc: U64 = 0_U64
+    mut bits: I32 = 0
+    for (x in b) {
+        acc = (acc << 8) | x.ToU64()
+        bits += 8
+        while (bits >= 5) {
+            bits -= 5
+            let v: I64 = ((acc >> bits) & 31_U64).ToI64Wrap()
+            sb.Append(alphabet.Slice(v, v + 1))
+        }
+    }
+    if (bits > 0) {
+        let v: I64 = ((acc << (5 - bits)) & 31_U64).ToI64Wrap()
+        sb.Append(alphabet.Slice(v, v + 1))
+    }
+    mut s: String = sb.ToString()
+    if (pad) {
+        while (s.Len() % 8 != 0) { s += "=" }
+    }
+    s
+}
+
+fn b32Decode(s: String, alphabet: String) -> Result<Array<U8>, Error> {
+    mut out: Array<U8> = []
+    mut acc: U64 = 0_U64
+    mut bits: I32 = 0
+    mut end: I64 = s.Len()
+    while (end > 0 && s.ByteAt(end - 1) == b'=') { end -= 1 }
+    if (s.Len() - end > 6) { return Err(invalid("Base32: too much padding")) }
+    mut i: I64 = 0
+    while (i < end) {
+        mut c: U8 = s.ByteAt(i)
+        if (c >= b'a' && c <= b'z') { c = c - 32 }
+        mut v: I64 = -1
+        mut k: I64 = 0
+        while (k < 32) {
+            if (alphabet.ByteAt(k) == c) { v = k; break }
+            k += 1
+        }
+        if (v < 0) { return Err(invalid("Base32: invalid character at position ${i}")) }
+        acc = ((acc << 5) | v.ToU64Wrap()) & 0xFFFFFFFFFF_U64
+        bits += 5
+        if (bits >= 8) {
+            bits -= 8
+            out.Push(((acc >> bits) & 255_U64).ToU8Wrap())
+        }
+        i += 1
+    }
+    // leftover bits must be zero, and the length must be one that Base32 can make
+    let tail: I64 = end % 8
+    if (tail == 1 || tail == 3 || tail == 6) { return Err(invalid("Base32: the length is not valid")) }
+    if (bits > 0 && (acc & ((1_U64 << bits) - 1_U64)) != 0_U64) { return Err(invalid("Base32: the last character has bits that are not zero")) }
+    Ok(out)
+}
+
+// Standard Base32 (A-Z and 2-7), with `=` padding to a multiple of 8 characters.
+fn Base32Encode(b: Array<U8>) -> String { b32Encode(b, b32Std, true) }
+
+// The same without the padding.
+fn Base32EncodeNoPad(b: Array<U8>) -> String { b32Encode(b, b32Std, false) }
+
+// The "extended hex" alphabet (0-9 and A-V), which keeps the sort order of the bytes.
+fn Base32HexEncode(b: Array<U8>) -> String { b32Encode(b, b32Hex, true) }
+
+fn Base32EncodeString(s: String) -> String { Base32Encode(Bytes.FromString(s)) }
+
+// Decodes Base32 text in either case; the padding may be left out.
+fn Base32Decode(s: String) -> Result<Array<U8>, Error> { b32Decode(s, b32Std) }
+
+fn Base32HexDecode(s: String) -> Result<Array<U8>, Error> { b32Decode(s, b32Hex) }
+
+fn Base32DecodeString(s: String) -> Result<String, Error> {
+    let b: Array<U8> = Base32Decode(s)?
+    Bytes.ToString(b)
+}

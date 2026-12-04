@@ -1,0 +1,35 @@
+module Main
+import Zevic.Console
+import Zevic.Encoding
+import Zevic.Bytes
+import Zevic.Utf16
+import Zevic.Stats
+import Zevic.Text
+
+fn F(o: Option<F64>) -> String { match (o) { Some(x) => Text.Format("%.4f", x), None => "None" } }
+
+fn Main() {
+    for (s in ["", "f", "fo", "foo", "foob", "fooba", "foobar"]) {
+        let e: String = Encoding.Base32EncodeString(s)
+        Console.Println("${e} ${Encoding.Base32DecodeString(e).Unwrap() == s} ${Encoding.Base32HexEncode(Bytes.FromString(s))}")
+    }
+    Console.Println(Encoding.Base32DecodeString("mzxw6===").Unwrap() + " " + Encoding.Base32DecodeString("MZXW6").Unwrap())
+    for (bad in ["A", "MZXW6!", "MZ======="]) {
+        match (Encoding.Base32Decode(bad)) { Ok(_) => Console.Println("accepted ${bad}"), Err(e) => Console.Println(e.Message()) }
+    }
+    let u: Array<U16> = Utf16.Encode("a€😀")
+    Console.Println("${u.Len()} ${u[0]} ${u[1]} ${u[2]} ${u[3]} ${Utf16.UnitCount("a€😀")} ${Utf16.Decode(u).Unwrap()}")
+    Console.Println("${Encoding.HexEncode(Utf16.EncodeBytes("A😀", true))} ${Encoding.HexEncode(Utf16.EncodeBytes("A😀", false))}")
+    Console.Println("${Utf16.DecodeBytes(Bytes.FromString("\u{0}A\u{0}B"), true).Unwrap()} ${Utf16.DecodeBytes(Encoding.HexDecode("fffe4100").Unwrap(), true).Unwrap()}")
+    for (bad in [[0xD800_U16], [0xDC00_U16, 0x61_U16], [0xD800_U16, 0x61_U16]]) {
+        match (Utf16.Decode(bad)) { Ok(_) => Console.Println("accepted"), Err(e) => Console.Println(e.Message()) }
+    }
+    let xs: Array<F64> = [2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]
+    Console.Println("${F(Stats.Mean(xs))} ${F(Stats.Median(xs))} ${F(Stats.StdDev(xs))} ${F(Stats.SampleStdDev(xs))} ${F(Stats.Variance(xs))} ${F(Stats.Mode(xs))}")
+    Console.Println("${F(Stats.Min(xs))} ${F(Stats.Max(xs))} ${F(Stats.Percentile(xs, 0.0))} ${F(Stats.Percentile(xs, 25.0))} ${F(Stats.Percentile(xs, 90.0))} ${F(Stats.Percentile(xs, 100.0))}")
+    let empty: Array<F64> = []
+    Console.Println("${F(Stats.Mean(empty))} ${F(Stats.Median(empty))} ${F(Stats.SampleVariance([1.0]))} ${Stats.Sum(empty)}")
+    Console.Println("${F(Stats.Correlation([1.0, 2.0, 3.0, 4.0], [2.0, 4.0, 6.0, 8.0]))} ${F(Stats.Correlation([1.0, 2.0, 3.0], [3.0, 2.0, 1.0]))} ${F(Stats.Correlation([1.0, 1.0], [1.0, 2.0]))}")
+    match (Stats.LinearFit([0.0, 1.0, 2.0, 3.0], [1.0, 3.0, 5.0, 7.0])) { Some((m, b)) => Console.Println("${F(Some(m))} ${F(Some(b))}"), None => Console.Println("none") }
+    Console.Println(Text.Format("%.1f", Stats.Sum([0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])))
+}

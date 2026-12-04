@@ -1,0 +1,136 @@
+module Zevic.Stats
+
+// Descriptive statistics of numbers (`Array<F64>`): averages, spread, percentiles and correlation.
+//
+//     Stats.Mean([1.0, 2.0, 3.0, 4.0])       // Some(2.5)
+//     Stats.Median([3.0, 1.0, 2.0])          // Some(2.0)
+//     Stats.StdDev([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0])   // Some(2.0)  (of the whole population)
+//
+// A function that has no answer for an empty array (or too few numbers) returns None.
+
+import Zevic.Math
+
+fn Sum(xs: Array<F64>) -> F64 {
+    // Kahan summation: the small errors do not pile up
+    mut sum: F64 = 0.0
+    mut c: F64 = 0.0
+    for (x in xs) {
+        let y: F64 = x - c
+        let t: F64 = sum + y
+        c = (t - sum) - y
+        sum = t
+    }
+    sum
+}
+
+fn Mean(xs: Array<F64>) -> Option<F64> {
+    if (xs.IsEmpty()) { None } else { Some(Sum(xs) / xs.Len().ToF64()) }
+}
+
+fn Min(xs: Array<F64>) -> Option<F64> {
+    if (xs.IsEmpty()) { return None }
+    mut m: F64 = xs[0]
+    for (x in xs) { if (x < m) { m = x } }
+    Some(m)
+}
+
+fn Max(xs: Array<F64>) -> Option<F64> {
+    if (xs.IsEmpty()) { return None }
+    mut m: F64 = xs[0]
+    for (x in xs) { if (x > m) { m = x } }
+    Some(m)
+}
+
+fn sorted(xs: Array<F64>) -> Array<F64> {
+    mut c: Array<F64> = xs.Slice(0, xs.Len())
+    // insertion sort is fine for the sizes where this is used, but keep it O(n log n) with the library sort
+    c.SortBy((a: F64, b: F64) => if (a < b) { -1 } else if (a > b) { 1 } else { 0 })
+    c
+}
+
+fn Median(xs: Array<F64>) -> Option<F64> { Percentile(xs, 50.0) }
+
+// The p-th percentile (0 to 100), with linear interpolation between the closest two numbers.
+// Panics when p is outside 0 to 100.
+fn Percentile(xs: Array<F64>, p: F64) -> Option<F64> {
+    if (p < 0.0 || p > 100.0) { Panic("Stats.Percentile: ${p} is not between 0 and 100") }
+    if (xs.IsEmpty()) { return None }
+    let s: Array<F64> = sorted(xs)
+    let rank: F64 = p / 100.0 * (s.Len() - 1).ToF64()
+    let lo: I64 = Math.Floor(rank).ToI64()
+    let hi: I64 = if (lo + 1 < s.Len()) { lo + 1 } else { lo }
+    let frac: F64 = rank - lo.ToF64()
+    Some(s[lo] + (s[hi] - s[lo]) * frac)
+}
+
+// The population variance (divide by n) and the sample variance (divide by n - 1; needs two numbers).
+fn Variance(xs: Array<F64>) -> Option<F64> { spread(xs, 0) }
+fn SampleVariance(xs: Array<F64>) -> Option<F64> { spread(xs, 1) }
+fn StdDev(xs: Array<F64>) -> Option<F64> { match (Variance(xs)) { Some(v) => Some(Math.Sqrt(v)), None => None } }
+fn SampleStdDev(xs: Array<F64>) -> Option<F64> { match (SampleVariance(xs)) { Some(v) => Some(Math.Sqrt(v)), None => None } }
+
+fn spread(xs: Array<F64>, dof: I64) -> Option<F64> {
+    if (xs.Len() <= dof) { return None }
+    let m: F64 = Sum(xs) / xs.Len().ToF64()
+    mut dev: Array<F64> = []
+    for (x in xs) { dev.Push((x - m) * (x - m)) }
+    Some(Sum(dev) / (xs.Len() - dof).ToF64())
+}
+
+// The Pearson correlation of two arrays of the same length (-1 to 1). None for fewer than two pairs or when
+// one array has no spread. Panics when the lengths differ.
+fn Correlation(xs: Array<F64>, ys: Array<F64>) -> Option<F64> {
+    if (xs.Len() != ys.Len()) { Panic("Stats.Correlation: the arrays have lengths ${xs.Len()} and ${ys.Len()}") }
+    if (xs.Len() < 2) { return None }
+    let mx: F64 = Sum(xs) / xs.Len().ToF64()
+    let my: F64 = Sum(ys) / ys.Len().ToF64()
+    mut sxy: Array<F64> = []
+    mut sxx: Array<F64> = []
+    mut syy: Array<F64> = []
+    mut i: I64 = 0
+    while (i < xs.Len()) {
+        sxy.Push((xs[i] - mx) * (ys[i] - my))
+        sxx.Push((xs[i] - mx) * (xs[i] - mx))
+        syy.Push((ys[i] - my) * (ys[i] - my))
+        i += 1
+    }
+    let d: F64 = Math.Sqrt(Sum(sxx) * Sum(syy))
+    if (d == 0.0) { None } else { Some(Sum(sxy) / d) }
+}
+
+// The most common value (the smallest one when several are equally common).
+fn Mode(xs: Array<F64>) -> Option<F64> {
+    if (xs.IsEmpty()) { return None }
+    let s: Array<F64> = sorted(xs)
+    mut best: F64 = s[0]
+    mut bestN: I64 = 0
+    mut i: I64 = 0
+    while (i < s.Len()) {
+        mut j: I64 = i
+        while (j < s.Len() && s[j] == s[i]) { j += 1 }
+        if (j - i > bestN) { bestN = j - i; best = s[i] }
+        i = j
+    }
+    Some(best)
+}
+
+// Line through the points (least squares): returns (slope, intercept). None for fewer than two points or when
+// all x are the same.
+fn LinearFit(xs: Array<F64>, ys: Array<F64>) -> Option<(F64, F64)> {
+    if (xs.Len() != ys.Len()) { Panic("Stats.LinearFit: the arrays have lengths ${xs.Len()} and ${ys.Len()}") }
+    if (xs.Len() < 2) { return None }
+    let mx: F64 = Sum(xs) / xs.Len().ToF64()
+    let my: F64 = Sum(ys) / ys.Len().ToF64()
+    mut num: Array<F64> = []
+    mut den: Array<F64> = []
+    mut i: I64 = 0
+    while (i < xs.Len()) {
+        num.Push((xs[i] - mx) * (ys[i] - my))
+        den.Push((xs[i] - mx) * (xs[i] - mx))
+        i += 1
+    }
+    let d: F64 = Sum(den)
+    if (d == 0.0) { return None }
+    let slope: F64 = Sum(num) / d
+    Some((slope, my - slope * mx))
+}
