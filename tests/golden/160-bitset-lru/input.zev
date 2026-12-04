@@ -1,0 +1,40 @@
+module Main
+import Zevic.Console
+import Zevic.Bitset
+import Zevic.Lru
+
+fn Arr(xs: Array<I64>) -> String { "[" + xs.Map((x: I64) => "${x}").Join(",") + "]" }
+
+fn Main() {
+    mut s: Bitset.Bitset = Bitset.Bitset.New(130)
+    for (i in [0, 3, 63, 64, 100, 129]) { s.Set(i) }
+    Console.Println("${s.Count()} ${s.Contains(63)} ${s.Contains(62)} ${s.Contains(500)} ${Arr(s.ToArray())}")
+    s.Clear(3)
+    s.Flip(4)
+    Console.Println("${Arr(s.ToArray())} ${s.Next(5).Unwrap()} ${s.Next(130).IsNone()} ${s.NextClear(0).Unwrap()}")
+    mut t: Bitset.Bitset = Bitset.Bitset.New(130)
+    t.SetAll()
+    Console.Println("${t.Count()} ${s.Intersect(t).Count()} ${t.Difference(s).Count()} ${s.Union(t).Count()} ${t.NextClear(0).IsNone()}")
+    t.ClearAll()
+    Console.Println("${t.IsEmpty()} ${s.IsEmpty()}")
+    // a sieve
+    mut sieve: Bitset.Bitset = Bitset.Bitset.New(100)
+    sieve.SetAll()
+    sieve.Clear(0); sieve.Clear(1)
+    mut p: I64 = 2
+    while (p * p < 100) {
+        if (sieve.Contains(p)) { mut m: I64 = p * p; while (m < 100) { sieve.Clear(m); m += p } }
+        p += 1
+    }
+    Console.Println("${sieve.Count()} ${Arr(sieve.ToArray())}")
+    mut c: Lru.Lru<String, I64> = Lru.Lru.New(2)
+    c.Put("a", 1)
+    c.Put("b", 2)
+    Console.Println("${c.Get("a").Unwrap()} ${c.Keys().Join(",")}")
+    match (c.Put("c", 3)) { Some((k, v)) => Console.Println("dropped ${k}=${v}"), None => Console.Println("nothing dropped") }
+    Console.Println("${c.Contains("b")} ${c.Peek("a").Unwrap()} ${c.Len()} ${c.Keys().Join(",")}")
+    c.Put("a", 10)
+    Console.Println("${c.Get("a").Unwrap()} ${c.Keys().Join(",")} ${c.Remove("c").Unwrap()} ${c.Len()}")
+    for (i in [0, 1, 2, 3, 4]) { c.Put("k${i}", i) }
+    Console.Println("${c.Keys().Join(",")} ${c.Get("a").IsNone()}")
+}

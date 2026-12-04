@@ -1,0 +1,142 @@
+module Zevic.Bitset
+
+// A set of small non-negative whole numbers, stored as bits: 64 numbers per word. Good for flags, visited
+// marks, sieves and allocation maps.
+//
+//     mut s: Bitset.Bitset = Bitset.Bitset.New(100)
+//     s.Set(3)
+//     s.Contains(3)            // true
+//     s.Count()                // 1
+
+import Zevic.Bits
+
+class Bitset {
+    mut words: Array<U64>
+    mut size: I64
+
+    // A set of the numbers 0 up to (not including) `size`, all absent.
+    fn Init(size: I64) {
+        if (size < 0) { Panic("Bitset: the size ${size} is negative") }
+        this.size = size
+        this.words = Array<U64>.Repeat(0_U64, (size + 63) / 64)
+    }
+
+    fn Size() -> I64 { this.size }
+
+    fn check(i: I64) {
+        if (i < 0 || i >= this.size) { Panic("Bitset: ${i} is outside 0..${this.size}") }
+    }
+
+    mut fn Set(i: I64) {
+        this.check(i)
+        this.words[i / 64] = this.words[i / 64] | (1_U64 << (i % 64).ToI32Wrap())
+    }
+
+    mut fn Clear(i: I64) {
+        this.check(i)
+        this.words[i / 64] = this.words[i / 64] & ~(1_U64 << (i % 64).ToI32Wrap())
+    }
+
+    mut fn Flip(i: I64) {
+        this.check(i)
+        this.words[i / 64] = this.words[i / 64] ^ (1_U64 << (i % 64).ToI32Wrap())
+    }
+
+    fn Contains(i: I64) -> Bool {
+        if (i < 0 || i >= this.size) { return false }
+        ((this.words[i / 64] >> (i % 64).ToI32Wrap()) & 1_U64) == 1_U64
+    }
+
+    // How many numbers are in the set.
+    fn Count() -> I64 {
+        mut n: I64 = 0
+        for (w in this.words) { n += Bits.CountOnes(w).ToI64() }
+        n
+    }
+
+    fn IsEmpty() -> Bool {
+        for (w in this.words) { if (w != 0_U64) { return false } }
+        true
+    }
+
+    mut fn SetAll() {
+        mut i: I64 = 0
+        while (i < this.words.Len()) {
+            this.words[i] = 0xFFFFFFFFFFFFFFFF_U64
+            i += 1
+        }
+        this.trim()
+    }
+
+    mut fn ClearAll() {
+        mut i: I64 = 0
+        while (i < this.words.Len()) {
+            this.words[i] = 0_U64
+            i += 1
+        }
+    }
+
+    // bits above `size` in the last word stay 0
+    mut fn trim() {
+        let rem: I64 = this.size % 64
+        if (rem != 0 && !this.words.IsEmpty()) {
+            let last: I64 = this.words.Len() - 1
+            this.words[last] = this.words[last] & ((1_U64 << rem.ToI32Wrap()) - 1_U64)
+        }
+    }
+
+    // The smallest member that is at least `from`; None when there is none.
+    fn Next(from: I64) -> Option<I64> {
+        mut i: I64 = if (from < 0) { 0 } else { from }
+        while (i < this.size) {
+            let w: U64 = this.words[i / 64] >> (i % 64).ToI32Wrap()
+            if (w != 0_U64) { return Some(i + Bits.TrailingZeros(w).ToI64()) }
+            i = (i / 64 + 1) * 64
+        }
+        None
+    }
+
+    // The smallest absent number that is at least `from`; None when all of them from there are present.
+    fn NextClear(from: I64) -> Option<I64> {
+        mut i: I64 = if (from < 0) { 0 } else { from }
+        while (i < this.size) {
+            if (!this.Contains(i)) { return Some(i) }
+            i += 1
+        }
+        None
+    }
+
+    // The members in increasing order.
+    fn ToArray() -> Array<I64> {
+        mut out: Array<I64> = []
+        mut i: I64 = 0
+        loop {
+            match (this.Next(i)) {
+                Some(j) => {
+                    out.Push(j)
+                    i = j + 1
+                },
+                None => break,
+            }
+        }
+        out
+    }
+
+    // Sets that must have the same size: the result is a new set.
+    fn Union(other: Bitset) -> Bitset { this.combine(other, 0) }
+    fn Intersect(other: Bitset) -> Bitset { this.combine(other, 1) }
+    fn Difference(other: Bitset) -> Bitset { this.combine(other, 2) }
+
+    fn combine(other: Bitset, op: I64) -> Bitset {
+        if (other.size != this.size) { Panic("Bitset: the sizes ${this.size} and ${other.size} differ") }
+        mut r: Bitset = Bitset.New(this.size)
+        mut i: I64 = 0
+        while (i < this.words.Len()) {
+            let a: U64 = this.words[i]
+            let b: U64 = other.words[i]
+            r.words[i] = if (op == 0) { a | b } else if (op == 1) { a & b } else { a & ~b }
+            i += 1
+        }
+        r
+    }
+}

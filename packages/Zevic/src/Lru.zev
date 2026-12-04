@@ -1,0 +1,101 @@
+module Zevic.Lru
+
+// A cache that holds at most `capacity` entries and drops the one that was used least recently.
+//
+//     mut c: Lru.Lru<String, I64> = Lru.Lru.New(2)
+//     c.Put("a", 1)
+//     c.Put("b", 2)
+//     c.Get("a")               // Some(1); "a" is now the most recently used
+//     c.Put("c", 3)            // drops "b"
+//
+// `Get` and `Put` take constant time on average.
+
+class Lru<K: Hashable, V> {
+    mut cap: I64
+    mut values: Map<K, V>
+    mut order: Map<K, I64>      // the "time" of the last use of each key
+    mut byTime: Map<I64, K>
+    mut clock: I64
+    mut oldest: I64
+
+    fn Init(capacity: I64) {
+        if (capacity < 1) { Panic("Lru: the capacity ${capacity} is less than 1") }
+        this.cap = capacity
+        this.values = Map<K, V>.New()
+        this.order = Map<K, I64>.New()
+        this.byTime = Map<I64, K>.New()
+        this.clock = 0
+        this.oldest = 0
+    }
+
+    fn Len() -> I64 { this.values.Len() }
+    fn Capacity() -> I64 { this.cap }
+
+    mut fn touch(key: K) {
+        match (this.order.Get(key)) {
+            Some(t) => { let _r: Option<K> = this.byTime.Remove(t) },
+            None => {},
+        }
+        this.clock += 1
+        this.order.Set(key, this.clock)
+        this.byTime.Set(this.clock, key)
+    }
+
+    // The value, if present; this counts as a use.
+    mut fn Get(key: K) -> Option<V> {
+        match (this.values.Get(key)) {
+            Some(v) => {
+                this.touch(key)
+                Some(v)
+            },
+            None => None,
+        }
+    }
+
+    // Looks without counting as a use.
+    fn Peek(key: K) -> Option<V> { this.values.Get(key) }
+
+    fn Contains(key: K) -> Bool { this.values.Contains(key) }
+
+    // Adds or replaces a value. Returns the entry that was dropped to make room, if any.
+    mut fn Put(key: K, value: V) -> Option<(K, V)> {
+        mut dropped: Option<(K, V)> = None
+        if (!this.values.Contains(key) && this.values.Len() >= this.cap) {
+            // the oldest time still in use
+            while (!this.byTime.Contains(this.oldest)) { this.oldest += 1 }
+            let k: K = this.byTime.Get(this.oldest).Unwrap()
+            dropped = Some((k, this.values.Get(k).Unwrap()))
+            this.Remove(k)
+        }
+        this.values.Set(key, value)
+        this.touch(key)
+        dropped
+    }
+
+    mut fn Remove(key: K) -> Option<V> {
+        let v: Option<V> = this.values.Get(key)
+        match (this.order.Get(key)) {
+            Some(t) => { let _r: Option<K> = this.byTime.Remove(t) },
+            None => {},
+        }
+        this.order.Remove(key)
+        this.values.Remove(key)
+        v
+    }
+
+    mut fn Clear() {
+        this.values.Clear()
+        this.order.Clear()
+        this.byTime.Clear()
+    }
+
+    // The keys from the most recently used to the least.
+    fn Keys() -> Array<K> {
+        mut ts: Array<I64> = this.byTime.Keys()
+        ts.Sort()
+        ts.Reverse()
+        mut out: Array<K> = []
+        for (t in ts) { out.Push(this.byTime.Get(t).Unwrap()) }
+        out
+    }
+}
