@@ -152,7 +152,7 @@ jobs:
           mkdir -p "dist/$NAME/bin" dist/extra
           cp "build/zevicc${{ matrix.exe }}" "build/zevpm${{ matrix.exe }}" "build/zevfmt${{ matrix.exe }}" "dist/$NAME/bin/"
           for t in zevup zevimg zevdoc zevpkg zevls; do cp "build/$t${{ matrix.exe }}" "dist/$NAME/bin/"; done
-          cp -r packages runtime examples "dist/$NAME/"
+          cp -r stdlib runtime examples "dist/$NAME/"
           cp LICENSE README.md CHANGELOG.md VERSION "dist/$NAME/"
           if [ "${{ runner.os }}" = "Windows" ]; then cp packaging/install.ps1 "dist/$NAME/"; else cp packaging/install.sh "dist/$NAME/"; fi
           cd dist
