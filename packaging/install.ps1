@@ -57,7 +57,7 @@ if (-not (Test-Path (Join-Path $src 'bin\zevicc.exe')) -or -not (Test-Path (Join
 }
 if (Test-Path $Prefix) { Remove-Item -Recurse -Force $Prefix }
 New-Item -ItemType Directory -Force $Prefix | Out-Null
-foreach ($item in 'bin', 'packages', 'runtime', 'examples', 'LICENSE', 'README.md', 'CHANGELOG.md', 'VERSION') {
+foreach ($item in 'bin', 'stdlib', 'runtime', 'examples', 'LICENSE', 'README.md', 'CHANGELOG.md', 'VERSION') {
     $p = Join-Path $src $item
     if (Test-Path $p) { Copy-Item -Recurse -Force $p $Prefix }
 }
