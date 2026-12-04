@@ -1,0 +1,79 @@
+module Zevic.Ansi
+
+// Colors and styles for terminals (ANSI escape codes), and removing them again.
+//
+//     Console.Println(Ansi.Red("error") + ": " + Ansi.Bold("file not found"))
+//     Ansi.Strip(text)                  // the text without the codes
+//     Ansi.Width(text)                  // the number of characters that show, for aligning
+//
+// The functions always add the codes. Use `Enabled(color)` to decide whether to color: it is false when the
+// `NO_COLOR` variable is set or the `TERM` is `dumb`.
+
+import Zevic.Env
+
+fn wrap(code: String, s: String) -> String { "\u{1B}[" + code + "m" + s + "\u{1B}[0m" }
+
+fn Bold(s: String) -> String { wrap("1", s) }
+fn Dim(s: String) -> String { wrap("2", s) }
+fn Italic(s: String) -> String { wrap("3", s) }
+fn Underline(s: String) -> String { wrap("4", s) }
+fn Reverse(s: String) -> String { wrap("7", s) }
+
+fn Black(s: String) -> String { wrap("30", s) }
+fn Red(s: String) -> String { wrap("31", s) }
+fn Green(s: String) -> String { wrap("32", s) }
+fn Yellow(s: String) -> String { wrap("33", s) }
+fn Blue(s: String) -> String { wrap("34", s) }
+fn Magenta(s: String) -> String { wrap("35", s) }
+fn Cyan(s: String) -> String { wrap("36", s) }
+fn White(s: String) -> String { wrap("37", s) }
+fn Gray(s: String) -> String { wrap("90", s) }
+
+// 24-bit color: the text in the color (r, g, b), each 0 to 255.
+fn Rgb(s: String, r: I64, g: I64, b: I64) -> String { wrap("38;2;${r};${g};${b}", s) }
+fn OnRgb(s: String, r: I64, g: I64, b: I64) -> String { wrap("48;2;${r};${g};${b}", s) }
+
+// One of the 256 colors of the usual palette.
+fn Color256(s: String, n: I64) -> String { wrap("38;5;${n}", s) }
+
+// Moving the cursor and clearing, to be written to the terminal as they are.
+fn ClearScreen() -> String { "\u{1B}[2J\u{1B}[H" }
+fn ClearLine() -> String { "\u{1B}[2K\r" }
+fn CursorTo(row: I64, col: I64) -> String { "\u{1B}[${row};${col}H" }
+fn HideCursor() -> String { "\u{1B}[?25l" }
+fn ShowCursor() -> String { "\u{1B}[?25h" }
+
+// Should the program use colors? No when `NO_COLOR` is set (to anything) or `TERM` is `dumb`.
+fn Enabled() -> Bool {
+    match (Env.Get("NO_COLOR")) {
+        Some(_) => { return false },
+        None => {},
+    }
+    match (Env.Get("TERM")) {
+        Some(t) => t != "dumb",
+        None => true,
+    }
+}
+
+// The text without escape sequences (colors, cursor movement).
+fn Strip(s: String) -> String {
+    mut sb: StringBuilder = StringBuilder.New()
+    mut i: I64 = 0
+    while (i < s.Len()) {
+        if (s.ByteAt(i) == 0x1B && i + 1 < s.Len() && s.ByteAt(i + 1) == b'[') {
+            // a CSI sequence ends at a letter (0x40 to 0x7E)
+            mut j: I64 = i + 2
+            while (j < s.Len() && !(s.ByteAt(j) >= 0x40 && s.ByteAt(j) <= 0x7E)) { j += 1 }
+            i = j + 1
+        } else {
+            let start: I64 = i
+            i += 1
+            while (i < s.Len() && !(s.ByteAt(i) == 0x1B)) { i += 1 }
+            sb.Append(s.Slice(start, i))
+        }
+    }
+    sb.ToString()
+}
+
+// The number of characters that show: the characters of the text without the escape sequences.
+fn Width(s: String) -> I64 { Strip(s).CharCount() }

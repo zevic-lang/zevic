@@ -1,0 +1,18 @@
+module Main
+import Zevic.Console
+import Zevic.Ansi
+import Zevic.Table
+
+fn Main() {
+    let r: String = Ansi.Red("error")
+    Console.Println("${r.Len()} ${Ansi.Strip(r)} ${Ansi.Width(Ansi.Bold(Ansi.Green("héllo")))} ${Ansi.Strip(Ansi.Rgb("x", 1, 2, 3) + Ansi.CursorTo(2, 3) + "y")}")
+    Console.Println(Ansi.Strip(Ansi.ClearScreen() + "ok" + Ansi.ClearLine()).Len().ToString())
+    mut t: Table.Table = Table.Table.New(["Name", "Size", "Note"])
+    t.AlignRight(1)
+    t.Add(["main.zev", "1204", "entry"])
+    t.Add(["util.zev", "88", ""])
+    t.Add(["日本語.zev", "7", Ansi.Red("red")])
+    Console.Print(t.Render())
+    Console.Print(t.RenderBox())
+    Console.Print(Ansi.Strip(t.RenderMarkdown()))
+}

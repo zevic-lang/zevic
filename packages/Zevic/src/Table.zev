@@ -1,0 +1,121 @@
+module Zevic.Table
+
+// Text tables with aligned columns, for command line output.
+//
+//     mut t: Table.Table = Table.Table.New(["Name", "Size"])
+//     t.AlignRight(1)
+//     t.Add(["main.zev", "1204"])
+//     t.Add(["util.zev", "88"])
+//     Console.Print(t.Render())
+//
+//     Name      Size
+//     --------  ----
+//     main.zev  1204
+//     util.zev    88
+//
+// Widths count characters (not bytes), and the Ansi escape codes in a cell are not counted. `RenderBox`
+// draws lines around the cells.
+
+import Zevic.Ansi
+import Zevic.Text
+
+class Table {
+    mut header: Array<String>
+    mut rows: Array<Array<String>>
+    mut right: Array<Bool>
+
+    fn Init(header: Array<String>) {
+        this.header = header
+        this.rows = []
+        this.right = Array<Bool>.Repeat(false, header.Len())
+    }
+
+    // A row; it needs one cell per column.
+    mut fn Add(cells: Array<String>) {
+        if (cells.Len() != this.header.Len()) {
+            Panic("Table: a row has ${cells.Len()} cells, the table has ${this.header.Len()} columns")
+        }
+        this.rows.Push(cells)
+    }
+
+    // Right alignment for a column (numbers); the others are left aligned.
+    mut fn AlignRight(column: I64) { this.right[column] = true }
+
+    fn Len() -> I64 { this.rows.Len() }
+
+    fn widths() -> Array<I64> {
+        mut w: Array<I64> = []
+        mut c: I64 = 0
+        while (c < this.header.Len()) {
+            mut m: I64 = Ansi.Width(this.header[c])
+            for (r in this.rows) {
+                let n: I64 = Ansi.Width(r[c])
+                if (n > m) { m = n }
+            }
+            w.Push(m)
+            c += 1
+        }
+        w
+    }
+
+    fn cell(s: String, width: I64, right: Bool) -> String {
+        let pad: I64 = width - Ansi.Width(s)
+        let spaces: String = Text.Repeat(" ", if (pad > 0) { pad } else { 0 })
+        if (right) { spaces + s } else { s + spaces }
+    }
+
+    fn line(cells: Array<String>, w: Array<I64>, sep: String) -> String {
+        mut parts: Array<String> = []
+        mut c: I64 = 0
+        while (c < cells.Len()) {
+            parts.Push(this.cell(cells[c], w[c], this.right[c]))
+            c += 1
+        }
+        Text.Join(parts, sep)
+    }
+
+    // The plain form: a header, a line of dashes and the rows; columns are separated by two spaces and the
+    // lines have no spaces at their end.
+    fn Render() -> String {
+        let w: Array<I64> = this.widths()
+        mut sb: StringBuilder = StringBuilder.New()
+        sb.Append(Text.TrimEnd(this.line(this.header, w, "  ")) + "\n")
+        mut dashes: Array<String> = []
+        for (n in w) { dashes.Push(Text.Repeat("-", n)) }
+        sb.Append(Text.Join(dashes, "  ") + "\n")
+        for (r in this.rows) { sb.Append(Text.TrimEnd(this.line(r, w, "  ")) + "\n") }
+        sb.ToString()
+    }
+
+    // The form with lines around the cells (+, -, |).
+    fn RenderBox() -> String {
+        let w: Array<I64> = this.widths()
+        mut sb: StringBuilder = StringBuilder.New()
+        mut bars: Array<String> = []
+        for (n in w) { bars.Push(Text.Repeat("-", n + 2)) }
+        let rule: String = "+" + Text.Join(bars, "+") + "+\n"
+        sb.Append(rule)
+        sb.Append("| " + this.line(this.header, w, " | ") + " |\n")
+        sb.Append(rule)
+        for (r in this.rows) { sb.Append("| " + this.line(r, w, " | ") + " |\n") }
+        sb.Append(rule)
+        sb.ToString()
+    }
+
+    // The Markdown form (with the alignment of the columns).
+    fn RenderMarkdown() -> String {
+        let w: Array<I64> = this.widths()
+        mut sb: StringBuilder = StringBuilder.New()
+        sb.Append("| " + this.line(this.header, w, " | ") + " |\n")
+        mut marks: Array<String> = []
+        mut c: I64 = 0
+        while (c < w.Len()) {
+            let n: I64 = if (w[c] < 3) { 3 } else { w[c] }
+            marks.Push(if (this.right[c]) { Text.Repeat("-", n - 1) + ":" } else { Text.Repeat("-", n) })
+            c += 1
+        }
+        sb.Append("| " + Text.Join(marks, " | ") + " |\n")
+        for (r in this.rows) { sb.Append("| " + this.line(r, w, " | ") + " |\n") }
+        sb.ToString()
+    }
+}

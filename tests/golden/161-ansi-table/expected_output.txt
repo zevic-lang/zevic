@@ -1,0 +1,19 @@
+14 error 5 xy
+3
+Name      Size  Note
+--------  ----  -----
+main.zev  1204  entry
+util.zev    88
+日本語.zev      7  [31mred[0m
++----------+------+-------+
+| Name     | Size | Note  |
++----------+------+-------+
+| main.zev | 1204 | entry |
+| util.zev |   88 |       |
+| 日本語.zev  |    7 | [31mred[0m   |
++----------+------+-------+
+| Name     | Size | Note  |
+| -------- | ---: | ----- |
+| main.zev | 1204 | entry |
+| util.zev |   88 |       |
+| 日本語.zev  |    7 | red   |
