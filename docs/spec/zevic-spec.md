@@ -943,7 +943,7 @@ Anything else (`Console`, `Math`, `Fs` and so on) needs an `import`.
 1. The directory that has `zevic.toml` is the root of the package.
 2. The modules of your own package are found from the directory structure under `src/`.
 3. Dependency packages (fetched with `zevpm get`) are found by the names in `[deps]` of `zevic.toml`. The package name of the dependency becomes the first part of the module name.
-4. The standard library is the `Zevic` package bundled with the compiler (`stdlib/`: `stdlib/zevic.toml`, and the module `Zevic.Name` in `stdlib/Zevic/Name/Name.zev`, with `src/`). The check of `zevic = ">=..."` is done against the version of this package.
+4. The standard library is the `Zevic` package bundled with the compiler (`stdlib/`: `stdlib/zevic.toml`, and the module `Zevic.Name` in `stdlib/Zevic/Name/Name.zev`). The check of `zevic = ">=..."` is done against the version of this package.
 
 ```
 myapp/
