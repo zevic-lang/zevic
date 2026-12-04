@@ -1,0 +1,198 @@
+module Zevic.Diff
+
+// Differences between two texts or two arrays: the shortest list of changes, like `diff`.
+//
+//     let edits: Array<Diff.Edit<String>> = Diff.Lines("a\nb\nc\n", "a\nx\nc\n")
+//     Diff.Unified("old.txt", "new.txt", "a\nb\nc\n", "a\nx\nc\n")     // the text that `diff -u` writes
+//
+// `Edit` says whether an element is kept (`Keep`), only in the first sequence (`Remove`) or only in the second (`Add`).
+// The result is a longest common subsequence (Myers' O(ND) algorithm), so it has the fewest changes.
+
+import Zevic.Text
+
+enum Op {
+    Keep,
+    Remove,
+    Add,
+}
+
+struct Edit<T> {
+    mut Op: Op
+    mut Value: T
+
+    fn Init(op: Op, value: T) {
+        this.Op = op
+        this.Value = value
+    }
+}
+
+// The edits that turn `a` into `b`, in order. Elements are compared with `==`.
+fn Compute<T: Equatable>(a: Array<T>, b: Array<T>) -> Array<Edit<T>> {
+    let n: I64 = a.Len()
+    let m: I64 = b.Len()
+    let max: I64 = n + m
+    let offset: I64 = max
+    // trace[d] is the furthest-reaching x of each diagonal after d edits
+    mut trace: Array<Array<I64>> = []
+    mut v: Array<I64> = Array<I64>.Repeat(0, 2 * max + 2)
+    mut d: I64 = 0
+    mut done: Bool = n == 0 && m == 0
+    while (d <= max && !done) {
+        trace.Push(v.Slice(0, v.Len()))
+        mut k: I64 = -d
+        while (k <= d) {
+            mut x: I64 = 0
+            if (k == -d || (k != d && v[offset + k - 1] < v[offset + k + 1])) {
+                x = v[offset + k + 1]
+            } else {
+                x = v[offset + k - 1] + 1
+            }
+            mut y: I64 = x - k
+            while (x < n && y < m && a[x] == b[y]) {
+                x += 1
+                y += 1
+            }
+            v[offset + k] = x
+            if (x >= n && y >= m) { done = true; break }
+            k += 2
+        }
+        d += 1
+    }
+    // walk back from the end
+    mut out: Array<Edit<T>> = []
+    mut x: I64 = n
+    mut y: I64 = m
+    mut dd: I64 = trace.Len() - 1
+    while (dd >= 0 && (x > 0 || y > 0)) {
+        let tv: Array<I64> = trace[dd]
+        let k: I64 = x - y
+        mut prevK: I64 = 0
+        if (k == -dd || (k != dd && tv[offset + k - 1] < tv[offset + k + 1])) { prevK = k + 1 } else { prevK = k - 1 }
+        let prevX: I64 = tv[offset + prevK]
+        let prevY: I64 = prevX - prevK
+        while (x > prevX && y > prevY) {
+            out.Push(Edit<T>.New(Op.Keep, a[x - 1]))
+            x -= 1
+            y -= 1
+        }
+        if (dd > 0) {
+            if (x == prevX) {
+                out.Push(Edit<T>.New(Op.Add, b[y - 1]))
+            } else {
+                out.Push(Edit<T>.New(Op.Remove, a[x - 1]))
+            }
+        }
+        x = prevX
+        y = prevY
+        dd -= 1
+    }
+    out.Reverse()
+    out
+}
+
+// The lines of a text without their line breaks (a final line break does not make an empty last line).
+fn splitLines(s: String) -> Array<String> {
+    if (s == "") { return [] }
+    mut lines: Array<String> = Text.Split(s, "\n")
+    if (s.ByteAt(s.Len() - 1) == b'\n') { let _x: Option<String> = lines.Pop() }
+    lines
+}
+
+// The line edits that turn text `a` into text `b`.
+fn Lines(a: String, b: String) -> Array<Edit<String>> { Compute(splitLines(a), splitLines(b)) }
+
+// How many elements are added and removed in a list of edits.
+fn Stat<T>(edits: Array<Edit<T>>) -> (I64, I64) {
+    mut added: I64 = 0
+    mut removed: I64 = 0
+    for (e in edits) {
+        match (e.Op) {
+            Op.Add => { added += 1 },
+            Op.Remove => { removed += 1 },
+            Op.Keep => {},
+        }
+    }
+    (added, removed)
+}
+
+// Are the two sequences the same?
+fn IsSame<T>(edits: Array<Edit<T>>) -> Bool {
+    for (e in edits) {
+        match (e.Op) {
+            Op.Keep => {},
+            _ => { return false },
+        }
+    }
+    true
+}
+
+fn range(start: I64, count: I64) -> String {
+    if (count == 1) { return "${start}" }
+    if (count == 0) { return "${start - 1},0" }
+    "${start},${count}"
+}
+
+// The `diff -u` form: `---` and `+++` lines, then hunks with `context` unchanged lines around the changes.
+// Empty when the texts are the same.
+fn Unified(nameA: String, nameB: String, a: String, b: String, context: I64) -> String {
+    let edits: Array<Edit<String>> = Lines(a, b)
+    if (IsSame(edits)) { return "" }
+    // positions of the changes
+    mut changes: Array<I64> = []
+    mut i: I64 = 0
+    while (i < edits.Len()) {
+        match (edits[i].Op) {
+            Op.Keep => {},
+            _ => { changes.Push(i) },
+        }
+        i += 1
+    }
+    mut sb: StringBuilder = StringBuilder.New()
+    sb.Append("--- ${nameA}\n+++ ${nameB}\n")
+    // line numbers (1-based) of each edit in a and b
+    mut aLine: Array<I64> = []
+    mut bLine: Array<I64> = []
+    mut la: I64 = 1
+    mut lb: I64 = 1
+    for (e in edits) {
+        aLine.Push(la)
+        bLine.Push(lb)
+        match (e.Op) {
+            Op.Keep => { la += 1; lb += 1 },
+            Op.Remove => { la += 1 },
+            Op.Add => { lb += 1 },
+        }
+    }
+    mut c: I64 = 0
+    while (c < changes.Len()) {
+        // a hunk: changes that are closer than 2 * context unchanged lines belong together
+        mut last: I64 = c
+        while (last + 1 < changes.Len() && changes[last + 1] - changes[last] - 1 <= 2 * context) { last += 1 }
+        let from: I64 = if (changes[c] - context < 0) { 0 } else { changes[c] - context }
+        let to: I64 = if (changes[last] + context + 1 > edits.Len()) { edits.Len() } else { changes[last] + context + 1 }
+        mut ca: I64 = 0
+        mut cb: I64 = 0
+        mut k: I64 = from
+        while (k < to) {
+            match (edits[k].Op) {
+                Op.Keep => { ca += 1; cb += 1 },
+                Op.Remove => { ca += 1 },
+                Op.Add => { cb += 1 },
+            }
+            k += 1
+        }
+        sb.Append("@@ -${range(aLine[from], ca)} +${range(bLine[from], cb)} @@\n")
+        k = from
+        while (k < to) {
+            let e: Edit<String> = edits[k]
+            match (e.Op) {
+                Op.Keep => { sb.Append(" " + e.Value + "\n") },
+                Op.Remove => { sb.Append("-" + e.Value + "\n") },
+                Op.Add => { sb.Append("+" + e.Value + "\n") },
+            }
+            k += 1
+        }
+        c = last + 1
+    }
+    sb.ToString()
+}

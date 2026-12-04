@@ -1,0 +1,33 @@
+module Main
+import Zevic.Console
+import Zevic.Diff
+
+fn Show(a: String, b: String) {
+    let edits: Array<Diff.Edit<String>> = Diff.Lines(a, b)
+    mut s: String = ""
+    for (e in edits) {
+        match (e.Op) { Diff.Op.Keep => { s += " " + e.Value }, Diff.Op.Remove => { s += " -" + e.Value }, Diff.Op.Add => { s += " +" + e.Value } }
+    }
+    let (add, rem): (I64, I64) = Diff.Stat(edits)
+    Console.Println("${s} (+${add} -${rem})")
+}
+
+fn Main() {
+    Show("a\nb\nc\n", "a\nx\nc\n")
+    Show("", "a\nb\n")
+    Show("a\nb\n", "")
+    Show("same\n", "same\n")
+    Show("a\nb\nc\nd\ne\n", "b\nc\nd\ne\nf\n")
+    Show("x\ny\n", "y\nx\n")
+    let a: Array<I64> = [1, 2, 3, 4, 5, 6]
+    let b: Array<I64> = [2, 3, 7, 5, 6, 8]
+    mut t: String = ""
+    for (e in Diff.Compute(a, b)) {
+        match (e.Op) { Diff.Op.Keep => { t += "=${e.Value} " }, Diff.Op.Remove => { t += "-${e.Value} " }, Diff.Op.Add => { t += "+${e.Value} " } }
+    }
+    Console.Println(t)
+    let old: String = "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n"
+    let new: String = "1\n2\nthree\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\nfourteen\n15\n16\n"
+    Console.Print(Diff.Unified("old.txt", "new.txt", old, new, 2))
+    Console.Println("[${Diff.Unified("a", "b", "x\n", "x\n", 3)}]")
+}
