@@ -96,7 +96,7 @@ jobs:
           "$T" zevfmt
           "$T" install
           "$T" tools
-          "build/zevfmt${{ matrix.exe }}" -check packages examples tools
+          "build/zevfmt${{ matrix.exe }}" -check stdlib examples tools
 
       # the own collector (runtime/gc_own.c) is the default; its own test, and the same tests on the Boehm collector,
       # which is still there (--gc boehm)
