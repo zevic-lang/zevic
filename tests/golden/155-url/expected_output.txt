@@ -1,0 +1,26 @@
+[https] [user:pw] [example.com] 8080 [/a/b] [x=1&y=two] [top] -> https://user:pw@example.com:8080/a/b?x=1&y=two#top
+[http] [] [example.com] -1 [] [] [] -> http://example.com
+[mailto] [] [] -1 [someone@example.com] [] [] -> mailto:someone@example.com
+[file] [] [] -1 [/etc/hosts] [] [] -> file:///etc/hosts
+[http] [] [::1] 3000 [/p] [] [] -> http://[::1]:3000/p
+[] [] [] -1 [/just/a/path] [q=1] [] -> /just/a/path?q=1
+[] [] [] -1 [a/b] [] [frag] -> a/b#frag
+url "http://host:99999/": the port 99999 is out of range
+url "http://host:ab/": the port "ab" is not a number
+url "http:///x": no host after //
+url "http://a b/": bad host "a b"
+hello world 世 [] true 4
+443 81 https://example.com
+a=1&b+c=x%26y
+g => http://a.com/b/c/g
+./g => http://a.com/b/c/g
+g/ => http://a.com/b/c/g/
+/g => http://a.com/g
+//g.org/x => http://g.org/x
+?y => http://a.com/b/c/d;p?y
+#s => http://a.com/b/c/d;p?q=1#s
+../g => http://a.com/b/g
+../../g => http://a.com/g
+../../../g => http://a.com/g
+g?y#s => http://a.com/b/c/g?y#s
+https://other.net/p/../q => https://other.net/q

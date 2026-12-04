@@ -1,0 +1,239 @@
+module Zevic.Url
+
+// URLs: taking them apart, putting them together and reading the query string.
+//
+//     let u: Url.Url = Url.Parse("https://user@example.com:8080/a/b?x=1&y=two#top")?
+//     u.Scheme  u.Host  u.Port  u.Path  u.Query  u.Fragment      // https example.com 8080 /a/b x=1&y=two top
+//     u.QueryValue("y")                                          // Some("two")
+//     Url.Resolve(u, "../c?z=3")?.ToString()                     // https://user@example.com:8080/c?z=3
+//
+// `Port` is -1 when the URL has none (`EffectivePort` gives the default of well-known schemes). The scheme and
+// the host are lower case. Nothing is decoded in `Path`, `Query` and `Fragment`: use `Encoding.UrlDecode`,
+// or `QueryPairs`, which decodes.
+
+import Zevic.Convert
+import Zevic.Encoding
+import Zevic.Text
+
+fn invalid(msg: String) -> Error { Error.New(ErrorKind.Invalid, msg) }
+
+struct Url : Equatable {
+    mut Scheme: String
+    mut User: String        // "" or `name` / `name:password`
+    mut Host: String
+    mut Port: I64           // -1 when absent
+    mut Path: String
+    mut Query: String       // without the `?`
+    mut Fragment: String    // without the `#`
+
+    fn Init(scheme: String, user: String, host: String, port: I64, path: String, query: String, fragment: String) {
+        this.Scheme = scheme
+        this.User = user
+        this.Host = host
+        this.Port = port
+        this.Path = path
+        this.Query = query
+        this.Fragment = fragment
+    }
+
+    // The port written in the URL, or the usual one of the scheme (http 80, https 443, ftp 21, ssh 22, ws 80, wss 443); -1 if unknown.
+    fn EffectivePort() -> I64 {
+        if (this.Port >= 0) { return this.Port }
+        if (this.Scheme == "http" || this.Scheme == "ws") { return 80 }
+        if (this.Scheme == "https" || this.Scheme == "wss") { return 443 }
+        if (this.Scheme == "ftp") { return 21 }
+        if (this.Scheme == "ssh") { return 22 }
+        -1
+    }
+
+    // The part before the path: `https://example.com:8080`.
+    fn Origin() -> String {
+        mut s: String = this.Scheme + "://" + this.Host
+        if (this.Port >= 0) { s += ":${this.Port}" }
+        s
+    }
+
+    fn ToString() -> String {
+        mut s: String = ""
+        if (this.Scheme != "") { s += this.Scheme + ":" }
+        if (this.Host != "" || this.Scheme == "file") {
+            s += "//"
+            if (this.User != "") { s += this.User + "@" }
+            s += if (Text.Contains(this.Host, ":")) { "[" + this.Host + "]" } else { this.Host }
+            if (this.Port >= 0) { s += ":${this.Port}" }
+        }
+        s += this.Path
+        if (this.Query != "") { s += "?" + this.Query }
+        if (this.Fragment != "") { s += "#" + this.Fragment }
+        s
+    }
+
+    fn Equals(other: Url) -> Bool { this.ToString() == other.ToString() }
+
+    // The query as decoded (name, value) pairs in order. `+` is a space; a name without `=` has the value "".
+    fn QueryPairs() -> Array<(String, String)> {
+        mut out: Array<(String, String)> = []
+        if (this.Query == "") { return out }
+        for (part in Text.Split(this.Query, "&")) {
+            if (part == "") { continue }
+            let (k, v): (String, String) = match (Text.IndexOf(part, "=")) {
+                Some(i) => (part.Slice(0, i), part.Slice(i + 1, part.Len())),
+                None => (part, ""),
+            }
+            out.Push((Encoding.FormDecode(k).UnwrapOr(k), Encoding.FormDecode(v).UnwrapOr(v)))
+        }
+        out
+    }
+
+    // The first value of the named query parameter.
+    fn QueryValue(name: String) -> Option<String> {
+        for ((k, v) in this.QueryPairs()) { if (k == name) { return Some(v) } }
+        None
+    }
+}
+
+fn isSchemeChar(c: U8, first: Bool) -> Bool {
+    if ((c >= b'a' && c <= b'z') || (c >= b'A' && c <= b'Z')) { return true }
+    !first && ((c >= b'0' && c <= b'9') || c == b'+' || c == b'-' || c == b'.')
+}
+
+// Takes a URL apart: `scheme://user@host:port/path?query#fragment`. Every part is optional except that a
+// URL with `//` needs a host (a `file:///path` may have an empty one). Relative references (`../a?b`) are
+// read with an empty scheme and host.
+fn Parse(text: String) -> Result<Url, Error> {
+    mut rest: String = text
+    mut fragment: String = ""
+    match (Text.IndexOf(rest, "#")) {
+        Some(i) => {
+            fragment = rest.Slice(i + 1, rest.Len())
+            rest = rest.Slice(0, i)
+        },
+        None => {},
+    }
+    mut query: String = ""
+    match (Text.IndexOf(rest, "?")) {
+        Some(i) => {
+            query = rest.Slice(i + 1, rest.Len())
+            rest = rest.Slice(0, i)
+        },
+        None => {},
+    }
+    // the scheme: letters, digits, + - . up to the first `:`, if it comes before any `/`
+    mut scheme: String = ""
+    mut k: I64 = 0
+    while (k < rest.Len() && isSchemeChar(rest.ByteAt(k), k == 0)) { k += 1 }
+    if (k > 0 && k < rest.Len() && rest.ByteAt(k) == b':') {
+        scheme = Text.ToLower(rest.Slice(0, k))
+        rest = rest.Slice(k + 1, rest.Len())
+    }
+    mut user: String = ""
+    mut host: String = ""
+    mut port: I64 = -1
+    if (Text.StartsWith(rest, "//")) {
+        rest = rest.Slice(2, rest.Len())
+        mut auth: String = rest
+        match (Text.IndexOf(rest, "/")) {
+            Some(i) => {
+                auth = rest.Slice(0, i)
+                rest = rest.Slice(i, rest.Len())
+            },
+            None => { rest = "" },
+        }
+        match (Text.LastIndexOf(auth, "@")) {
+            Some(i) => {
+                user = auth.Slice(0, i)
+                auth = auth.Slice(i + 1, auth.Len())
+            },
+            None => {},
+        }
+        mut portText: String = ""
+        if (Text.StartsWith(auth, "[")) {
+            match (Text.IndexOf(auth, "]")) {
+                Some(i) => {
+                    host = auth.Slice(1, i)
+                    let after: String = auth.Slice(i + 1, auth.Len())
+                    if (after != "") {
+                        if (!Text.StartsWith(after, ":")) { return Err(invalid("url \"${text}\": unexpected text after the address in brackets")) }
+                        portText = after.Slice(1, after.Len())
+                    }
+                },
+                None => { return Err(invalid("url \"${text}\": the address in brackets is not closed")) },
+            }
+        } else {
+            match (Text.LastIndexOf(auth, ":")) {
+                Some(i) => {
+                    host = auth.Slice(0, i)
+                    portText = auth.Slice(i + 1, auth.Len())
+                },
+                None => { host = auth },
+            }
+        }
+        if (portText != "") {
+            match (Convert.StringToI64(portText)) {
+                Ok(n) => {
+                    if (n < 0 || n > 65535) { return Err(invalid("url \"${text}\": the port ${n} is out of range")) }
+                    port = n
+                },
+                Err(_) => { return Err(invalid("url \"${text}\": the port \"${portText}\" is not a number")) },
+            }
+        }
+        host = Text.ToLower(host)
+        if (host == "" && scheme != "file") { return Err(invalid("url \"${text}\": no host after //")) }
+        if (Text.Contains(host, " ") || Text.Contains(host, "/")) { return Err(invalid("url \"${text}\": bad host \"${host}\"")) }
+    }
+    if (Text.Contains(rest, " ")) { return Err(invalid("url \"${text}\": a space must be written as %20")) }
+    Ok(Url.New(scheme, user, host, port, rest, query, fragment))
+}
+
+fn removeDots(path: String) -> String {
+    let absolute: Bool = Text.StartsWith(path, "/")
+    mut out: Array<String> = []
+    let parts: Array<String> = Text.Split(path, "/")
+    mut i: I64 = 0
+    for (p in parts) {
+        let last: Bool = i == parts.Len() - 1
+        i += 1
+        if (p == ".") {
+            if (last) { out.Push("") }
+        } else if (p == "..") {
+            if (!out.IsEmpty() && out.Last().Unwrap() != "..") { let _p: Option<String> = out.Pop() } else if (!absolute) { out.Push("..") }
+            if (last) { out.Push("") }
+        } else if (p == "" && !last && !out.IsEmpty()) {
+            // a doubled slash
+        } else {
+            out.Push(p)
+        }
+    }
+    mut s: String = Text.Join(out, "/")
+    if (absolute && !Text.StartsWith(s, "/")) { s = "/" + s }
+    s
+}
+
+// The URL that `ref` (absolute or relative) means when it appears in the document at `base` (RFC 3986).
+fn Resolve(base: Url, ref: String) -> Result<Url, Error> {
+    let r: Url = Parse(ref)?
+    if (r.Scheme != "") {
+        return Ok(Url.New(r.Scheme, r.User, r.Host, r.Port, removeDots(r.Path), r.Query, r.Fragment))
+    }
+    if (r.Host != "") {
+        return Ok(Url.New(base.Scheme, r.User, r.Host, r.Port, removeDots(r.Path), r.Query, r.Fragment))
+    }
+    if (r.Path == "") {
+        return Ok(Url.New(base.Scheme, base.User, base.Host, base.Port, base.Path, if (r.Query != "") { r.Query } else { base.Query }, r.Fragment))
+    }
+    mut path: String = r.Path
+    if (!Text.StartsWith(path, "/")) {
+        match (Text.LastIndexOf(base.Path, "/")) {
+            Some(i) => { path = base.Path.Slice(0, i + 1) + path },
+            None => { path = if (base.Host != "") { "/" + path } else { path } },
+        }
+    }
+    Ok(Url.New(base.Scheme, base.User, base.Host, base.Port, removeDots(path), r.Query, r.Fragment))
+}
+
+// Writes pairs as a query string, encoding names and values (`a=1&b=x%20y`).
+fn BuildQuery(pairs: Array<(String, String)>) -> String {
+    mut parts: Array<String> = []
+    for ((k, v) in pairs) { parts.Push(Encoding.FormEncode(k) + "=" + Encoding.FormEncode(v)) }
+    Text.Join(parts, "&")
+}

@@ -1,0 +1,46 @@
+module Main
+import Zevic.Console
+import Zevic.Url
+
+fn Show(s: String) {
+    match (Url.Parse(s)) {
+        Ok(u) => Console.Println("[${u.Scheme}] [${u.User}] [${u.Host}] ${u.Port} [${u.Path}] [${u.Query}] [${u.Fragment}] -> ${u.ToString()}"),
+        Err(e) => Console.Println(e.Message()),
+    }
+}
+
+fn R(base: String, ref: String) {
+    let b: Url.Url = Url.Parse(base).Unwrap()
+    match (Url.Resolve(b, ref)) { Ok(u) => Console.Println("${ref} => ${u.ToString()}"), Err(e) => Console.Println(e.Message()) }
+}
+
+fn Main() {
+    Show("https://user:pw@Example.COM:8080/a/b?x=1&y=two#top")
+    Show("http://example.com")
+    Show("mailto:someone@example.com")
+    Show("file:///etc/hosts")
+    Show("http://[::1]:3000/p")
+    Show("/just/a/path?q=1")
+    Show("a/b#frag")
+    Show("http://host:99999/")
+    Show("http://host:ab/")
+    Show("http:///x")
+    Show("http://a b/")
+    let u: Url.Url = Url.Parse("https://example.com/s?q=hello+world&n=%E4%B8%96&flag&q=second").Unwrap()
+    Console.Println("${u.QueryValue("q").Unwrap()} ${u.QueryValue("n").Unwrap()} [${u.QueryValue("flag").Unwrap()}] ${u.QueryValue("none").IsNone()} ${u.QueryPairs().Len()}")
+    Console.Println("${u.EffectivePort()} ${Url.Parse("http://x:81").Unwrap().EffectivePort()} ${u.Origin()}")
+    Console.Println(Url.BuildQuery([("a", "1"), ("b c", "x&y")]))
+    let base: String = "http://a.com/b/c/d;p?q=1"
+    R(base, "g")
+    R(base, "./g")
+    R(base, "g/")
+    R(base, "/g")
+    R(base, "//g.org/x")
+    R(base, "?y")
+    R(base, "#s")
+    R(base, "../g")
+    R(base, "../../g")
+    R(base, "../../../g")
+    R(base, "g?y#s")
+    R(base, "https://other.net/p/../q")
+}
