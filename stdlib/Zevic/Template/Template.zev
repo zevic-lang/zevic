@@ -1,0 +1,216 @@
+module Zevic.Template
+
+// Fill-in-the-blanks text: `{{name}}` is replaced by a value, with optional filters and conditions.
+//
+//     mut vars: Map<String, String> = Map.New()
+//     vars.Set("user", "Taro")
+//     vars.Set("admin", "")
+//     Template.Render("Hello {{user|upper}}!{{#if admin}} (admin){{else}} (guest){{/if}}", vars)?
+//     // "Hello TARO! (guest)"
+//
+//     {{name}}                the value of `name`
+//     {{name|filter|...}}     filters, left to right: upper, lower, trim, html (escape < > & " '), url (percent-encode),
+//                             len (the number of characters), json (a quoted JSON string)
+//     {{name|default:text}}   `text` when the value is missing or empty (no space after the colon is needed)
+//     {{#if name}}A{{else}}B{{/if}}   A when the value is not empty, else B (`{{else}}` is optional; they nest)
+//     {{#if !name}}...{{/if}}         the other way round
+//     {{!-- a comment --}}    nothing
+//
+// A name that has no value is an Error (so a typo is found), except in `{{#if}}` where it counts as empty.
+// A name may contain letters, digits, `_`, `.` and `-`. To write `{{` itself, use `{{"{{"}}`.
+
+import Zevic.Encoding
+import Zevic.Html
+import Zevic.Text
+
+fn invalid(msg: String) -> Error { Error.New(ErrorKind.Invalid, msg) }
+
+// One piece of a parsed template.
+enum Node {
+    Text(String),
+    Var(String, Array<String>),
+    If(String, Bool, Array<Node>, Array<Node>),
+}
+
+fn lineOf(src: String, at: I64) -> I64 {
+    mut line: I64 = 1
+    mut i: I64 = 0
+    while (i < at && i < src.Len()) {
+        if (src.ByteAt(i) == b'\n') { line += 1 }
+        i += 1
+    }
+    line
+}
+
+struct parser {
+    mut src: String
+    mut pos: I64
+
+    fn Init(src: String) {
+        this.src = src
+        this.pos = 0
+    }
+
+    // Reads nodes until the end or a `{{else}}` / `{{/if}}` tag; the tag that stopped it is returned ("" at the end).
+    mut fn parseNodes(out: Array<Node>) -> Result<String, Error> {
+        mut nodes: Array<Node> = out
+        loop {
+            if (this.pos >= this.src.Len()) { return Ok("") }
+            match (Text.IndexFrom(this.src, "{{", this.pos)) {
+                None => {
+                    nodes.Push(Node.Text(this.src.Slice(this.pos, this.src.Len())))
+                    this.pos = this.src.Len()
+                    return Ok("")
+                },
+                Some(open) => {
+                    if (open > this.pos) { nodes.Push(Node.Text(this.src.Slice(this.pos, open))) }
+                    let close: I64 = match (Text.IndexFrom(this.src, "}}", open + 2)) {
+                        Some(c) => c,
+                        None => { return Err(invalid("template line ${lineOf(this.src, open)}: `{{` is not closed")) },
+                    }
+                    let tag: String = Text.Trim(this.src.Slice(open + 2, close))
+                    mut after: I64 = close + 2
+                    if (Text.StartsWith(tag, "!--")) {
+                        // a comment may contain `}}`-free text up to `--}}`
+                        match (Text.IndexFrom(this.src, "--}}", open + 2)) {
+                            Some(c) => { this.pos = c + 4 },
+                            None => { return Err(invalid("template line ${lineOf(this.src, open)}: the comment is not closed with --}}")) },
+                        }
+                        continue
+                    }
+                    this.pos = after
+                    if (tag == "else" || tag == "/if") { return Ok(tag) }
+                    if (Text.StartsWith(tag, "#if ")) {
+                        mut name: String = Text.Trim(tag.Slice(4, tag.Len()))
+                        mut negate: Bool = false
+                        if (Text.StartsWith(name, "!")) {
+                            negate = true
+                            name = Text.Trim(name.Slice(1, name.Len()))
+                        }
+                        mut yes: Array<Node> = []
+                        let stop: String = this.parseNodes(yes)?
+                        mut no: Array<Node> = []
+                        mut stop2: String = stop
+                        if (stop == "else") { stop2 = this.parseNodes(no)? }
+                        if (stop2 != "/if") { return Err(invalid("template line ${lineOf(this.src, open)}: `{{#if ${name}}}` has no `{{/if}}`")) }
+                        nodes.Push(Node.If(name, negate, yes, no))
+                        continue
+                    }
+                    if (Text.StartsWith(tag, "\"") && tag.Len() >= 2 && tag.ByteAt(tag.Len() - 1) == b'"') {
+                        nodes.Push(Node.Text(tag.Slice(1, tag.Len() - 1)))
+                        continue
+                    }
+                    let parts: Array<String> = Text.Split(tag, "|")
+                    let name: String = Text.Trim(parts[0])
+                    if (name == "") { return Err(invalid("template line ${lineOf(this.src, open)}: empty name in `{{}}`")) }
+                    mut i: I64 = 0
+                    while (i < name.Len()) {
+                        let c: U8 = name.ByteAt(i)
+                        if (!((c >= b'a' && c <= b'z') || (c >= b'A' && c <= b'Z') || (c >= b'0' && c <= b'9') || c == b'_' || c == b'.' || c == b'-')) {
+                            return Err(invalid("template line ${lineOf(this.src, open)}: \"${name}\" is not a name"))
+                        }
+                        i += 1
+                    }
+                    mut filters: Array<String> = []
+                    mut k: I64 = 1
+                    while (k < parts.Len()) {
+                        filters.Push(Text.Trim(parts[k]))
+                        k += 1
+                    }
+                    nodes.Push(Node.Var(name, filters))
+                },
+            }
+        }
+    }
+}
+
+fn jsonString(s: String) -> String {
+    mut sb: StringBuilder = StringBuilder.New()
+    sb.Append("\"")
+    mut i: I64 = 0
+    while (i < s.Len()) {
+        let c: U8 = s.ByteAt(i)
+        if (c == b'"') { sb.Append("\\\"") }
+        else if (c == b'\\') { sb.Append("\\\\") }
+        else if (c == b'\n') { sb.Append("\\n") }
+        else if (c == b'\r') { sb.Append("\\r") }
+        else if (c == b'\t') { sb.Append("\\t") }
+        else if (c < 0x20) { sb.Append("\\u00" + Encoding.HexEncode([c])) }
+        else { sb.Append(s.Slice(i, i + 1)) }
+        i += 1
+    }
+    sb.Append("\"")
+    sb.ToString()
+}
+
+fn applyFilter(f: String, value: String, present: Bool) -> Result<String, Error> {
+    if (f == "upper") { return Ok(Text.ToUpper(value)) }
+    if (f == "lower") { return Ok(Text.ToLower(value)) }
+    if (f == "trim") { return Ok(Text.Trim(value)) }
+    if (f == "html") { return Ok(Html.Escape(value)) }
+    if (f == "url") { return Ok(Encoding.UrlEncode(value)) }
+    if (f == "len") { return Ok("${value.CharCount()}") }
+    if (f == "json") { return Ok(jsonString(value)) }
+    if (Text.StartsWith(f, "default:")) { return Ok(if (value == "") { f.Slice(8, f.Len()) } else { value }) }
+    Err(invalid("template: unknown filter \"${f}\""))
+}
+
+fn lookup(vars: Map<String, String>, name: String) -> Option<String> { vars.Get(name) }
+
+fn render(nodes: Array<Node>, vars: Map<String, String>, mut sb: StringBuilder) -> Result<Unit, Error> {
+    for (n in nodes) {
+        match (n) {
+            Node.Text(t) => { sb.Append(t) },
+            Node.Var(name, filters) => {
+                let found: Option<String> = lookup(vars, name)
+                mut value: String = found.UnwrapOr("")
+                mut hasDefault: Bool = false
+                for (f in filters) { if (Text.StartsWith(f, "default:")) { hasDefault = true } }
+                if (found.IsNone() && !hasDefault) { return Err(invalid("template: the name \"${name}\" has no value")) }
+                for (f in filters) { value = applyFilter(f, value, found.IsSome())? }
+                sb.Append(value)
+            },
+            Node.If(name, negate, yes, no) => {
+                let truth: Bool = lookup(vars, name).UnwrapOr("") != ""
+                if (truth != negate) { render(yes, vars, sb)? } else { render(no, vars, sb)? }
+            },
+        }
+    }
+    Ok(())
+}
+
+// Fills the template with the values.
+fn Render(template: String, vars: Map<String, String>) -> Result<String, Error> {
+    mut p: parser = parser.New(template)
+    mut nodes: Array<Node> = []
+    let stop: String = p.parseNodes(nodes)?
+    if (stop != "") { return Err(invalid("template line ${lineOf(template, p.pos)}: `{{${stop}}}` without a matching `{{#if}}`")) }
+    mut sb: StringBuilder = StringBuilder.New()
+    render(nodes, vars, sb)?
+    Ok(sb.ToString())
+}
+
+// The names a template uses (in order of first use, without repeats): to check what a caller has to give.
+fn Names(template: String) -> Result<Array<String>, Error> {
+    mut p: parser = parser.New(template)
+    mut nodes: Array<Node> = []
+    let stop: String = p.parseNodes(nodes)?
+    if (stop != "") { return Err(invalid("template: `{{${stop}}}` without a matching `{{#if}}`")) }
+    mut out: Array<String> = []
+    collect(nodes, out)
+    Ok(out)
+}
+
+fn collect(nodes: Array<Node>, mut out: Array<String>) {
+    for (n in nodes) {
+        match (n) {
+            Node.Text(_) => {},
+            Node.Var(name, _) => { if (!out.Contains(name)) { out.Push(name) } },
+            Node.If(name, _, yes, no) => {
+                if (!out.Contains(name)) { out.Push(name) }
+                collect(yes, out)
+                collect(no, out)
+            },
+        }
+    }
+}

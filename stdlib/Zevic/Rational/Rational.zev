@@ -1,0 +1,162 @@
+module Zevic.Rational
+
+// Exact fractions of whole numbers (`I64`): no rounding errors. A fraction is always in lowest terms and its
+// denominator is positive. Arithmetic that does not fit in an `I64` is a Panic, like for the integers.
+//
+//     let a: Rational.Rational = Rational.Make(1, 3)
+//     a.Add(Rational.Make(1, 6)).ToString()       // "1/2"
+//     Rational.Parse("-6/8")?.ToString()          // "-3/4"
+//     Rational.Make(7, 2).Floor()                 // 3
+
+import Zevic.Convert
+import Zevic.Text
+
+fn gcd(a: I64, b: I64) -> I64 {
+    mut x: I64 = a.Abs()
+    mut y: I64 = b.Abs()
+    while (y != 0) {
+        let t: I64 = x % y
+        x = y
+        y = t
+    }
+    x
+}
+
+struct Rational : Comparable {
+    mut num: I64
+    mut den: I64
+
+    // Use `Make`: this takes a fraction that is already reduced with a positive denominator.
+    fn Init(num: I64, den: I64) {
+        this.num = num
+        this.den = den
+    }
+
+    fn Num() -> I64 { this.num }
+    fn Den() -> I64 { this.den }
+    fn IsInteger() -> Bool { this.den == 1 }
+    fn IsZero() -> Bool { this.num == 0 }
+    fn Sign() -> I32 { if (this.num < 0) { -1 } else if (this.num > 0) { 1 } else { 0 } }
+
+    fn Neg() -> Rational { Rational.New(-this.num, this.den) }
+    fn Abs() -> Rational { Rational.New(this.num.Abs(), this.den) }
+
+    fn Add(o: Rational) -> Rational {
+        let g: I64 = gcd(this.den, o.den)
+        let d: I64 = this.den / g
+        Make(this.num * (o.den / g) + o.num * d, d * o.den)
+    }
+
+    fn Sub(o: Rational) -> Rational { this.Add(o.Neg()) }
+
+    fn Mul(o: Rational) -> Rational {
+        // reduce across first so that the products stay small
+        let g1: I64 = gcd(this.num, o.den)
+        let g2: I64 = gcd(o.num, this.den)
+        let a: I64 = if (g1 == 0) { this.num } else { this.num / g1 }
+        let d2: I64 = if (g1 == 0) { o.den } else { o.den / g1 }
+        let b: I64 = if (g2 == 0) { o.num } else { o.num / g2 }
+        let d1: I64 = if (g2 == 0) { this.den } else { this.den / g2 }
+        Make(a * b, d1 * d2)
+    }
+
+    // Division by zero is a Panic.
+    fn Div(o: Rational) -> Rational {
+        if (o.num == 0) { Panic("Rational: division by zero") }
+        this.Mul(Make(o.den, o.num))
+    }
+
+    // 1 / this (a Panic for zero).
+    fn Recip() -> Rational { Make(1, 1).Div(this) }
+
+    // this to the power e (a negative e takes the reciprocal).
+    fn Pow(e: I64) -> Rational {
+        if (e < 0) { return this.Recip().Pow(-e) }
+        mut r: Rational = Make(1, 1)
+        mut i: I64 = 0
+        while (i < e) {
+            r = r.Mul(this)
+            i += 1
+        }
+        r
+    }
+
+    // The whole number just below / just above / nearest (halves go away from zero).
+    fn Floor() -> I64 {
+        let q: I64 = this.num / this.den
+        if (this.num % this.den != 0 && this.num < 0) { q - 1 } else { q }
+    }
+
+    fn Ceil() -> I64 {
+        let q: I64 = this.num / this.den
+        if (this.num % this.den != 0 && this.num > 0) { q + 1 } else { q }
+    }
+
+    fn Round() -> I64 {
+        let twice: Rational = Make(2 * this.num + (if (this.num < 0) { -this.den } else { this.den }), 2 * this.den)
+        twice.num / twice.den
+    }
+
+    fn ToF64() -> F64 { this.num.ToF64() / this.den.ToF64() }
+
+    // "3/4", or "5" for a whole number.
+    fn ToString() -> String { if (this.den == 1) { "${this.num}" } else { "${this.num}/${this.den}" } }
+
+    fn Equals(o: Rational) -> Bool { this.num == o.num && this.den == o.den }
+
+    fn Compare(o: Rational) -> I32 {
+        let l: I64 = this.num * o.den
+        let r: I64 = o.num * this.den
+        if (l < r) { -1 } else if (l > r) { 1 } else { 0 }
+    }
+}
+
+// num / den in lowest terms. A zero denominator is a Panic.
+fn Make(num: I64, den: I64) -> Rational {
+    if (den == 0) { Panic("Rational: the denominator is zero") }
+    let g: I64 = gcd(num, den)
+    let s: I64 = if (den < 0) { -1 } else { 1 }
+    Rational.New(s * num / g, s * den / g)
+}
+
+fn FromI64(n: I64) -> Rational { Rational.New(n, 1) }
+
+// Reads "3/4", "-6/8" or "5"; also a decimal like "0.125" (exactly 1/8).
+fn Parse(text: String) -> Result<Rational, Error> {
+    let s: String = Text.Trim(text)
+    let bad: Error = Error.New(ErrorKind.Invalid, "rational \"${text}\": expected a/b, a whole number or a decimal")
+    match (Text.IndexOf(s, "/")) {
+        Some(i) => {
+            let n: I64 = match (Convert.StringToI64(Text.Trim(s.Slice(0, i)))) { Ok(v) => v, Err(_) => { return Err(bad) } }
+            let d: I64 = match (Convert.StringToI64(Text.Trim(s.Slice(i + 1, s.Len())))) { Ok(v) => v, Err(_) => { return Err(bad) } }
+            if (d == 0) { return Err(Error.New(ErrorKind.Invalid, "rational \"${text}\": the denominator is zero")) }
+            Ok(Make(n, d))
+        },
+        None => {
+            match (Text.IndexOf(s, ".")) {
+                Some(i) => {
+                    let whole: String = s.Slice(0, i)
+                    let frac: String = s.Slice(i + 1, s.Len())
+                    if (frac == "" || frac.Len() > 18) { return Err(bad) }
+                    let w: I64 = if (whole == "" || whole == "-" || whole == "+") { 0 } else { match (Convert.StringToI64(whole)) { Ok(v) => v, Err(_) => { return Err(bad) } } }
+                    let f: I64 = match (Convert.StringToI64(frac)) { Ok(v) => v, Err(_) => { return Err(bad) } }
+                    if (f < 0) { return Err(bad) }
+                    mut den: I64 = 1
+                    mut k: I64 = 0
+                    while (k < frac.Len()) {
+                        den = den * 10
+                        k += 1
+                    }
+                    let neg: Bool = Text.StartsWith(s, "-")
+                    Ok(Make(w * den + (if (neg) { -f } else { f }), den))
+                },
+                None => {
+                    match (Convert.StringToI64(s)) {
+                        Ok(v) => Ok(Rational.New(v, 1)),
+                        Err(_) => Err(bad),
+                    }
+                },
+            }
+        },
+    }
+}

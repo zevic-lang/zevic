@@ -303,3 +303,42 @@ fn Base32DecodeString(s: String) -> Result<String, Error> {
     let b: Array<U8> = Base32Decode(s)?
     Bytes.ToString(b)
 }
+
+// ---- Hex dump ----
+
+// The classic `hexdump -C` listing: the offset, 16 bytes in hex (two groups of 8) and the printable ASCII.
+//
+//     00000000  48 65 6c 6c 6f 2c 20 5a  65 76 69 63 21 0a        |Hello, Zevic!.|
+fn Hexdump(b: Array<U8>) -> String {
+    mut sb: StringBuilder = StringBuilder.New()
+    mut off: I64 = 0
+    while (off < b.Len()) {
+        mut line: String = ""
+        mut o: String = ""
+        mut shift: I32 = 28
+        while (shift >= 0) {
+            let d: I64 = ((off.ToU64Wrap() >> shift) & 15_U64).ToI64Wrap()
+            o += hexLower.Slice(d, d + 1)
+            shift -= 4
+        }
+        line += o + " "
+        mut ascii: String = ""
+        mut i: I64 = 0
+        while (i < 16) {
+            if (i % 8 == 0) { line += " " }
+            if (off + i < b.Len()) {
+                let x: U8 = b[off + i]
+                line += hexLower.Slice((x >> 4).ToI64(), (x >> 4).ToI64() + 1) + hexLower.Slice((x & 15).ToI64(), (x & 15).ToI64() + 1) + " "
+                ascii += if (x >= 0x20 && x < 0x7F) { x.ToU32().ToCharUnchecked().ToString() } else { "." }
+            } else {
+                line += "   "
+            }
+            i += 1
+        }
+        sb.Append(line + " |" + ascii + "|\n")
+        off += 16
+    }
+    sb.ToString()
+}
+
+fn HexdumpString(s: String) -> String { Hexdump(Bytes.FromString(s)) }

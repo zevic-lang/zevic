@@ -1,0 +1,43 @@
+module Main
+import Zevic.Console
+import Zevic.Rational
+import Zevic.Template
+import Zevic.Encoding
+
+fn R(a: Rational.Rational) -> String { a.ToString() }
+
+fn T(src: String, vars: Map<String, String>) {
+    match (Template.Render(src, vars)) { Ok(s) => Console.Println("[${s}]"), Err(e) => Console.Println(e.Message()) }
+}
+
+fn Main() {
+    let a: Rational.Rational = Rational.Make(1, 3)
+    let b: Rational.Rational = Rational.Make(1, 6)
+    Console.Println("${R(a.Add(b))} ${R(a.Sub(b))} ${R(a.Mul(b))} ${R(a.Div(b))} ${R(Rational.Make(6, -8))} ${R(Rational.Make(0, 5))} ${R(a.Pow(3))} ${R(a.Pow(-2))} ${R(a.Neg().Abs())}")
+    Console.Println("${Rational.Make(7, 2).Floor()} ${Rational.Make(7, 2).Ceil()} ${Rational.Make(7, 2).Round()} ${Rational.Make(-7, 2).Floor()} ${Rational.Make(-7, 2).Ceil()} ${Rational.Make(-7, 2).Round()} ${Rational.Make(10, 3).Round()} ${Rational.Make(-10, 3).Round()}")
+    Console.Println("${a.Compare(b)} ${b.Compare(a)} ${a.Equals(Rational.Make(2, 6))} ${Rational.Make(1, 2).ToF64()} ${Rational.Make(1, 2) < Rational.Make(2, 3)}")
+    for (s in ["3/4", "-6/8", "5", " 2 / 4 ", "0.125", "-0.5", "1/0", "x", "1/y", "3."]) {
+        match (Rational.Parse(s)) { Ok(r) => Console.Println("${s} -> ${R(r)}"), Err(e) => Console.Println(e.Message()) }
+    }
+    mut v: Map<String, String> = Map.New()
+    v.Set("user", "Taro <t&c>")
+    v.Set("admin", "")
+    v.Set("n", "3")
+    T("Hello {{user}}!", v)
+    T("{{ user | upper }} {{user|lower}} {{user|html}} {{user|url}} {{user|len}} {{user|json}}", v)
+    T("{{#if admin}}admin{{else}}guest{{/if}} {{#if !admin}}not admin{{/if}} {{#if missing}}x{{else}}y{{/if}}", v)
+    T("{{#if n}}n={{n}}{{#if admin}} A{{else}} B{{/if}}{{/if}}", v)
+    T("{{missing|default:none}} {{admin|default:empty}} {{n|default:z}}", v)
+    T("a {{!-- a comment --}}b {{\"{{\"}}", v)
+    T("{{missing}}", v)
+    T("{{user|bogus}}", v)
+    T("{{open", v)
+    T("{{#if n}}x", v)
+    T("x{{/if}}", v)
+    T("{{bad name}}", v)
+    T("{{}}", v)
+    Console.Println(Template.Names("{{a}} {{#if b}}{{c}}{{else}}{{a}}{{d}}{{/if}}").Unwrap().Join(","))
+    Console.Print(Encoding.HexdumpString("Hello, Zevic!\n"))
+    Console.Print(Encoding.HexdumpString("0123456789abcdefghij\u{0}\u{1}\u{7F}"))
+    Console.Println("[${Encoding.HexdumpString("")}]")
+}
