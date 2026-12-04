@@ -1645,6 +1645,33 @@ a.Pow(e: I64) -> BigInt.BigInt                    // e < 0 is a Panic
 a == b   a.Compare(b) -> I32                      // via Equatable and Comparable
 ```
 
+### Fourth batch (v0.9.0)
+
+All pure Zevic, no C code. Each module is in `stdlib/Zevic/<Name>/<Name>.zev`.
+
+| Module | Role |
+| --- | --- |
+| `Zevic.Bits` | counting, rotating and swapping bits and bytes, powers of two, alignment (`CountOnes`, `RotateLeft`, `SwapBytes32`, `AlignUp`, ...). Positions and counts are `I32`, like shifts. |
+| `Zevic.Bitset` | a set of small whole numbers in 64-bit words (`Set`, `Contains`, `Count`, `Next`, `Union`, ...) |
+| `Zevic.Deque` | a double-ended queue in a ring buffer (`PushFront`, `PushBack`, `PopFront`, `PopBack`) |
+| `Zevic.Heap` | a priority queue; `Pop` gives the smallest by `Compare` |
+| `Zevic.Lru` | a cache that drops the least recently used entry |
+| `Zevic.Semver` | semantic versions: `Parse`, ordering by semver.org, `Matches("^1.2", v)` for ranges (`^ ~ >= > <= < =`, `*`) |
+| `Zevic.Uuid` | UUID v4 and v7 (from `Random.Rng`), `Parse`, `ToString`, ordering |
+| `Zevic.Url` | `Parse`, `ToString`, `Resolve` (RFC 3986), query parameters, `BuildQuery` |
+| `Zevic.Glob` | wildcard patterns `* ** ? [a-z] [!x]`; `Match` and `Find` |
+| `Zevic.Ini` | INI files: sections, `=` or `:`, quoted values, `Get`/`GetI64`/`GetBool`, `ToString` |
+| `Zevic.Utf16` | UTF-16 units and bytes (with byte order mark), surrogate pairs |
+| `Zevic.Html` | `Escape`, `Unescape` (named and numeric references), `StripTags` |
+| `Zevic.Stats` | mean, median, percentile, variance, standard deviation, correlation, mode, linear fit |
+| `Zevic.Diff` | the shortest edit script between two sequences (Myers); `Lines`, `Unified` (the `diff -u` form) |
+| `Zevic.Ansi` | terminal colors and styles, `Strip`, `Width`, `Enabled` (`NO_COLOR`) |
+| `Zevic.Table` | text tables with aligned columns: plain, boxed, Markdown |
+| `Zevic.Rational` | exact fractions of `I64`: arithmetic, `Floor`/`Ceil`/`Round`, `Parse` |
+| `Zevic.Template` | `{{name|filter}}` text templates with `{{#if}}` and `{{else}}` |
+
+More functions were added to existing modules: `Encoding` (Base32, `Hexdump`), `Digest` (MD5, SHA-1, SHA-384, SHA-512, FNV-1a, `HmacSha1`, `HmacSha512`), `Time` (`FormatDuration`, `ParseDuration`).
+
 ### Naming rules
 
 - Types are capitalized nouns, and operations are verbs.
