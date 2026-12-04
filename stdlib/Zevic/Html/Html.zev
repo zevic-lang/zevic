@@ -8,8 +8,8 @@ module Zevic.Html
 //
 // `Escape` is safe for text between tags and for attribute values in double or single quotes.
 
-import Zevic.Convert
 import Zevic.Chars
+import Zevic.Convert
 import Zevic.Text
 
 fn Escape(s: String) -> String {

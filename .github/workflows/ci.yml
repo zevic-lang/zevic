@@ -69,7 +69,7 @@ jobs:
           SRC=$(ls tools/zevicc/src/*.zev | sort)
           grep -q "\"$VERSION\"" tools/zevicc/src/Version.zev
           grep -q "\"$VERSION\"" tools/zevpm/src/Version.zev
-          grep -q "^version = \"$VERSION\"" packages/Zevic/zevic.toml
+          grep -q "^version = \"$VERSION\"" stdlib/zevic.toml
           mkdir -p build
           sh tools/bootstrap-build.sh "build/zevic-seed$E"
           "build/zevic-seed$E" $SRC -o "build/zevicc$E"

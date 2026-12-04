@@ -62,7 +62,7 @@ zevicc hello.zev --emit-ll -o hello.ll   # emit only the LLVM IR
 zevicc --version
 ```
 
-The standard library (the `Zevic` package, `packages/Zevic/`) and the runtime (`runtime/`) are looked up in `share/zevic/` next to the executable,
+The standard library (the `Zevic` package, `stdlib/`: one directory per module, as in `stdlib/Zevic/Console/Console.zev`) and the runtime (`runtime/`) are looked up in `share/zevic/` next to the executable,
 or where the `ZEVIC_HOME` environment variable points. No extra setup is needed when you run from the repository root.
 
 ## zevpm (packages and builds)

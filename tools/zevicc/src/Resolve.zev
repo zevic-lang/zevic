@@ -80,7 +80,7 @@ class Program {
     mut Modules: Array<Module> = []
     mut ModByName: Map<String, Module> = Map.New()
     mut Files: Array<FileInfo> = []
-    // the directory holding the standard library, e.g. .../packages/Zevic/src
+    // the directory holding the standard library, e.g. .../stdlib/Zevic: the module Zevic.Name is in Name/Name.zev
     mut StdDir: String
     mut SearchDirs: Array<String> = []
     // for `import C`: clang, and the -I and -D flags of the build ("" when clang was not found)
@@ -204,9 +204,25 @@ fn afterFirstDot(s: String) -> Option<String> {
 fn tryLoadModule(mut pg: Program, mut diag: Diag.Diag, name: String) {
     let rel: String = toSlashPath(name)
     if (Text.StartsWith(name, "Zevic.")) {
-        let path: String = "${pg.StdDir}/${rel.Slice(6, rel.Len())}.zev"
+        // `Zevic.Name` is the directory `Name` of the standard library with the file `Name.zev`; other .zev files in
+        // that directory belong to the same module (they say `module Zevic.Name` too)
+        let name1: String = rel.Slice(6, rel.Len())
+        let dir: String = "${pg.StdDir}/${name1}"
+        let path: String = "${dir}/${name1}.zev"
         if (Fs.IsFile(path)) {
             let r: Option<FileInfo> = LoadFile(pg, diag, path, true)
+            match (Fs.List(dir)) {
+                Ok(names) => {
+                    mut sorted: Array<String> = names
+                    sorted.Sort()
+                    for (f in sorted) {
+                        if (Text.EndsWith(f, ".zev") && f != "${name1}.zev") {
+                            let r2: Option<FileInfo> = LoadFile(pg, diag, "${dir}/${f}", true)
+                        }
+                    }
+                },
+                Err(_) => {},
+            }
         }
         return
     }
@@ -337,7 +353,7 @@ fn resolveFileImports(mut pg: Program, mut diag: Diag.Diag, mut info: FileInfo) 
             None => {
                 diag.Error(im.Pos, "cannot find module `${name}`")
                 if (Text.StartsWith(name, "Zevic.")) {
-                    diag.Note("looked for the standard library file ${pg.StdDir}/${toSlashPath(name).Slice(6, toSlashPath(name).Len())}.zev")
+                    diag.Note("looked for the standard library file ${pg.StdDir}/${toSlashPath(name).Slice(6, toSlashPath(name).Len())}/${toSlashPath(name).Slice(6, toSlashPath(name).Len())}.zev")
                 }
                 continue
             },

@@ -38,7 +38,7 @@ if [ ! -x "$SRC/bin/zevicc" ] || [ ! -f "$SRC/runtime/zevic_rt.c" ]; then
 fi
 rm -rf "$LIB"
 mkdir -p "$LIB" "$BIN"
-cp -R "$SRC/bin" "$SRC/packages" "$SRC/runtime" "$LIB/"
+cp -R "$SRC/bin" "$SRC/stdlib" "$SRC/runtime" "$LIB/"
 for f in examples LICENSE README.md CHANGELOG.md VERSION; do
     [ -e "$SRC/$f" ] && cp -R "$SRC/$f" "$LIB/"
 done

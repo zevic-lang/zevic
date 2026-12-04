@@ -19,12 +19,12 @@ fn invalid(msg: String) -> Error { Error.New(ErrorKind.Invalid, msg) }
 
 struct Url : Equatable {
     mut Scheme: String
-    mut User: String        // "" or `name` / `name:password`
+    mut User: String // "" or `name` / `name:password`
     mut Host: String
-    mut Port: I64           // -1 when absent
+    mut Port: I64 // -1 when absent
     mut Path: String
-    mut Query: String       // without the `?`
-    mut Fragment: String    // without the `#`
+    mut Query: String // without the `?`
+    mut Fragment: String // without the `#`
 
     fn Init(scheme: String, user: String, host: String, port: I64, path: String, query: String, fragment: String) {
         this.Scheme = scheme

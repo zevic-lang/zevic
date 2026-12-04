@@ -25,7 +25,7 @@ $(SEED): bootstrap/zevic.ll runtime/zevic_rt.c
 tools/zevicc/src/Version.zev: VERSION
 	@printf 'module Zevicc.Version\n\n// Generated from the file VERSION by `make` (do not edit).\nlet Current: String = "%s"\n' "$(VERSION)" > $@
 
-$(BIN): $(SEED) $(Z1SRC) tools/zevicc/src/Version.zev $(wildcard packages/Zevic/src/*.zev) runtime/zevic_rt.c
+$(BIN): $(SEED) $(Z1SRC) tools/zevicc/src/Version.zev $(wildcard stdlib/Zevic/*/*.zev) runtime/zevic_rt.c
 	./$(SEED) $(Z1SRC) -o $@
 
 # zevpm written in Zevic (tools/zevpm), built by zevic
@@ -33,14 +33,14 @@ PM2     := build/zevpm
 tools/zevpm/src/Version.zev: VERSION
 	@printf 'module Zevpm.Version\n\n// Generated from the file VERSION by `make` (do not edit).\nlet Current: String = "%s"\n' "$(VERSION)" > $@
 
-$(PM2): $(BIN) $(wildcard tools/zevpm/src/*.zev) tools/zevpm/src/Version.zev $(wildcard packages/Zevic/src/*.zev) runtime/zevic_rt.c
+$(PM2): $(BIN) $(wildcard tools/zevpm/src/*.zev) tools/zevpm/src/Version.zev $(wildcard stdlib/Zevic/*/*.zev) runtime/zevic_rt.c
 	./$(BIN) tools/zevpm/src/*.zev -o $@
 
 zevpm: $(PM2)
 
 # the formatter, written in Zevic (tools/zevfmt)
 FMT     := build/zevfmt
-$(FMT): $(BIN) $(wildcard tools/zevfmt/src/*.zev) $(wildcard packages/Zevic/src/*.zev) runtime/zevic_rt.c
+$(FMT): $(BIN) $(wildcard tools/zevfmt/src/*.zev) $(wildcard stdlib/Zevic/*/*.zev) runtime/zevic_rt.c
 	./$(BIN) tools/zevfmt/src/*.zev -o $@
 
 zevfmt: $(FMT)
@@ -49,7 +49,7 @@ define EXTRA_RULE
 tools/$(1)/src/Version.zev: VERSION
 	@printf 'module $(2).Version\n\n// Generated from the file VERSION by `make` (do not edit).\nlet Current: String = "%s"\n' "$$(VERSION)" > $$@
 
-build/$(1): $$(BIN) $$(wildcard tools/$(1)/src/*.zev) tools/$(1)/src/Version.zev $$(wildcard tools/common/src/*.zev) $$(wildcard packages/Zevic/src/*.zev) runtime/zevic_rt.c
+build/$(1): $$(BIN) $$(wildcard tools/$(1)/src/*.zev) tools/$(1)/src/Version.zev $$(wildcard tools/common/src/*.zev) $$(wildcard stdlib/Zevic/*/*.zev) runtime/zevic_rt.c
 	./$$(BIN) tools/$(1)/src/*.zev tools/common/src/*.zev -o $$@
 
 $(1): build/$(1)
@@ -61,7 +61,7 @@ $(eval $(call EXTRA_RULE,zevdoc,Zevdoc))
 $(eval $(call EXTRA_RULE,zevpkg,Zevpkg))
 $(eval $(call EXTRA_RULE,zevls,Zevls))
 
-FMT_DIRS := packages examples tools
+FMT_DIRS := stdlib examples tools
 
 fmt: $(FMT)
 	./$(FMT) -w $(FMT_DIRS)

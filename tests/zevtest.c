@@ -913,7 +913,7 @@ static bool same_ast(const char *a, const char *b) {
 }
 
 static void test_zevfmt(void) {
-    const char *dirs[] = {"packages/Zevic/src", "examples", "tools", "tests/zevfmt"};
+    const char *dirs[] = {"stdlib/Zevic", "examples", "tools", "tests/zevfmt"};
     List files = {0};
     for (int i = 0; i < 4; i++) walk(dirs[i], ".zev", &files);
     char *tmp = temp_dir("zevfmt");
@@ -1438,7 +1438,7 @@ static void test_zevpm(void) {
 
 /* ------------------------------------------------------------------ the release layout */
 
-/* The layout of the release archive (bin/, packages/, runtime/, examples/) is copied to a directory whose name has a
+/* The layout of the release archive (bin/, stdlib/, runtime/, examples/) is copied to a directory whose name has a
  * space in it. Then only `bin` is put on PATH and everything is started from a different directory, with no ZEVIC,
  * ZEVIC_HOME or similar variable set: this is how a user works after unpacking the archive. */
 static char *with_slashes(const char *s, bool back) { return replace_all(s, back ? "/" : "\\", back ? "\\" : "/"); }
@@ -1450,7 +1450,7 @@ static void sc_install(const char *tmp) {
     copy_file(g_zevic, join(bin, "zevicc" EXE));
     copy_file(g_zevpm, join(bin, "zevpm" EXE));
     copy_file(g_zevfmt, join(bin, "zevfmt" EXE));
-    copy_tree("packages", join(root, "packages"));
+    copy_tree("stdlib", join(root, "stdlib"));
     copy_tree("runtime", join(root, "runtime"));
     copy_tree("examples", join(root, "examples"));
     copy_file("VERSION", join(root, "VERSION"));
@@ -1468,7 +1468,7 @@ static void sc_install(const char *tmp) {
     Run v = sh(work, true, "zevicc", "--version", NULL);
     expect(contains(v.out, "zevicc "), "zevicc --version: %s", v.out);
     Run sd = sh(work, true, "zevicc", "--print-stdlib", NULL);
-    expect(contains(sd.out, "packages"), "zevic --print-stdlib: %s", sd.out);
+    expect(contains(sd.out, "stdlib"), "zevic --print-stdlib: %s", sd.out);
     wr(join(work, "hello.zev"), "module Main\n\nimport Zevic.Console\n\nfn Main() {\n    Console.Println(\"hi ${1 + 2}\")\n}\n");
     Run c = sh(work, false, "zevicc", "hello.zev", "-o", "hello" EXE, NULL);
     expect(c.code == 0, "zevic hello.zev from a directory next to nothing:\n%s%s", c.out, c.err);

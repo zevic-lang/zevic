@@ -13,7 +13,7 @@ module Zevic.Lru
 class Lru<K: Hashable, V> {
     mut cap: I64
     mut values: Map<K, V>
-    mut order: Map<K, I64>      // the "time" of the last use of each key
+    mut order: Map<K, I64> // the "time" of the last use of each key
     mut byTime: Map<I64, K>
     mut clock: I64
     mut oldest: I64

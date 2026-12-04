@@ -15,7 +15,7 @@ import Zevic.Random
 import Zevic.Time
 
 struct Uuid : Comparable, Hashable {
-    mut bytes: Array<U8>      // always 16 bytes
+    mut bytes: Array<U8> // always 16 bytes
 
     fn Init(bytes: Array<U8>) {
         if (bytes.Len() != 16) { Panic("Uuid: expected 16 bytes, got ${bytes.Len()}") }

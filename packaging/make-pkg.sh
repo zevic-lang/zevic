@@ -9,7 +9,7 @@ VERSION="$(cat "$SRC/VERSION")"
 ROOT="$(mktemp -d)"
 SCRIPTS="$(mktemp -d)"
 mkdir -p "$ROOT/usr/local/zevic"
-cp -R "$SRC/bin" "$SRC/packages" "$SRC/runtime" "$SRC/examples" "$SRC/LICENSE" "$SRC/README.md" "$SRC/CHANGELOG.md" "$SRC/VERSION" "$ROOT/usr/local/zevic/"
+cp -R "$SRC/bin" "$SRC/stdlib" "$SRC/runtime" "$SRC/examples" "$SRC/LICENSE" "$SRC/README.md" "$SRC/CHANGELOG.md" "$SRC/VERSION" "$ROOT/usr/local/zevic/"
 cat > "$SCRIPTS/postinstall" <<'PI'
 #!/bin/sh
 mkdir -p /usr/local/bin

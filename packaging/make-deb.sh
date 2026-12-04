@@ -7,7 +7,7 @@ ARCH="$(dpkg --print-architecture)"   # amd64 or arm64
 VERSION="$(cat "$SRC/VERSION")"
 ROOT="$(mktemp -d)"
 mkdir -p "$ROOT/usr/lib/zevic" "$ROOT/usr/bin" "$ROOT/DEBIAN"
-cp -R "$SRC/bin" "$SRC/packages" "$SRC/runtime" "$SRC/examples" "$SRC/LICENSE" "$SRC/README.md" "$SRC/CHANGELOG.md" "$SRC/VERSION" "$ROOT/usr/lib/zevic/"
+cp -R "$SRC/bin" "$SRC/stdlib" "$SRC/runtime" "$SRC/examples" "$SRC/LICENSE" "$SRC/README.md" "$SRC/CHANGELOG.md" "$SRC/VERSION" "$ROOT/usr/lib/zevic/"
 for t in zevicc zevpm zevfmt zevup zevimg zevdoc zevpkg zevls; do ln -s "../lib/zevic/bin/$t" "$ROOT/usr/bin/$t"; done
 # zevic is the old name of zevicc, for now
 ln -s zevicc "$ROOT/usr/bin/zevic"

@@ -89,7 +89,7 @@ fn loadProgram(files: Array<String>, cflags: Array<String>, mut diag: Diag.Diag)
             return Err(2)
         },
     }
-    mut pg: Resolve.Program = Resolve.Program.New("${home}/packages/Zevic/src")
+    mut pg: Resolve.Program = Resolve.Program.New("${home}/stdlib/Zevic")
     pg.SearchDirs.Push(Home.DirOf(files[0]))
     pg.SearchDirs.Push(".")
     pg.CFlags.Extend(cflags)
@@ -118,7 +118,7 @@ fn loadProgram(files: Array<String>, cflags: Array<String>, mut diag: Diag.Diag)
             },
         }
     }
-    let core: String = "${home}/packages/Zevic/src/Core.zev"
+    let core: String = "${home}/stdlib/Zevic/Core/Core.zev"
     if (Fs.IsFile(core)) {
         let r: Option<Resolve.FileInfo> = Resolve.LoadFile(pg, diag, core, true)
     }
@@ -598,7 +598,7 @@ fn Main(args: Array<String>) {
     if (args.Len() == 1 && args[0] == "--print-stdlib") {
         match (Home.Find()) {
             Some(h) => {
-                Console.Println("${h}/packages/Zevic")
+                Console.Println("${h}/stdlib")
                 Env.Exit(0)
             },
             None => {

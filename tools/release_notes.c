@@ -140,7 +140,7 @@ int main(int argc, char **argv) {
     printf("## Install\n\n");
     printf("Linux and macOS: `sh install.sh` (or unpack the archive and add its `bin` directory to PATH).\n\n");
     printf("Windows (PowerShell): `.\\install.ps1`, or unzip and add the `bin` folder to PATH.\n\n");
-    printf("Then `zevicc --version`, `zevpm new hello`, `cd hello`, `zevpm run`. The standard library is the `Zevic` package in `packages/Zevic`.\n");
+    printf("Then `zevicc --version`, `zevpm new hello`, `cd hello`, `zevpm run`. The standard library is the `Zevic` package in `stdlib/Zevic`.\n");
     printf("clang 15 or newer must be installed: `zevic` hands the generated LLVM IR to it.\n\n");
 
     char *prev = capture(pre ? "git describe --tags --abbrev=0 --match \"v*\" 2>/dev/null"
@@ -154,7 +154,7 @@ int main(int argc, char **argv) {
         else printf("## Commits\n\n%s\n\n", commits);
     }
     printf("## Contents\n\n- `bin/zevic`, `bin/zevpm`, `bin/zevfmt` %s\n", version);
-    printf("- `packages/Zevic/`: the standard library, a zevpm package named `Zevic` (version %s)\n", version);
+    printf("- `stdlib/`: the standard library, a zevpm package named `Zevic` (version %s)\n", version);
     printf("- `runtime/`, `examples/`, `LICENSE`, `README.md`, `VERSION`\n");
     return 0;
 }

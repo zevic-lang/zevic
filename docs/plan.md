@@ -392,7 +392,7 @@ zevic/
   runtime/
     zevic_rt.c  ...       the runtime
     third_party/bgc/      the Boehm GC
-  packages/Zevic/         the standard library (Zevic.*): zevic.toml + src/
+  stdlib/                 the standard library: zevic.toml + Zevic/<Module>/<Module>.zev
   tools/
     zevpm/  zevfmt/
   bootstrap/zevic.ll      the .ll that is kept committed

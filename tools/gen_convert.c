@@ -1,4 +1,4 @@
-/* Generates packages/Zevic/src/Convert.zev: the conversions that can fail and therefore return a Result.
+/* Generates stdlib/Zevic/Convert/Convert.zev: the conversions that can fail and therefore return a Result.
  *
  *   <From>To<To>(x)     integer -> narrower or differently signed integer, e.g. I64ToI32
  *   StringTo<Type>(s)   text -> number, e.g. StringToI32, StringToF64
@@ -7,7 +7,7 @@
  * The text-to-number part is written by hand in tools/convert_text.zev.in.
  *
  *   cc tools/gen_convert.c -o build/gen_convert
- *   build/gen_convert tools/convert_text.zev.in > packages/Zevic/src/Convert.zev
+ *   build/gen_convert tools/convert_text.zev.in > stdlib/Zevic/Convert/Convert.zev
  */
 #include <stdbool.h>
 #include <stdio.h>

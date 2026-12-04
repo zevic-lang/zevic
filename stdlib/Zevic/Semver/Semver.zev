@@ -20,8 +20,8 @@ struct Version : Comparable {
     mut Major: I64
     mut Minor: I64
     mut Patch: I64
-    mut Pre: String      // "" or the dot separated identifiers after the `-`
-    mut Build: String    // "" or the identifiers after the `+` (not used for the order)
+    mut Pre: String // "" or the dot separated identifiers after the `-`
+    mut Build: String // "" or the identifiers after the `+` (not used for the order)
 
     fn Init(major: I64, minor: I64, patch: I64, pre: String, build: String) {
         this.Major = major
@@ -68,7 +68,7 @@ fn allDigits(s: String) -> Bool {
 
 fn comparePre(a: String, b: String) -> I32 {
     if (a == b) { return 0 }
-    if (a == "") { return 1 }     // a release is after its pre-releases
+    if (a == "") { return 1 } // a release is after its pre-releases
     if (b == "") { return -1 }
     let xs: Array<String> = Text.Split(a, ".")
     let ys: Array<String> = Text.Split(b, ".")
@@ -230,8 +230,8 @@ fn matchOne(op: String, p: partial, v: Version) -> Bool {
     if (p.Major < 0) { return true }
     let high: Version =
         if (p.Major > 0 || p.Minor < 0) { Version.New(p.Major + 1, 0, 0, "", "") }
-        else if (p.Minor > 0 || p.Patch < 0) { Version.New(0, p.Minor + 1, 0, "", "") }
-        else { Version.New(0, 0, p.Patch + 1, "", "") }
+    else if (p.Minor > 0 || p.Patch < 0) { Version.New(0, p.Minor + 1, 0, "", "") }
+    else { Version.New(0, 0, p.Patch + 1, "", "") }
     atLeast(v, lo) && v.Compare(high) < 0
 }
 
