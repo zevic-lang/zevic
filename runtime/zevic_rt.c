@@ -20,6 +20,7 @@
 #include "zevic_rt.h"
 
 #include "zevic_gc.h"
+#include "zevic_bin.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -308,6 +309,11 @@ void zevic_printf_lit(int32_t s, const char *p, int64_t n) {
 
 void zevic_printf_i(int32_t s, const char *fmt, int64_t v) {
     out_fmt(s, fmt, (long long)v);
+}
+
+void zevic_printf_b(int32_t s, const char *fmt, int64_t v) {
+    char buf[ZEVIC_BIN_MAX];
+    out_bytes(s, buf, zevic_bin_format(buf, fmt, (uint64_t)v));
 }
 
 void zevic_printf_f(int32_t s, const char *fmt, double v) {

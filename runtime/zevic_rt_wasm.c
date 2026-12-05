@@ -15,6 +15,7 @@
 
 #include "zevic_gc.h"
 #include "zevic_num.h"
+#include "zevic_bin.h"
 
 #define API __attribute__((visibility("hidden")))
 
@@ -221,6 +222,11 @@ API void zevic_printf_lit(int32_t s, const char *p, int64_t n) { out_bytes(s, p,
 API void zevic_printf_i(int32_t s, const char *fmt, int64_t v) {
     char *buf = zevic_alloc_atomic(num_fmt_room(fmt, 0));
     out_bytes(s, buf, num_fmt_int(buf, fmt, (long long)v));
+}
+
+API void zevic_printf_b(int32_t s, const char *fmt, int64_t v) {
+    char buf[ZEVIC_BIN_MAX];
+    out_bytes(s, buf, zevic_bin_format(buf, fmt, (uint64_t)v));
 }
 
 API void zevic_printf_f(int32_t s, const char *fmt, double v) {

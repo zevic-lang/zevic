@@ -70,6 +70,12 @@ class Diag {
         this.Errors += 1
     }
 
+    fn Warn(pos: Token.Pos, msg: String) {
+        if (!this.Quiet) {
+            Console.Eprint("${this.Name(pos.File)}:${pos.Line}:${pos.Col}: warning: ${msg}\n${this.sourceLine(pos)}")
+        }
+    }
+
     fn Note(msg: String) {
         Console.Eprint("  note: ${msg}\n")
     }

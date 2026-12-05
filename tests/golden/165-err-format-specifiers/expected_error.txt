@@ -1,0 +1,4 @@
+`%t` needs a `Bool`, found `I64`
+`%v` takes an integer, a decimal number, a `String`, a `Char` or a `Bool`, found `Array<I64>`
+`%b` needs an integer, found `F64`
+invalid format specifier in `Printf` (use %d %x %X %o %b %f %e %g %s %c %t %v or %%)

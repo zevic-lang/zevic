@@ -418,7 +418,7 @@ fn prepareRuntime(clang: String, home: String, pic: Bool, o: BuildOpts) -> Runti
     }
     if (pic) { cflags.Push("-fPIC") }
     cflags.Push("-I${rt.Inc}")
-    rt.RtObj = cachedObject(clang, "zevic_rt", rt.RtSrc, [rt.RtSrc, "${home}/runtime/zevic_rt.h", "${home}/runtime/zevic_gc.h"], cflags)
+    rt.RtObj = cachedObject(clang, "zevic_rt", rt.RtSrc, [rt.RtSrc, "${home}/runtime/zevic_rt.h", "${home}/runtime/zevic_gc.h", "${home}/runtime/zevic_bin.h"], cflags)
     if (own) {
         rt.GcObj = cachedObject(clang, "gc_own", rt.GcSrc, [rt.GcSrc, "${home}/runtime/zevic_gc.h"], cflags)
     } else {
@@ -483,7 +483,7 @@ fn BuildWasm(clang: String, home: String, llPath: String, outPath: String, o: Bu
     mut objs: Array<String> = []
     for (name in sources) {
         let src: String = "${home}/runtime/${name}.c"
-        let key: Array<String> = [src, "${home}/runtime/zevic_rt.h", "${home}/runtime/zevic_gc.h", "${home}/runtime/zevic_num.h"]
+        let key: Array<String> = [src, "${home}/runtime/zevic_rt.h", "${home}/runtime/zevic_gc.h", "${home}/runtime/zevic_num.h", "${home}/runtime/zevic_bin.h"]
         match (cachedObject(clang, name, src, key, cflags)) {
             Some(obj) => { objs.Push(obj) },
             None => {

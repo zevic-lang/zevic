@@ -1,0 +1,10 @@
+module Main
+
+import Zevic.Console
+
+fn Main() {
+    Console.Printf("%t\n", 1)
+    Console.Printf("%v\n", [1, 2])
+    Console.Printf("%b\n", 1.5)
+    Console.Printf("%y\n", 1)
+}

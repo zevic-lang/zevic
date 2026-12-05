@@ -1548,7 +1548,7 @@ for ((k, v) in m) { ... }          // in insertion order
 ```
 Print(s: String)
 Println(s: String)
-Printf(fmt: String, ...)           // %d %u %x %f %s %c %%, with width and precision
+Printf(fmt: String, ...)           // %d %x %X %o %b %f %e %g %s %c %t %v %%, with flags, width and precision
 Eprint / Eprintln / Eprintf        // standard error output
 
 ReadLine() -> Option<String>       // without the newline. EOF is None
@@ -1558,10 +1558,22 @@ Prompt(msg: String) -> Option<String>   // show the message, then ReadLine
 ```
 
 - If output fails, nothing happens (they return `Unit`). A failure of input is `None`, as EOF.
-- If the format string of `Printf` is a literal, the types and the number are **checked at compile time**. If it is a variable, it is checked at run time, and a mismatch is a Panic.
-- `%d` accepts any width of integer (decided from the type).
-- `Text.Format(fmt, ...) -> String` uses the same format as `Printf` (`%d %u %o %x %X %f %e %g %s %c %%`; flags, width and precision as in C) and returns a `String` without printing. The format must be a literal, and the types and the number are checked at compile time.
-- `%{Type}` also works in `Printf`, `Eprintf` and `Text.Format`, next to `%d` and the others, in the same format. `Type` is one of `I8 I16 I32 I64 U8 U16 U32 U64 F32 F64 String Char Bool`. Flags, width and precision go before the brace (`%05{I32}`, `%.2{F64}`, `%-10{String}`). Unlike `%d`, the argument must be **exactly** that type (an `I32` is an error for `%{I64}`), and a literal takes that type. `%{Bool}` prints `true` or `false`. An unknown type or a missing `}` is a compile error.
+- The format of `Printf`, `Eprintf` and `Text.Format` is a string literal, and the types and the number of the values are **checked at compile time**. They share one table:
+
+  | Specifier | Takes | Shows |
+  |---|---|---|
+  | `%d` | any integer | decimal; as the type says (a `U64` is never shown as negative) |
+  | `%x` `%X` `%o` `%b` | any integer | hexadecimal (lower, upper case), octal, binary; the bits of the type's width (`-1: I32` is `ffffffff`) |
+  | `%f` `%e` `%g` | `F32`, `F64` | fixed, exponent, shortest of the two |
+  | `%s` | `String` | the text |
+  | `%c` | `Char` | the character |
+  | `%t` | `Bool` | `true` or `false` |
+  | `%v` | integer, decimal number, `String`, `Char`, `Bool` | the notation that fits the type (`%d`, `%g`, `%s`, `%c`, `%t`) |
+  | `%%` | | `%` |
+
+  Flags (`-` `+` space `0` `#`), a width and a precision go between `%` and the letter, as in C. `#` adds `0x`, `0` or `0b` before a non-zero number. A precision is the least number of digits (integers) or the number of decimals (`%f`), or the longest text (`%s`). `%d` accepts every width of integer (decided from the type).
+- Deprecated, and still accepted with a warning: `%u` (the same as `%d`) and `%{Type}` (`%{I32}`, `%.2{F64}`, ...; use the letter and convert the value to the type where the exact type matters).
+- `Text.Format(fmt, ...) -> String` uses the same format as `Printf` and returns a `String` without printing.
 - String interpolation `"${x}"` calls `x.ToString()`.
 
 ### C

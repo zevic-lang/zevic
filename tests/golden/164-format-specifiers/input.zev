@@ -1,0 +1,20 @@
+module Main
+
+import Zevic.Console
+import Zevic.Text
+
+fn Main() {
+    let a: U64 = 18446744073709551615
+    let n: I32 = -1
+    let small: I8 = -2
+    Console.Printf("%d %d %d\n", a, n, small)
+    Console.Printf("%x %X %o %b\n", n, 255, 8, 5)
+    Console.Printf("%x %b\n", small, small)
+    Console.Printf("[%#010b] [%-8b] [%.8b] [%8b] [%b]\n", 5, 5, 5, 5, 0)
+    Console.Printf("[%#x] [%#o] [%08X]\n", 255, 8, 48879)
+    Console.Printf("%t %t\n", true, false)
+    Console.Printf("%v %v %v %v %v %v\n", 42, 2.5, "s", 'c', false, a)
+    Console.Printf("[%6v] [%-6v] [%06v]\n", 42, "ab", 7)
+    Console.Println(Text.Format("%05d|%+d|%6.2f|%-5s|%e|%g", 42, 7, 3.14159, "ab", 12345.678, 0.0001))
+    Console.Eprintf("%d%%\n", 100)
+}

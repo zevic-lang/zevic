@@ -6235,6 +6235,10 @@ fn inSet(c: U8, set: String) -> Bool {
     false
 }
 
+fn isIntConv(c: U8) -> Bool {
+    c == b'd' || c == b'u' || c == b'o' || c == b'x' || c == b'X' || c == b'b'
+}
+
 fn isFloatConv(c: U8) -> Bool {
     c == b'f' || c == b'e' || c == b'E' || c == b'g' || c == b'G'
 }
@@ -6244,9 +6248,10 @@ class FmtPiece {
     mut IsSpec: Bool = false
     mut Conv: U8 = 0
     mut Want: String = ""
+    mut Pre: String = "" // `%` with the flags, the width and the precision: the conversion is added when the type is known
 }
 
-// `%{I32}`: the type named in the format, as the conversion it stands for ('b' is Bool, shown as true/false)
+// `%{I32}`: the type named in the format, as the conversion it stands for ('t' is Bool, shown as true/false)
 fn typedConv(name: String) -> U8 {
     if (name == "I8" || name == "I16" || name == "I32" || name == "I64") {
         return b'd'
@@ -6264,7 +6269,7 @@ fn typedConv(name: String) -> U8 {
         return b'c'
     }
     if (name == "Bool") {
-        return b'b'
+        return b't'
     }
     0
 }
@@ -6345,6 +6350,7 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
                 return F.ErrVal()
             }
             let tname: String = f.Slice(j + 1, k)
+            g.Diag.Warn(fs.Pos, "`%{${tname}}` is deprecated: use `%d`, `%f`, `%s`, `%c` or `%t` (and convert the value to `${tname}` where the exact type matters)")
             let tc: U8 = typedConv(tname)
             if (tc == 0) {
                 g.Diag.Error(fs.Pos, "`%{${tname}}` in `${who}`: the type must be one of I8 I16 I32 I64 U8 U16 U32 U64 F32 F64 String Char Bool")
@@ -6354,26 +6360,25 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
             tp.IsSpec = true
             tp.Conv = tc
             tp.Want = tname
-            let tlen: String = if (tc == b'd' || tc == b'u') { "ll" } else { "" }
-            let tcc: U8 = if (tc == b'c' || tc == b'b') { b's' } else { tc }
             let tprec: String = if (hasPrec) { ".${if (prec.Len() > 0) { prec } else { "0" }}" } else { "" }
-            tp.Text = "%${flags}${width}${tprec}${tlen}${byteStr(tcc)}"
+            tp.Pre = "%${flags}${width}${tprec}"
             pieces.Push(tp)
             i = k + 1
             continue
         }
-        if (j >= len || !inSet(f.ByteAt(j), "duoxXfeEgGscDi")) {
-            g.Diag.Error(fs.Pos, "invalid format specifier in `${who}` (use %d %u %o %x %f %e %g %s %c or %%)")
+        if (j >= len || !inSet(f.ByteAt(j), "duoxXbfeEgGsctvDi")) {
+            g.Diag.Error(fs.Pos, "invalid format specifier in `${who}` (use %d %x %X %o %b %f %e %g %s %c %t %v or %%)")
             return F.ErrVal()
         }
         let conv: U8 = if (f.ByteAt(j) == b'i') { b'd' } else { f.ByteAt(j) }
+        if (conv == b'u') {
+            g.Diag.Warn(fs.Pos, "`%u` is deprecated: `%d` prints an unsigned integer as unsigned")
+        }
         mut p: FmtPiece = FmtPiece.New()
         p.IsSpec = true
         p.Conv = conv
-        let length: String = if (conv == b'd' || conv == b'u' || conv == b'o' || conv == b'x' || conv == b'X') { "ll" } else { "" }
-        let cconv: U8 = if (conv == b'c') { b's' } else { conv }
         let precText: String = if (hasPrec) { ".${if (prec.Len() > 0) { prec } else { "0" }}" } else { "" }
-        p.Text = "%${flags}${width}${precText}${length}${byteStr(cconv)}"
+        p.Pre = "%${flags}${width}${precText}"
         pieces.Push(p)
         i = j + 1
     }
@@ -6395,7 +6400,8 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
     // evaluate the arguments first, in order
     mut vals: Array<Ctx.Val> = []
     mut ai: I64 = 1
-    for (p in pieces) {
+    for (p0 in pieces) {
+        mut p: FmtPiece = p0
         if (!p.IsSpec) {
             continue
         }
@@ -6408,10 +6414,26 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
         }
         mut ok: Bool = true
         mut need: String = ""
+        if (p.Conv == b'v') { // the notation that fits the type
+            if (v.T.IsInt()) {
+                p.Conv = b'd'
+            } else if (v.T.IsFloat()) {
+                p.Conv = b'g'
+            } else if (v.T.Id == g.Tt.Str.Id) {
+                p.Conv = b's'
+            } else if (v.T.Id == g.Tt.Char.Id) {
+                p.Conv = b'c'
+            } else if (v.T.Id == g.Tt.Bool.Id) {
+                p.Conv = b't'
+            } else if (!g.IsErr(v.T)) {
+                g.Diag.Error(an.Pos, "`%v` takes an integer, a decimal number, a `String`, a `Char` or a `Bool`, found `${v.T.Name}`")
+                return F.ErrVal()
+            }
+        }
         if (p.Want != "") {
             ok = v.T.Name == p.Want
             need = "`${p.Want}`"
-        } else if (p.Conv == b'd' || p.Conv == b'u' || p.Conv == b'o' || p.Conv == b'x' || p.Conv == b'X') {
+        } else if (isIntConv(p.Conv)) {
             ok = v.T.IsInt()
             need = "an integer"
         } else if (isFloatConv(p.Conv)) {
@@ -6423,6 +6445,9 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
         } else if (p.Conv == b'c') {
             ok = v.T.Id == g.Tt.Char.Id
             need = "a `Char`"
+        } else if (p.Conv == b't') {
+            ok = v.T.Id == g.Tt.Bool.Id
+            need = "a `Bool`"
         }
         if (!ok && !g.IsErr(v.T)) {
             let shown: String = if (p.Want != "") { "%{${p.Want}}" } else { "%${byteStr(p.Conv)}" }
@@ -6442,11 +6467,12 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
     rtDecl(F, "zevic_printf_f", "declare void @zevic_printf_f(i32, ptr, double)")
     rtDecl(F, "zevic_printf_s", "declare void @zevic_printf_s(i32, ptr, ptr, i64)")
     rtDecl(F, "zevic_printf_c", "declare void @zevic_printf_c(i32, ptr, i32)")
+    rtDecl(F, "zevic_printf_b", "declare void @zevic_printf_b(i32, ptr, i64)")
     mut vi: I64 = 0
     for (p in pieces) {
-        let c: String = Gen.StrConst(g, p.Text)
         if (!p.IsSpec) {
-            F.Emit("call void @zevic_printf_lit(i32 ${stream}, ptr ${constPtr(c)}, i64 ${p.Text.Len()})")
+            let lc: String = Gen.StrConst(g, p.Text)
+            F.Emit("call void @zevic_printf_lit(i32 ${stream}, ptr ${constPtr(lc)}, i64 ${p.Text.Len()})")
             continue
         }
         let v: Ctx.Val = vals[vi]
@@ -6454,22 +6480,29 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
         if (g.IsErr(v.T)) {
             continue
         }
-        if (p.Conv == b'd' || p.Conv == b'u' || p.Conv == b'o' || p.Conv == b'x' || p.Conv == b'X') {
-            mut x: String = v.V
+        if (isIntConv(p.Conv)) {
+            // %d prints as the type says (an unsigned value is not shown as negative); %x %o %b show the bits of the type's width
+            let signed: Bool = v.T.IsSigned()
             let bits: I32 = v.T.Bits()
+            let wide: Bool = p.Conv == b'x' || p.Conv == b'X' || p.Conv == b'o' || p.Conv == b'b'
+            mut x: String = v.V
             if (bits < 64) {
                 x = F.Tmp()
-                F.Emit("${x} = ${if (v.T.IsSigned()) { "sext" } else { "zext" }} i${bits} ${v.V} to i64")
+                F.Emit("${x} = ${if (signed && !wide) { "sext" } else { "zext" }} i${bits} ${v.V} to i64")
             }
-            F.Emit("call void @zevic_printf_i(i32 ${stream}, ptr ${constPtr(c)}, i64 ${x})")
+            let text: String = if (p.Conv == b'b') { "${p.Pre}b" } else if (wide) { "${p.Pre}ll${byteStr(p.Conv)}" } else if (signed) { "${p.Pre}lld" } else { "${p.Pre}llu" }
+            let c: String = Gen.StrConst(g, text)
+            F.Emit("call void @${if (p.Conv == b'b') { "zevic_printf_b" } else { "zevic_printf_i" }}(i32 ${stream}, ptr ${constPtr(c)}, i64 ${x})")
         } else if (isFloatConv(p.Conv)) {
+            let c: String = Gen.StrConst(g, "${p.Pre}${byteStr(p.Conv)}")
             mut x: String = v.V
             if (v.T.Id == g.Tt.F32.Id) {
                 x = F.Tmp()
                 F.Emit("${x} = fpext float ${v.V} to double")
             }
             F.Emit("call void @zevic_printf_f(i32 ${stream}, ptr ${constPtr(c)}, double ${x})")
-        } else if (p.Conv == b'b') {
+        } else if (p.Conv == b't') {
+            let c: String = Gen.StrConst(g, "${p.Pre}s")
             let tc: String = Gen.StrConst(g, "true")
             let fc: String = Gen.StrConst(g, "false")
             let bp: String = F.Tmp()
@@ -6478,9 +6511,11 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
             F.Emit("${bn} = select i1 ${v.V}, i64 4, i64 5")
             F.Emit("call void @zevic_printf_s(i32 ${stream}, ptr ${constPtr(c)}, ptr ${bp}, i64 ${bn})")
         } else if (p.Conv == b's') {
+            let c: String = Gen.StrConst(g, "${p.Pre}s")
             let (sp, sn): (String, String) = strParts(F, v)
             F.Emit("call void @zevic_printf_s(i32 ${stream}, ptr ${constPtr(c)}, ptr ${sp}, i64 ${sn})")
         } else {
+            let c: String = Gen.StrConst(g, "${p.Pre}s")
             F.Emit("call void @zevic_printf_c(i32 ${stream}, ptr ${constPtr(c)}, i32 ${v.V})")
         }
     }
@@ -6766,7 +6801,7 @@ fn mkMethodCall(recv: Ast.Node, method: String, pos: Token.Pos, a1: Option<Ast.N
 
 // A one-byte (ASCII) string.
 fn byteStr(c: U8) -> String {
-    let all: String = "duoxXfeEgGscDi"
+    let all: String = "duoxXbfeEgGsctvDi"
     mut i: I64 = 0
     while (i < all.Len()) {
         if (all.ByteAt(i) == c) {
