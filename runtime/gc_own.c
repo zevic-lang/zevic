@@ -208,11 +208,12 @@ static int plat_grow(uint32_t n) {
 }
 
 static void scan_range(uintptr_t lo, uintptr_t hi);
+static void scan_stack(uintptr_t lo, uintptr_t hi);
 
 static void plat_roots(void) {
     volatile char here;
     scan_range((uintptr_t)&__global_base, (uintptr_t)&__data_end); /* static data */
-    scan_range((uintptr_t)&here & ~(uintptr_t)3, (uintptr_t)&__stack_high); /* the shadow stack in use */
+    scan_stack((uintptr_t)&here & ~(uintptr_t)3, (uintptr_t)&__stack_high); /* the shadow stack in use */
 }
 
 #elif !defined(_WIN32) && !defined(__APPLE__) /* POSIX: Linux */
@@ -245,6 +246,7 @@ static int plat_grow(uint32_t n) {
 }
 
 static void scan_range(uintptr_t lo, uintptr_t hi);
+static void scan_stack(uintptr_t lo, uintptr_t hi);
 
 /* ---- the threads ---- */
 
@@ -376,7 +378,7 @@ static void plat_roots(void) {
         if (!g_threads[i].active) continue;
         uintptr_t lo = i == tl_slot ? g_self_sp : g_threads[i].sp;
         if (lo < g_threads[i].lo || lo > g_threads[i].hi) lo = g_threads[i].lo;
-        scan_range(lo & ~(uintptr_t)(sizeof(void *) - 1), g_threads[i].hi);
+        scan_stack(lo & ~(uintptr_t)(sizeof(void *) - 1), g_threads[i].hi);
     }
 }
 
@@ -410,6 +412,7 @@ static int plat_grow(uint32_t n) {
 }
 
 static void scan_range(uintptr_t lo, uintptr_t hi);
+static void scan_stack(uintptr_t lo, uintptr_t hi);
 
 /* ---- the threads: stopped with Mach (thread_suspend), their registers read with thread_get_state ---- */
 
@@ -545,8 +548,8 @@ static void plat_roots(void) {
         uintptr_t lo = i == tl_slot ? g_self_sp : t->sp;
         if (lo > t->lo + RED_ZONE && i != tl_slot) lo -= RED_ZONE;
         if (lo < t->lo || lo > t->hi) lo = t->lo;
-        scan_range(lo & ~(uintptr_t)(sizeof(void *) - 1), t->hi);
-        if (t->stopped) scan_range((uintptr_t)&t->st, (uintptr_t)&t->st + sizeof t->st);
+        scan_stack(lo & ~(uintptr_t)(sizeof(void *) - 1), t->hi);
+        if (t->stopped) scan_stack((uintptr_t)&t->st, (uintptr_t)&t->st + sizeof t->st);
     }
 }
 
@@ -579,6 +582,7 @@ static int plat_grow(uint32_t n) {
 }
 
 static void scan_range(uintptr_t lo, uintptr_t hi);
+static void scan_stack(uintptr_t lo, uintptr_t hi);
 
 /* ---- the threads ---- */
 
@@ -702,8 +706,8 @@ static void plat_roots(void) {
         if (!t->active) continue;
         uintptr_t lo = i == tl_slot ? g_self_sp : t->sp;
         if (lo < t->lo || lo > t->hi) lo = t->lo;
-        scan_range(lo & ~(uintptr_t)(sizeof(void *) - 1), t->hi);
-        if (t->stopped) scan_range((uintptr_t)&t->ctx, (uintptr_t)&t->ctx + sizeof t->ctx);
+        scan_stack(lo & ~(uintptr_t)(sizeof(void *) - 1), t->hi);
+        if (t->stopped) scan_stack((uintptr_t)&t->ctx, (uintptr_t)&t->ctx + sizeof t->ctx);
     }
 }
 
@@ -929,9 +933,6 @@ static void mark_caches(void) {
 
 static void *allocate_locked(uintptr_t n, int atomic, int root) {
     if (n == 0) n = 1;
-#ifdef ZEVIC_GC_NATIVE
-    n++; /* a pointer just after the end of an object (a slice) must not point into the next one */
-#endif
     if (!g_started) zevic_gc_init();
     if (!g_started) return 0;
     if (g_threshold && !g_collecting && g_allocated >= g_threshold) collect_now();
@@ -955,8 +956,8 @@ static void *allocate_locked(uintptr_t n, int atomic, int root) {
 
 static void *allocate(uintptr_t n, int atomic, int root) {
 #ifdef ZEVIC_GC_NATIVE
-    if (g_multi && !root && tl_slot >= 0 && n < LARGE_LIMIT) { /* n + 1 (see allocate_locked) still fits a small cell */
-        void *p = tc_alloc(n + 1, atomic);
+    if (g_multi && !root && tl_slot >= 0 && n >= 1 && n <= LARGE_LIMIT) {
+        void *p = tc_alloc(n, atomic);
         if (p) return p;
     }
 #endif
@@ -1011,6 +1012,19 @@ static void scan_range_k(worker *k, uintptr_t lo, uintptr_t hi) {
 }
 
 static void scan_range(uintptr_t lo, uintptr_t hi) { scan_range_k(&g_mainw, lo, hi); }
+
+/* The stacks and the registers: a pointer just after the end of an object (a slice, or a loop that has come to the end
+   of an array) is also a pointer to the object, so the byte before the word is looked up too. Objects have no extra
+   byte for that. A pointer like this inside an object does not keep the one before it alive: an empty slice at the end
+   of an array has nothing to read. */
+static void scan_stack(uintptr_t lo, uintptr_t hi) {
+    lo = (lo + sizeof(void *) - 1) & ~(uintptr_t)(sizeof(void *) - 1);
+    for (; lo + sizeof(void *) <= hi; lo += sizeof(void *)) {
+        uintptr_t w = *(const uintptr_t *)lo;
+        mark_word(&g_mainw, w);
+        if (w) mark_word(&g_mainw, w - 1);
+    }
+}
 
 /* The objects that are to be scanned wait in a small queue after their lines have been asked for, so that they are
    in the cache when it is their turn (a stack alone gives back the object that was pushed a moment ago). */
@@ -1406,6 +1420,16 @@ static void release_excess(void) {
 }
 #endif
 
+/* ZEVIC_GC_STATS=1 prints a summary on stderr when the program ends: collections, the time of the marking and of the sweeping, the peak */
+#ifdef ZEVIC_GC_NATIVE
+static int g_stats_on;
+static unsigned long g_st_n, g_st_mark_ns, g_st_sweep_ns;
+static void stats_print(void) {
+    fprintf(stderr, "gc_own: %lu collections, mark %.1f ms, sweep %.1f ms\n", g_st_n, (double)g_st_mark_ns / 1e6,
+            (double)g_st_sweep_ns / 1e6);
+}
+#endif
+
 static void collect_core(void) {
     if (!g_started || g_collecting) return;
     g_collecting = 1;
@@ -1424,6 +1448,9 @@ static void collect_core(void) {
     g_par = 0;
 #endif
     mark_overflow();
+#ifdef ZEVIC_GC_NATIVE
+    uint64_t t_marked = now_ns();
+#endif
     /* the mark stack and the shared stack are in static data, which is a root: clear what is left in them */
     zero(g_mainw.st, sizeof g_mainw.st);
 #ifdef ZEVIC_GC_NATIVE
@@ -1435,6 +1462,12 @@ static void collect_core(void) {
     sweep();
     g_allocated = 0;
 #ifdef ZEVIC_GC_NATIVE
+    if (g_stats_on) {
+        uint64_t t_end = now_ns();
+        g_st_n++;
+        g_st_mark_ns += t_marked - t_start;
+        g_st_sweep_ns += t_end - t_marked;
+    }
     tune_factor(t_start, now_ns());
     {
         /* the next collection comes when a part of what is alive (g_factor of it) has been allocated, at least 8 MiB */
@@ -1487,6 +1520,10 @@ void zevic_gc_init(void) {
     g_started = 1;
     register_self(); /* the thread that starts the collector: the main one */
     g_threshold = (size_t)8 << 20;
+    if (getenv("ZEVIC_GC_STATS")) {
+        g_stats_on = 1;
+        atexit(stats_print);
+    }
 #else
     g_started = 1;
 #endif
