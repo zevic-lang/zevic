@@ -1,0 +1,19 @@
+module Main
+import Zevic.Console
+import Zevic.Fmt
+
+fn Main() {
+    Console.Println("${Fmt.Bytes(0)}|${Fmt.Bytes(1023)}|${Fmt.Bytes(1536)}|${Fmt.Bytes(1048576)}|${Fmt.Bytes(-2048)}|${Fmt.BytesSI(1500)}|${Fmt.Si(2300000)}|${Fmt.Si(999)}")
+    Console.Println("${Fmt.Thousands(0)}|${Fmt.Thousands(999)}|${Fmt.Thousands(1000)}|${Fmt.Thousands(1234567)}|${Fmt.Thousands(-1234567)}|${Fmt.ThousandsWith(1234567, "_")}")
+    Console.Println("${Fmt.Ordinal(1)} ${Fmt.Ordinal(2)} ${Fmt.Ordinal(3)} ${Fmt.Ordinal(4)} ${Fmt.Ordinal(11)} ${Fmt.Ordinal(12)} ${Fmt.Ordinal(21)} ${Fmt.Ordinal(112)}")
+    Console.Println("${Fmt.Plural(1, "file", "files")} ${Fmt.Plural(0, "file", "files")} ${Fmt.Percent(0.256, 1)} ${Fmt.Fixed(3.14159, 2)} ${Fmt.Fixed(2.5, 0)}")
+    Console.Println("${Fmt.Ago(2)}|${Fmt.Ago(30)}|${Fmt.Ago(90)}|${Fmt.Ago(7200)}|${Fmt.Ago(86400 * 3)}|${Fmt.Ago(-3600)}|${Fmt.Ago(86400 * 400)}")
+    Console.Println("${Fmt.ListJoin([])}|${Fmt.ListJoin(["a"])}|${Fmt.ListJoin(["a", "b"])}|${Fmt.ListJoin(["a", "b", "c"])}|${Fmt.ListJoinOxford(["a", "b", "c"])}")
+    for (n in [1, 4, 9, 14, 40, 90, 400, 1994, 2024, 3999, 0]) {
+        match (Fmt.Roman(n)) { Ok(r) => Console.Print("${r} "), Err(e) => Console.Print("[${e.Message()}] ") }
+    }
+    Console.Println("")
+    for (l in Fmt.Wrap("the quick brown fox jumps over the lazy dog", 15)) { Console.Println("|${l}|") }
+    Console.Println(Fmt.Indent("a\n\nb", "  "))
+    Console.Println(Fmt.Dedent("    x\n      y\n\n    z"))
+}

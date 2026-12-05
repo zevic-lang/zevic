@@ -1,0 +1,12 @@
+module Main
+import Zevic.Console
+
+fn half(x: I64) -> Option<I64> { if (x % 2 == 0) { Some(x / 2) } else { None } }
+
+fn Main() {
+    let a: Option<I64> = Some(8)
+    Console.Println("${a.Map((x: I64) => x + 1).UnwrapOr(0)} ${a.AndThen((x: I64) => half(x)).UnwrapOr(-1)} ${a.Filter((x: I64) => x > 10).IsNone()}")
+    let r: Result<I64, String> = Ok(5)
+    let e: Result<I64, String> = Err("bad")
+    Console.Println("${r.Map((x: I64) => x * 2).UnwrapOr(0)} ${e.MapErr((s: String) => s.Len()).Err().UnwrapOr(0)} ${e.UnwrapOrElse((s: String) => s.Len())} ${r.Ok().IsSome()}")
+}

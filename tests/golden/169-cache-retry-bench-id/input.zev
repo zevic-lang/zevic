@@ -1,0 +1,72 @@
+module Main
+import Zevic.Console
+import Zevic.Cache
+import Zevic.Retry
+import Zevic.Bench
+import Zevic.Id
+import Zevic.Random
+
+fn flaky(n: I64) -> Result<String, Error> {
+    if (n < 3) { return Err(Error.New(ErrorKind.Io, "try ${n} failed")) }
+    Ok("ok at ${n}")
+}
+fn stop(n: I64) -> Result<String, Error> { Err(Error.New(ErrorKind.Io, "stop ${n}")) }
+fn always(n: I64) -> Result<String, Error> { Err(Error.New(ErrorKind.Io, "always ${n}")) }
+fn noWait(ms: I64) {}
+fn yes(e: Error) -> Bool { true }
+fn no(e: Error) -> Bool { false }
+
+fn Main() {
+    // Cache with a clock that the test moves
+    mut now: Array<I64> = [1000]
+    let clock: fn() -> I64 = () => now[0]
+    mut c: Cache.Cache<String, I64> = Cache.Cache<String, I64>.WithClock(100, clock)
+    c.Put("a", 1)
+    c.PutFor("b", 2, 500)
+    c.PutFor("forever", 3, 0)
+    Console.Println("${c.Get("a").UnwrapOr(-1)} ${c.Get("b").UnwrapOr(-1)} ${c.Len()}")
+    now[0] = 1150
+    Console.Println("${c.Get("a").UnwrapOr(-1)} ${c.Get("b").UnwrapOr(-1)} ${c.Len()}")
+    now[0] = 1600
+    Console.Println("${c.Contains("b")} ${c.Get("forever").UnwrapOr(-1)} ${c.Len()}")
+    mut made: Array<I64> = [0]
+    for (i in [1, 2]) {
+        match (c.GetOrCompute("k", (k: String) => { made[0] = made[0] + 1
+ Ok(42) })) { Ok(v) => Console.Print("${v} "), Err(e) => Console.Print("err ") }
+    }
+    Console.Println("made=${made[0]}")
+
+    // Retry without sleeping
+    mut p: Retry.Policy = Retry.Policy.New()
+    p.Attempts = 4
+    p.BaseMs = 10
+    p.MaxMs = 35
+    Console.Println("${p.Delay(1)} ${p.Delay(2)} ${p.Delay(3)} ${p.Delay(4)}")
+    mut waits: Array<I64> = []
+    let r: Result<String, Error> = Retry.RunWith(p, (ms: I64) => waits.Push(ms), yes, flaky)
+    Console.Println("${r.UnwrapOr("?")} waits=${waits.Map((w: I64) => "${w}").Join(",")}")
+    match (Retry.RunWith(p, noWait, no, stop)) { Ok(v) => Console.Println(v), Err(e) => Console.Println(e.Message()) }
+    match (Retry.RunWith(p, noWait, yes, always)) { Ok(v) => Console.Println(v), Err(e) => Console.Println(e.Message()) }
+
+    // Bench
+    let s: Bench.Result = Bench.Summarize("x", [300, 100, 200, 900, 500])
+    Console.Println("${s.Runs} ${s.MinNs} ${s.MaxNs} ${s.MedianNs} ${s.MeanNs}")
+    Console.Println(s.ToString())
+    Console.Println("${Bench.Duration(850)}|${Bench.Duration(12500)}|${Bench.Duration(3200000)}|${Bench.Duration(1500000000)}")
+    let live: Bench.Result = Bench.Run("loop", 5, () => { mut t: I64 = 0
+ for (i in [1, 2, 3]) { t += i } })
+    Console.Println("${live.Runs} ${live.MinNs >= 0}")
+
+    // Id
+    mut rng: Random.Rng = Random.Rng.New(42)
+    let u: String = Id.UlidAt(rng, 1700000000000)
+    Console.Println("${u.Len()} ${u.Slice(0, 10)}")
+    Console.Println("${Id.NanoId(rng, 21).Len()} ${Id.NanoIdFrom(rng, "ab", 8).Len()}")
+    Console.Println("${Id.EncodeBase62(0)} ${Id.EncodeBase62(125)} ${Id.EncodeBase62(18446744073709551615)}")
+    for (t in ["21", "7n42DGM5Tflk9n8mt7Fhc7", "", "a-b"]) {
+        match (Id.DecodeBase62(t)) { Ok(v) => Console.Print("${v} "), Err(e) => Console.Print("[${e.Message()}] ") }
+    }
+    Console.Println("")
+    let u2: String = Id.UlidAt(rng, 1700000000001)
+    Console.Println("${u.Slice(0, 10) < u2.Slice(0, 10)}")
+}

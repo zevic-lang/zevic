@@ -1,0 +1,63 @@
+module Zevic.Bench
+
+import Zevic.Fmt
+import Zevic.Time
+
+// Measures how long something takes: runs it many times and gives the shortest, the median and the mean time of one run.
+//
+//     let r: Bench.Result = Bench.Run("sort", 1000, () => { sorted(data) })
+//     Console.Println(r.ToString())     // sort: 1.2 ms/run (min 1.1 ms, median 1.2 ms, 1000 runs)
+//
+// `Bench.Run` runs the function once first without measuring it, to warm up the caches.
+
+class Result {
+    mut Name: String = ""
+    mut Runs: I64 = 0
+    mut MinNs: I64 = 0
+    mut MaxNs: I64 = 0
+    mut MedianNs: I64 = 0
+    mut MeanNs: I64 = 0
+    mut TotalNs: I64 = 0
+
+    fn ToString() -> String {
+        "${this.Name}: ${Duration(this.MeanNs)}/run (min ${Duration(this.MinNs)}, median ${Duration(this.MedianNs)}, ${Fmt.Plural(this.Runs, "run", "runs")})"
+    }
+}
+
+// A time in nanoseconds as "850 ns", "12.5 us", "3.2 ms" or "1.5 s".
+fn Duration(ns: I64) -> String {
+    if (ns < 1000) { return "${ns} ns" }
+    if (ns < 1000000) { return "${Fmt.Fixed(ns.ToF64() / 1000.0, 1)} us" }
+    if (ns < 1000000000) { return "${Fmt.Fixed(ns.ToF64() / 1000000.0, 1)} ms" }
+    "${Fmt.Fixed(ns.ToF64() / 1000000000.0, 2)} s"
+}
+
+// Makes a result from the times of the runs (in nanoseconds).
+fn Summarize(name: String, times: Array<I64>) -> Result {
+    mut r: Result = Result.New()
+    r.Name = name
+    r.Runs = times.Len()
+    if (times.IsEmpty()) { return r }
+    let sorted: Array<I64> = times.Sorted()
+    mut total: I64 = 0
+    for (t in sorted) { total += t }
+    r.MinNs = sorted[0]
+    r.MaxNs = sorted[sorted.Len() - 1]
+    r.MedianNs = sorted[sorted.Len() / 2]
+    r.TotalNs = total
+    r.MeanNs = total / sorted.Len()
+    r
+}
+
+fn Run(name: String, runs: I64, f: fn() -> Unit) -> Result {
+    f()
+    mut times: Array<I64> = []
+    mut i: I64 = 0
+    while (i < runs) {
+        let t0: Time.Instant = Time.Now()
+        f()
+        times.Push(t0.Elapsed().Nanos())
+        i += 1
+    }
+    Summarize(name, times)
+}

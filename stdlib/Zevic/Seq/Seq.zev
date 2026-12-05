@@ -1,0 +1,271 @@
+module Zevic.Seq
+
+// More ways to work with arrays than the methods of `Array` and `Iterable` offer: windows, products, permutations,
+// counting. Every function makes a new array; the argument is not changed.
+//
+//     Seq.Window([1, 2, 3, 4], 2)          // [[1, 2], [2, 3], [3, 4]]
+//     Seq.Pairwise([1, 2, 4])              // [(1, 2), (2, 4)]
+//     Seq.Combinations([1, 2, 3], 2)       // [[1, 2], [1, 3], [2, 3]]
+//     Seq.Frequencies(["a", "b", "a"])     // {"a": 2, "b": 1}
+
+// Every run of `n` neighbours: [1, 2, 3] with 2 is [[1, 2], [2, 3]]. Empty if there are fewer than `n` elements.
+fn Window<T>(xs: Array<T>, n: I64) -> Array<Array<T>> {
+    if (n < 1) { Panic("Seq.Window: the size ${n} is less than 1") }
+    mut out: Array<Array<T>> = []
+    mut i: I64 = 0
+    while (i + n <= xs.Len()) {
+        out.Push(xs.Slice(i, i + n))
+        i += 1
+    }
+    out
+}
+
+fn Pairwise<T>(xs: Array<T>) -> Array<(T, T)> {
+    mut out: Array<(T, T)> = []
+    mut i: I64 = 0
+    while (i + 1 < xs.Len()) {
+        out.Push((xs[i], xs[i + 1]))
+        i += 1
+    }
+    out
+}
+
+fn Flatten<T>(xss: Array<Array<T>>) -> Array<T> {
+    mut out: Array<T> = []
+    for (xs in xss) { out.Extend(xs) }
+    out
+}
+
+// The elements of both, one after the other from each: [1, 2, 3] and [a, b] is [1, a, 2, b, 3].
+fn Interleave<T>(a: Array<T>, b: Array<T>) -> Array<T> {
+    mut out: Array<T> = []
+    mut i: I64 = 0
+    while (i < a.Len() || i < b.Len()) {
+        if (i < a.Len()) { out.Push(a[i]) }
+        if (i < b.Len()) { out.Push(b[i]) }
+        i += 1
+    }
+    out
+}
+
+// `sep` between the elements.
+fn Intersperse<T>(xs: Array<T>, sep: T) -> Array<T> {
+    mut out: Array<T> = []
+    mut i: I64 = 0
+    while (i < xs.Len()) {
+        if (i > 0) { out.Push(sep) }
+        out.Push(xs[i])
+        i += 1
+    }
+    out
+}
+
+// Moves the elements `n` places to the left (to the right if `n` is negative); the ones that fall off come back at the other end.
+fn Rotate<T>(xs: Array<T>, n: I64) -> Array<T> {
+    let len: I64 = xs.Len()
+    if (len == 0) { return [] }
+    mut k: I64 = n % len
+    if (k < 0) { k += len }
+    xs.Slice(k, len).Concat(xs.Slice(0, k))
+}
+
+// All pairs (a, b), the first elements of `a` varying slowest.
+fn Product<A, B>(a: Array<A>, b: Array<B>) -> Array<(A, B)> {
+    mut out: Array<(A, B)> = []
+    for (x in a) {
+        for (y in b) { out.Push((x, y)) }
+    }
+    out
+}
+
+fn combine<T>(xs: Array<T>, k: I64, start: I64, mut cur: Array<T>, mut out: Array<Array<T>>) {
+    if (cur.Len() == k) {
+        out.Push(cur.Slice(0, k))
+        return
+    }
+    mut i: I64 = start
+    while (i < xs.Len()) {
+        cur.Push(xs[i])
+        combine(xs, k, i + 1, cur, out)
+        let _p: Option<T> = cur.Pop()
+        i += 1
+    }
+}
+
+// The ways to choose `k` of the elements, in the order they have in `xs`.
+fn Combinations<T>(xs: Array<T>, k: I64) -> Array<Array<T>> {
+    mut out: Array<Array<T>> = []
+    if (k < 0 || k > xs.Len()) { return out }
+    mut cur: Array<T> = []
+    combine(xs, k, 0, cur, out)
+    out
+}
+
+fn permute<T>(xs: Array<T>, mut used: Array<Bool>, mut cur: Array<T>, mut out: Array<Array<T>>) {
+    if (cur.Len() == xs.Len()) {
+        out.Push(cur.Slice(0, cur.Len()))
+        return
+    }
+    mut i: I64 = 0
+    while (i < xs.Len()) {
+        if (!used[i]) {
+            used[i] = true
+            cur.Push(xs[i])
+            permute(xs, used, cur, out)
+            let _p: Option<T> = cur.Pop()
+            used[i] = false
+        }
+        i += 1
+    }
+}
+
+// All the orders of the elements (n! of them: do not use it on long arrays).
+fn Permutations<T>(xs: Array<T>) -> Array<Array<T>> {
+    mut out: Array<Array<T>> = []
+    mut used: Array<Bool> = Array<Bool>.Repeat(false, xs.Len())
+    mut cur: Array<T> = []
+    permute(xs, used, cur, out)
+    out
+}
+
+// The subsets of the elements, the empty one first.
+fn PowerSet<T>(xs: Array<T>) -> Array<Array<T>> {
+    mut out: Array<Array<T>> = []
+    mut k: I64 = 0
+    while (k <= xs.Len()) {
+        out.Extend(Combinations(xs, k))
+        k += 1
+    }
+    out
+}
+
+// The rows become the columns. Rows of different lengths are cut to the shortest.
+fn Transpose<T>(rows: Array<Array<T>>) -> Array<Array<T>> {
+    mut out: Array<Array<T>> = []
+    if (rows.IsEmpty()) { return out }
+    mut w: I64 = rows[0].Len()
+    for (r in rows) {
+        if (r.Len() < w) { w = r.Len() }
+    }
+    mut c: I64 = 0
+    while (c < w) {
+        mut col: Array<T> = []
+        for (r in rows) { col.Push(r[c]) }
+        out.Push(col)
+        c += 1
+    }
+    out
+}
+
+// The running totals of `f`: Scan([1, 2, 3], 0, add) is [1, 3, 6].
+fn Scan<T, U>(xs: Array<T>, init: U, f: fn(U, T) -> U) -> Array<U> {
+    mut out: Array<U> = []
+    mut acc: U = init
+    for (x in xs) {
+        acc = f(acc, x)
+        out.Push(acc)
+    }
+    out
+}
+
+// How many times each element is there.
+fn Frequencies<T: Hashable>(xs: Array<T>) -> Map<T, I64> {
+    mut m: Map<T, I64> = Map<T, I64>.New()
+    for (x in xs) { m.Update(x, 1, (n: I64) => n + 1) }
+    m
+}
+
+// The elements without the neighbours that are equal to them: [1, 1, 2, 2, 1] is [1, 2, 1].
+fn Dedup<T: Equatable>(xs: Array<T>) -> Array<T> {
+    mut out: Array<T> = []
+    for (x in xs) {
+        match (out.Last()) {
+            Some(l) => { if (!l.Equals(x)) { out.Push(x) } },
+            None => { out.Push(x) },
+        }
+    }
+    out
+}
+
+fn SplitAt<T>(xs: Array<T>, i: I64) -> (Array<T>, Array<T>) {
+    let k: I64 = if (i < 0) { 0 } else if (i > xs.Len()) { xs.Len() } else { i }
+    (xs.Slice(0, k), xs.Slice(k, xs.Len()))
+}
+
+fn TakeLast<T>(xs: Array<T>, n: I64) -> Array<T> {
+    let k: I64 = if (n < 0) { 0 } else if (n > xs.Len()) { xs.Len() } else { n }
+    xs.Slice(xs.Len() - k, xs.Len())
+}
+
+fn DropLast<T>(xs: Array<T>, n: I64) -> Array<T> {
+    let k: I64 = if (n < 0) { 0 } else if (n > xs.Len()) { xs.Len() } else { n }
+    xs.Slice(0, xs.Len() - k)
+}
+
+// The integers from `from` up to (not including) `to`, `step` apart; `step` may be negative.
+fn RangeStep(from: I64, to: I64, step: I64) -> Array<I64> {
+    if (step == 0) { Panic("Seq.RangeStep: the step is 0") }
+    mut out: Array<I64> = []
+    mut i: I64 = from
+    while ((step > 0 && i < to) || (step < 0 && i > to)) {
+        out.Push(i)
+        i += step
+    }
+    out
+}
+
+fn Sum(xs: Array<I64>) -> I64 {
+    mut s: I64 = 0
+    for (x in xs) { s += x }
+    s
+}
+
+fn SumF(xs: Array<F64>) -> F64 {
+    mut s: F64 = 0.0
+    for (x in xs) { s += x }
+    s
+}
+
+fn ProductOf(xs: Array<I64>) -> I64 {
+    mut p: I64 = 1
+    for (x in xs) { p *= x }
+    p
+}
+
+// Splits at the elements for which `f` is true; those elements are dropped.
+fn SplitWhere<T>(xs: Array<T>, f: fn(T) -> Bool) -> Array<Array<T>> {
+    mut out: Array<Array<T>> = []
+    mut cur: Array<T> = []
+    for (x in xs) {
+        if (f(x)) {
+            out.Push(cur)
+            cur = []
+        } else {
+            cur.Push(x)
+        }
+    }
+    out.Push(cur)
+    out
+}
+
+// The element at the front of each run of equal ones, with the length of the run.
+fn RunLengths<T: Equatable>(xs: Array<T>) -> Array<(T, I64)> {
+    mut vals: Array<T> = []
+    mut counts: Array<I64> = []
+    for (x in xs) {
+        let n: I64 = vals.Len()
+        if (n > 0 && vals[n - 1].Equals(x)) {
+            counts[n - 1] = counts[n - 1] + 1
+        } else {
+            vals.Push(x)
+            counts.Push(1)
+        }
+    }
+    mut out: Array<(T, I64)> = []
+    mut i: I64 = 0
+    while (i < vals.Len()) {
+        out.Push((vals[i], counts[i]))
+        i += 1
+    }
+    out
+}

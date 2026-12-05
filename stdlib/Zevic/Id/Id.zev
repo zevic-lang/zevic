@@ -1,0 +1,96 @@
+module Zevic.Id
+
+import Zevic.Random
+import Zevic.Text
+import Zevic.Time
+
+// Identifiers made from random numbers.
+//
+//     let rng: Random.Rng = Random.Rng.Seeded()
+//     Id.Ulid(rng)                 // "01HZX3K9Q2M5T7W8N0B4C6D1EF": 26 characters, sorted by time
+//     Id.NanoId(rng, 21)           // "V1StGXR8_Z5jdHi6B-myT": URL-safe
+//     Id.EncodeBase62(125)         // "21"
+//
+// None of them is a secret: the generator is not a cryptographic one.
+
+let crockford: String = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+let urlAlphabet: String = "useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict"
+let base62: String = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+
+// A ULID for the time `ms` (milliseconds since 1970): 10 characters of time, then 16 random ones. The ones made later sort later.
+fn UlidAt(mut rng: Random.Rng, ms: I64) -> String {
+    mut t: I64 = ms
+    mut head: String = ""
+    mut i: I64 = 0
+    while (i < 10) {
+        let d: I64 = t % 32
+        head = "${crockford.Slice(d, d + 1)}${head}"
+        t = t / 32
+        i += 1
+    }
+    mut tail: String = ""
+    i = 0
+    while (i < 16) {
+        let d: I64 = rng.Int(0, 32)
+        tail = "${tail}${crockford.Slice(d, d + 1)}"
+        i += 1
+    }
+    "${head}${tail}"
+}
+
+// A ULID for now. `ms` comes from the wall clock.
+fn Ulid(mut rng: Random.Rng) -> String {
+    UlidAt(rng, Time.UnixMillis())
+}
+
+// A short random identifier of `size` characters from a URL-safe alphabet of 64.
+fn NanoId(mut rng: Random.Rng, size: I64) -> String {
+    mut out: String = ""
+    mut i: I64 = 0
+    while (i < size) {
+        let d: I64 = rng.Int(0, 64)
+        out = "${out}${urlAlphabet.Slice(d, d + 1)}"
+        i += 1
+    }
+    out
+}
+
+// The same, with characters from `alphabet`.
+fn NanoIdFrom(mut rng: Random.Rng, alphabet: String, size: I64) -> String {
+    if (alphabet.IsEmpty()) { Panic("Id.NanoIdFrom: the alphabet is empty") }
+    mut out: String = ""
+    mut i: I64 = 0
+    while (i < size) {
+        let d: I64 = rng.Int(0, alphabet.Len())
+        out = "${out}${alphabet.Slice(d, d + 1)}"
+        i += 1
+    }
+    out
+}
+
+// A number written with the digits and letters 0-9, A-Z, a-z: short, and fit for a URL.
+fn EncodeBase62(n: U64) -> String {
+    if (n == 0_U64) { return "0" }
+    mut x: U64 = n
+    mut out: String = ""
+    while (x > 0_U64) {
+        let d: I64 = (x % 62_U64).ToI64Wrap()
+        out = "${base62.Slice(d, d + 1)}${out}"
+        x = x / 62_U64
+    }
+    out
+}
+
+fn DecodeBase62(s: String) -> Result<U64, Error> {
+    if (s.IsEmpty()) { return Err(Error.New(ErrorKind.Invalid, "Id.DecodeBase62: the text is empty")) }
+    mut x: U64 = 0_U64
+    mut i: I64 = 0
+    while (i < s.Len()) {
+        match (Text.IndexOf(base62, s.Slice(i, i + 1))) {
+            Some(d) => { x = x.WrapMul(62_U64).WrapAdd(d.ToU64Wrap()) },
+            None => { return Err(Error.New(ErrorKind.InvalidFormat, "Id.DecodeBase62: `${s.Slice(i, i + 1)}` is not a digit")) },
+        }
+        i += 1
+    }
+    Ok(x)
+}

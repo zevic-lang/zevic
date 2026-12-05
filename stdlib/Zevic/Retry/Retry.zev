@@ -1,0 +1,52 @@
+module Zevic.Retry
+
+import Zevic.Time
+
+// Tries something again when it fails, waiting longer every time.
+//
+//     let p: Retry.Policy = Retry.Policy.New()      // 3 attempts, 100 ms, then 200 ms
+//     let r: Result<String, Error> = Retry.Run(p, (attempt: I64) => fetch(url))
+//
+// The delay before attempt n+1 is `BaseMs * Factor^(n-1)`, at most `MaxMs`. `Retry.RunWith` takes the function that waits
+// (so that tests do not sleep), and `ShouldRetry` can say that some errors are not worth another try.
+
+class Policy {
+    mut Attempts: I64 = 3
+    mut BaseMs: I64 = 100
+    mut MaxMs: I64 = 10000
+    mut Factor: I64 = 2
+
+    // The delay in milliseconds after the failure of attempt `attempt` (the first is 1).
+    fn Delay(attempt: I64) -> I64 {
+        mut d: I64 = this.BaseMs
+        mut i: I64 = 1
+        while (i < attempt && d < this.MaxMs) {
+            d = d * this.Factor
+            i += 1
+        }
+        if (d > this.MaxMs) { this.MaxMs } else { d }
+    }
+}
+
+// Calls `f(attempt)` until it succeeds or the attempts are used up; the last error comes back. `wait` is called with
+// the milliseconds to wait between two attempts. `shouldRetry` is asked about each error.
+fn RunWith<T>(p: Policy, wait: fn(I64) -> Unit, shouldRetry: fn(Error) -> Bool, f: fn(I64) -> Result<T, Error>) -> Result<T, Error> {
+    if (p.Attempts < 1) { return Err(Error.New(ErrorKind.Invalid, "Retry: the policy has no attempts")) }
+    mut attempt: I64 = 1
+    loop {
+        match (f(attempt)) {
+            Ok(v) => { return Ok(v) },
+            Err(e) => {
+                if (attempt >= p.Attempts || !shouldRetry(e)) {
+                    return Err(e)
+                }
+                wait(p.Delay(attempt))
+                attempt += 1
+            },
+        }
+    }
+}
+
+fn Run<T>(p: Policy, f: fn(I64) -> Result<T, Error>) -> Result<T, Error> {
+    RunWith(p, (ms: I64) => Time.Sleep(Time.Duration.FromMillis(ms)), (e: Error) => true, f)
+}

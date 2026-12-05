@@ -1,0 +1,197 @@
+module Zevic.Fmt
+
+import Zevic.Text
+
+// Numbers, sizes, lists and text for people to read.
+//
+//     Fmt.Bytes(1536)                 // "1.5 KiB"
+//     Fmt.Thousands(1234567)          // "1,234,567"
+//     Fmt.Ordinal(22)                 // "22nd"
+//     Fmt.Plural(3, "file", "files")  // "3 files"
+//     Fmt.Percent(0.256, 1)           // "25.6%"
+//     Fmt.Ago(7200)                   // "2 hours ago"
+//     Fmt.ListJoin(["a", "b", "c"])   // "a, b and c"
+
+// The number with `decimals` digits after the point.
+fn Fixed(x: F64, decimals: I64) -> String {
+    if (decimals <= 0) { return Text.Format("%.0f", x) }
+    if (decimals == 1) { return Text.Format("%.1f", x) }
+    if (decimals == 2) { return Text.Format("%.2f", x) }
+    if (decimals == 3) { return Text.Format("%.3f", x) }
+    if (decimals == 4) { return Text.Format("%.4f", x) }
+    if (decimals == 5) { return Text.Format("%.5f", x) }
+    if (decimals == 6) { return Text.Format("%.6f", x) }
+    if (decimals == 7) { return Text.Format("%.7f", x) }
+    if (decimals == 8) { return Text.Format("%.8f", x) }
+    Text.Format("%.9f", x)
+}
+
+// "1.50" is shown as "1.5", "2.00" as "2".
+fn trimZeros(s: String) -> String {
+    if (!Text.Contains(s, ".")) { return s }
+    mut e: I64 = s.Len()
+    while (e > 0 && s.ByteAt(e - 1) == b'0') { e -= 1 }
+    if (e > 0 && s.ByteAt(e - 1) == b'.') { e -= 1 }
+    s.Slice(0, e)
+}
+
+fn scaled(n: I64, base: F64, units: Array<String>, space: String) -> String {
+    mut x: F64 = if (n < 0) { -n.ToF64() } else { n.ToF64() }
+    mut i: I64 = 0
+    while (x >= base && i + 1 < units.Len()) {
+        x = x / base
+        i += 1
+    }
+    let sign: String = if (n < 0) { "-" } else { "" }
+    if (i == 0) { return "${sign}${Text.Format("%.0f", x)}${space}${units[0]}" }
+    let t: String = trimZeros(Text.Format("%.1f", x))
+    "${sign}${t}${space}${units[i]}"
+}
+
+// A size in bytes in powers of 1024: 1536 is "1.5 KiB".
+fn Bytes(n: I64) -> String {
+    scaled(n, 1024.0, ["B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB"], " ")
+}
+
+// A size in bytes in powers of 1000: 1500 is "1.5 kB".
+fn BytesSI(n: I64) -> String {
+    scaled(n, 1000.0, ["B", "kB", "MB", "GB", "TB", "PB", "EB"], " ")
+}
+
+// A count with a letter: 1500 is "1.5k", 2300000 is "2.3M".
+fn Si(n: I64) -> String {
+    scaled(n, 1000.0, ["", "k", "M", "G", "T", "P", "E"], "")
+}
+
+// The digits in groups of three: 1234567 is "1,234,567".
+fn ThousandsWith(n: I64, sep: String) -> String {
+    let neg: Bool = n < 0
+    mut digits: String = if (neg) { Text.TrimPrefix("${n}", "-") } else { "${n}" }
+    mut out: String = ""
+    mut count: I64 = 0
+    mut i: I64 = digits.Len() - 1
+    while (i >= 0) {
+        if (count > 0 && count % 3 == 0) { out = "${sep}${out}" }
+        out = "${digits.Slice(i, i + 1)}${out}"
+        count += 1
+        i -= 1
+    }
+    if (neg) { "-${out}" } else { out }
+}
+
+fn Thousands(n: I64) -> String { ThousandsWith(n, ",") }
+
+// 1 is "1st", 2 is "2nd", 11 is "11th", 112 is "112th".
+fn Ordinal(n: I64) -> String {
+    let a: I64 = if (n < 0) { -n } else { n }
+    let last: I64 = a % 10
+    let tens: I64 = a % 100
+    let suffix: String = if (tens >= 11 && tens <= 13) { "th" } else if (last == 1) { "st" } else if (last == 2) { "nd" } else if (last == 3) { "rd" } else { "th" }
+    "${n}${suffix}"
+}
+
+// "1 file", "2 files".
+fn Plural(n: I64, one: String, many: String) -> String {
+    if (n == 1 || n == -1) { "${n} ${one}" } else { "${n} ${many}" }
+}
+
+// A fraction as a percentage: 0.256 with 1 decimal is "25.6%".
+fn Percent(x: F64, decimals: I64) -> String { "${Fixed(x * 100.0, decimals)}%" }
+
+fn unitsAgo(n: I64, one: String) -> String {
+    if (n == 1) { "1 ${one}" } else { "${n} ${one}s" }
+}
+
+// How long ago (positive) or from now (negative) a moment was, given the seconds in between.
+fn Ago(seconds: I64) -> String {
+    let future: Bool = seconds < 0
+    let s: I64 = if (future) { -seconds } else { seconds }
+    if (s < 5) { return "just now" }
+    let text: String = if (s < 60) { unitsAgo(s, "second") } else if (s < 3600) { unitsAgo(s / 60, "minute") } else if (s < 86400) { unitsAgo(s / 3600, "hour") } else if (s < 86400 * 30) { unitsAgo(s / 86400, "day") } else if (s < 86400 * 365) { unitsAgo(s / (86400 * 30), "month") } else { unitsAgo(s / (86400 * 365), "year") }
+    if (future) { "in ${text}" } else { "${text} ago" }
+}
+
+// "a", "a and b", "a, b and c".
+fn ListJoin(items: Array<String>) -> String {
+    let n: I64 = items.Len()
+    if (n == 0) { return "" }
+    if (n == 1) { return items[0] }
+    "${items.Slice(0, n - 1).Join(", ")} and ${items[n - 1]}"
+}
+
+// The same with the comma before the last one: "a, b, and c".
+fn ListJoinOxford(items: Array<String>) -> String {
+    let n: I64 = items.Len()
+    if (n < 3) { return ListJoin(items) }
+    "${items.Slice(0, n - 1).Join(", ")}, and ${items[n - 1]}"
+}
+
+// A number in Roman numerals (1 to 3999).
+fn Roman(n: I64) -> Result<String, Error> {
+    if (n < 1 || n > 3999) { return Err(Error.New(ErrorKind.Invalid, "Roman: ${n} is not between 1 and 3999")) }
+    let values: Array<I64> = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1]
+    let names: Array<String> = ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]
+    mut x: I64 = n
+    mut out: String = ""
+    mut i: I64 = 0
+    while (i < values.Len()) {
+        while (x >= values[i]) {
+            out = "${out}${names[i]}"
+            x -= values[i]
+        }
+        i += 1
+    }
+    Ok(out)
+}
+
+// Breaks the text into lines of at most `width` characters at the spaces. A word longer than the width has a line of its own.
+fn Wrap(text: String, width: I64) -> Array<String> {
+    mut lines: Array<String> = []
+    for (para in Text.Lines(text)) {
+        mut cur: String = ""
+        mut curLen: I64 = 0
+        for (w in Text.Words(para)) {
+            let wl: I64 = Text.ToChars(w).Len()
+            if (curLen == 0) {
+                cur = w
+                curLen = wl
+            } else if (curLen + 1 + wl <= width) {
+                cur = "${cur} ${w}"
+                curLen += 1 + wl
+            } else {
+                lines.Push(cur)
+                cur = w
+                curLen = wl
+            }
+        }
+        lines.Push(cur)
+    }
+    lines
+}
+
+// `prefix` in front of every line that is not empty.
+fn Indent(text: String, prefix: String) -> String {
+    mut out: Array<String> = []
+    for (line in Text.Lines(text)) {
+        out.Push(if (line.IsEmpty()) { line } else { "${prefix}${line}" })
+    }
+    out.Join("\n")
+}
+
+// Takes away the spaces that every line that is not blank starts with.
+fn Dedent(text: String) -> String {
+    let lines: Array<String> = Text.Lines(text)
+    mut common: I64 = -1
+    for (line in lines) {
+        if (Text.IsBlank(line)) { continue }
+        mut k: I64 = 0
+        while (k < line.Len() && (line.ByteAt(k) == b' ' || line.ByteAt(k) == b'\t')) { k += 1 }
+        if (common < 0 || k < common) { common = k }
+    }
+    if (common <= 0) { return text }
+    mut out: Array<String> = []
+    for (line in lines) {
+        out.Push(if (line.Len() >= common) { line.Slice(common, line.Len()) } else { "" })
+    }
+    out.Join("\n")
+}

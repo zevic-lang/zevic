@@ -1,0 +1,21 @@
+module Main
+import Zevic.Console
+import Zevic.Seq
+
+fn I(xs: Array<I64>) -> String { "[${xs.Map((x: I64) => "${x}").Join(",")}]" }
+fn II(xs: Array<Array<I64>>) -> String { "[${xs.Map((x: Array<I64>) => I(x)).Join(" ")}]" }
+
+fn Main() {
+    Console.Println("${II(Seq.Window([1, 2, 3, 4], 2))} ${I(Seq.Flatten([[1], [2, 3]]))}")
+    for ((a, b) in Seq.Pairwise([1, 2, 4])) { Console.Print("${a}-${b} ") }
+    Console.Println("")
+    Console.Println("${I(Seq.Interleave([1, 2, 3], [9, 8]))} ${I(Seq.Intersperse([1, 2, 3], 0))} ${I(Seq.Rotate([1, 2, 3, 4], 1))} ${I(Seq.Rotate([1, 2, 3, 4], -1))}")
+    Console.Println("${II(Seq.Combinations([1, 2, 3], 2))} ${Seq.Permutations([1, 2, 3]).Len()} ${II(Seq.PowerSet([1, 2]))}")
+    Console.Println("${II(Seq.Transpose([[1, 2, 3], [4, 5, 6]]))} ${I(Seq.Scan([1, 2, 3], 0, (a: I64, x: I64) => a + x))} ${Seq.Frequencies(["a", "b", "a"])["a"]}")
+    let (l, r): (Array<I64>, Array<I64>) = Seq.SplitAt([1, 2, 3], 1)
+    Console.Println("${I(Seq.Dedup([1, 1, 2, 2, 1]))} ${I(l)}|${I(r)} ${I(Seq.TakeLast([1, 2, 3], 2))} ${I(Seq.DropLast([1, 2, 3], 2))} ${I(Seq.RangeStep(10, 0, -3))}")
+    Console.Println("${Seq.Sum([1, 2, 3])} ${Seq.SumF([0.5, 0.25])} ${Seq.ProductOf([2, 3, 4])} ${II(Seq.SplitWhere([1, 0, 2, 3, 0], (x: I64) => x == 0))}")
+    for ((v, n) in Seq.RunLengths(["a", "a", "b"])) { Console.Print("${v}${n} ") }
+    for ((x, y) in Seq.Product([1, 2], ["x", "y"])) { Console.Print("${x}${y} ") }
+    Console.Println("")
+}

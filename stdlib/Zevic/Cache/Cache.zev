@@ -1,0 +1,100 @@
+module Zevic.Cache
+
+import Zevic.Time
+
+// A cache whose entries expire. Every entry has a time to live; one that has run out is not found any more.
+//
+//     mut c: Cache.Cache<String, I64> = Cache.Cache.New(60000)   // entries live a minute unless said otherwise
+//     c.Put("a", 1)
+//     c.PutFor("b", 2, 500)                                      // this one lives half a second
+//     c.Get("a")                                                 // Some(1)
+//     c.GetOrCompute("c", (k: String) => Ok(k.Len().ToI64()))    // makes it when it is missing
+//
+// Times are in milliseconds. `Cache.WithClock` takes the clock as a function, so that tests do not have to wait.
+
+class Cache<K: Hashable, V> {
+    mut values: Map<K, V>
+    mut deadline: Map<K, I64> // the time at which the entry expires; 0: never
+    mut ttl: I64
+    mut clock: fn() -> I64
+
+    fn Init(defaultTtlMs: I64) {
+        this.values = Map<K, V>.New()
+        this.deadline = Map<K, I64>.New()
+        this.ttl = defaultTtlMs
+        this.clock = () => Time.UnixMillis()
+    }
+
+    // The same, with the clock that the cache asks for the time.
+    static fn WithClock(defaultTtlMs: I64, clock: fn() -> I64) -> Cache<K, V> {
+        mut c: Cache<K, V> = Cache<K, V>.New(defaultTtlMs)
+        c.clock = clock
+        c
+    }
+
+    fn alive(key: K) -> Bool {
+        match (this.deadline.Get(key)) {
+            Some(d) => d == 0 || d > this.clock(),
+            None => false,
+        }
+    }
+
+    // Adds or replaces an entry that lives as long as the cache says.
+    mut fn Put(key: K, value: V) { this.PutFor(key, value, this.ttl) }
+
+    // Adds or replaces an entry that lives `ttlMs` milliseconds (0 or less: for ever).
+    mut fn PutFor(key: K, value: V, ttlMs: I64) {
+        this.values.Set(key, value)
+        this.deadline.Set(key, if (ttlMs > 0) { this.clock() + ttlMs } else { 0 })
+    }
+
+    mut fn Get(key: K) -> Option<V> {
+        if (this.alive(key)) { return this.values.Get(key) }
+        this.Remove(key)
+        None
+    }
+
+    mut fn Contains(key: K) -> Bool { this.Get(key).IsSome() }
+
+    mut fn Remove(key: K) {
+        let _a: Option<V> = this.values.Remove(key)
+        let _b: Option<I64> = this.deadline.Remove(key)
+    }
+
+    // The value; if it is missing or has expired, `make` makes it and it is kept. An error from `make` is not kept.
+    mut fn GetOrCompute(key: K, make: fn(K) -> Result<V, Error>) -> Result<V, Error> {
+        match (this.Get(key)) {
+            Some(v) => Ok(v),
+            None => {
+                match (make(key)) {
+                    Ok(v) => {
+                        this.Put(key, v)
+                        Ok(v)
+                    },
+                    Err(e) => Err(e),
+                }
+            },
+        }
+    }
+
+    // Throws the expired entries away. Returns how many there were.
+    mut fn Purge() -> I64 {
+        mut gone: Array<K> = []
+        for (k in this.values.Keys()) {
+            if (!this.alive(k)) { gone.Push(k) }
+        }
+        for (k in gone) { this.Remove(k) }
+        gone.Len()
+    }
+
+    // The number of entries that have not expired.
+    mut fn Len() -> I64 {
+        let _n: I64 = this.Purge()
+        this.values.Len()
+    }
+
+    mut fn Clear() {
+        this.values.Clear()
+        this.deadline.Clear()
+    }
+}
