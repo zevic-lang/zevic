@@ -775,8 +775,37 @@ static inline void clr_bit(uint8_t *v, uint32_t i) { v[i >> 3] &= (uint8_t)~(1u 
 
 static void collect_now(void);
 
+/* For each class, the free cells of the 64 that were looked at last (a cursor): they are marked allocated when the word
+   is taken, so that a cell costs a bit scan and a clear; flush_cursors gives back the ones not handed out. */
+static struct {
+    block *b;
+    uintptr_t cells; /* the address of the first cell of the block */
+    uint64_t fm;     /* the free cells of the word that are still to be handed out */
+    uint32_t base;   /* the number of the first cell of the word */
+} g_cur[2][NCLASSES];
+
+static void flush_cursors(void) {
+    for (int a = 0; a < 2; a++)
+        for (int c = 0; c < NCLASSES; c++) {
+            if (!g_cur[a][c].fm) continue;
+            block *b = g_cur[a][c].b;
+            uint64_t w;
+            __builtin_memcpy(&w, b->alloc + ((g_cur[a][c].base >> 6) << 3), 8);
+            w &= ~g_cur[a][c].fm;
+            __builtin_memcpy(b->alloc + ((g_cur[a][c].base >> 6) << 3), &w, 8);
+            b->nused -= (uint32_t)__builtin_popcountll(g_cur[a][c].fm);
+            b->hint = g_cur[a][c].base; /* the cells are free again */
+            g_cur[a][c].fm = 0;
+        }
+}
+
 /* The next free cell of a class (not zeroed); 0 when there is no memory. */
 static void *claim_one(int c, int atomic, int root) {
+    if (!root && g_cur[atomic][c].fm) {
+        uint64_t f = g_cur[atomic][c].fm;
+        g_cur[atomic][c].fm = f & (f - 1);
+        return (void *)(g_cur[atomic][c].cells + (uintptr_t)(g_cur[atomic][c].base + (uint32_t)__builtin_ctzll(f)) * g_cur[atomic][c].b->cell);
+    }
     uint32_t *head = &g_partial[atomic][c];
     for (;;) {
         if (*head == 0) {
@@ -802,11 +831,27 @@ static void *claim_one(int c, int atomic, int root) {
             b->next = 0;
             continue;
         }
-        set_bit(b->alloc, i);
-        if (root) set_bit(b->root, i);
-        b->nused++;
-        b->hint = i + 1;
-        return (void *)(cells_of(*head - 1) + (uintptr_t)i * b->cell);
+        if (root) {
+            set_bit(b->alloc, i);
+            set_bit(b->root, i);
+            b->nused++;
+            b->hint = i + 1;
+            return (void *)(cells_of(*head - 1) + (uintptr_t)i * b->cell);
+        }
+        uint32_t wi = i >> 6;
+        uint64_t w;
+        __builtin_memcpy(&w, b->alloc + (wi << 3), 8);
+        uint64_t fm = ~w & (~(uint64_t)0 << (i & 63));
+        if ((wi << 6) + 64 > b->ncells) fm &= ((uint64_t)1 << (b->ncells - (wi << 6))) - 1;
+        w |= fm;
+        __builtin_memcpy(b->alloc + (wi << 3), &w, 8);
+        b->nused += (uint32_t)__builtin_popcountll(fm);
+        b->hint = (wi + 1) << 6;
+        g_cur[atomic][c].b = b;
+        g_cur[atomic][c].cells = cells_of(*head - 1);
+        g_cur[atomic][c].base = wi << 6;
+        g_cur[atomic][c].fm = fm;
+        return claim_one(c, atomic, 0);
     }
 }
 
@@ -1442,6 +1487,7 @@ static void collect_core(void) {
     mark_caches();
     g_par = nh > 0;
 #endif
+    flush_cursors();
     mark_roots();
 #ifdef ZEVIC_GC_NATIVE
     if (nh > 0) mark_parallel(nh);
