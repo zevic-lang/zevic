@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 (2026-12-05)
 - **Many new standard library modules** (specification: "Fourth batch"): `Bits`, `Bitset`, `Deque`, `Heap`, `Lru`, `Semver`, `Uuid`, `Url`, `Glob`, `Ini`, `Utf16`, `Html`, `Stats`, `Diff`, `Ansi`, `Table`, `Rational`, `Template`; and more in `Encoding` (Base32, `Hexdump`), `Digest` (MD5, SHA-1, SHA-384, SHA-512, FNV-1a, HMAC-SHA-1/512) and `Time` (`FormatDuration`, `ParseDuration`). All are written in Zevic and have golden tests; the hashes were checked against Python's `hashlib`, and `Diff.Unified` against GNU `diff -u`.
 - **The standard library moved to `stdlib/`**, one directory per module: `packages/Zevic/src/Console.zev` is now `stdlib/Zevic/Console/Console.zev` (the module `Zevic.Name` is `Name/Name.zev`; other `.zev` files in that directory are part of the module). The installed layout has `stdlib/` instead of `packages/` next to `bin/` and `runtime/`; `zevicc --print-stdlib` prints it. Programs are not affected.
 - **Breaking: the compiler's command is `zevicc`** (it was `zevic`). The language, the `ZEVIC_*` variables, `zevic.toml` and the other tools (`zevpm`, `zevfmt`, `zevls`, `zevup`) keep their names. The error prefix and `--version` say `zevicc` too. `zevup` links `zevic` to `zevicc` for now, so old scripts keep working; scripts should use `zevicc`. The packages, the installers and CI look for `zevicc` (and fall back to `zevic` for an older installation).
