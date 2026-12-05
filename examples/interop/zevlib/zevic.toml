@@ -1,5 +1,5 @@
 [package]
 name = "WordLib"
-version = "0.8.0"
+version = "0.9.0"
 kind = "lib"
 zevic = ">=0.4"
