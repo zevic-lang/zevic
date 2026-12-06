@@ -1,0 +1,19 @@
+2.0 3.0 0.0 2
+# TYPE bytes_total counter
+bytes_total 512.5
+# TYPE requests_total counter
+requests_total 2.0
+requests_total{method="GET"} 5.0
+# TYPE queue_length gauge
+queue_length 3.0
+# TYPE latency_seconds histogram
+latency_seconds_bucket{le="0.1"} 1
+latency_seconds_bucket{le="1.0"} 2
+latency_seconds_bucket{le="+Inf"} 2
+latency_seconds_sum 0.55
+latency_seconds_count 2
+latency_seconds_bucket{route="/a",le="0.1"} 0
+latency_seconds_bucket{route="/a",le="1.0"} 0
+latency_seconds_bucket{route="/a",le="+Inf"} 1
+latency_seconds_sum{route="/a"} 2.0
+latency_seconds_count{route="/a"} 1

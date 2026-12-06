@@ -1,0 +1,177 @@
+module Zevic.Prop
+
+import Zevic.Random
+
+// Property testing: run a check on many random inputs, and when it fails, shrink the input to a small one that still fails.
+//
+//     Prop.Ints(200, -1000, 1000, (x: I64) => x + 0 == x)                    // Ok(())
+//     Prop.IntLists(100, 8, 0, 9, (xs: Array<I64>) => sorted(xs).Len() == xs.Len())
+//
+// The random numbers come from a fixed seed, so a failure can be run again; `seed` picks another run. A property that is false
+// gives an Err whose message names the smallest input found and how many runs it took.
+
+fn fail(what: String, shown: String, runs: I64, seed: I64) -> Result<Unit, Error> {
+    Err(Error.New(ErrorKind.InvalidFormat, "${what} failed for ${shown} (after ${runs} runs, seed ${seed})"))
+}
+
+// `runs` random integers from `low` to `high`; the property must hold for each. A failing integer is shrunk toward zero (or
+// toward the end of the range that is nearest to zero).
+fn IntsSeeded(seed: I64, runs: I64, low: I64, high: I64, prop: fn(I64) -> Bool) -> Result<Unit, Error> {
+    mut rng: Random.Rng = Random.Rng.New(seed)
+    mut i: I64 = 0
+    while (i < runs) {
+        let x: I64 = rng.Int(low, high)
+        if (!prop(x)) {
+            return fail("the property", "${shrinkInt(x, low, high, prop)}", i + 1, seed)
+        }
+        i += 1
+    }
+    Ok(())
+}
+
+fn Ints(runs: I64, low: I64, high: I64, prop: fn(I64) -> Bool) -> Result<Unit, Error> { IntsSeeded(1, runs, low, high, prop) }
+
+fn target(low: I64, high: I64) -> I64 { if (low > 0) { low } else if (high < 0) { high } else { 0 } }
+
+fn shrinkInt(x0: I64, low: I64, high: I64, prop: fn(I64) -> Bool) -> I64 {
+    let t: I64 = target(low, high)
+    mut x: I64 = x0
+    mut progress: Bool = true
+    while (progress && x != t) {
+        progress = false
+        // Try the target, then steps of half, a quarter, ... of the way there.
+        if (x != t && t >= low && t <= high && !prop(t)) {
+            x = t
+            progress = true
+        } else {
+            mut step: I64 = (x - t) / 2
+            while (step != 0) {
+                let c: I64 = x - step
+                if (c >= low && c <= high && !prop(c)) {
+                    x = c
+                    progress = true
+                    break
+                }
+                step = step / 2
+            }
+            if (!progress) {
+                let c: I64 = if (x > t) { x - 1 } else { x + 1 }
+                if (!prop(c)) {
+                    x = c
+                    progress = true
+                }
+            }
+        }
+    }
+    x
+}
+
+// `runs` random lists of integers, each up to `maxLen` long with values from `low` to `high`. A failing list is shrunk by
+// dropping elements and then by shrinking the elements.
+fn IntListsSeeded(seed: I64, runs: I64, maxLen: I64, low: I64, high: I64, prop: fn(Array<I64>) -> Bool) -> Result<Unit, Error> {
+    mut rng: Random.Rng = Random.Rng.New(seed)
+    mut i: I64 = 0
+    while (i < runs) {
+        let n: I64 = rng.Int(0, maxLen)
+        mut xs: Array<I64> = []
+        mut k: I64 = 0
+        while (k < n) {
+            xs.Push(rng.Int(low, high))
+            k += 1
+        }
+        if (!prop(xs)) {
+            return fail("the property", show(shrinkList(xs, low, high, prop)), i + 1, seed)
+        }
+        i += 1
+    }
+    Ok(())
+}
+
+fn IntLists(runs: I64, maxLen: I64, low: I64, high: I64, prop: fn(Array<I64>) -> Bool) -> Result<Unit, Error> {
+    IntListsSeeded(1, runs, maxLen, low, high, prop)
+}
+
+fn show(xs: Array<I64>) -> String { "[${xs.Map((x: I64) => "${x}").Join(", ")}]" }
+
+fn without(xs: Array<I64>, at: I64) -> Array<I64> {
+    mut out: Array<I64> = []
+    mut i: I64 = 0
+    while (i < xs.Len()) {
+        if (i != at) { out.Push(xs[i]) }
+        i += 1
+    }
+    out
+}
+
+fn shrinkList(xs0: Array<I64>, low: I64, high: I64, prop: fn(Array<I64>) -> Bool) -> Array<I64> {
+    mut xs: Array<I64> = xs0
+    mut progress: Bool = true
+    while (progress) {
+        progress = false
+        mut i: I64 = 0
+        while (i < xs.Len()) {
+            let c: Array<I64> = without(xs, i)
+            if (!prop(c)) {
+                xs = c
+                progress = true
+            } else {
+                i += 1
+            }
+        }
+        mut j: I64 = 0
+        while (j < xs.Len()) {
+            let t: I64 = target(low, high)
+            if (xs[j] != t) {
+                mut c: Array<I64> = xs
+                c = withAt(xs, j, t)
+                if (!prop(c)) {
+                    xs = c
+                    progress = true
+                }
+            }
+            j += 1
+        }
+    }
+    xs
+}
+
+fn withAt(xs: Array<I64>, at: I64, v: I64) -> Array<I64> {
+    mut out: Array<I64> = []
+    mut i: I64 = 0
+    while (i < xs.Len()) {
+        out.Push(if (i == at) { v } else { xs[i] })
+        i += 1
+    }
+    out
+}
+
+// `runs` random texts of printable ASCII, up to `maxLen` long. A failing text is shrunk by dropping characters.
+fn Strings(runs: I64, maxLen: I64, prop: fn(String) -> Bool) -> Result<Unit, Error> {
+    mut rng: Random.Rng = Random.Rng.New(1)
+    mut i: I64 = 0
+    while (i < runs) {
+        let n: I64 = rng.Int(0, maxLen)
+        mut b: Array<I64> = []
+        mut k: I64 = 0
+        while (k < n) {
+            b.Push(rng.Int(32, 126))
+            k += 1
+        }
+        if (!prop(build(b))) {
+            let small: Array<I64> = shrinkList(b, 32, 126, (c: Array<I64>) => prop(build(c)))
+            return fail("the property", "`${build(small)}`", i + 1, 1)
+        }
+        i += 1
+    }
+    Ok(())
+}
+
+let printable: String = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
+
+fn build(codes: Array<I64>) -> String {
+    mut s: StringBuilder = StringBuilder.New()
+    for (c in codes) {
+        s.Append(printable.Slice(c - 32, c - 31))
+    }
+    s.ToString()
+}

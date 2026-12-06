@@ -1,0 +1,27 @@
+module Main
+import Zevic.Console
+import Zevic.Prop
+
+fn show(r: Result<Unit, Error>) {
+    match (r) {
+        Ok(_) => Console.Println("ok"),
+        Err(e) => Console.Println(e.Message()),
+    }
+}
+
+fn sum(xs: Array<I64>) -> I64 {
+    mut t: I64 = 0
+    for (x in xs) { t += x }
+    t
+}
+
+fn Main() {
+    show(Prop.Ints(100, -1000, 1000, (x: I64) => x + 0 == x))
+    show(Prop.Ints(100, -1000, 1000, (x: I64) => x < 500))
+    show(Prop.Ints(100, 10, 1000, (x: I64) => x % 7 != 0 || x < 100))
+    show(Prop.IntLists(100, 8, 0, 9, (xs: Array<I64>) => sum(xs) >= 0))
+    show(Prop.IntLists(100, 8, 0, 9, (xs: Array<I64>) => sum(xs) < 20))
+    show(Prop.IntLists(100, 8, 0, 9, (xs: Array<I64>) => xs.Len() < 4))
+    show(Prop.Strings(100, 10, (s: String) => s.Len() < 5))
+    show(Prop.Strings(100, 10, (s: String) => s.Len() <= 10))
+}

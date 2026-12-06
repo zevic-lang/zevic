@@ -1,0 +1,8 @@
+ok
+the property failed for 500 (after 12 runs, seed 1)
+the property failed for 847 (after 22 runs, seed 1)
+ok
+the property failed for [6, 7, 4, 5] (after 3 runs, seed 1)
+the property failed for [0, 0, 0, 0] (after 2 runs, seed 1)
+the property failed for `     ` (after 1 runs, seed 1)
+ok

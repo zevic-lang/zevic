@@ -1,0 +1,18 @@
+module Main
+import Zevic.Console
+import Zevic.Metrics
+
+fn Main() {
+    mut m: Metrics.Registry = Metrics.Registry.New()
+    m.Inc("requests_total")
+    m.Inc("requests_total")
+    m.Add("requests_total{method=\"GET\"}", 5.0)
+    m.Add("bytes_total", 512.5)
+    m.Set("queue_length", 3.0)
+    m.Buckets([0.1, 1.0])
+    m.Observe("latency_seconds", 0.05)
+    m.Observe("latency_seconds", 0.5)
+    m.Observe("latency_seconds{route=\"/a\"}", 2.0)
+    Console.Println("${m.Counter("requests_total")} ${m.Gauge("queue_length")} ${m.Gauge("none")} ${m.HistogramCount("latency_seconds")}")
+    Console.Print(m.Render())
+}

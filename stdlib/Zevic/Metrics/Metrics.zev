@@ -1,0 +1,123 @@
+module Zevic.Metrics
+
+import Zevic.Text
+
+// Counters, gauges and histograms that a program keeps while it runs, and the text that a Prometheus server reads.
+//
+//     let m: Metrics.Registry = Metrics.Registry.New()
+//     m.Inc("requests_total")
+//     m.Add("bytes_total", 512.0)
+//     m.Set("queue_length", 3.0)
+//     m.Observe("latency_seconds", 0.042)
+//     Console.Println(m.Render())
+//
+// A name may carry labels, written in the name: `requests_total{method="GET"}`. `Observe` puts a value in a histogram whose
+// buckets are 0.005 ... 10 seconds (or those given to `Buckets`).
+
+class Histogram {
+    mut Bounds: Array<F64>
+    mut Counts: Array<I64>
+    mut Sum: F64 = 0.0
+    mut Count: I64 = 0
+
+    fn Init(bounds: Array<F64>) {
+        this.Bounds = bounds
+        mut c: Array<I64> = []
+        for (b in bounds) { c.Push(0) }
+        this.Counts = c
+    }
+}
+
+class Registry {
+    mut counters: Map<String, F64> = Map.New()
+    mut gauges: Map<String, F64> = Map.New()
+    mut histograms: Map<String, Histogram> = Map.New()
+    mut bounds: Array<F64> = [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0]
+
+    // The upper bounds of the histogram buckets that are made from now on.
+    mut fn Buckets(b: Array<F64>) { this.bounds = b }
+
+    mut fn Inc(name: String) { this.Add(name, 1.0) }
+
+    mut fn Add(name: String, n: F64) {
+        this.counters.Set(name, this.counters.Get(name).UnwrapOr(0.0) + n)
+    }
+
+    mut fn Set(name: String, v: F64) { this.gauges.Set(name, v) }
+
+    mut fn Observe(name: String, v: F64) {
+        mut h: Histogram = match (this.histograms.Get(name)) {
+            Some(x) => x,
+            None => Histogram.New(this.bounds),
+        }
+        mut i: I64 = 0
+        while (i < h.Bounds.Len()) {
+            if (v <= h.Bounds[i]) { h.Counts[i] = h.Counts[i] + 1 }
+            i += 1
+        }
+        h.Sum += v
+        h.Count += 1
+        this.histograms.Set(name, h)
+    }
+
+    fn Counter(name: String) -> F64 { this.counters.Get(name).UnwrapOr(0.0) }
+
+    fn Gauge(name: String) -> F64 { this.gauges.Get(name).UnwrapOr(0.0) }
+
+    fn HistogramCount(name: String) -> I64 {
+        match (this.histograms.Get(name)) {
+            Some(h) => h.Count,
+            None => 0,
+        }
+    }
+
+    // The text exposition format: a `# TYPE` line for each metric, then its samples, sorted by name.
+    fn Render() -> String {
+        mut out: String = ""
+        mut last: String = ""
+        for (k in this.counters.Keys().Sorted()) {
+            out = "${out}${typeLine(base(k), "counter", last)}${k} ${this.counters.Get(k).Unwrap()}\n"
+            last = base(k)
+        }
+        for (k in this.gauges.Keys().Sorted()) {
+            out = "${out}${typeLine(base(k), "gauge", last)}${k} ${this.gauges.Get(k).Unwrap()}\n"
+            last = base(k)
+        }
+        for (k in this.histograms.Keys().Sorted()) {
+            let h: Histogram = this.histograms.Get(k).Unwrap()
+            out = "${out}${typeLine(base(k), "histogram", last)}"
+            last = base(k)
+            mut i: I64 = 0
+            while (i < h.Bounds.Len()) {
+                out = "${out}${withLabel(k, "_bucket", "le=\"${h.Bounds[i]}\"")} ${h.Counts[i]}\n"
+                i += 1
+            }
+            out = "${out}${withLabel(k, "_bucket", "le=\"+Inf\"")} ${h.Count}\n"
+            out = "${out}${withLabel(k, "_sum", "")} ${h.Sum}\n"
+            out = "${out}${withLabel(k, "_count", "")} ${h.Count}\n"
+        }
+        out
+    }
+}
+
+fn typeLine(name: String, kind: String, last: String) -> String { if (name == last) { "" } else { "# TYPE ${name} ${kind}\n" } }
+
+// The name without its labels.
+fn base(name: String) -> String {
+    match (Text.IndexOf(name, "{")) {
+        Some(i) => name.Slice(0, i),
+        None => name,
+    }
+}
+
+// `name{labels}` with a suffix on the name and one more label.
+fn withLabel(name: String, suffix: String, label: String) -> String {
+    match (Text.IndexOf(name, "{")) {
+        Some(i) => {
+            let inner: String = name.Slice(i + 1, name.Len() - 1)
+            let all: String = if (label.IsEmpty()) { inner } else if (inner.IsEmpty()) { label } else { "${inner},${label}" }
+            if (all.IsEmpty()) { "${name.Slice(0, i)}${suffix}" } else { "${name.Slice(0, i)}${suffix}{${all}}" }
+        },
+        None => if (label.IsEmpty()) { "${name}${suffix}" } else { "${name}${suffix}{${label}}" },
+    }
+}
