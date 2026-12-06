@@ -1,6 +1,6 @@
 [package]
 name = "Zevls"
-version = "0.9.0"
+version = "0.9.1"
 kind = "bin"
 zevic = ">=0.6"
 

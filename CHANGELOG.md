@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.1 (2026-12-06)
 - **Fifth batch of the standard library** (specification: "Fifth batch"): `Seq`, `Fmt`, `Cache`, `Retry`, `Bench`, `Id`, `Yaml`, `Markdown` and `Config`; `Option` and `Result` have `Map`, `AndThen`, `Filter`, `Or`, `OrElse`, `UnwrapOrElse`, `Expect` (and `MapErr`, `Ok`, `Err` on `Result`). The standard library has no `Http`: `zevic-lang/curl` (client) and `zevic-lang/httpd` (server) are packages, because HTTPS needs TLS.
 - **The format specifiers of `Printf`, `Eprintf` and `Text.Format` are one table** (see the standard library chapter of the specification). New: `%b` (binary), `%t` (`Bool`) and `%v` (the notation that fits the type). `%d` shows an unsigned integer as unsigned (`U64` above 2^63 was shown as negative), and `%x`, `%X`, `%o` show the bits of the type's own width (`-1: I32` is `ffffffff`, it was `ffffffffffffffff`). `%u` and `%{Type}` are deprecated: they still work, with a warning.
 - **The collector no longer pads objects by one byte.** A pointer just after the end of an object is now found by looking at the byte before every word of the stacks and registers (not of the heap), so a 32-byte object takes a 32-byte cell instead of a 48-byte one. A tree of 4.2 million nodes takes 134 MB instead of 202 MB, and runs about 10% faster. `ZEVIC_GC_STATS=1` prints the number of collections and the time spent marking and sweeping when the program ends.

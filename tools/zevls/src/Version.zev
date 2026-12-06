@@ -1,4 +1,4 @@
 module Zevls.Version
 
 // Generated from the file VERSION by `make` (do not edit).
-let Current: String = "0.9.0"
+let Current: String = "0.9.1"
