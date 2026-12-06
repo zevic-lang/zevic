@@ -1,0 +1,45 @@
+module Main
+import Zevic.Console
+import Zevic.Parse
+
+fn add(a: I64, b: I64) -> I64 { a + b }
+fn sub(a: I64, b: I64) -> I64 { a - b }
+fn mul(a: I64, b: I64) -> I64 { a * b }
+
+fn showList(r: Result<Array<I64>, Error>) {
+    match (r) {
+        Ok(xs) => Console.Println("ok [${xs.Map((x: I64) => "${x}").Join(",")}]"),
+        Err(e) => Console.Println("error ${e.Message()}"),
+    }
+}
+
+fn Main() {
+    let number: Parse.Parser<I64> = Parse.Int().Lexeme()
+    let list: Parse.Parser<Array<I64>> = number.SepBy(Parse.Token(",")).Between(Parse.Token("["), Parse.Token("]"))
+    showList(list.Parse("[1, 2, 3]"))
+    showList(list.Parse("[]"))
+    showList(list.Parse("[1, 2,"))
+    showList(list.Parse("[1 2]"))
+    showList(list.Parse("[1, 2] x"))
+    // an expression: + - * with brackets, from the left
+    let addop: Parse.Parser<fn(I64, I64) -> I64> = Parse.Token("+").Map((s: String) => add).Or(Parse.Token("-").Map((s: String) => sub))
+    let mulop: Parse.Parser<fn(I64, I64) -> I64> = Parse.Token("*").Map((s: String) => mul)
+    let factor: Parse.Parser<I64> = number
+    let term: Parse.Parser<I64> = Parse.ChainLeft(factor, mulop)
+    let expr: Parse.Parser<I64> = Parse.ChainLeft(term, addop)
+    for (t in ["1 + 2 * 3", "10 - 4 - 3", "2 * 3 * 4 - 1", "1 +", "* 2"]) {
+        match (expr.Parse(t)) {
+            Ok(v) => Console.Println("${t} = ${v}"),
+            Err(e) => Console.Println("${t}: ${e.Message()}"),
+        }
+    }
+    let kv: Parse.Parser<(String, String)> = Parse.Ident().Skip(Parse.Token("=")).Then(Parse.QuotedString().Or(Parse.Ident()))
+    match (kv.Parse("name=\"a \\\"b\\\"\"")) { Ok((k, v)) => Console.Println("${k} -> ${v}"), Err(e) => Console.Println(e.Message()) }
+    match (kv.Parse("name=")) { Ok((k, v)) => Console.Println("${k} -> ${v}"), Err(e) => Console.Println(e.Message()) }
+    match (Parse.Float().Parse("-12.5e2")) { Ok(f) => Console.Println("${f}"), Err(e) => Console.Println(e.Message()) }
+    match (Parse.Digits().Many1().Parse("")) { Ok(_) => Console.Println("ok"), Err(e) => Console.Println(e.Message()) }
+    match (Parse.Str("ab").Optional().Then(Parse.Str("cd")).Parse("cd")) { Ok((o, s)) => Console.Println("${o.IsNone()} ${s}"), Err(e) => Console.Println(e.Message()) }
+    match (Parse.Digits().Named("a count").Parse("x")) { Ok(_) => Console.Println("ok"), Err(e) => Console.Println(e.Message()) }
+    match (Parse.Ident().ParsePrefix("abc def")) { Ok((v, rest)) => Console.Println("${v}|${rest}"), Err(e) => Console.Println(e.Message()) }
+    match (Parse.Pure(5).Parse("")) { Ok(v) => Console.Println("${v}"), Err(e) => Console.Println(e.Message()) }
+}

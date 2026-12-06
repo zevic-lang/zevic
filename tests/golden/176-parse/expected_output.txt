@@ -1,0 +1,18 @@
+ok [1,2,3]
+ok []
+error 1:7: expected a number, found the end of the text
+error 1:4: expected `]`, found `2`
+error 1:8: expected end of the text, found `x`
+1 + 2 * 3 = 7
+10 - 4 - 3 = 3
+2 * 3 * 4 - 1 = 23
+1 +: 1:4: expected a number, found the end of the text
+* 2: 1:1: expected a number, found `*`
+name -> a "b"
+1:6: expected a quoted text or a name, found the end of the text
+-1250.0
+1:1: expected a digit, found the end of the text
+true cd
+1:1: expected a count, found `x`
+abc| def
+5

@@ -1,0 +1,39 @@
+module Main
+import Zevic.Console
+import Zevic.Json
+import Zevic.Schema
+
+fn Run(sc: Schema.Schema, text: String) {
+    match (Json.Parse(text)) {
+        Ok(v) => {
+            match (Schema.Check(sc, v)) {
+                Ok(_) => Console.Println("ok"),
+                Err(e) => Console.Println(e.Message()),
+            }
+        },
+        Err(e) => Console.Println("json: ${e.Message()}"),
+    }
+}
+
+fn Main() {
+    let user: Schema.Schema = Schema.Object([
+        Schema.Field_("name", Schema.String().MinLen(1).MaxLen(8)),
+        Schema.Field_("age", Schema.Integer().Between(0.0, 150.0)),
+        Schema.Optional("email", Schema.String().Matches("^[^@ ]+@[^@ ]+$")),
+        Schema.Field_("tags", Schema.List(Schema.String().OneOf(["a", "b"])).MaxItems(2)),
+        Schema.Optional("nick", Schema.String().Nullable()),
+    ]).Strict()
+    Run(user, "{\"name\":\"Ann\",\"age\":30,\"tags\":[\"a\"]}")
+    Run(user, "{\"name\":\"Ann\",\"age\":30,\"email\":\"a@b.c\",\"tags\":[],\"nick\":null}")
+    Run(user, "{\"name\":\"\",\"age\":200.5,\"email\":\"nope\",\"tags\":[\"a\",\"c\",\"b\"],\"extra\":1}")
+    Run(user, "{\"name\":42,\"tags\":\"a\"}")
+    Run(user, "[1]")
+    let either: Schema.Schema = Schema.OneOfSchemas([Schema.String(), Schema.Integer()])
+    Run(either, "\"x\"")
+    Run(either, "7")
+    Run(either, "7.5")
+    Run(either, "true")
+    Run(Schema.List(Schema.Object([Schema.Field_("id", Schema.Integer())])), "[{\"id\":1},{\"id\":\"x\"},{}]")
+    Run(Schema.Any(), "null")
+    Run(Schema.Bool(), "null")
+}

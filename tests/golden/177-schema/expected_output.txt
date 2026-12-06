@@ -1,0 +1,21 @@
+ok
+ok
+name: is shorter than 1 characters
+age: 200.5 is not a whole number
+age: 200.5 is more than 150.0
+email: `nope` does not match ^[^@ ]+@[^@ ]+$
+tags: has more than 2 items
+tags[1]: `c` is not one of a, b
+extra: is not expected
+name: expected string, found a number
+age: is missing
+tags: expected list, found a string
+expected object, found a list
+ok
+ok
+matches none of the 2 alternatives (it is a number)
+matches none of the 2 alternatives (it is a bool)
+[1].id: expected integer, found a string
+[2].id: is missing
+ok
+expected bool, found null

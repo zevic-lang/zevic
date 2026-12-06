@@ -1,0 +1,430 @@
+module Zevic.Parse
+
+import Zevic.Text
+
+// Parser combinators: small parsers put together into bigger ones, for formats and little languages.
+//
+//     let number: Parse.Parser<I64> = Parse.Digits().Map((s: String) => s.ToI64().UnwrapOr(0))
+//     let list: Parse.Parser<Array<I64>> = number.SepBy(Parse.Token(","))
+//     list.Between(Parse.Token("["), Parse.Token("]")).Parse("[1, 2, 3]")        // Ok([1, 2, 3])
+//
+// A parser reads a `String` from a position and gives the value and the position after it, or a `Fail` that says what was
+// expected where. `Parse` demands that the whole text is read. When several alternatives fail, the error of the one that
+// got furthest is the one that comes back. Nothing is read twice: `Or` goes back to where it started, the others do not.
+
+// What went wrong: the position (a byte offset) and what would have been right.
+class Fail {
+    mut Pos: I64
+    mut Expected: String
+
+    fn Init(pos: I64, expected: String) {
+        this.Pos = pos
+        this.Expected = expected
+    }
+}
+
+class Parser<T> {
+    mut Run: fn(String, I64) -> Result<(T, I64), Fail>
+
+    fn Init(run: fn(String, I64) -> Result<(T, I64), Fail>) { this.Run = run }
+
+    // The value, if the parser reads the whole text. The error is `line:column: expected ...`.
+    fn Parse(input: String) -> Result<T, Error> {
+        match (this.Run(input, 0)) {
+            Ok((v, end)) => {
+                if (end == input.Len()) { return Ok(v) }
+                Err(failAt(input, end, "end of the text"))
+            },
+            Err(f) => Err(failAt(input, f.Pos, f.Expected)),
+        }
+    }
+
+    // The value and the rest of the text, when the parser reads a part of it.
+    fn ParsePrefix(input: String) -> Result<(T, String), Error> {
+        match (this.Run(input, 0)) {
+            Ok((v, end)) => Ok((v, input.Slice(end, input.Len()))),
+            Err(f) => Err(failAt(input, f.Pos, f.Expected)),
+        }
+    }
+
+    fn Map<U>(f: fn(T) -> U) -> Parser<U> {
+        let run: fn(String, I64) -> Result<(T, I64), Fail> = this.Run
+        Parser<U>.New((s: String, i: I64) => {
+            match (run(s, i)) {
+                Ok((v, j)) => Ok((f(v), j)),
+                Err(e) => Err(e),
+            }
+        })
+    }
+
+    // Reads this, then the parser that `f` makes from its value.
+    fn AndThen<U>(f: fn(T) -> Parser<U>) -> Parser<U> {
+        let run: fn(String, I64) -> Result<(T, I64), Fail> = this.Run
+        Parser<U>.New((s: String, i: I64) => {
+            match (run(s, i)) {
+                Ok((v, j)) => f(v).Run(s, j),
+                Err(e) => Err(e),
+            }
+        })
+    }
+
+    // This, then `other`; both values.
+    fn Then<U>(other: Parser<U>) -> Parser<(T, U)> {
+        let run: fn(String, I64) -> Result<(T, I64), Fail> = this.Run
+        let run2: fn(String, I64) -> Result<(U, I64), Fail> = other.Run
+        Parser<(T, U)>.New((s: String, i: I64) => {
+            match (run(s, i)) {
+                Ok((a, j)) => {
+                    match (run2(s, j)) {
+                        Ok((b, k)) => Ok(((a, b), k)),
+                        Err(e) => Err(e),
+                    }
+                },
+                Err(e) => Err(e),
+            }
+        })
+    }
+
+    // This, then `other`; only the value of this.
+    fn Skip<U>(other: Parser<U>) -> Parser<T> {
+        let run: fn(String, I64) -> Result<(T, I64), Fail> = this.Run
+        let run2: fn(String, I64) -> Result<(U, I64), Fail> = other.Run
+        Parser<T>.New((s: String, i: I64) => {
+            match (run(s, i)) {
+                Ok((a, j)) => {
+                    match (run2(s, j)) {
+                        Ok((_b, k)) => Ok((a, k)),
+                        Err(e) => Err(e),
+                    }
+                },
+                Err(e) => Err(e),
+            }
+        })
+    }
+
+    // `other`, then this; only the value of this.
+    fn After<U>(other: Parser<U>) -> Parser<T> {
+        let run: fn(String, I64) -> Result<(T, I64), Fail> = this.Run
+        let run2: fn(String, I64) -> Result<(U, I64), Fail> = other.Run
+        Parser<T>.New((s: String, i: I64) => {
+            match (run2(s, i)) {
+                Ok((_a, j)) => run(s, j),
+                Err(e) => Err(e),
+            }
+        })
+    }
+
+    // Between `open` and `close`.
+    fn Between<A, B>(open: Parser<A>, close: Parser<B>) -> Parser<T> { this.After(open).Skip(close) }
+
+    // This; if it fails, `other` from the same place.
+    fn Or(other: Parser<T>) -> Parser<T> {
+        let run: fn(String, I64) -> Result<(T, I64), Fail> = this.Run
+        let run2: fn(String, I64) -> Result<(T, I64), Fail> = other.Run
+        Parser<T>.New((s: String, i: I64) => {
+            match (run(s, i)) {
+                Ok(r) => Ok(r),
+                Err(e1) => {
+                    match (run2(s, i)) {
+                        Ok(r) => Ok(r),
+                        Err(e2) => {
+                            if (e1.Pos > e2.Pos) { return Err(e1) }
+                            if (e2.Pos > e1.Pos) { return Err(e2) }
+                            let f: Fail = Fail.New(e1.Pos, "${e1.Expected} or ${e2.Expected}")
+                            Err(f)
+                        },
+                    }
+                },
+            }
+        })
+    }
+
+    // Names what this parser reads, for the message of an error that is at the start.
+    fn Named(what: String) -> Parser<T> {
+        let run: fn(String, I64) -> Result<(T, I64), Fail> = this.Run
+        Parser<T>.New((s: String, i: I64) => {
+            match (run(s, i)) {
+                Ok(r) => Ok(r),
+                Err(e) => {
+                    if (e.Pos > i) { return Err(e) }
+                    let f: Fail = Fail.New(i, what)
+                    Err(f)
+                },
+            }
+        })
+    }
+
+    fn Optional() -> Parser<Option<T>> {
+        let run: fn(String, I64) -> Result<(T, I64), Fail> = this.Run
+        Parser<Option<T>>.New((s: String, i: I64) => {
+            match (run(s, i)) {
+                Ok((v, j)) => Ok((Some(v), j)),
+                Err(_) => Ok((None, i)),
+            }
+        })
+    }
+
+    // As many as there are (also none).
+    fn Many() -> Parser<Array<T>> {
+        let run: fn(String, I64) -> Result<(T, I64), Fail> = this.Run
+        Parser<Array<T>>.New((s: String, i: I64) => {
+            mut out: Array<T> = []
+            mut pos: I64 = i
+            loop {
+                match (run(s, pos)) {
+                    Ok((v, j)) => {
+                        if (j == pos) { return Ok((out, pos)) } // it read nothing: stop, or this would not end
+                        out.Push(v)
+                        pos = j
+                    },
+                    Err(e) => {
+                        // a failure after the parser had begun to read is an error, not the end of the list
+                        if (e.Pos > pos) { return Err(e) }
+                        return Ok((out, pos))
+                    },
+                }
+            }
+        })
+    }
+
+    // At least one.
+    fn Many1() -> Parser<Array<T>> {
+        let many: Parser<Array<T>> = this.Many()
+        let run: fn(String, I64) -> Result<(T, I64), Fail> = this.Run
+        Parser<Array<T>>.New((s: String, i: I64) => {
+            match (run(s, i)) {
+                Err(e) => Err(e),
+                Ok(_) => many.Run(s, i),
+            }
+        })
+    }
+
+    // This, separated by `sep` (also none).
+    fn SepBy<S>(sep: Parser<S>) -> Parser<Array<T>> {
+        let rest: Parser<Array<T>> = this.After(sep).Many()
+        let first: Parser<T> = this
+        Parser<Array<T>>.New((s: String, i: I64) => {
+            match (first.Run(s, i)) {
+                Err(e) => {
+                    if (e.Pos > i) { return Err(e) }
+                    Ok(([], i))
+                },
+                Ok((v, j)) => {
+                    match (rest.Run(s, j)) {
+                        Ok((vs, k)) => {
+                            mut all: Array<T> = [v]
+                            all.Extend(vs)
+                            Ok((all, k))
+                        },
+                        Err(e) => Err(e),
+                    }
+                },
+            }
+        })
+    }
+
+    // This must be followed by something that `Token` cannot start; reads white space after it.
+    fn Lexeme() -> Parser<T> { this.Skip(Spaces()) }
+}
+
+fn failAt(input: String, pos: I64, expected: String) -> Error {
+    mut line: I64 = 1
+    mut col: I64 = 1
+    mut i: I64 = 0
+    while (i < pos && i < input.Len()) {
+        if (input.ByteAt(i) == b'\n') {
+            line += 1
+            col = 1
+        } else {
+            col += 1
+        }
+        i += 1
+    }
+    let found: String = if (pos >= input.Len()) { "the end of the text" } else { "`${input.Slice(pos, pos + 1)}`" }
+    Error.New(ErrorKind.InvalidFormat, "${line}:${col}: expected ${expected}, found ${found}")
+}
+
+fn fail<T>(i: I64, expected: String) -> Result<(T, I64), Fail> {
+    let f: Fail = Fail.New(i, expected)
+    Err(f)
+}
+
+// ---- parsers that read the text ----
+
+// Always gives `v` and reads nothing.
+fn Pure<T>(v: T) -> Parser<T> {
+    Parser<T>.New((s: String, i: I64) => Ok((v, i)))
+}
+
+// Always fails.
+fn Fail_<T>(expected: String) -> Parser<T> {
+    Parser<T>.New((s: String, i: I64) => fail(i, expected))
+}
+
+// This text.
+fn Str(text: String) -> Parser<String> {
+    Parser<String>.New((s: String, i: I64) => {
+        if (Text.HasAt(s, text, i)) { return Ok((text, i + text.Len())) }
+        fail(i, "`${text}`")
+    })
+}
+
+// One byte that is `c`.
+fn Ch(c: U8) -> Parser<U8> {
+    Parser<U8>.New((s: String, i: I64) => {
+        if (i < s.Len() && s.ByteAt(i) == c) { return Ok((c, i + 1)) }
+        fail(i, "`${Text.FromBytes([c])}`")
+    })
+}
+
+// One byte for which `f` is true; `what` is how the error calls it.
+fn Satisfy(f: fn(U8) -> Bool, what: String) -> Parser<U8> {
+    Parser<U8>.New((s: String, i: I64) => {
+        if (i < s.Len() && f(s.ByteAt(i))) { return Ok((s.ByteAt(i), i + 1)) }
+        fail(i, what)
+    })
+}
+
+// A run of bytes for which `f` is true (at least one).
+fn TakeWhile1(f: fn(U8) -> Bool, what: String) -> Parser<String> {
+    Parser<String>.New((s: String, i: I64) => {
+        mut j: I64 = i
+        while (j < s.Len() && f(s.ByteAt(j))) { j += 1 }
+        if (j == i) { return fail(i, what) }
+        Ok((s.Slice(i, j), j))
+    })
+}
+
+// A run of bytes for which `f` is true (also none).
+fn TakeWhile(f: fn(U8) -> Bool) -> Parser<String> {
+    Parser<String>.New((s: String, i: I64) => {
+        mut j: I64 = i
+        while (j < s.Len() && f(s.ByteAt(j))) { j += 1 }
+        Ok((s.Slice(i, j), j))
+    })
+}
+
+fn isDigit(c: U8) -> Bool { c >= b'0' && c <= b'9' }
+fn isSpace(c: U8) -> Bool { c == b' ' || c == b'\t' || c == b'\n' || c == b'\r' }
+fn isIdentStart(c: U8) -> Bool { (c >= b'a' && c <= b'z') || (c >= b'A' && c <= b'Z') || c == b'_' }
+
+// One or more decimal digits.
+fn Digits() -> Parser<String> { TakeWhile1(isDigit, "a digit") }
+
+// A whole number with an optional sign.
+fn Int() -> Parser<I64> {
+    Parser<I64>.New((s: String, i: I64) => {
+        mut j: I64 = i
+        if (j < s.Len() && (s.ByteAt(j) == b'-' || s.ByteAt(j) == b'+')) { j += 1 }
+        let d: I64 = j
+        while (j < s.Len() && isDigit(s.ByteAt(j))) { j += 1 }
+        if (j == d) { return fail(i, "a number") }
+        match (s.Slice(i, j).ToI64()) {
+            Ok(n) => Ok((n, j)),
+            Err(_) => fail(i, "a number that fits in an I64"),
+        }
+    })
+}
+
+// A number with a decimal point and an exponent, if it has them.
+fn Float() -> Parser<F64> {
+    Parser<F64>.New((s: String, i: I64) => {
+        mut j: I64 = i
+        if (j < s.Len() && (s.ByteAt(j) == b'-' || s.ByteAt(j) == b'+')) { j += 1 }
+        let d: I64 = j
+        while (j < s.Len() && isDigit(s.ByteAt(j))) { j += 1 }
+        if (j == d) { return fail(i, "a number") }
+        if (j + 1 < s.Len() && s.ByteAt(j) == b'.' && isDigit(s.ByteAt(j + 1))) {
+            j += 1
+            while (j < s.Len() && isDigit(s.ByteAt(j))) { j += 1 }
+        }
+        if (j < s.Len() && (s.ByteAt(j) == b'e' || s.ByteAt(j) == b'E')) {
+            mut k: I64 = j + 1
+            if (k < s.Len() && (s.ByteAt(k) == b'-' || s.ByteAt(k) == b'+')) { k += 1 }
+            if (k < s.Len() && isDigit(s.ByteAt(k))) {
+                while (k < s.Len() && isDigit(s.ByteAt(k))) { k += 1 }
+                j = k
+            }
+        }
+        match (s.Slice(i, j).ToF64()) {
+            Ok(n) => Ok((n, j)),
+            Err(_) => fail(i, "a number"),
+        }
+    })
+}
+
+// A name: a letter or `_`, then letters, digits and `_`.
+fn Ident() -> Parser<String> {
+    Parser<String>.New((s: String, i: I64) => {
+        if (i >= s.Len() || !isIdentStart(s.ByteAt(i))) { return fail(i, "a name") }
+        mut j: I64 = i + 1
+        while (j < s.Len() && (isIdentStart(s.ByteAt(j)) || isDigit(s.ByteAt(j)))) { j += 1 }
+        Ok((s.Slice(i, j), j))
+    })
+}
+
+// White space (also none).
+fn Spaces() -> Parser<String> { TakeWhile(isSpace) }
+
+// This text and the white space after it: for the words and signs of a language.
+fn Token(text: String) -> Parser<String> { Str(text).Lexeme() }
+
+// The end of the text.
+fn Eof() -> Parser<Unit> {
+    Parser<Unit>.New((s: String, i: I64) => {
+        if (i >= s.Len()) { return Ok(((), i)) }
+        fail(i, "the end of the text")
+    })
+}
+
+// A text in double quotes, with `\"`, `\\`, `\n`, `\t` inside.
+fn QuotedString() -> Parser<String> {
+    Parser<String>.New((s: String, i: I64) => {
+        if (i >= s.Len() || s.ByteAt(i) != b'"') { return fail(i, "a quoted text") }
+        mut out: String = ""
+        mut j: I64 = i + 1
+        while (j < s.Len()) {
+            let c: U8 = s.ByteAt(j)
+            if (c == b'"') { return Ok((out, j + 1)) }
+            if (c == b'\\' && j + 1 < s.Len()) {
+                let e: U8 = s.ByteAt(j + 1)
+                out = "${out}${if (e == b'n') { "\n" } else if (e == b't') { "\t" } else { s.Slice(j + 1, j + 2) }}"
+                j += 2
+                continue
+            }
+            out = "${out}${s.Slice(j, j + 1)}"
+            j += 1
+        }
+        fail(j, "the closing double quote")
+    })
+}
+
+// `p (op p)*`, the operators grouping from the left: for `1 - 2 - 3` this makes `(1 - 2) - 3`. `op` gives the function.
+fn ChainLeft<T>(p: Parser<T>, op: Parser<fn(T, T) -> T>) -> Parser<T> {
+    Parser<T>.New((s: String, i: I64) => {
+        match (p.Run(s, i)) {
+            Err(e) => Err(e),
+            Ok((first, j)) => {
+                mut acc: T = first
+                mut pos: I64 = j
+                loop {
+                    match (op.Run(s, pos)) {
+                        Err(e) => {
+                            if (e.Pos > pos) { return Err(e) }
+                            return Ok((acc, pos))
+                        },
+                        Ok((f, k)) => {
+                            match (p.Run(s, k)) {
+                                Err(e) => { return Err(e) },
+                                Ok((rhs, m)) => {
+                                    acc = f(acc, rhs)
+                                    pos = m
+                                },
+                            }
+                        },
+                    }
+                }
+            },
+        }
+    })
+}

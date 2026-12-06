@@ -1,0 +1,296 @@
+module Zevic.Schema
+
+import Zevic.Json
+import Zevic.Math
+import Zevic.Regex
+import Zevic.Text
+
+// Checks that a JSON (or YAML, TOML) value has the shape that a program expects, and says everything that is wrong at
+// once, with the path to it.
+//
+//     let user: Schema.Schema = Schema.Object([
+//         Schema.Field("name", Schema.String().MinLen(1)),
+//         Schema.Field("age", Schema.Integer().Between(0.0, 150.0)),
+//         Schema.Optional("email", Schema.String().Matches("^[^@ ]+@[^@ ]+$")),
+//         Schema.Field("tags", Schema.List(Schema.String())),
+//     ])
+//     Schema.Check(user, value)       // Ok(()) or Err: `age: 200 is more than 150`, `tags: is missing`, ...
+//
+// A schema is made from the kinds `String`, `Number`, `Integer`, `Bool`, `Null`, `Any`, `List(item)`, `Object(fields)` and
+// `OneOfSchemas(alternatives)`, and refined by the methods: `MinLen`, `MaxLen`, `Matches`, `OneOf`, `Between`, `MinItems`,
+// `MaxItems`, `Nullable`, and `Strict` (an object with a key that no field names is wrong). Each method makes a new schema.
+
+class Field {
+    mut Name: String
+    mut Schema: Schema
+    mut Required: Bool
+
+    fn Init(name: String, schema: Schema, required: Bool) {
+        this.Name = name
+        this.Schema = schema
+        this.Required = required
+    }
+}
+
+// What is wrong: the path to the value (`user.tags[2]`, empty for the whole value) and what is wrong with it.
+class Violation {
+    mut Path: String
+    mut Message: String
+
+    fn Init(path: String, message: String) {
+        this.Path = path
+        this.Message = message
+    }
+
+    fn ToString() -> String { if (this.Path.IsEmpty()) { this.Message } else { "${this.Path}: ${this.Message}" } }
+}
+
+class Schema {
+    mut Kind: String = "any"
+    mut Item: Option<Schema> = None
+    mut Fields: Array<Field> = []
+    mut Alternatives: Array<Schema> = []
+    mut Choices: Array<String> = []
+    mut HasMinLen: Bool = false
+    mut MinLength: I64 = 0
+    mut HasMaxLen: Bool = false
+    mut MaxLength: I64 = 0
+    mut HasRange: Bool = false
+    mut Lo: F64 = 0.0
+    mut Hi: F64 = 0.0
+    mut Pattern: String = ""
+    mut IsNullable: Bool = false
+    mut IsStrict: Bool = false
+
+    fn copy() -> Schema {
+        mut s: Schema = Schema.New()
+        s.Kind = this.Kind
+        s.Item = this.Item
+        s.Fields = this.Fields
+        s.Alternatives = this.Alternatives
+        s.Choices = this.Choices
+        s.HasMinLen = this.HasMinLen
+        s.MinLength = this.MinLength
+        s.HasMaxLen = this.HasMaxLen
+        s.MaxLength = this.MaxLength
+        s.HasRange = this.HasRange
+        s.Lo = this.Lo
+        s.Hi = this.Hi
+        s.Pattern = this.Pattern
+        s.IsNullable = this.IsNullable
+        s.IsStrict = this.IsStrict
+        s
+    }
+
+    // A text, or a list, at least this long (characters for a text, elements for a list).
+    fn MinLen(n: I64) -> Schema {
+        mut s: Schema = this.copy()
+        s.HasMinLen = true
+        s.MinLength = n
+        s
+    }
+
+    fn MaxLen(n: I64) -> Schema {
+        mut s: Schema = this.copy()
+        s.HasMaxLen = true
+        s.MaxLength = n
+        s
+    }
+
+    fn MinItems(n: I64) -> Schema { this.MinLen(n) }
+
+    fn MaxItems(n: I64) -> Schema { this.MaxLen(n) }
+
+    // A number from `lo` to `hi`, both included.
+    fn Between(lo: F64, hi: F64) -> Schema {
+        mut s: Schema = this.copy()
+        s.HasRange = true
+        s.Lo = lo
+        s.Hi = hi
+        s
+    }
+
+    // A text that the regular expression matches somewhere in it.
+    fn Matches(pattern: String) -> Schema {
+        mut s: Schema = this.copy()
+        s.Pattern = pattern
+        s
+    }
+
+    // A text that is one of these.
+    fn OneOf(choices: Array<String>) -> Schema {
+        mut s: Schema = this.copy()
+        s.Choices = choices
+        s
+    }
+
+    // `null` is accepted too.
+    fn Nullable() -> Schema {
+        mut s: Schema = this.copy()
+        s.IsNullable = true
+        s
+    }
+
+    // An object that has a key which no field names is wrong.
+    fn Strict() -> Schema {
+        mut s: Schema = this.copy()
+        s.IsStrict = true
+        s
+    }
+}
+
+fn String() -> Schema { kind("string") }
+fn Number() -> Schema { kind("number") }
+fn Integer() -> Schema { kind("integer") }
+fn Bool() -> Schema { kind("bool") }
+fn Null() -> Schema { kind("null") }
+fn Any() -> Schema { kind("any") }
+
+fn kind(k: String) -> Schema {
+    mut s: Schema = Schema.New()
+    s.Kind = k
+    s
+}
+
+fn List(item: Schema) -> Schema {
+    mut s: Schema = kind("list")
+    s.Item = Some(item)
+    s
+}
+
+fn Object(fields: Array<Field>) -> Schema {
+    mut s: Schema = kind("object")
+    s.Fields = fields
+    s
+}
+
+// A value that matches one of the schemas.
+fn OneOfSchemas(alternatives: Array<Schema>) -> Schema {
+    mut s: Schema = kind("oneof")
+    s.Alternatives = alternatives
+    s
+}
+
+// A field that must be there.
+fn Field_(name: String, schema: Schema) -> Field { Field.New(name, schema, true) }
+
+// A field that may be missing.
+fn Optional(name: String, schema: Schema) -> Field { Field.New(name, schema, false) }
+
+fn describe(v: Json.Value) -> String {
+    match (v) {
+        Json.Value.Null => "null",
+        Json.Value.Bool(_) => "a bool",
+        Json.Value.Number(_) => "a number",
+        Json.Value.Str(_) => "a string",
+        Json.Value.List(_) => "a list",
+        Json.Value.Object(_) => "an object",
+    }
+}
+
+fn join(path: String, name: String) -> String { if (path.IsEmpty()) { name } else { "${path}.${name}" } }
+
+fn walk(s: Schema, v: Json.Value, path: String, mut out: Array<Violation>) {
+    match (v) {
+        Json.Value.Null => {
+            if (s.IsNullable || s.Kind == "null" || s.Kind == "any") { return }
+        },
+        _ => {},
+    }
+    if (s.Kind == "any") { return }
+    if (s.Kind == "oneof") {
+        for (alt in s.Alternatives) {
+            mut trial: Array<Violation> = []
+            walk(alt, v, path, trial)
+            if (trial.IsEmpty()) { return }
+        }
+        out.Push(Violation.New(path, "matches none of the ${s.Alternatives.Len()} alternatives (it is ${describe(v)})"))
+        return
+    }
+    match (v) {
+        Json.Value.Str(t) => {
+            if (s.Kind != "string") {
+                out.Push(Violation.New(path, "expected ${s.Kind}, found a string"))
+                return
+            }
+            let n: I64 = Text.ToChars(t).Len()
+            if (s.HasMinLen && n < s.MinLength) { out.Push(Violation.New(path, "is shorter than ${s.MinLength} characters")) }
+            if (s.HasMaxLen && n > s.MaxLength) { out.Push(Violation.New(path, "is longer than ${s.MaxLength} characters")) }
+            if (!s.Choices.IsEmpty() && !s.Choices.Contains(t)) { out.Push(Violation.New(path, "`${t}` is not one of ${s.Choices.Join(", ")}")) }
+            if (s.Pattern != "") {
+                match (Regex.Compile(s.Pattern)) {
+                    Ok(re) => { if (!re.IsMatch(t)) { out.Push(Violation.New(path, "`${t}` does not match ${s.Pattern}")) } },
+                    Err(e) => { out.Push(Violation.New(path, "the pattern ${s.Pattern} is not valid: ${e.Message()}")) },
+                }
+            }
+        },
+        Json.Value.Number(x) => {
+            if (s.Kind != "number" && s.Kind != "integer") {
+                out.Push(Violation.New(path, "expected ${s.Kind}, found a number"))
+                return
+            }
+            if (s.Kind == "integer" && x != Math.Floor(x)) { out.Push(Violation.New(path, "${Json.Stringify(v)} is not a whole number")) }
+            if (s.HasRange && x < s.Lo) { out.Push(Violation.New(path, "${Json.Stringify(v)} is less than ${s.Lo}")) }
+            if (s.HasRange && x > s.Hi) { out.Push(Violation.New(path, "${Json.Stringify(v)} is more than ${s.Hi}")) }
+        },
+        Json.Value.Bool(_) => {
+            if (s.Kind != "bool") { out.Push(Violation.New(path, "expected ${s.Kind}, found a bool")) }
+        },
+        Json.Value.Null => {
+            out.Push(Violation.New(path, "expected ${s.Kind}, found null"))
+        },
+        Json.Value.List(xs) => {
+            if (s.Kind != "list") {
+                out.Push(Violation.New(path, "expected ${s.Kind}, found a list"))
+                return
+            }
+            if (s.HasMinLen && xs.Len() < s.MinLength) { out.Push(Violation.New(path, "has fewer than ${s.MinLength} items")) }
+            if (s.HasMaxLen && xs.Len() > s.MaxLength) { out.Push(Violation.New(path, "has more than ${s.MaxLength} items")) }
+            match (s.Item) {
+                Some(item) => {
+                    mut i: I64 = 0
+                    while (i < xs.Len()) {
+                        walk(item, xs[i], "${path}[${i}]", out)
+                        i += 1
+                    }
+                },
+                None => {},
+            }
+        },
+        Json.Value.Object(m) => {
+            if (s.Kind != "object") {
+                out.Push(Violation.New(path, "expected ${s.Kind}, found an object"))
+                return
+            }
+            for (f in s.Fields) {
+                match (m.Get(f.Name)) {
+                    Some(item) => { walk(f.Schema, item, join(path, f.Name), out) },
+                    None => { if (f.Required) { out.Push(Violation.New(join(path, f.Name), "is missing")) } },
+                }
+            }
+            if (s.IsStrict) {
+                for (k in m.Keys().Sorted()) {
+                    mut known: Bool = false
+                    for (f in s.Fields) {
+                        if (f.Name == k) { known = true }
+                    }
+                    if (!known) { out.Push(Violation.New(join(path, k), "is not expected")) }
+                }
+            }
+        },
+    }
+}
+
+// Everything that is wrong with the value (empty if nothing is).
+fn Validate(s: Schema, v: Json.Value) -> Array<Violation> {
+    mut out: Array<Violation> = []
+    walk(s, v, "", out)
+    out
+}
+
+// Ok if the value has the shape; otherwise an error whose message has one line for each thing that is wrong.
+fn Check(s: Schema, v: Json.Value) -> Result<Unit, Error> {
+    let bad: Array<Violation> = Validate(s, v)
+    if (bad.IsEmpty()) { return Ok(()) }
+    Err(Error.New(ErrorKind.InvalidFormat, bad.Map((x: Violation) => x.ToString()).Join("\n")))
+}
