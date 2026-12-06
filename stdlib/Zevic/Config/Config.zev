@@ -1,0 +1,273 @@
+module Zevic.Config
+
+import Zevic.Env
+import Zevic.Fs
+import Zevic.Ini
+import Zevic.Json
+import Zevic.Text
+import Zevic.Toml
+import Zevic.Yaml
+
+// Settings from several places in one: files (JSON, YAML, TOML, INI), environment variables and the command line. Every
+// setting has a key made of names joined with dots (`server.port`); a list has the numbers `list.0`, `list.1`. Later
+// sources win over earlier ones.
+//
+//     mut c: Config.Config = Config.Config.New()
+//     c.Overlay(Config.FromYamlFile("app.yaml").UnwrapOr(Config.Config.New()))
+//     c.Overlay(Config.FromEnv("APP", ["server.port", "db.url"]))     // APP_SERVER_PORT, APP_DB_URL
+//     c.Overlay(Config.FromArgs(Env.RawArgs()))                       // --server.port=9000 --verbose
+//     let port: I64 = c.GetI64("server.port").UnwrapOr(8080)
+
+class Config {
+    mut values: Map<String, String>
+
+    fn Init() { this.values = Map<String, String>.New() }
+
+    mut fn Set(key: String, value: String) { this.values.Set(key, value) }
+
+    fn Has(key: String) -> Bool { this.values.Contains(key) }
+
+    fn Get(key: String) -> Option<String> { this.values.Get(key) }
+
+    fn GetOr(key: String, fallback: String) -> String { this.values.GetOr(key, fallback) }
+
+    // The setting, or an error that names the key when it is missing.
+    fn Require(key: String) -> Result<String, Error> {
+        match (this.values.Get(key)) {
+            Some(v) => Ok(v),
+            None => Err(Error.New(ErrorKind.NotFound, "Config: the setting `${key}` is missing")),
+        }
+    }
+
+    fn GetI64(key: String) -> Result<I64, Error> {
+        match (this.Require(key)) {
+            Ok(v) => {
+                match (Text.Trim(v).ToI64()) {
+                    Ok(n) => Ok(n),
+                    Err(_) => Err(Error.New(ErrorKind.InvalidFormat, "Config: `${key}` is `${v}`, not a whole number")),
+                }
+            },
+            Err(e) => Err(e),
+        }
+    }
+
+    fn GetF64(key: String) -> Result<F64, Error> {
+        match (this.Require(key)) {
+            Ok(v) => {
+                match (Text.Trim(v).ToF64()) {
+                    Ok(n) => Ok(n),
+                    Err(_) => Err(Error.New(ErrorKind.InvalidFormat, "Config: `${key}` is `${v}`, not a number")),
+                }
+            },
+            Err(e) => Err(e),
+        }
+    }
+
+    // true, yes, on, 1 / false, no, off, 0 (in any case).
+    fn GetBool(key: String) -> Result<Bool, Error> {
+        match (this.Require(key)) {
+            Ok(v) => {
+                let t: String = Text.ToLower(Text.Trim(v))
+                if (t == "true" || t == "yes" || t == "on" || t == "1") { return Ok(true) }
+                if (t == "false" || t == "no" || t == "off" || t == "0") { return Ok(false) }
+                Err(Error.New(ErrorKind.InvalidFormat, "Config: `${key}` is `${v}`, not true or false"))
+            },
+            Err(e) => Err(e),
+        }
+    }
+
+    // A comma separated setting as a list, or the numbered keys `key.0`, `key.1`, ... when there are some.
+    fn GetList(key: String) -> Array<String> {
+        mut out: Array<String> = []
+        mut i: I64 = 0
+        while (this.values.Contains("${key}.${i}")) {
+            out.Push(this.values.GetOr("${key}.${i}", ""))
+            i += 1
+        }
+        if (!out.IsEmpty()) { return out }
+        match (this.values.Get(key)) {
+            Some(v) => {
+                if (Text.IsBlank(v)) { return out }
+                for (part in Text.Split(v, ",")) { out.Push(Text.Trim(part)) }
+                out
+            },
+            None => out,
+        }
+    }
+
+    // The keys in sorted order.
+    fn Keys() -> Array<String> { this.values.Keys().Sorted() }
+
+    // The settings under `prefix.`, with the prefix cut off: `Sub("server")` of `server.port` has `port`.
+    fn Sub(prefix: String) -> Config {
+        mut c: Config = Config.New()
+        let p: String = "${prefix}."
+        for (k in this.values.Keys()) {
+            if (Text.StartsWith(k, p)) { c.Set(k.Slice(p.Len(), k.Len()), this.values.GetOr(k, "")) }
+        }
+        c
+    }
+
+    // The settings of `other` replace the ones with the same keys.
+    mut fn Overlay(other: Config) {
+        for (k in other.values.Keys()) { this.values.Set(k, other.values.GetOr(k, "")) }
+    }
+
+    // One `key = value` per line, sorted by key.
+    fn ToString() -> String {
+        mut lines: Array<String> = []
+        for (k in this.Keys()) { lines.Push("${k} = ${this.values.GetOr(k, "")}") }
+        lines.Join("\n")
+    }
+}
+
+fn jsonInto(mut c: Config, prefix: String, v: Json.Value) {
+    match (v) {
+        Json.Value.Null => { c.Set(prefix, "") },
+        Json.Value.Bool(b) => { c.Set(prefix, if (b) { "true" } else { "false" }) },
+        Json.Value.Number(_) => { c.Set(prefix, Json.Stringify(v)) },
+        Json.Value.Str(s) => { c.Set(prefix, s) },
+        Json.Value.List(xs) => {
+            mut i: I64 = 0
+            while (i < xs.Len()) {
+                jsonInto(c, if (prefix == "") { "${i}" } else { "${prefix}.${i}" }, xs[i])
+                i += 1
+            }
+        },
+        Json.Value.Object(m) => {
+            for (k in m.Keys()) { jsonInto(c, if (prefix == "") { k } else { "${prefix}.${k}" }, m.GetOr(k, Json.Value.Null)) }
+        },
+    }
+}
+
+fn tomlInto(mut c: Config, prefix: String, v: Toml.Value) {
+    match (v) {
+        Toml.Value.Str(s) => { c.Set(prefix, s) },
+        Toml.Value.Integer(n) => { c.Set(prefix, "${n}") },
+        Toml.Value.Float(f) => { c.Set(prefix, "${f}") },
+        Toml.Value.Bool(b) => { c.Set(prefix, if (b) { "true" } else { "false" }) },
+        Toml.Value.DateTime(s) => { c.Set(prefix, s) },
+        Toml.Value.List(xs) => {
+            mut i: I64 = 0
+            while (i < xs.Len()) {
+                tomlInto(c, if (prefix == "") { "${i}" } else { "${prefix}.${i}" }, xs[i])
+                i += 1
+            }
+        },
+        Toml.Value.Table(m) => {
+            for (k in m.Keys()) { tomlInto(c, if (prefix == "") { k } else { "${prefix}.${k}" }, m[k]) }
+        },
+    }
+}
+
+fn FromJson(text: String) -> Result<Config, Error> {
+    match (Json.Parse(text)) {
+        Ok(v) => {
+            mut c: Config = Config.New()
+            jsonInto(c, "", v)
+            Ok(c)
+        },
+        Err(e) => Err(e),
+    }
+}
+
+fn FromYaml(text: String) -> Result<Config, Error> {
+    match (Yaml.Parse(text)) {
+        Ok(v) => {
+            mut c: Config = Config.New()
+            jsonInto(c, "", v)
+            Ok(c)
+        },
+        Err(e) => Err(e),
+    }
+}
+
+fn FromToml(text: String) -> Result<Config, Error> {
+    match (Toml.Parse(text)) {
+        Ok(v) => {
+            mut c: Config = Config.New()
+            tomlInto(c, "", v)
+            Ok(c)
+        },
+        Err(e) => Err(e),
+    }
+}
+
+// The keys are `section.key`; the keys before the first section have no prefix.
+fn FromIni(text: String) -> Result<Config, Error> {
+    match (Ini.Parse(text)) {
+        Ok(ini) => {
+            mut c: Config = Config.New()
+            for (sec in ini.Sections()) {
+                for (k in ini.Keys(sec)) {
+                    c.Set(if (sec == "") { k } else { "${sec}.${k}" }, ini.GetOr(sec, k, ""))
+                }
+            }
+            Ok(c)
+        },
+        Err(e) => Err(e),
+    }
+}
+
+fn fromFile(path: String, parse: fn(String) -> Result<Config, Error>) -> Result<Config, Error> {
+    match (Fs.ReadAll(path)) {
+        Ok(text) => parse(text).Context("reading the settings in ${path}"),
+        Err(e) => Err(e),
+    }
+}
+
+fn FromJsonFile(path: String) -> Result<Config, Error> { fromFile(path, (t: String) => FromJson(t)) }
+fn FromYamlFile(path: String) -> Result<Config, Error> { fromFile(path, (t: String) => FromYaml(t)) }
+fn FromTomlFile(path: String) -> Result<Config, Error> { fromFile(path, (t: String) => FromToml(t)) }
+fn FromIniFile(path: String) -> Result<Config, Error> { fromFile(path, (t: String) => FromIni(t)) }
+
+// The setting that has the extension's format: .json, .yaml/.yml, .toml, .ini.
+fn FromFile(path: String) -> Result<Config, Error> {
+    let low: String = Text.ToLower(path)
+    if (Text.EndsWith(low, ".json")) { return FromJsonFile(path) }
+    if (Text.EndsWith(low, ".yaml") || Text.EndsWith(low, ".yml")) { return FromYamlFile(path) }
+    if (Text.EndsWith(low, ".toml")) { return FromTomlFile(path) }
+    if (Text.EndsWith(low, ".ini")) { return FromIniFile(path) }
+    Err(Error.New(ErrorKind.Invalid, "Config: the format of ${path} is not known (use .json, .yaml, .toml or .ini)"))
+}
+
+// The environment variables for the given keys: `server.port` with the prefix `APP` is read from `APP_SERVER_PORT`.
+fn FromEnv(prefix: String, keys: Array<String>) -> Config {
+    mut c: Config = Config.New()
+    for (k in keys) {
+        let name: String = "${prefix}_${Text.ToUpper(Text.Replace(Text.Replace(k, ".", "_"), "-", "_"))}"
+        match (Env.Get(name)) {
+            Some(v) => { c.Set(k, v) },
+            None => {},
+        }
+    }
+    c
+}
+
+// `--key=value`, `--key value` and `--flag` (which is `true`); `--no-flag` is `false`. Arguments that do not start with
+// `--` are not settings and are skipped; `--` ends the options.
+fn FromArgs(args: Array<String>) -> Config {
+    mut c: Config = Config.New()
+    mut i: I64 = 0
+    while (i < args.Len()) {
+        let a: String = args[i]
+        i += 1
+        if (a == "--") { break }
+        if (!Text.StartsWith(a, "--") || a.Len() < 3) { continue }
+        let body: String = a.Slice(2, a.Len())
+        match (Text.IndexOf(body, "=")) {
+            Some(e) => { c.Set(body.Slice(0, e), body.Slice(e + 1, body.Len())) },
+            None => {
+                if (Text.StartsWith(body, "no-")) {
+                    c.Set(body.Slice(3, body.Len()), "false")
+                } else if (i < args.Len() && !Text.StartsWith(args[i], "--")) {
+                    c.Set(body, args[i])
+                    i += 1
+                } else {
+                    c.Set(body, "true")
+                }
+            },
+        }
+    }
+    c
+}

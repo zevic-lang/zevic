@@ -1,0 +1,297 @@
+module Zevic.Markdown
+
+import Zevic.Html
+import Zevic.Text
+
+// Markdown to HTML, for the part of Markdown that is used in READMEs and notes.
+//
+//     Markdown.ToHtml("# Title\n\nSome *text* with `code` and a [link](https://example.com).")
+//     // <h1>Title</h1>
+//     // <p>Some <em>text</em> with <code>code</code> and a <a href="https://example.com">link</a>.</p>
+//
+// Blocks: headings (`#` to `######`), paragraphs, fenced code (``` with a language), block quotes, bullet lists (`-` `*` `+`)
+// and numbered lists (nested by indentation), horizontal rules. Inline: `*em*` `_em_` `**strong**` `~~strike~~`, `code`,
+// `[text](url)`, `![alt](url)`, `<https://autolinks>`, backslash escapes, and a line that ends with two spaces or a
+// backslash is a line break. Raw HTML is not passed through: it is shown as text, so the output is safe to put in a page.
+// Not read: tables, reference links, setext headings (`===`), HTML blocks, footnotes.
+
+fn isDigit(c: U8) -> Bool { c >= b'0' && c <= b'9' }
+
+// Where the inline `close` that matches the one that opens at `from` is; -1 if there is none.
+fn findClose(s: String, from: I64, close: String) -> I64 {
+    mut i: I64 = from
+    while (i < s.Len()) {
+        if (s.ByteAt(i) == b'\\') {
+            i += 2
+            continue
+        }
+        if (s.ByteAt(i) == b'`' && close != "`") {
+            // code spans are not looked into
+            match (Text.IndexFrom(s, "`", i + 1)) {
+                Some(e) => {
+                    i = e + 1
+                    continue
+                },
+                None => {},
+            }
+        }
+        if (Text.HasAt(s, close, i)) { return i }
+        i += 1
+    }
+    -1
+}
+
+fn urlOk(u: String) -> Bool {
+    let low: String = Text.ToLower(Text.Trim(u))
+    !(Text.StartsWith(low, "javascript:") || Text.StartsWith(low, "data:") || Text.StartsWith(low, "vbscript:"))
+}
+
+// The inline parts of a line of text as HTML.
+fn inline(s: String) -> String {
+    mut out: String = ""
+    mut i: I64 = 0
+    while (i < s.Len()) {
+        let c: U8 = s.ByteAt(i)
+        if (c == b'\\' && i + 1 < s.Len() && Text.Contains("\\`*_{}[]()#+-.!~<>|", s.Slice(i + 1, i + 2))) {
+            out = "${out}${Html.Escape(s.Slice(i + 1, i + 2))}"
+            i += 2
+            continue
+        }
+        if (c == b'`') {
+            let e: I64 = findClose(s, i + 1, "`")
+            if (e > i) {
+                out = "${out}<code>${Html.Escape(Text.Trim(s.Slice(i + 1, e)))}</code>"
+                i = e + 1
+                continue
+            }
+        }
+        if (c == b'!' && i + 1 < s.Len() && s.ByteAt(i + 1) == b'[') {
+            let e: I64 = findClose(s, i + 2, "]")
+            if (e > 0 && e + 1 < s.Len() && s.ByteAt(e + 1) == b'(') {
+                let p: I64 = findClose(s, e + 2, ")")
+                if (p > 0) {
+                    let url: String = Text.Trim(s.Slice(e + 2, p))
+                    if (urlOk(url)) {
+                        out = "${out}<img src=\"${Html.Escape(url)}\" alt=\"${Html.Escape(s.Slice(i + 2, e))}\">"
+                        i = p + 1
+                        continue
+                    }
+                }
+            }
+        }
+        if (c == b'[') {
+            let e: I64 = findClose(s, i + 1, "]")
+            if (e > 0 && e + 1 < s.Len() && s.ByteAt(e + 1) == b'(') {
+                let p: I64 = findClose(s, e + 2, ")")
+                if (p > 0) {
+                    let url: String = Text.Trim(s.Slice(e + 2, p))
+                    if (urlOk(url)) {
+                        out = "${out}<a href=\"${Html.Escape(url)}\">${inline(s.Slice(i + 1, e))}</a>"
+                        i = p + 1
+                        continue
+                    }
+                }
+            }
+        }
+        if (c == b'<') {
+            let e: I64 = findClose(s, i + 1, ">")
+            if (e > 0) {
+                let inner: String = s.Slice(i + 1, e)
+                if ((Text.StartsWith(inner, "http://") || Text.StartsWith(inner, "https://")) && !Text.Contains(inner, " ")) {
+                    out = "${out}<a href=\"${Html.Escape(inner)}\">${Html.Escape(inner)}</a>"
+                    i = e + 1
+                    continue
+                }
+            }
+        }
+        if (c == b'*' || c == b'_' || c == b'~') {
+            let two: Bool = i + 1 < s.Len() && s.ByteAt(i + 1) == c && c != b'_' || (c == b'_' && i + 1 < s.Len() && s.ByteAt(i + 1) == b'_')
+            let mark: String = if (two) { s.Slice(i, i + 2) } else { s.Slice(i, i + 1) }
+            // `_` inside a word (snake_case) is not emphasis, and a lone `~` is a `~`
+            let wordInside: Bool = c == b'_' && i > 0 && (isDigit(s.ByteAt(i - 1)) || (s.ByteAt(i - 1) >= b'a' && s.ByteAt(i - 1) <= b'z') || (s.ByteAt(i - 1) >= b'A' && s.ByteAt(i - 1) <= b'Z'))
+            let start: I64 = i + mark.Len()
+            if (!wordInside && !(c == b'~' && !two) && start < s.Len() && s.ByteAt(start) != b' ') {
+                let e: I64 = findClose(s, start, mark)
+                if (e > start && s.ByteAt(e - 1) != b' ') {
+                    let tag: String = if (c == b'~') { "del" } else if (two) { "strong" } else { "em" }
+                    out = "${out}<${tag}>${inline(s.Slice(start, e))}</${tag}>"
+                    i = e + mark.Len()
+                    continue
+                }
+            }
+        }
+        out = "${out}${Html.Escape(s.Slice(i, i + 1))}"
+        i += 1
+    }
+    out
+}
+
+// A paragraph's lines joined; a line that ends with two spaces or a backslash is followed by a line break.
+fn paragraph(lines: Array<String>) -> String {
+    mut parts: Array<String> = []
+    mut i: I64 = 0
+    while (i < lines.Len()) {
+        let l: String = lines[i]
+        let last: Bool = i + 1 == lines.Len()
+        if (!last && Text.EndsWith(l, "  ")) {
+            parts.Push("${inline(Text.TrimEnd(l))}<br>")
+        } else if (!last && Text.EndsWith(l, "\\")) {
+            parts.Push("${inline(l.Slice(0, l.Len() - 1))}<br>")
+        } else {
+            parts.Push(inline(Text.Trim(l)))
+        }
+        i += 1
+    }
+    parts.Join("\n")
+}
+
+fn headingLevel(l: String) -> I64 {
+    mut n: I64 = 0
+    while (n < l.Len() && l.ByteAt(n) == b'#') { n += 1 }
+    if (n >= 1 && n <= 6 && n < l.Len() && l.ByteAt(n) == b' ') { return n }
+    if (n >= 1 && n <= 6 && n == l.Len()) { return n }
+    0
+}
+
+fn isRule(l: String) -> Bool {
+    let t: String = Text.Trim(l)
+    if (t.Len() < 3) { return false }
+    let c: U8 = t.ByteAt(0)
+    if (!(c == b'-' || c == b'*' || c == b'_')) { return false }
+    mut i: I64 = 0
+    while (i < t.Len()) {
+        if (t.ByteAt(i) != c && t.ByteAt(i) != b' ') { return false }
+        i += 1
+    }
+    Text.Count(Text.Replace(t, " ", ""), t.Slice(0, 1)) >= 3
+}
+
+// The width of a list marker at the start of the line (`- `, `1. `), 0 if there is none; `ordered` tells which kind.
+fn markerWidth(l: String, ordered: Bool) -> I64 {
+    if (!ordered) {
+        if (l.Len() >= 2 && (l.ByteAt(0) == b'-' || l.ByteAt(0) == b'*' || l.ByteAt(0) == b'+') && l.ByteAt(1) == b' ') { return 2 }
+        return 0
+    }
+    mut n: I64 = 0
+    while (n < l.Len() && isDigit(l.ByteAt(n))) { n += 1 }
+    if (n >= 1 && n + 1 < l.Len() && l.ByteAt(n) == b'.' && l.ByteAt(n + 1) == b' ') { return n + 2 }
+    0
+}
+
+fn isFence(l: String) -> Bool { Text.StartsWith(Text.TrimStart(l), "```") }
+
+fn startsBlock(l: String) -> Bool {
+    headingLevel(l) > 0 || isFence(l) || Text.StartsWith(l, ">") || markerWidth(l, false) > 0 || markerWidth(l, true) > 0 || isRule(l)
+}
+
+fn indentOf(l: String) -> I64 {
+    mut k: I64 = 0
+    while (k < l.Len() && l.ByteAt(k) == b' ') { k += 1 }
+    k
+}
+
+fn blocks(lines: Array<String>) -> Array<String> {
+    mut out: Array<String> = []
+    mut i: I64 = 0
+    while (i < lines.Len()) {
+        let l: String = lines[i]
+        if (Text.IsBlank(l)) {
+            i += 1
+            continue
+        }
+        if (isFence(l)) {
+            let lang: String = Text.Trim(Text.TrimStart(l).Slice(3, Text.TrimStart(l).Len()))
+            mut body: Array<String> = []
+            i += 1
+            while (i < lines.Len() && !isFence(lines[i])) {
+                body.Push(lines[i])
+                i += 1
+            }
+            i += 1
+            let cls: String = if (lang == "") { "" } else { " class=\"language-${Html.Escape(lang)}\"" }
+            out.Push("<pre><code${cls}>${Html.Escape(body.Join("\n"))}${if (body.IsEmpty()) { "" } else { "\n" }}</code></pre>")
+            continue
+        }
+        let h: I64 = headingLevel(l)
+        if (h > 0) {
+            mut text: String = Text.Trim(l.Slice(h, l.Len()))
+            // a closing run of `#` is not part of the text
+            while (Text.EndsWith(text, "#")) { text = Text.TrimEnd(text.Slice(0, text.Len() - 1)) }
+            out.Push("<h${h}>${inline(text)}</h${h}>")
+            i += 1
+            continue
+        }
+        if (isRule(l)) {
+            out.Push("<hr>")
+            i += 1
+            continue
+        }
+        if (Text.StartsWith(l, ">")) {
+            mut inner: Array<String> = []
+            while (i < lines.Len() && Text.StartsWith(lines[i], ">")) {
+                let q: String = lines[i].Slice(1, lines[i].Len())
+                inner.Push(if (Text.StartsWith(q, " ")) { q.Slice(1, q.Len()) } else { q })
+                i += 1
+            }
+            out.Push("<blockquote>\n${blocks(inner).Join("\n")}\n</blockquote>")
+            continue
+        }
+        let ul: I64 = markerWidth(l, false)
+        let ol: I64 = markerWidth(l, true)
+        if (ul > 0 || ol > 0) {
+            let ordered: Bool = ol > 0
+            mut items: Array<String> = []
+            while (i < lines.Len()) {
+                let first: String = lines[i]
+                let w: I64 = markerWidth(first, ordered)
+                if (w == 0) { break }
+                mut rest: Array<String> = []
+                i += 1
+                // the lines indented under the item belong to it (a blank line between is allowed before an indented one)
+                while (i < lines.Len()) {
+                    let n: String = lines[i]
+                    if (Text.IsBlank(n)) {
+                        if (i + 1 < lines.Len() && indentOf(lines[i + 1]) >= 2) {
+                            rest.Push("")
+                            i += 1
+                            continue
+                        }
+                        break
+                    }
+                    if (indentOf(n) >= 2) {
+                        rest.Push(n.Slice(if (indentOf(n) >= w) { w } else { indentOf(n) }, n.Len()))
+                        i += 1
+                        continue
+                    }
+                    break
+                }
+                let head: String = inline(Text.Trim(first.Slice(w, first.Len())))
+                if (rest.IsEmpty()) {
+                    items.Push("<li>${head}</li>")
+                } else {
+                    items.Push("<li>${head}\n${blocks(rest).Join("\n")}\n</li>")
+                }
+            }
+            let tag: String = if (ordered) { "ol" } else { "ul" }
+            out.Push("<${tag}>\n${items.Join("\n")}\n</${tag}>")
+            continue
+        }
+        mut para: Array<String> = []
+        while (i < lines.Len() && !Text.IsBlank(lines[i]) && (para.IsEmpty() || !startsBlock(lines[i]))) {
+            para.Push(lines[i])
+            i += 1
+        }
+        out.Push("<p>${paragraph(para)}</p>")
+    }
+    out
+}
+
+// The HTML of a Markdown text (without a `<html>` around it), the blocks one after the other, each ending with a newline.
+fn ToHtml(src: String) -> String {
+    let b: Array<String> = blocks(Text.Lines(Text.Replace(src, "\r\n", "\n")))
+    if (b.IsEmpty()) { return "" }
+    "${b.Join("\n")}\n"
+}
+
+// Only the inline parts (emphasis, code, links) of one line, as HTML.
+fn InlineToHtml(line: String) -> String { inline(line) }

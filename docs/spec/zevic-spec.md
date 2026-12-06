@@ -1684,6 +1684,24 @@ All pure Zevic, no C code. Each module is in `stdlib/Zevic/<Name>/<Name>.zev`.
 
 More functions were added to existing modules: `Encoding` (Base32, `Hexdump`), `Digest` (MD5, SHA-1, SHA-384, SHA-512, FNV-1a, `HmacSha1`, `HmacSha512`), `Time` (`FormatDuration`, `ParseDuration`).
 
+### Fifth batch (v0.10.0)
+
+All pure Zevic, no C code.
+
+| Module | Role |
+| --- | --- |
+| `Zevic.Seq` | more array functions: `Window`, `Pairwise`, `Flatten`, `Interleave`, `Rotate`, `Product`, `Combinations`, `Permutations`, `PowerSet`, `Transpose`, `Scan`, `Frequencies`, `Dedup`, `RunLengths`, `RangeStep`, `Sum`, ... |
+| `Zevic.Fmt` | numbers and text for people: `Bytes` (`1.5 KiB`), `Thousands`, `Ordinal`, `Plural`, `Percent`, `Ago`, `ListJoin`, `Roman`, `Wrap`, `Indent`, `Dedent` |
+| `Zevic.Cache` | a cache whose entries expire (time to live per entry, `GetOrCompute`, `Purge`); the clock can be replaced for tests |
+| `Zevic.Retry` | try again with a growing delay: `Policy`, `Run`, `RunWith` (own wait function, `ShouldRetry`) |
+| `Zevic.Bench` | measure a function: `Run` gives the shortest, median and mean time of one run |
+| `Zevic.Id` | ULID (`Ulid`, `UlidAt`), `NanoId`, base 62 numbers |
+| `Zevic.Yaml` | YAML for configuration files into `Json.Value`: block and flow collections, quoted and block text, comments; anchors, tags and several documents are an error; `Stringify` |
+| `Zevic.Markdown` | Markdown to HTML: headings, paragraphs, lists, block quotes, code, emphasis, links, images; raw HTML is escaped, `javascript:` links are dropped |
+| `Zevic.Config` | settings from JSON, YAML, TOML and INI files, environment variables and command line arguments in one place; keys like `server.port`, `GetI64`, `GetBool`, `Sub`, `Overlay` |
+
+`Option` and `Result` have more methods: `Map`, `AndThen`, `Filter`, `Or`, `OrElse`, `UnwrapOrElse`, `Expect` (and, on `Result`, `MapErr`, `Ok()`, `Err()`).
+
 ### Naming rules
 
 - Types are capitalized nouns, and operations are verbs.

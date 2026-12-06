@@ -1,0 +1,36 @@
+module Main
+import Zevic.Console
+import Zevic.Config
+import Zevic.Env
+
+fn ok(r: Result<Config.Config, Error>) -> Config.Config {
+    match (r) {
+        Ok(c) => c,
+        Err(e) => {
+            Console.Println("error: ${e.Message()}")
+            Config.Config.New()
+        },
+    }
+}
+
+fn Main() {
+    mut c: Config.Config = Config.Config.New()
+    c.Overlay(ok(Config.FromYaml("server:\n  host: localhost\n  port: 8080\ndebug: false\nhosts: [a, b]\n")))
+    Console.Println(c.ToString())
+    c.Overlay(ok(Config.FromJson("{\"server\":{\"port\":9000},\"name\":\"x\"}")))
+    c.Overlay(ok(Config.FromToml("[db]\nurl = \"pg://x\"\nsize = 5\n")))
+    c.Overlay(ok(Config.FromIni("top = 1\n[net]\ntimeout = 30\n")))
+    c.Overlay(Config.FromArgs(["prog", "--server.port=9100", "--verbose", "--no-color", "--name", "y", "file.txt", "--", "--ignored"]))
+    Console.Println(c.ToString())
+    Console.Println("${c.GetI64("server.port").UnwrapOr(0)} ${c.GetBool("verbose").UnwrapOr(false)} ${c.GetBool("color").UnwrapOr(true)} ${c.GetList("hosts").Join("+")} ${c.Sub("server").Keys().Join(",")}")
+    match (c.GetI64("name")) { Ok(n) => Console.Println("${n}"), Err(e) => Console.Println(e.Message()) }
+    match (c.Require("nothing")) { Ok(n) => Console.Println(n), Err(e) => Console.Println(e.Message()) }
+    match (c.GetBool("db.size")) { Ok(n) => Console.Println("${n}"), Err(e) => Console.Println(e.Message()) }
+    match (Config.FromYaml("a: [1")) { Ok(n) => Console.Println("ok"), Err(e) => Console.Println(e.Message()) }
+    match (Config.FromFile("settings.xml")) { Ok(n) => Console.Println("ok"), Err(e) => Console.Println(e.Message()) }
+    let e: Config.Config = Config.FromEnv("ZEVIC_CFG_TEST", ["x.y", "nope"])
+    Console.Println("${e.Keys().Len()}")
+    match (Env.Set("ZEVIC_CFG_TEST_X_Y", "from env")) { Ok(_) => {}, Err(_) => {} }
+    let e2: Config.Config = Config.FromEnv("ZEVIC_CFG_TEST", ["x.y", "nope"])
+    Console.Println("${e2.Get("x.y").UnwrapOr("?")} ${e2.Keys().Len()}")
+}

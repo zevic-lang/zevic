@@ -1,0 +1,25 @@
+debug = false
+hosts.0 = a
+hosts.1 = b
+server.host = localhost
+server.port = 8080
+color = false
+db.size = 5
+db.url = pg://x
+debug = false
+hosts.0 = a
+hosts.1 = b
+name = y
+net.timeout = 30
+server.host = localhost
+server.port = 9100
+top = 1
+verbose = true
+9100 true false a+b host,port
+Config: `name` is `y`, not a whole number
+Config: the setting `nothing` is missing
+Config: `db.size` is `5`, not true or false
+Yaml: line 1: a list is not closed with `]`
+Config: the format of settings.xml is not known (use .json, .yaml, .toml or .ini)
+0
+from env 1

@@ -1,0 +1,37 @@
+module Main
+import Zevic.Console
+import Zevic.Json
+import Zevic.Yaml
+
+fn Show(text: String) {
+    match (Yaml.Parse(text)) {
+        Ok(v) => Console.Println(Json.Stringify(v)),
+        Err(e) => Console.Println(e.Message()),
+    }
+}
+
+fn Main() {
+    Show("name: zevic\nversion: 0.9\nfast: true\nnothing: ~\ntags: [fast, small, \"a, b\"]\nowner: {name: Ann, admin: false}\n")
+    Show("---\n# comment\nowner:\n  name: Ann   # trailing\n  roles:\n    - admin\n    - dev\nsteps:\n  - build\n  - test: all\n    when: always\n  - [1, 2]\n")
+    Show("a:\n- x\n- y\nb: 'it''s'\nc: \"tab\\there\"\nd: 1e3\ne: -5\nf: 1.2.3\n")
+    Show("note: |\n  two lines\n  of text\nfolded: >\n  one\n  line\nstrip: |-\n  no newline\nend: done\n")
+    Show("empty:\nlist:\n  - a\n  -\n  - c\n")
+    Show("")
+    Show("a: 1\na: 2\n")
+    Show("a: &x 1\n")
+    Show("a: [1, 2\n")
+    Show("a: 1\n b: 2\n")
+    Show("a: 1\n---\nb: 2\n")
+    Show("\ta: 1\n")
+    match (Json.Parse("{\"name\":\"x\",\"n\":[1,{\"k\":true},[]],\"o\":{},\"s\":\"a: b\",\"t\":\"yes\",\"u\":\"123\",\"e\":\"\",\"m\":null}")) {
+        Ok(v) => {
+            let y: String = Yaml.Stringify(v)
+            Console.Print(y)
+            match (Yaml.Parse(y)) {
+                Ok(back) => Console.Println("round trip: ${Yaml.Stringify(back) == y}"),
+                Err(e) => Console.Println(e.Message()),
+            }
+        },
+        Err(e) => Console.Println(e.Message()),
+    }
+}

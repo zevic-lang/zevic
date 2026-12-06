@@ -1,0 +1,9 @@
+module Main
+import Zevic.Console
+import Zevic.Markdown
+
+fn Main() {
+    Console.Print(Markdown.ToHtml("# Title\n\nSome *text* with `code`, **bold**, _em_, ~~gone~~ and a [link](https://example.com?a=1&b=2).\nSecond line  \nafter a break.\n\n## Lists ##\n\n- one\n- two with `x < y`\n  - nested a\n  - nested b\n- three\n\n1. first\n2. second\n\n> quote\n> more\n\n---\n\n```zev\nfn Main() {\n    let x = 1 < 2\n}\n```\n\nsnake_case_name is plain, 2 * 3 * 4 too. ![pic](a.png) <https://zevic-lang.github.io> \\*not em\\*\n"))
+    Console.Print(Markdown.ToHtml("<script>alert(1)</script> [x](javascript:alert(1)) & \"q\"\n"))
+    Console.Println("[${Markdown.ToHtml("")}] ${Markdown.InlineToHtml("a **b** c")}")
+}

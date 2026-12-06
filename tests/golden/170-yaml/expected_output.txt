@@ -1,0 +1,24 @@
+{"name":"zevic","version":0.9,"fast":true,"nothing":null,"tags":["fast","small","a, b"],"owner":{"name":"Ann","admin":false}}
+{"owner":{"name":"Ann","roles":["admin","dev"]},"steps":["build",{"test":"all","when":"always"},[1,2]]}
+{"a":["x","y"],"b":"it's","c":"tab\there","d":1000,"e":-5,"f":"1.2.3"}
+{"note":"two lines\nof text\n","folded":"one line\n","strip":"no newline","end":"done"}
+{"empty":null,"list":["a",null,"c"]}
+null
+Yaml: line 2: the key `a` is there twice
+Yaml: line 1: anchors, aliases and tags are not supported
+Yaml: line 1: a list is not closed with `]`
+Yaml: line 2: the indentation is not right here
+Yaml: line 2: several documents are not supported
+Yaml: line 1: a tab cannot indent a line
+e: ""
+m: null
+"n":
+  - 1
+  - k: true
+  - []
+name: x
+o: {}
+s: "a: b"
+t: "yes"
+u: "123"
+round trip: true

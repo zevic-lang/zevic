@@ -1,0 +1,550 @@
+module Zevic.Yaml
+
+import Zevic.Json
+import Zevic.Text
+
+// YAML for configuration files: the part of YAML that people write by hand, read into the same `Json.Value` as JSON.
+//
+//     name: zevic
+//     tags: [fast, small]
+//     owner:
+//       name: Ann
+//       admin: true
+//     steps:
+//       - build
+//       - test: all
+//     note: |
+//       two lines
+//       of text
+//
+// What is read: block mappings and lists (nested by indentation), flow lists and mappings (`[a, b]`, `{a: 1}`),
+// plain, 'single' and "double quoted" text, numbers, `true`/`false`, `null` and `~`, comments, the block texts `|` and
+// `>` (with `-` and `+`), and one `---` at the start. What is not: anchors and aliases (`&a`, `*a`), tags (`!!str`),
+// several documents, complex keys (`? key`) and flow collections that span lines. They are an error, not a guess.
+// Every key is text. Numbers are `F64`, as in JSON.
+
+class line {
+    mut Indent: I64 = 0
+    mut Text: String = ""
+    mut No: I64 = 0
+}
+
+fn invalid(no: I64, what: String) -> Error {
+    Error.New(ErrorKind.InvalidFormat, "Yaml: line ${no}: ${what}")
+}
+
+// The text without a comment: a `#` that starts the text or follows a space, outside quotes.
+fn stripComment(s: String) -> String {
+    mut inS: Bool = false
+    mut inD: Bool = false
+    mut i: I64 = 0
+    while (i < s.Len()) {
+        let c: U8 = s.ByteAt(i)
+        if (inD) {
+            if (c == b'\\') {
+                i += 1
+            } else if (c == b'"') {
+                inD = false
+            }
+        } else if (inS) {
+            if (c == b'\'') { inS = false }
+        } else if (c == b'"') {
+            inD = true
+        } else if (c == b'\'') {
+            inS = true
+        } else if (c == b'#' && (i == 0 || s.ByteAt(i - 1) == b' ' || s.ByteAt(i - 1) == b'\t')) {
+            return Text.TrimEnd(s.Slice(0, i))
+        }
+        i += 1
+    }
+    Text.TrimEnd(s)
+}
+
+// Where the `:` that ends a key is (followed by a space or the end), outside quotes and brackets; -1 if there is none.
+fn colonAt(s: String) -> I64 {
+    mut inS: Bool = false
+    mut inD: Bool = false
+    mut depth: I64 = 0
+    mut i: I64 = 0
+    while (i < s.Len()) {
+        let c: U8 = s.ByteAt(i)
+        if (inD) {
+            if (c == b'\\') {
+                i += 1
+            } else if (c == b'"') {
+                inD = false
+            }
+        } else if (inS) {
+            if (c == b'\'') { inS = false }
+        } else if (c == b'"' && i == 0) {
+            inD = true
+        } else if (c == b'\'' && i == 0) {
+            inS = true
+        } else if (c == b'[' || c == b'{') {
+            depth += 1
+        } else if (c == b']' || c == b'}') {
+            depth -= 1
+        } else if (c == b':' && depth <= 0 && (i + 1 == s.Len() || s.ByteAt(i + 1) == b' ')) {
+            return i
+        }
+        i += 1
+    }
+    -1
+}
+
+fn isNumber(s: String) -> Bool {
+    if (s.IsEmpty()) { return false }
+    let c: U8 = s.ByteAt(0)
+    if (!((c >= b'0' && c <= b'9') || c == b'-' || c == b'+' || c == b'.')) { return false }
+    mut digit: Bool = false
+    mut bi: I64 = 0
+    while (bi < s.Len()) {
+        let b: U8 = s.ByteAt(bi)
+        bi += 1
+        if (b >= b'0' && b <= b'9') {
+            digit = true
+        } else if (!(b == b'-' || b == b'+' || b == b'.' || b == b'e' || b == b'E')) {
+            return false
+        }
+    }
+    digit
+}
+
+// What a plain (unquoted) text means.
+fn plain(s: String) -> Json.Value {
+    if (s == "" || s == "~" || s == "null" || s == "Null" || s == "NULL") { return Json.Value.Null }
+    if (s == "true" || s == "True" || s == "TRUE") { return Json.Value.Bool(true) }
+    if (s == "false" || s == "False" || s == "FALSE") { return Json.Value.Bool(false) }
+    if (isNumber(s)) {
+        match (s.ToF64()) {
+            Ok(n) => { return Json.Value.Number(n) },
+            Err(_) => {},
+        }
+    }
+    Json.Value.Str(s)
+}
+
+class parser {
+    mut lines: Array<line>
+    mut pos: I64
+    mut err: Option<Error>
+
+    fn Init() {
+        this.lines = []
+        this.pos = 0
+        this.err = None
+    }
+
+    mut fn fail(no: I64, what: String) -> Json.Value {
+        if (this.err.IsNone()) { this.err = Some(invalid(no, what)) }
+        Json.Value.Null
+    }
+
+    fn failed() -> Bool { this.err.IsSome() }
+
+    // ---- scalars and flow collections ----
+
+    // The text of a double or single quoted scalar that starts at s[0]; returns it and the index after the closing quote.
+    mut fn quoted(s: String, no: I64) -> (String, I64) {
+        let q: U8 = s.ByteAt(0)
+        mut out: String = ""
+        mut i: I64 = 1
+        while (i < s.Len()) {
+            let c: U8 = s.ByteAt(i)
+            if (q == b'\'') {
+                if (c == b'\'') {
+                    if (i + 1 < s.Len() && s.ByteAt(i + 1) == b'\'') {
+                        out = "${out}'"
+                        i += 2
+                        continue
+                    }
+                    return (out, i + 1)
+                }
+                out = "${out}${s.Slice(i, i + 1)}"
+                i += 1
+                continue
+            }
+            if (c == b'"') { return (out, i + 1) }
+            if (c == b'\\' && i + 1 < s.Len()) {
+                let e: U8 = s.ByteAt(i + 1)
+                if (e == b'n') {
+                    out = "${out}\n"
+                } else if (e == b't') {
+                    out = "${out}\t"
+                } else if (e == b'r') {
+                    out = "${out}\r"
+                } else if (e == b'0') {
+                    out = "${out}\0"
+                } else if (e == b'\\' || e == b'"' || e == b'/') {
+                    out = "${out}${s.Slice(i + 1, i + 2)}"
+                } else {
+                    let _v: Json.Value = this.fail(no, "the escape \\${s.Slice(i + 1, i + 2)} is not supported")
+                    return (out, s.Len())
+                }
+                i += 2
+                continue
+            }
+            out = "${out}${s.Slice(i, i + 1)}"
+            i += 1
+        }
+        let _v: Json.Value = this.fail(no, "a quoted text is not closed")
+        (out, s.Len())
+    }
+
+    // A value written on one line: a flow collection, a quoted text or a plain one.
+    mut fn inline(s: String, no: I64) -> Json.Value {
+        let t: String = Text.Trim(s)
+        if (Text.StartsWith(t, "[") || Text.StartsWith(t, "{")) {
+            let (v, next): (Json.Value, I64) = this.flow(t, 0, no)
+            if (this.failed()) { return Json.Value.Null }
+            if (Text.Trim(t.Slice(next, t.Len())) != "") { return this.fail(no, "there is text after the closing bracket") }
+            return v
+        }
+        if (Text.StartsWith(t, "&") || Text.StartsWith(t, "*") || Text.StartsWith(t, "!")) {
+            return this.fail(no, "anchors, aliases and tags are not supported")
+        }
+        if (Text.StartsWith(t, "\"") || Text.StartsWith(t, "'")) {
+            let (text, next): (String, I64) = this.quoted(t, no)
+            if (this.failed()) { return Json.Value.Null }
+            if (Text.Trim(t.Slice(next, t.Len())) != "") { return this.fail(no, "there is text after a quoted text") }
+            return Json.Value.Str(text)
+        }
+        plain(t)
+    }
+
+    fn skipSpaces(s: String, from: I64) -> I64 {
+        mut i: I64 = from
+        while (i < s.Len() && (s.ByteAt(i) == b' ' || s.ByteAt(i) == b'\t')) { i += 1 }
+        i
+    }
+
+    // A flow value that starts at s[from]; returns it and the index after it.
+    mut fn flow(s: String, from: I64, no: I64) -> (Json.Value, I64) {
+        let i: I64 = this.skipSpaces(s, from)
+        if (i >= s.Len()) { return (this.fail(no, "a value is missing"), i) }
+        let c: U8 = s.ByteAt(i)
+        if (c == b'[') {
+            mut items: Array<Json.Value> = []
+            mut k: I64 = this.skipSpaces(s, i + 1)
+            if (k < s.Len() && s.ByteAt(k) == b']') { return (Json.Value.List(items), k + 1) }
+            loop {
+                let (v, next): (Json.Value, I64) = this.flow(s, k, no)
+                if (this.failed()) { return (Json.Value.Null, s.Len()) }
+                items.Push(v)
+                k = this.skipSpaces(s, next)
+                if (k >= s.Len()) { return (this.fail(no, "a list is not closed with `]`"), k) }
+                if (s.ByteAt(k) == b',') {
+                    k = this.skipSpaces(s, k + 1)
+                    if (k < s.Len() && s.ByteAt(k) == b']') { return (Json.Value.List(items), k + 1) }
+                } else if (s.ByteAt(k) == b']') {
+                    return (Json.Value.List(items), k + 1)
+                } else {
+                    return (this.fail(no, "expected `,` or `]` in a list"), k)
+                }
+            }
+        }
+        if (c == b'{') {
+            mut m: Map<String, Json.Value> = Map<String, Json.Value>.New()
+            mut k: I64 = this.skipSpaces(s, i + 1)
+            if (k < s.Len() && s.ByteAt(k) == b'}') { return (Json.Value.Object(m), k + 1) }
+            loop {
+                let (key, afterKey): (String, I64) = this.flowKey(s, k, no)
+                if (this.failed()) { return (Json.Value.Null, s.Len()) }
+                k = this.skipSpaces(s, afterKey)
+                mut v: Json.Value = Json.Value.Null
+                if (k < s.Len() && s.ByteAt(k) == b':') {
+                    let (v2, next): (Json.Value, I64) = this.flow(s, k + 1, no)
+                    if (this.failed()) { return (Json.Value.Null, s.Len()) }
+                    v = v2
+                    k = this.skipSpaces(s, next)
+                }
+                m.Set(key, v)
+                if (k >= s.Len()) { return (this.fail(no, "a mapping is not closed with `}`"), k) }
+                if (s.ByteAt(k) == b',') {
+                    k = this.skipSpaces(s, k + 1)
+                    if (k < s.Len() && s.ByteAt(k) == b'}') { return (Json.Value.Object(m), k + 1) }
+                } else if (s.ByteAt(k) == b'}') {
+                    return (Json.Value.Object(m), k + 1)
+                } else {
+                    return (this.fail(no, "expected `,` or `}` in a mapping"), k)
+                }
+            }
+        }
+        if (c == b'"' || c == b'\'') {
+            let (text, next): (String, I64) = this.quoted(s.Slice(i, s.Len()), no)
+            return (Json.Value.Str(text), i + next)
+        }
+        // a plain text ends at `,` `]` `}` (and at `:` followed by a space inside a mapping, which flow() leaves to the caller)
+        mut e: I64 = i
+        while (e < s.Len()) {
+            let d: U8 = s.ByteAt(e)
+            if (d == b',' || d == b']' || d == b'}') { break }
+            e += 1
+        }
+        (plain(Text.Trim(s.Slice(i, e))), e)
+    }
+
+    mut fn flowKey(s: String, from: I64, no: I64) -> (String, I64) {
+        let i: I64 = this.skipSpaces(s, from)
+        if (i < s.Len() && (s.ByteAt(i) == b'"' || s.ByteAt(i) == b'\'')) {
+            let (text, next): (String, I64) = this.quoted(s.Slice(i, s.Len()), no)
+            return (text, i + next)
+        }
+        mut e: I64 = i
+        while (e < s.Len() && s.ByteAt(e) != b':' && s.ByteAt(e) != b',' && s.ByteAt(e) != b'}') { e += 1 }
+        (Text.Trim(s.Slice(i, e)), e)
+    }
+
+    // ---- block structure ----
+
+    fn atEnd() -> Bool { this.pos >= this.lines.Len() }
+
+    // A key (as text) of a line like `key: value`.
+    mut fn keyOf(text: String, colon: I64, no: I64) -> String {
+        let k: String = Text.Trim(text.Slice(0, colon))
+        if (Text.StartsWith(k, "\"") || Text.StartsWith(k, "'")) {
+            let (t, _n): (String, I64) = this.quoted(k, no)
+            return t
+        }
+        if (Text.StartsWith(k, "?") || Text.StartsWith(k, "&") || Text.StartsWith(k, "*") || Text.StartsWith(k, "!")) {
+            let _v: Json.Value = this.fail(no, "complex keys, anchors, aliases and tags are not supported")
+        }
+        k
+    }
+
+    // A block text (`|` or `>`) whose lines are indented more than `parent`.
+    mut fn blockText(header: String, parent: I64, no: I64) -> Json.Value {
+        let literal: Bool = Text.StartsWith(header, "|")
+        let chomp: String = if (Text.Contains(header, "-")) { "strip" } else if (Text.Contains(header, "+")) { "keep" } else { "clip" }
+        mut rows: Array<String> = []
+        mut ind: I64 = -1
+        // the raw lines are in `raw`: blank lines belong to the text
+        while (!this.atEnd() && this.lines[this.pos].Indent > parent) {
+            let l: line = this.lines[this.pos]
+            if (ind < 0) { ind = l.Indent }
+            let pad: I64 = if (l.Indent > ind) { l.Indent - ind } else { 0 }
+            rows.Push("${Text.Repeat(" ", pad)}${l.Text}")
+            this.pos += 1
+        }
+        mut text: String = ""
+        if (literal) {
+            text = rows.Join("\n")
+        } else {
+            mut i: I64 = 0
+            while (i < rows.Len()) {
+                if (i > 0) { text = "${text} " }
+                text = "${text}${rows[i]}"
+                i += 1
+            }
+        }
+        if (rows.IsEmpty()) { return Json.Value.Str("") }
+        if (chomp == "clip" || chomp == "keep") { text = "${text}\n" }
+        Json.Value.Str(text)
+    }
+
+    // The value after `key:` or `- `: `rest` is what follows on the same line.
+    mut fn valueAfter(rest: String, parent: I64, no: I64, sameIndentList: Bool) -> Json.Value {
+        let t: String = Text.Trim(rest)
+        if (Text.StartsWith(t, "|") || Text.StartsWith(t, ">")) { return this.blockText(t, parent, no) }
+        if (t != "") { return this.inline(t, no) }
+        if (this.atEnd()) { return Json.Value.Null }
+        let next: line = this.lines[this.pos]
+        if (next.Indent > parent) { return this.block(next.Indent) }
+        // a list may be written at the same indent as its key
+        if (sameIndentList && next.Indent == parent && (Text.StartsWith(next.Text, "- ") || next.Text == "-")) { return this.block(next.Indent) }
+        Json.Value.Null
+    }
+
+    mut fn block(indent: I64) -> Json.Value {
+        if (this.atEnd()) { return Json.Value.Null }
+        let l: line = this.lines[this.pos]
+        if (Text.StartsWith(l.Text, "- ") || l.Text == "-") { return this.list(indent) }
+        if (colonAt(l.Text) >= 0) { return this.mapping(indent) }
+        this.pos += 1
+        this.inline(l.Text, l.No)
+    }
+
+    mut fn list(indent: I64) -> Json.Value {
+        mut items: Array<Json.Value> = []
+        while (!this.atEnd() && !this.failed()) {
+            let l: line = this.lines[this.pos]
+            if (l.Indent != indent || !(Text.StartsWith(l.Text, "- ") || l.Text == "-")) { break }
+            let rest: String = if (l.Text == "-") { "" } else { Text.TrimStart(l.Text.Slice(1, l.Text.Len())) }
+            this.pos += 1
+            if (rest != "" && colonAt(rest) >= 0 && !Text.StartsWith(rest, "[") && !Text.StartsWith(rest, "{") && !Text.StartsWith(rest, "\"") && !Text.StartsWith(rest, "'")) {
+                // `- key: value`: the mapping goes on in the lines below, indented like the key
+                let off: I64 = l.Text.Len() - rest.Len()
+                mut item: line = line.New()
+                item.Indent = indent + off
+                item.Text = rest
+                item.No = l.No
+                this.lines.Insert(this.pos, item)
+                items.Push(this.mapping(indent + off))
+            } else {
+                items.Push(this.valueAfter(rest, indent, l.No, false))
+            }
+        }
+        Json.Value.List(items)
+    }
+
+    mut fn mapping(indent: I64) -> Json.Value {
+        mut m: Map<String, Json.Value> = Map<String, Json.Value>.New()
+        while (!this.atEnd() && !this.failed()) {
+            let l: line = this.lines[this.pos]
+            if (l.Indent < indent) { break }
+            if (l.Indent > indent) { return this.fail(l.No, "the indentation is not right here") }
+            let c: I64 = colonAt(l.Text)
+            if (c < 0) { return this.fail(l.No, "expected `key: value`") }
+            let key: String = this.keyOf(l.Text, c, l.No)
+            if (this.failed()) { return Json.Value.Null }
+            if (m.Contains(key)) { return this.fail(l.No, "the key `${key}` is there twice") }
+            this.pos += 1
+            m.Set(key, this.valueAfter(l.Text.Slice(c + 1, l.Text.Len()), indent, l.No, true))
+        }
+        Json.Value.Object(m)
+    }
+}
+
+// Reads a YAML text (one document).
+fn Parse(text: String) -> Result<Json.Value, Error> {
+    mut p: parser = parser.New()
+    mut no: I64 = 0
+    mut started: Bool = false
+    for (raw in Text.Lines(text)) {
+        no += 1
+        if (Text.Contains(raw, "\t") && Text.TrimStart(raw).Len() > 0) {
+            // a tab may only be inside the text
+            mut k: I64 = 0
+            while (k < raw.Len() && raw.ByteAt(k) == b' ') { k += 1 }
+            if (k < raw.Len() && raw.ByteAt(k) == b'\t') { return Err(invalid(no, "a tab cannot indent a line")) }
+        }
+        let body: String = stripComment(raw)
+        if (Text.IsBlank(body)) { continue }
+        if (body == "---" && !started) {
+            started = true
+            continue
+        }
+        if (body == "---" || body == "...") {
+            return Err(invalid(no, "several documents are not supported"))
+        }
+        started = true
+        mut k: I64 = 0
+        while (k < body.Len() && body.ByteAt(k) == b' ') { k += 1 }
+        mut l: line = line.New()
+        l.Indent = k
+        l.Text = body.Slice(k, body.Len())
+        l.No = no
+        p.lines.Push(l)
+    }
+    if (p.lines.IsEmpty()) { return Ok(Json.Value.Null) }
+    let v: Json.Value = p.block(p.lines[0].Indent)
+    match (p.err) {
+        Some(e) => { return Err(e) },
+        None => {},
+    }
+    if (!p.atEnd()) { return Err(invalid(p.lines[p.pos].No, "the indentation is not right here")) }
+    Ok(v)
+}
+
+// ---- writing ----
+
+fn needsQuote(s: String) -> Bool {
+    if (s.IsEmpty()) { return true }
+    match (plain(s)) {
+        Json.Value.Str(_) => {},
+        _ => { return true },
+    }
+    let low: String = Text.ToLower(s)
+    if (low == "yes" || low == "no" || low == "on" || low == "off" || low == "y" || low == "n") { return true }
+    let c: U8 = s.ByteAt(0)
+    if (c == b'-' || c == b'?' || c == b':' || c == b',' || c == b'[' || c == b']' || c == b'{' || c == b'}' || c == b'#' || c == b'&' || c == b'*' || c == b'!' || c == b'|' || c == b'>' || c == b'\'' || c == b'"' || c == b'%' || c == b'@' || c == b'`' || c == b' ') { return true }
+    if (s.ByteAt(s.Len() - 1) == b' ') { return true }
+    if (Text.Contains(s, ": ") || Text.Contains(s, " #") || Text.Contains(s, "\n") || Text.Contains(s, "\t")) { return true }
+    false
+}
+
+fn scalarText(s: String) -> String {
+    if (needsQuote(s)) { Json.Quote(s) } else { s }
+}
+
+fn keyText(s: String) -> String { scalarText(s) }
+
+fn emit(v: Json.Value, indent: I64, mut out: Array<String>) {
+    let pad: String = Text.Repeat(" ", indent)
+    match (v) {
+        Json.Value.Object(m) => {
+            let keys: Array<String> = m.Keys().Sorted()
+            for (k in keys) {
+                let item: Json.Value = m.GetOr(k, Json.Value.Null)
+                match (item) {
+                    Json.Value.Object(sub) => {
+                        if (sub.IsEmpty()) {
+                            out.Push("${pad}${keyText(k)}: {}")
+                        } else {
+                            out.Push("${pad}${keyText(k)}:")
+                            emit(item, indent + 2, out)
+                        }
+                    },
+                    Json.Value.List(xs) => {
+                        if (xs.IsEmpty()) {
+                            out.Push("${pad}${keyText(k)}: []")
+                        } else {
+                            out.Push("${pad}${keyText(k)}:")
+                            emit(item, indent + 2, out)
+                        }
+                    },
+                    _ => { out.Push("${pad}${keyText(k)}: ${inlineText(item)}") },
+                }
+            }
+        },
+        Json.Value.List(xs) => {
+            for (x in xs) {
+                match (x) {
+                    Json.Value.Object(sub) => {
+                        if (sub.IsEmpty()) {
+                            out.Push("${pad}- {}")
+                        } else {
+                            mut inner: Array<String> = []
+                            emit(x, indent + 2, inner)
+                            // the first line of the mapping goes after the dash
+                            out.Push("${pad}- ${Text.TrimStart(inner[0])}")
+                            mut i: I64 = 1
+                            while (i < inner.Len()) {
+                                out.Push(inner[i])
+                                i += 1
+                            }
+                        }
+                    },
+                    Json.Value.List(ys) => {
+                        if (ys.IsEmpty()) {
+                            out.Push("${pad}- []")
+                        } else {
+                            out.Push("${pad}-")
+                            emit(x, indent + 2, out)
+                        }
+                    },
+                    _ => { out.Push("${pad}- ${inlineText(x)}") },
+                }
+            }
+        },
+        _ => { out.Push("${pad}${inlineText(v)}") },
+    }
+}
+
+fn inlineText(v: Json.Value) -> String {
+    match (v) {
+        Json.Value.Null => "null",
+        Json.Value.Bool(b) => if (b) { "true" } else { "false" },
+        Json.Value.Number(_) => Json.Stringify(v),
+        Json.Value.Str(s) => scalarText(s),
+        Json.Value.List(_) => Json.Stringify(v),
+        Json.Value.Object(_) => Json.Stringify(v),
+    }
+}
+
+// Writes a value as YAML (mapping keys in sorted order), ending with a newline.
+fn Stringify(v: Json.Value) -> String {
+    mut out: Array<String> = []
+    emit(v, 0, out)
+    "${out.Join("\n")}\n"
+}
