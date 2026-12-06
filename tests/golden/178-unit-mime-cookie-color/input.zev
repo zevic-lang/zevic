@@ -1,0 +1,56 @@
+module Main
+import Zevic.Console
+import Zevic.Unit
+import Zevic.Mime
+import Zevic.Cookie
+import Zevic.Color
+
+fn Main() {
+    for (s in ["10MB", "1.5KiB", "512", "2 gib", "3xb", ""]) {
+        match (Unit.ParseBytes(s)) {
+            Ok(n) => Console.Println("${s} -> ${n} (${Unit.FormatBytes(n)})"),
+            Err(e) => Console.Println("${s} -> error: ${e.Message()}"),
+        }
+    }
+    Console.Println(Unit.FormatBytes(1536))
+    Console.Println(Unit.FormatBytes(5000000000))
+    for (s in ["250ms", "1h30m", "2d", "1.5s", "5x", "10"]) {
+        match (Unit.ParseDuration(s)) {
+            Ok(n) => Console.Println("${s} -> ${n} (${Unit.FormatDuration(n)})"),
+            Err(e) => Console.Println("${s} -> error: ${e.Message()}"),
+        }
+    }
+    Console.Println(Unit.FormatDuration(0))
+    Console.Println(Unit.FormatDuration(90061001))
+    Console.Println(Mime.FromPath("a/b/photo.JPG"))
+    Console.Println(Mime.FromPath("a.b/readme"))
+    Console.Println(Mime.FromExtension("wasm"))
+    Console.Println(Mime.Extension("text/html; charset=utf-8").UnwrapOr("none"))
+    Console.Println("${Mime.IsText("application/json")} ${Mime.IsText("image/png")} ${Mime.IsText("image/svg+xml")}")
+    for ((k, v) in Cookie.ParseHeader("a=1; b=two;c=x=y")) {
+        Console.Println("${k}:${v}")
+    }
+    Console.Println("${Cookie.Lookup("a=1; b=two", "b").UnwrapOr("-")} ${Cookie.Lookup("a=1", "z").UnwrapOr("-")}")
+    Console.Println(Cookie.Make("id", "42").Path("/").MaxAge(60).Secure().HttpOnly().SameSite("Lax").Format())
+    match (Cookie.ParseSetCookie("id=42; Path=/; Max-Age=60; HttpOnly")) {
+        Ok(c) => Console.Println(c.Format()),
+        Err(e) => Console.Println(e.Message()),
+    }
+    match (Cookie.ParseSetCookie("oops")) {
+        Ok(c) => Console.Println(c.Format()),
+        Err(e) => Console.Println(e.Message()),
+    }
+    let c: Color.Rgb = Color.Parse("#ff8800").Unwrap()
+    Console.Println(c.Hex())
+    Console.Println(Color.Parse("#f80").Unwrap().Hex())
+    Console.Println(Color.Parse("rgb(1, 2, 300)").Unwrap().Hex())
+    Console.Println(c.Mix(Color.Make(0, 0, 0), 0.5).Hex())
+    Console.Println(c.Lighten(0.5).Hex())
+    Console.Println(c.Darken(0.5).Hex())
+    Console.Println(c.Invert().Hex())
+    let (h, s, l): (F64, F64, F64) = c.Hsl()
+    Console.Println("${h} ${s} ${l}")
+    Console.Println(Color.FromHsl(h, s, l).Hex())
+    Console.Println(Color.FromHsl(240.0, 1.0, 0.5).Hex())
+    Console.Println("${Color.Parse("#12").IsErr()} ${Color.Parse("red").IsErr()} ${Color.Parse("#gg0000").IsErr()}")
+}

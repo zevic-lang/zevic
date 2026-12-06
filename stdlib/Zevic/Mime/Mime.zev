@@ -1,0 +1,58 @@
+module Zevic.Mime
+
+import Zevic.Text
+
+// Media types and file extensions.
+//
+//     Mime.FromPath("a/b/photo.JPG")    // "image/jpeg"
+//     Mime.Extension("text/html")       // Some("html")
+//     Mime.IsText("application/json")   // true
+
+let table: Array<(String, String)> = [
+    ("html", "text/html"), ("htm", "text/html"), ("css", "text/css"), ("js", "text/javascript"), ("mjs", "text/javascript"),
+    ("txt", "text/plain"), ("md", "text/markdown"), ("csv", "text/csv"), ("xml", "application/xml"),
+    ("json", "application/json"), ("yaml", "application/yaml"), ("yml", "application/yaml"), ("toml", "application/toml"),
+    ("pdf", "application/pdf"), ("zip", "application/zip"), ("gz", "application/gzip"), ("tar", "application/x-tar"),
+    ("wasm", "application/wasm"), ("bin", "application/octet-stream"),
+    ("png", "image/png"), ("jpg", "image/jpeg"), ("jpeg", "image/jpeg"), ("gif", "image/gif"), ("webp", "image/webp"),
+    ("svg", "image/svg+xml"), ("ico", "image/x-icon"), ("bmp", "image/bmp"),
+    ("mp3", "audio/mpeg"), ("wav", "audio/wav"), ("ogg", "audio/ogg"),
+    ("mp4", "video/mp4"), ("webm", "video/webm"),
+    ("woff", "font/woff"), ("woff2", "font/woff2"), ("ttf", "font/ttf"),
+]
+
+// The media type for an extension without its dot (any case), or `application/octet-stream` when it is not known.
+fn FromExtension(ext: String) -> String {
+    let e: String = Text.ToLower(ext)
+    for ((x, m) in table) {
+        if (x == e) { return m }
+    }
+    "application/octet-stream"
+}
+
+// The media type for a file name or path.
+fn FromPath(path: String) -> String {
+    match (Text.LastIndexOf(path, ".")) {
+        Some(i) => {
+            let ext: String = path.Slice(i + 1, path.Len())
+            if (Text.Contains(ext, "/")) { "application/octet-stream" } else { FromExtension(ext) }
+        },
+        None => "application/octet-stream",
+    }
+}
+
+// The usual extension for a media type (parameters such as `; charset=utf-8` are ignored).
+fn Extension(mime: String) -> Option<String> {
+    let m: String = Text.Trim(Text.Split(Text.ToLower(mime), ";")[0])
+    for ((x, t) in table) {
+        if (t == m) { return Some(x) }
+    }
+    None
+}
+
+// True for `text/*` and for the structured formats that are text (JSON, XML, YAML, TOML, JavaScript, SVG).
+fn IsText(mime: String) -> Bool {
+    let m: String = Text.Trim(Text.Split(Text.ToLower(mime), ";")[0])
+    Text.StartsWith(m, "text/") || Text.EndsWith(m, "+xml") || Text.EndsWith(m, "+json")
+        || m == "application/json" || m == "application/xml" || m == "application/yaml" || m == "application/toml"
+}

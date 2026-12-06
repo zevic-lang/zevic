@@ -1,0 +1,149 @@
+module Zevic.Color
+
+import Zevic.Convert
+import Zevic.Text
+
+// Colors: parse `#rgb`, `#rrggbb` and `rgb(r, g, b)`, write them back, mix them, and go to and from hue/saturation/lightness.
+//
+//     let c: Color.Rgb = Color.Parse("#ff8800").Unwrap()
+//     c.Hex()                    // "#ff8800"
+//     c.Mix(Color.Make(0, 0, 0), 0.5).Hex()    // "#804400"
+//     c.Lighten(0.2).Hex()
+
+class Rgb {
+    mut R: I64
+    mut G: I64
+    mut B: I64
+
+    fn Init(r: I64, g: I64, b: I64) {
+        this.R = clamp255(r)
+        this.G = clamp255(g)
+        this.B = clamp255(b)
+    }
+
+    fn Hex() -> String { "#${hex2(this.R)}${hex2(this.G)}${hex2(this.B)}" }
+
+    // `t` of the way from this color to the other (0.0 is this color, 1.0 is the other).
+    fn Mix(other: Rgb, t: F64) -> Rgb {
+        Rgb.New(
+            (this.R.ToF64() + (other.R - this.R).ToF64() * t + 0.5).ToI64(),
+            (this.G.ToF64() + (other.G - this.G).ToF64() * t + 0.5).ToI64(),
+            (this.B.ToF64() + (other.B - this.B).ToF64() * t + 0.5).ToI64())
+    }
+
+    fn Lighten(t: F64) -> Rgb { this.Mix(Rgb.New(255, 255, 255), t) }
+
+    fn Darken(t: F64) -> Rgb { this.Mix(Rgb.New(0, 0, 0), t) }
+
+    fn Invert() -> Rgb { Rgb.New(255 - this.R, 255 - this.G, 255 - this.B) }
+
+    // How bright it looks, from 0.0 to 1.0.
+    fn Luminance() -> F64 { (0.2126 * this.R.ToF64() + 0.7152 * this.G.ToF64() + 0.0722 * this.B.ToF64()) / 255.0 }
+
+    // Hue in degrees (0 to 360), saturation and lightness (0.0 to 1.0).
+    fn Hsl() -> (F64, F64, F64) {
+        let r: F64 = this.R.ToF64() / 255.0
+        let g: F64 = this.G.ToF64() / 255.0
+        let b: F64 = this.B.ToF64() / 255.0
+        let mx: F64 = fmax(r, fmax(g, b))
+        let mn: F64 = fmin(r, fmin(g, b))
+        let l: F64 = (mx + mn) / 2.0
+        if (mx == mn) { return (0.0, 0.0, l) }
+        let d: F64 = mx - mn
+        let s: F64 = if (l > 0.5) { d / (2.0 - mx - mn) } else { d / (mx + mn) }
+        mut h: F64 = 0.0
+        if (mx == r) {
+            h = (g - b) / d
+            if (g < b) { h += 6.0 }
+        } else if (mx == g) {
+            h = (b - r) / d + 2.0
+        } else {
+            h = (r - g) / d + 4.0
+        }
+        (h * 60.0, s, l)
+    }
+}
+
+fn fmax(a: F64, b: F64) -> F64 { if (a > b) { a } else { b } }
+fn fmin(a: F64, b: F64) -> F64 { if (a < b) { a } else { b } }
+
+fn clamp255(x: I64) -> I64 { if (x < 0) { 0 } else if (x > 255) { 255 } else { x } }
+
+fn hex2(x: I64) -> String {
+    let d: String = "0123456789abcdef"
+    d.Slice(x / 16, x / 16 + 1) + d.Slice(x % 16, x % 16 + 1)
+}
+
+fn Make(r: I64, g: I64, b: I64) -> Rgb { Rgb.New(r, g, b) }
+
+fn hexVal(s: String) -> Result<I64, Error> {
+    mut v: I64 = 0
+    mut k: I64 = 0
+    while (k < s.Len()) {
+        let c: U8 = s.ByteAt(k)
+        k += 1
+        let d: I64 = if (c >= 48 && c <= 57) { c.ToI64() - 48 } else if (c >= 97 && c <= 102) { c.ToI64() - 87 } else if (c >= 65 && c <= 70) { c.ToI64() - 55 } else { -1 }
+        if (d < 0) { return Err(Error.New(ErrorKind.Parse, "`${s}` is not a hexadecimal number")) }
+        v = v * 16 + d
+    }
+    Ok(v)
+}
+
+// From hue (degrees), saturation and lightness (0.0 to 1.0).
+fn FromHsl(h: F64, s: F64, l: F64) -> Rgb {
+    let c: F64 = (1.0 - abs(2.0 * l - 1.0)) * s
+    let hp: F64 = h / 60.0
+    let x: F64 = c * (1.0 - abs(mod2(hp) - 1.0))
+    mut r: F64 = 0.0
+    mut g: F64 = 0.0
+    mut b: F64 = 0.0
+    if (hp < 1.0) {
+        r = c
+        g = x
+    } else if (hp < 2.0) {
+        r = x
+        g = c
+    } else if (hp < 3.0) {
+        g = c
+        b = x
+    } else if (hp < 4.0) {
+        g = x
+        b = c
+    } else if (hp < 5.0) {
+        r = x
+        b = c
+    } else {
+        r = c
+        b = x
+    }
+    let m: F64 = l - c / 2.0
+    Rgb.New(((r + m) * 255.0 + 0.5).ToI64(), ((g + m) * 255.0 + 0.5).ToI64(), ((b + m) * 255.0 + 0.5).ToI64())
+}
+
+fn abs(x: F64) -> F64 { if (x < 0.0) { -x } else { x } }
+
+fn mod2(x: F64) -> F64 {
+    mut y: F64 = x
+    while (y >= 2.0) { y -= 2.0 }
+    y
+}
+
+fn Parse(s: String) -> Result<Rgb, Error> {
+    let t: String = Text.Trim(s)
+    if (Text.StartsWith(t, "#")) {
+        let h: String = t.Slice(1, t.Len())
+        if (h.Len() == 3) {
+            return Ok(Rgb.New(hexVal(h.Slice(0, 1))? * 17, hexVal(h.Slice(1, 2))? * 17, hexVal(h.Slice(2, 3))? * 17))
+        }
+        if (h.Len() == 6) {
+            return Ok(Rgb.New(hexVal(h.Slice(0, 2))?, hexVal(h.Slice(2, 4))?, hexVal(h.Slice(4, 6))?))
+        }
+        return Err(Error.New(ErrorKind.Parse, "`${t}` needs 3 or 6 hexadecimal digits"))
+    }
+    if (Text.StartsWith(t, "rgb(") && Text.EndsWith(t, ")")) {
+        let parts: Array<String> = Text.Split(t.Slice(4, t.Len() - 1), ",")
+        if (parts.Len() != 3) { return Err(Error.New(ErrorKind.Parse, "`${t}` needs three numbers")) }
+        return Ok(Rgb.New(Convert.StringToI64(Text.Trim(parts[0]))?, Convert.StringToI64(Text.Trim(parts[1]))?, Convert.StringToI64(Text.Trim(parts[2]))?))
+    }
+    Err(Error.New(ErrorKind.Parse, "`${t}` is not a color (use #rgb, #rrggbb or rgb(r, g, b))"))
+}

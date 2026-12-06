@@ -1,0 +1,142 @@
+module Zevic.Cookie
+
+import Zevic.Convert
+import Zevic.Text
+
+// The `Cookie` request header and the `Set-Cookie` response header.
+//
+//     Cookie.ParseHeader("a=1; b=two")                  // [("a", "1"), ("b", "two")]
+//     Cookie.Make("id", "42").Path("/").HttpOnly().Format()   // "id=42; Path=/; HttpOnly"
+//     Cookie.ParseSetCookie("id=42; Max-Age=60; Secure")      // Ok(Cookie)
+
+class Cookie {
+    mut Name: String
+    mut Value: String
+    mut PathAttr: String = ""
+    mut DomainAttr: String = ""
+    mut MaxAgeAttr: Option<I64> = None
+    mut IsSecure: Bool = false
+    mut IsHttpOnly: Bool = false
+    mut SameSiteAttr: String = ""
+
+    fn Init(name: String, value: String) {
+        this.Name = name
+        this.Value = value
+    }
+
+    fn copy() -> Cookie {
+        mut c: Cookie = Cookie.New(this.Name, this.Value)
+        c.PathAttr = this.PathAttr
+        c.DomainAttr = this.DomainAttr
+        c.MaxAgeAttr = this.MaxAgeAttr
+        c.IsSecure = this.IsSecure
+        c.IsHttpOnly = this.IsHttpOnly
+        c.SameSiteAttr = this.SameSiteAttr
+        c
+    }
+
+    fn Path(p: String) -> Cookie {
+        mut c: Cookie = this.copy()
+        c.PathAttr = p
+        c
+    }
+
+    fn Domain(d: String) -> Cookie {
+        mut c: Cookie = this.copy()
+        c.DomainAttr = d
+        c
+    }
+
+    // Seconds the browser keeps it; 0 or less deletes it.
+    fn MaxAge(seconds: I64) -> Cookie {
+        mut c: Cookie = this.copy()
+        c.MaxAgeAttr = Some(seconds)
+        c
+    }
+
+    fn Secure() -> Cookie {
+        mut c: Cookie = this.copy()
+        c.IsSecure = true
+        c
+    }
+
+    fn HttpOnly() -> Cookie {
+        mut c: Cookie = this.copy()
+        c.IsHttpOnly = true
+        c
+    }
+
+    // `Strict`, `Lax` or `None`.
+    fn SameSite(v: String) -> Cookie {
+        mut c: Cookie = this.copy()
+        c.SameSiteAttr = v
+        c
+    }
+
+    // The value of a `Set-Cookie` header.
+    fn Format() -> String {
+        mut s: String = "${this.Name}=${this.Value}"
+        if (!this.PathAttr.IsEmpty()) { s = "${s}; Path=${this.PathAttr}" }
+        if (!this.DomainAttr.IsEmpty()) { s = "${s}; Domain=${this.DomainAttr}" }
+        match (this.MaxAgeAttr) {
+            Some(n) => { s = "${s}; Max-Age=${n}" },
+            None => {},
+        }
+        if (this.IsSecure) { s = "${s}; Secure" }
+        if (this.IsHttpOnly) { s = "${s}; HttpOnly" }
+        if (!this.SameSiteAttr.IsEmpty()) { s = "${s}; SameSite=${this.SameSiteAttr}" }
+        s
+    }
+}
+
+fn Make(name: String, value: String) -> Cookie { Cookie.New(name, value) }
+
+// The pairs in a `Cookie` request header, in order.
+fn ParseHeader(header: String) -> Array<(String, String)> {
+    mut out: Array<(String, String)> = []
+    for (part in Text.Split(header, ";")) {
+        let p: String = Text.Trim(part)
+        if (p.IsEmpty()) { continue }
+        match (Text.IndexOf(p, "=")) {
+            Some(i) => { out.Push((Text.Trim(p.Slice(0, i)), Text.Trim(p.Slice(i + 1, p.Len())))) },
+            None => {},
+        }
+    }
+    out
+}
+
+// The value of one cookie in a `Cookie` header.
+fn Lookup(header: String, name: String) -> Option<String> {
+    for ((k, v) in ParseHeader(header)) {
+        if (k == name) { return Some(v) }
+    }
+    None
+}
+
+// A `Set-Cookie` header. Attributes that are not known are ignored.
+fn ParseSetCookie(header: String) -> Result<Cookie, Error> {
+    let parts: Array<String> = Text.Split(header, ";")
+    let first: String = Text.Trim(parts[0])
+    match (Text.IndexOf(first, "=")) {
+        None => Err(Error.New(ErrorKind.Parse, "a cookie needs `name=value`, found `${first}`")),
+        Some(i) => {
+            mut c: Cookie = Cookie.New(Text.Trim(first.Slice(0, i)), Text.Trim(first.Slice(i + 1, first.Len())))
+            mut k: I64 = 1
+            while (k < parts.Len()) {
+                let a: String = Text.Trim(parts[k])
+                let (key, val): (String, String) = match (Text.IndexOf(a, "=")) {
+                    Some(j) => (Text.ToLower(Text.Trim(a.Slice(0, j))), Text.Trim(a.Slice(j + 1, a.Len()))),
+                    None => (Text.ToLower(a), ""),
+                }
+                if (key == "path") { c.PathAttr = val }
+                if (key == "domain") { c.DomainAttr = val }
+                if (key == "secure") { c.IsSecure = true }
+                if (key == "httponly") { c.IsHttpOnly = true }
+                if (key == "samesite") { c.SameSiteAttr = val }
+                if (key == "max-age") { c.MaxAgeAttr = Some(Convert.StringToI64(val)?) }
+                k += 1
+            }
+            Ok(c)
+        },
+    }
+}

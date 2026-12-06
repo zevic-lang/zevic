@@ -1,0 +1,130 @@
+module Zevic.Unit
+
+import Zevic.Convert
+import Zevic.Text
+
+// Sizes and spans of time, written the way people write them: `10MB`, `1.5GiB`, `250ms`, `2h30m`.
+//
+//     Unit.ParseBytes("1.5KiB")        // Ok(1536)
+//     Unit.FormatBytes(1536)           // "1.5 KiB"
+//     Unit.ParseDuration("1h30m")      // Ok(5400000)   (milliseconds)
+//     Unit.FormatDuration(5400000)     // "1h30m"
+//
+// `KB`, `MB`, `GB`, `TB` are powers of 1000; `KiB`, `MiB`, `GiB`, `TiB` are powers of 1024; `B` and a bare number are bytes.
+
+fn split(s: String) -> (String, String) {
+    let t: String = Text.Trim(s)
+    mut i: I64 = 0
+    while (i < t.Len()) {
+        let c: U8 = t.ByteAt(i)
+        if ((c >= 48 && c <= 57) || c == 46) { i += 1 } else { break }
+    }
+    (t.Slice(0, i), Text.Trim(t.Slice(i, t.Len())))
+}
+
+fn toF(s: String) -> Result<F64, Error> {
+    if (s.IsEmpty()) { return Err(Error.New(ErrorKind.Parse, "a number is missing")) }
+    Convert.StringToF64(s)
+}
+
+fn scale(unit: String) -> Option<F64> {
+    match (Text.ToLower(unit)) {
+        "" => Some(1.0),
+        "b" => Some(1.0),
+        "kb" => Some(1000.0),
+        "mb" => Some(1000000.0),
+        "gb" => Some(1000000000.0),
+        "tb" => Some(1000000000000.0),
+        "kib" => Some(1024.0),
+        "k" => Some(1024.0),
+        "mib" => Some(1048576.0),
+        "m" => Some(1048576.0),
+        "gib" => Some(1073741824.0),
+        "g" => Some(1073741824.0),
+        "tib" => Some(1099511627776.0),
+        "t" => Some(1099511627776.0),
+        _ => None,
+    }
+}
+
+// A size in bytes.
+fn ParseBytes(s: String) -> Result<I64, Error> {
+    let (num, unit): (String, String) = split(s)
+    let x: F64 = toF(num)?
+    match (scale(unit)) {
+        Some(k) => Ok((x * k + 0.5).ToI64()),
+        None => Err(Error.New(ErrorKind.Parse, "`${unit}` is not a size unit")),
+    }
+}
+
+fn one(x: F64, unit: String) -> String {
+    let r: I64 = (x * 10.0 + 0.5).ToI64()
+    if (r % 10 == 0) { "${r / 10} ${unit}" } else { "${r / 10}.${r % 10} ${unit}" }
+}
+
+// A size for people to read, in powers of 1024 (`1.5 KiB`).
+fn FormatBytes(n: I64) -> String {
+    if (n < 1024) { return "${n} B" }
+    let units: Array<String> = ["KiB", "MiB", "GiB", "TiB"]
+    mut x: F64 = n.ToF64() / 1024.0
+    mut i: I64 = 0
+    while (x >= 1024.0 && i < 3) {
+        x = x / 1024.0
+        i += 1
+    }
+    one(x, units[i])
+}
+
+fn durScale(unit: String) -> Option<I64> {
+    match (unit) {
+        "ms" => Some(1),
+        "s" => Some(1000),
+        "m" => Some(60000),
+        "h" => Some(3600000),
+        "d" => Some(86400000),
+        "w" => Some(604800000),
+        _ => None,
+    }
+}
+
+// A span of time in milliseconds: one or more parts, each a number and `ms`, `s`, `m`, `h`, `d` or `w`.
+fn ParseDuration(s: String) -> Result<I64, Error> {
+    mut rest: String = Text.Trim(s)
+    if (rest.IsEmpty()) { return Err(Error.New(ErrorKind.Parse, "a duration is empty")) }
+    mut total: I64 = 0
+    while (!rest.IsEmpty()) {
+        let (num, after): (String, String) = split(rest)
+        let x: F64 = toF(num)?
+        mut j: I64 = 0
+        while (j < after.Len() && ((after.ByteAt(j) >= 97 && after.ByteAt(j) <= 122))) { j += 1 }
+        let unit: String = after.Slice(0, j)
+        match (durScale(unit)) {
+            Some(k) => { total += (x * k.ToF64() + 0.5).ToI64() },
+            None => { return Err(Error.New(ErrorKind.Parse, "`${unit}` is not a time unit")) },
+        }
+        rest = Text.Trim(after.Slice(j, after.Len()))
+    }
+    Ok(total)
+}
+
+// A span of time for people to read (`1h30m`, `250ms`, `2d`).
+fn FormatDuration(ms: I64) -> String {
+    if (ms == 0) { return "0ms" }
+    mut left: I64 = ms
+    mut out: String = ""
+    if (left < 0) {
+        out = "-"
+        left = -left
+    }
+    let names: Array<String> = ["d", "h", "m", "s", "ms"]
+    let sizes: Array<I64> = [86400000, 3600000, 60000, 1000, 1]
+    mut i: I64 = 0
+    while (i < 5) {
+        if (left >= sizes[i]) {
+            out = "${out}${left / sizes[i]}${names[i]}"
+            left = left % sizes[i]
+        }
+        i += 1
+    }
+    out
+}

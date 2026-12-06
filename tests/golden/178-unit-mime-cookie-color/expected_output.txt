@@ -1,0 +1,39 @@
+10MB -> 10000000 (9.5 MiB)
+1.5KiB -> 1536 (1.5 KiB)
+512 -> 512 (512 B)
+2 gib -> 2147483648 (2 GiB)
+3xb -> error: `xb` is not a size unit
+ -> error: a number is missing
+1.5 KiB
+4.7 GiB
+250ms -> 250 (250ms)
+1h30m -> 5400000 (1h30m)
+2d -> 172800000 (2d)
+1.5s -> 1500 (1s500ms)
+5x -> error: `x` is not a time unit
+10 -> error: `` is not a time unit
+0ms
+1d1h1m1s1ms
+image/jpeg
+application/octet-stream
+application/wasm
+html
+true false true
+a:1
+b:two
+c:x=y
+two -
+id=42; Path=/; Max-Age=60; Secure; HttpOnly; SameSite=Lax
+id=42; Path=/; Max-Age=60; HttpOnly
+a cookie needs `name=value`, found `oops`
+#ff8800
+#ff8800
+#0102ff
+#804400
+#ffc480
+#804400
+#0077ff
+32.0 1.0 0.5
+#ff8800
+#0000ff
+true true true
