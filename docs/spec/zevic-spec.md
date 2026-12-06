@@ -1684,7 +1684,7 @@ All pure Zevic, no C code. Each module is in `stdlib/Zevic/<Name>/<Name>.zev`.
 
 More functions were added to existing modules: `Encoding` (Base32, `Hexdump`), `Digest` (MD5, SHA-1, SHA-384, SHA-512, FNV-1a, `HmacSha1`, `HmacSha512`), `Time` (`FormatDuration`, `ParseDuration`).
 
-### Fifth batch (v0.10.0)
+### Fifth batch (v0.9.1)
 
 All pure Zevic, no C code.
 
