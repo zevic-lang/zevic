@@ -1,0 +1,177 @@
+module Zevic.Pretty
+
+import Zevic.Text
+
+// A pretty printer: describe a document with text, line breaks, indentation and groups, and let it fit a width. A group
+// is written on one line if it fits, and with each of its `Line` breaks as a real line break if it does not.
+//
+//     let call: Pretty.Doc = Pretty.Group(Pretty.Concat([
+//         Pretty.Text("f("),
+//         Pretty.Nest(2, Pretty.Concat([Pretty.SoftLine(), Pretty.Text("alpha,"), Pretty.Line(), Pretty.Text("beta")])),
+//         Pretty.SoftLine(),
+//         Pretty.Text(")"),
+//     ]))
+//     Pretty.Render(call, 80)    // f(alpha, beta)
+//     Pretty.Render(call, 10)    // f(
+//                                //   alpha,
+//                                //   beta
+//                                // )
+//
+// `Line` is a space when its group fits and a line break when not; `SoftLine` is nothing when it fits.
+
+class Doc {
+    mut Kind: String
+    mut Str: String = ""
+    mut Indent: I64 = 0
+    mut Parts: Array<Doc> = []
+
+    fn Init(kind: String) { this.Kind = kind }
+}
+
+fn Text(s: String) -> Doc {
+    mut d: Doc = Doc.New("text")
+    d.Str = s
+    d
+}
+
+fn Line() -> Doc {
+    mut d: Doc = Doc.New("line")
+    d.Str = " "
+    d
+}
+
+fn SoftLine() -> Doc {
+    mut d: Doc = Doc.New("line")
+    d.Str = ""
+    d
+}
+
+// A line break that is always a line break.
+fn HardLine() -> Doc { Doc.New("hard") }
+
+fn Concat(parts: Array<Doc>) -> Doc {
+    mut d: Doc = Doc.New("concat")
+    d.Parts = parts
+    d
+}
+
+fn Nest(n: I64, doc: Doc) -> Doc {
+    mut d: Doc = Doc.New("nest")
+    d.Indent = n
+    d.Parts = [doc]
+    d
+}
+
+fn Group(doc: Doc) -> Doc {
+    mut d: Doc = Doc.New("group")
+    d.Parts = [doc]
+    d
+}
+
+// The documents with `sep` between them.
+fn Join(sep: Doc, docs: Array<Doc>) -> Doc {
+    mut parts: Array<Doc> = []
+    mut i: I64 = 0
+    while (i < docs.Len()) {
+        if (i > 0) { parts.Push(sep) }
+        parts.Push(docs[i])
+        i += 1
+    }
+    Concat(parts)
+}
+
+// `open`, the items separated by `,` and a line, and `close`; on one line when it fits, one item per line when not.
+fn Bracketed(open: String, items: Array<Doc>, close: String) -> Doc {
+    if (items.IsEmpty()) { return Text("${open}${close}") }
+    Group(Concat([
+        Text(open),
+        Nest(2, Concat([SoftLine(), Join(Concat([Text(","), Line()]), items)])),
+        SoftLine(),
+        Text(close),
+    ]))
+}
+
+class Item {
+    mut Indent: I64
+    mut Flat: Bool
+    mut Doc: Doc
+
+    fn Init(indent: I64, flat: Bool, doc: Doc) {
+        this.Indent = indent
+        this.Flat = flat
+        this.Doc = doc
+    }
+}
+
+// Does the rest of the line, with the pending items, fit in `room` columns?
+fn fits(room: I64, first: Item, rest: Array<Item>) -> Bool {
+    mut left: I64 = room
+    mut stack: Array<Item> = [first]
+    mut next: I64 = rest.Len() - 1
+    while (left >= 0) {
+        if (stack.IsEmpty()) {
+            if (next < 0) { return true }
+            stack.Push(rest[next])
+            next -= 1
+        }
+        let it: Item = stack.Pop().Unwrap()
+        let d: Doc = it.Doc
+        if (d.Kind == "text") {
+            left -= Text.ToChars(d.Str).Len()
+        } else if (d.Kind == "line") {
+            if (!it.Flat) { return true }
+            left -= d.Str.Len()
+        } else if (d.Kind == "hard") {
+            return true
+        } else if (d.Kind == "concat") {
+            mut i: I64 = d.Parts.Len() - 1
+            while (i >= 0) {
+                stack.Push(Item.New(it.Indent, it.Flat, d.Parts[i]))
+                i -= 1
+            }
+        } else if (d.Kind == "nest") {
+            stack.Push(Item.New(it.Indent + d.Indent, it.Flat, d.Parts[0]))
+        } else {
+            stack.Push(Item.New(it.Indent, it.Flat, d.Parts[0]))
+        }
+    }
+    false
+}
+
+// The document as text, with lines that fit `width` columns where the groups allow.
+fn Render(doc: Doc, width: I64) -> String {
+    mut out: StringBuilder = StringBuilder.New()
+    mut col: I64 = 0
+    mut stack: Array<Item> = [Item.New(0, false, doc)]
+    while (!stack.IsEmpty()) {
+        let it: Item = stack.Pop().Unwrap()
+        let d: Doc = it.Doc
+        if (d.Kind == "text") {
+            out.Append(d.Str)
+            col += Text.ToChars(d.Str).Len()
+        } else if (d.Kind == "line" && it.Flat) {
+            out.Append(d.Str)
+            col += d.Str.Len()
+        } else if (d.Kind == "line" || d.Kind == "hard") {
+            out.Append("\n")
+            out.Append(Text.Repeat(" ", it.Indent))
+            col = it.Indent
+        } else if (d.Kind == "concat") {
+            mut i: I64 = d.Parts.Len() - 1
+            while (i >= 0) {
+                stack.Push(Item.New(it.Indent, it.Flat, d.Parts[i]))
+                i -= 1
+            }
+        } else if (d.Kind == "nest") {
+            stack.Push(Item.New(it.Indent + d.Indent, it.Flat, d.Parts[0]))
+        } else {
+            let flat: Item = Item.New(it.Indent, true, d.Parts[0])
+            if (it.Flat || fits(width - col, flat, stack)) {
+                stack.Push(flat)
+            } else {
+                stack.Push(Item.New(it.Indent, false, d.Parts[0]))
+            }
+        }
+    }
+    out.ToString()
+}

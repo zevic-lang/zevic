@@ -1,0 +1,23 @@
+f(alpha, beta, gamma)
+f(
+  alpha,
+  beta,
+  gamma
+)
+[f(x, y), f(aaaaaaaa, bbbbbbbb), {}]
+[
+  f(x, y),
+  f(aaaaaaaa, bbbbbbbb),
+  {}
+]
+[
+  f(x, y),
+  f(
+    aaaaaaaa,
+    bbbbbbbb
+  ),
+  {}
+]
+a
+
+  b

@@ -1,0 +1,36 @@
+module Main
+import Zevic.Console
+import Zevic.Cron
+import Zevic.DateTime
+
+fn nexts(expr: String, from: DateTime.DateTime, n: I64) {
+    let c: Cron.Schedule = Cron.Parse(expr).Unwrap()
+    mut t: DateTime.DateTime = from
+    mut i: I64 = 0
+    while (i < n) {
+        match (c.Next(t)) {
+            Some(x) => {
+                Console.Println("${expr} -> ${x.Format("%Y-%m-%d %H:%M %a")}")
+                t = x
+            },
+            None => { Console.Println("none") },
+        }
+        i += 1
+    }
+}
+
+fn Main() {
+    let t0: DateTime.DateTime = DateTime.Make(2026, 12, 6, 18, 53, 20).Unwrap()
+    nexts("*/15 * * * *", t0, 3)
+    nexts("0 9 * * 1-5", t0, 3)
+    nexts("30 2 1 * *", t0, 2)
+    nexts("0 0 29 2 *", t0, 1)
+    nexts("0 12 13 * 5", t0, 3)
+    Console.Println("${Cron.Parse("0 0 * * *").Unwrap().Matches(DateTime.Make(2026, 1, 1, 0, 0, 0).Unwrap())}")
+    for (e in ["* * * *", "60 * * * *", "*/0 * * * *", "a * * * *", "5-2 * * * *"]) {
+        match (Cron.Parse(e)) {
+            Ok(_) => Console.Println("ok"),
+            Err(x) => Console.Println(x.Message()),
+        }
+    }
+}

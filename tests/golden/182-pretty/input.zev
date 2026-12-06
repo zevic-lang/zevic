@@ -1,0 +1,19 @@
+module Main
+import Zevic.Console
+import Zevic.Pretty
+
+fn call(args: Array<String>) -> Pretty.Doc {
+    Pretty.Concat([Pretty.Text("f"), Pretty.Bracketed("(", args.Map((a: String) => Pretty.Text(a)), ")")])
+}
+
+fn Main() {
+    let c: Pretty.Doc = call(["alpha", "beta", "gamma"])
+    Console.Println(Pretty.Render(c, 80))
+    Console.Println(Pretty.Render(c, 10))
+    let nested: Pretty.Doc = Pretty.Bracketed("[", [call(["x", "y"]), call(["aaaaaaaa", "bbbbbbbb"]), Pretty.Bracketed("{", [], "}")], "]")
+    Console.Println(Pretty.Render(nested, 80))
+    Console.Println(Pretty.Render(nested, 24))
+    Console.Println(Pretty.Render(nested, 12))
+    let two: Pretty.Doc = Pretty.Concat([Pretty.Text("a"), Pretty.HardLine(), Pretty.Nest(2, Pretty.Concat([Pretty.HardLine(), Pretty.Text("b")]))])
+    Console.Println(Pretty.Render(two, 80))
+}

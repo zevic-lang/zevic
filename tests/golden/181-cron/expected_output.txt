@@ -1,0 +1,18 @@
+*/15 * * * * -> 2026-12-06 19:00 Sun
+*/15 * * * * -> 2026-12-06 19:15 Sun
+*/15 * * * * -> 2026-12-06 19:30 Sun
+0 9 * * 1-5 -> 2026-12-07 09:00 Mon
+0 9 * * 1-5 -> 2026-12-08 09:00 Tue
+0 9 * * 1-5 -> 2026-12-09 09:00 Wed
+30 2 1 * * -> 2027-01-01 02:30 Fri
+30 2 1 * * -> 2027-02-01 02:30 Mon
+0 0 29 2 * -> 2028-02-29 00:00 Tue
+0 12 13 * 5 -> 2026-12-11 12:00 Fri
+0 12 13 * 5 -> 2026-12-13 12:00 Sun
+0 12 13 * 5 -> 2026-12-18 12:00 Fri
+true
+a cron schedule has 5 fields, found 4
+minute: `60` is not within 0-59
+minute: the step in `*/0` must be at least 1
+cannot read "a" as a number: found a character that is not a digit
+minute: `5-2` is not within 0-59

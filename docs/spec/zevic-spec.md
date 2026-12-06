@@ -1702,6 +1702,23 @@ All pure Zevic, no C code.
 
 `Option` and `Result` have more methods: `Map`, `AndThen`, `Filter`, `Or`, `OrElse`, `UnwrapOrElse`, `Expect` (and, on `Result`, `MapErr`, `Ok()`, `Err()`).
 
+### Sixth batch (unreleased)
+
+All pure Zevic, no C code.
+
+| Module | Role |
+| --- | --- |
+| `Zevic.Parse` | parser combinators over text: `Str`, `Ch`, `Satisfy`, `Digits`, `Int`, `Float`, `Ident`, `Token`, `QuotedString`, `Eof`, and the methods `Map`, `AndThen`, `Then`, `Skip`, `Between`, `Or`, `Many`, `Many1`, `SepBy`, `Optional`, `Named`, `Lexeme`; `ChainLeft` for operators; errors read `line:col: expected X, found Y` |
+| `Zevic.Schema` | checks that a `Json.Value` has an expected shape: `String`, `Number`, `Integer`, `Bool`, `List`, `Object`, `OneOfSchemas`, with `MinLen`, `MaxLen`, `Between`, `Matches`, `OneOf`, `Nullable`, `Strict`; `Validate` lists every violation with its path, `Check` makes them one error |
+| `Zevic.Unit` | `10MB`, `1.5GiB`, `250ms`, `2h30m`: `ParseBytes`, `FormatBytes`, `ParseDuration` (milliseconds), `FormatDuration` |
+| `Zevic.Mime` | media type from a path or extension and back; `IsText` |
+| `Zevic.Cookie` | the `Cookie` and `Set-Cookie` headers: `ParseHeader`, `Lookup`, `ParseSetCookie`, and `Make(...).Path(..).MaxAge(..).Secure().HttpOnly().SameSite(..).Format()` |
+| `Zevic.Color` | `#rgb`, `#rrggbb`, `rgb(r, g, b)`; `Mix`, `Lighten`, `Darken`, `Invert`, `Luminance`, `Hsl`, `FromHsl` |
+| `Zevic.Prop` | property testing with a fixed seed: `Ints`, `IntLists`, `Strings`; a failing input is shrunk |
+| `Zevic.Metrics` | counters, gauges and histograms in a `Registry`; `Render` writes the Prometheus text format |
+| `Zevic.Cron` | five-field cron schedules: `Parse`, `Matches`, `Next` |
+| `Zevic.Pretty` | a pretty printer: `Text`, `Line`, `SoftLine`, `HardLine`, `Concat`, `Nest`, `Group`, `Join`, `Bracketed`, `Render(doc, width)` |
+
 ### Naming rules
 
 - Types are capitalized nouns, and operations are verbs.

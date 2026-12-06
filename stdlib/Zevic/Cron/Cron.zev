@@ -1,0 +1,127 @@
+module Zevic.Cron
+
+import Zevic.Convert
+import Zevic.DateTime
+import Zevic.Text
+
+// Cron schedules: five fields (minute, hour, day of month, month, day of week), each `*`, a number, a range `a-b`, a list
+// `a,b`, or any of those with a step (`*/15`, `10-30/5`). Day of week is 0-6 for Sunday to Saturday (7 is Sunday too).
+//
+//     let c: Cron.Schedule = Cron.Parse("*/15 9-17 * * 1-5").Unwrap()
+//     c.Matches(t)               // does the minute of `t` fit?
+//     c.Next(t)                  // the first fitting minute after `t`
+//
+// When both the day of month and the day of week are restricted, a day fits if either one does (as in Vixie cron).
+
+class Schedule {
+    mut Minutes: Array<Bool>
+    mut Hours: Array<Bool>
+    mut Days: Array<Bool>
+    mut Months: Array<Bool>
+    mut Weekdays: Array<Bool>
+    mut DayStar: Bool = true
+    mut WeekdayStar: Bool = true
+
+    fn Init(m: Array<Bool>, h: Array<Bool>, d: Array<Bool>, mo: Array<Bool>, w: Array<Bool>) {
+        this.Minutes = m
+        this.Hours = h
+        this.Days = d
+        this.Months = mo
+        this.Weekdays = w
+    }
+
+    fn dayFits(t: DateTime.DateTime) -> Bool {
+        let d: Bool = this.Days[t.Day().ToI64()]
+        let w: Bool = this.Weekdays[(t.Weekday() % 7).ToI64()]
+        if (!this.DayStar && !this.WeekdayStar) { d || w } else { d && w }
+    }
+
+    fn Matches(t: DateTime.DateTime) -> Bool {
+        this.Minutes[t.Minute().ToI64()] && this.Hours[t.Hour().ToI64()] && this.Months[t.Month().ToI64()] && this.dayFits(t)
+    }
+
+    // The first minute after `t` that fits (looking up to four years ahead), or None.
+    fn Next(t: DateTime.DateTime) -> Option<DateTime.DateTime> {
+        mut c: DateTime.DateTime = t.AddSeconds(60 - t.Second().ToI64()).AddSeconds(0)
+        let limit: I64 = 4 * 366 * 1440
+        mut i: I64 = 0
+        while (i < limit) {
+            if (!this.Months[c.Month().ToI64()] || !this.dayFits(c)) {
+                c = c.StartOfDay().AddDays(1)
+                i += 1440
+                continue
+            }
+            if (!this.Hours[c.Hour().ToI64()]) {
+                c = c.AddMinutes(60 - c.Minute().ToI64())
+                i += 60
+                continue
+            }
+            if (this.Minutes[c.Minute().ToI64()]) { return Some(c) }
+            c = c.AddMinutes(1)
+            i += 1
+        }
+        None
+    }
+}
+
+fn field(text: String, low: I64, high: I64, what: String) -> Result<Array<Bool>, Error> {
+    mut set: Array<Bool> = []
+    mut i: I64 = 0
+    while (i <= high) {
+        set.Push(false)
+        i += 1
+    }
+    for (item in Text.Split(text, ",")) {
+        mut range: String = item
+        mut step: I64 = 1
+        match (Text.IndexOf(item, "/")) {
+            Some(k) => {
+                range = item.Slice(0, k)
+                step = Convert.StringToI64(item.Slice(k + 1, item.Len()))?
+                if (step < 1) { return Err(Error.New(ErrorKind.Parse, "${what}: the step in `${item}` must be at least 1")) }
+            },
+            None => {},
+        }
+        mut a: I64 = low
+        mut b: I64 = high
+        if (range != "*") {
+            match (Text.IndexOf(range, "-")) {
+                Some(k) => {
+                    a = Convert.StringToI64(range.Slice(0, k))?
+                    b = Convert.StringToI64(range.Slice(k + 1, range.Len()))?
+                },
+                None => {
+                    a = Convert.StringToI64(range)?
+                    b = if (Text.Contains(item, "/")) { high } else { a }
+                },
+            }
+        }
+        if (a < low || b > high || a > b) {
+            return Err(Error.New(ErrorKind.Parse, "${what}: `${item}` is not within ${low}-${high}"))
+        }
+        mut v: I64 = a
+        while (v <= b) {
+            set[v] = true
+            v += step
+        }
+    }
+    Ok(set)
+}
+
+// A schedule from five fields separated by spaces.
+fn Parse(text: String) -> Result<Schedule, Error> {
+    let f: Array<String> = Text.Words(text)
+    if (f.Len() != 5) {
+        return Err(Error.New(ErrorKind.Parse, "a cron schedule has 5 fields, found ${f.Len()}"))
+    }
+    let m: Array<Bool> = field(f[0], 0, 59, "minute")?
+    let h: Array<Bool> = field(f[1], 0, 23, "hour")?
+    let d: Array<Bool> = field(f[2], 1, 31, "day of month")?
+    let mo: Array<Bool> = field(f[3], 1, 12, "month")?
+    mut w: Array<Bool> = field(f[4], 0, 7, "day of week")?
+    if (w[7]) { w[0] = true }
+    mut s: Schedule = Schedule.New(m, h, d, mo, w)
+    s.DayStar = Text.StartsWith(f[2], "*")
+    s.WeekdayStar = Text.StartsWith(f[4], "*")
+    Ok(s)
+}
