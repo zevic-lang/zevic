@@ -1,0 +1,28 @@
+module Main
+import Zevic.Console
+
+fn main2() {
+    let a: I64 = 1 << 4
+    let b: I64 = -16 >> 2
+    let c: U8 = 200
+    let n: I64 = 3
+    let k: U8 = 2
+    let m: I32 = -16
+    Console.Println("${a} ${b} ${c >> 3} ${a >> n} ${a << k} ${m >>> 28} ${m >> 28} ${(-1_I64) >>> 60} ${c >>> 4}")
+    mut x: I32 = -256
+    x >>>= 24
+    mut y: U32 = 1
+    y <<= n
+    mut z: I8 = -128
+    z >>= k
+    Console.Println("${x} ${y} ${z}")
+    let nested: Array<Array<Array<I32>>> = [[[1, 2]]]
+    let big: U64 = 1 << 63
+    Console.Println("${nested.Len()} ${big >>> 63} ${big >> 62}")
+}
+
+fn Main() {
+    main2()
+    let s: I64 = 64
+    Console.Println("${1 << (s - 1)}")
+}

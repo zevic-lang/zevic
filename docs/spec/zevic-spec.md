@@ -368,7 +368,7 @@ From the highest down.
 | 2 | prefix `-` `!` `~` `await` | from the right |
 | 3 | `*` `/` `%` | from the left |
 | 4 | `+` `-` | from the left |
-| 5 | `<<` `>>` | from the left |
+| 5 | `<<` `>>` `>>>` | from the left |
 | 6 | `&` | from the left |
 | 7 | `^` | from the left |
 | 8 | bitwise or (one vertical bar) | from the left |
@@ -378,7 +378,7 @@ From the highest down.
 | 12 | `..` `..=` | none |
 | 13 | `=>` (lambda) | the body extends as far to the right as possible |
 
-- Bit operations (`& | ^ ~ << >>`) can be used only on integer types. Unlike C, they bind more strongly than comparison (`a & b == c` is `(a & b) == c`).
+- Bit operations (`& | ^ ~ << >> >>>`) can be used only on integer types. Unlike C, they bind more strongly than comparison (`a & b == c` is `(a & b) == c`).
 - Postfix operators (`.` `?` `[]`) are stronger than the prefix `-` and `!`. `-x.Abs()` is `-(x.Abs())`, and to call it on a negative number write `(-5).Abs()`.
 - Comparisons and ranges do not chain. `a < b < c`, `a == b == c` and `1..2..3` are errors. `0..n - 1` is `0..(n - 1)`.
 - `&&` and `||` short-circuit. `!` can be used only on a `Bool`.
@@ -388,7 +388,7 @@ From the highest down.
 
 - Going out of range with integers is a `Panic` (no wrapping). To wrap, use dedicated methods such as `WrapAdd(y)` (see the chapter "Standard library, first batch").
 - Integer `/` truncates toward 0. The sign of `%` follows the left operand (as in C). Division by zero is a `Panic`.
-- The shift amount is an `I32`. A negative number or the width of the type or more is a `Panic`.
+- The shift amount can be of any integer type (a literal is an `I32`). A negative number or the width of the type or more is a `Panic`. `>>` shifts a signed integer arithmetically (the sign is kept) and an unsigned one logically; `>>>` always shifts logically, so `(-16_I32) >>> 28` is `15`. `>>>` is a shift only where it cannot close three lists of type arguments (`Array<Array<Array<I32>>>`).
 - Decimals follow IEEE 754. `1.0 / 0.0` is infinity, not a `Panic`.
 - There is no ternary operator, no `++` and no `--` (`if` is an expression, and `x += 1` is used).
 
@@ -398,7 +398,7 @@ From the highest down.
 x = 1
 a[i] = 2
 obj.Name = "x"
-x += 1          // += -= *= /= %= &= |= ^= <<= >>= can be used
+x += 1          // += -= *= /= %= &= |= ^= <<= >>= >>>= can be used
 ```
 
 The left-hand side is a `mut` variable, a field of a `mut` variable, or an element of a `mut` array.
@@ -1663,7 +1663,7 @@ All pure Zevic, no C code. Each module is in `stdlib/Zevic/<Name>/<Name>.zev`.
 
 | Module | Role |
 | --- | --- |
-| `Zevic.Bits` | counting, rotating and swapping bits and bytes, powers of two, alignment (`CountOnes`, `RotateLeft`, `SwapBytes32`, `AlignUp`, ...). Positions and counts are `I32`, like shifts. |
+| `Zevic.Bits` | counting, rotating and swapping bits and bytes, powers of two, alignment (`CountOnes`, `RotateLeft`, `SwapBytes32`, `AlignUp`, ...). Positions and counts are `I32`. |
 | `Zevic.Bitset` | a set of small whole numbers in 64-bit words (`Set`, `Contains`, `Count`, `Next`, `Union`, ...) |
 | `Zevic.Deque` | a double-ended queue in a ring buffer (`PushFront`, `PushBack`, `PopFront`, `PopBack`) |
 | `Zevic.Heap` | a priority queue; `Pop` gives the smallest by `Compare` |

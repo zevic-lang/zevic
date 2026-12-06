@@ -1,0 +1,2 @@
+the shift amount must be an integer, found `F64`
+`>>>` needs an integer on the left, found `F64`

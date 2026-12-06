@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Shifts.** The shift amount can be of any integer type (it had to be `I32`), and `>>>` and `>>>=` shift logically also a signed integer: `(-16_I32) >>> 28` is `15`. `zevfmt` formats them.
+
 ## 0.9.1 (2026-12-06)
 - **Fifth batch of the standard library** (specification: "Fifth batch"): `Seq`, `Fmt`, `Cache`, `Retry`, `Bench`, `Id`, `Yaml`, `Markdown` and `Config`; `Option` and `Result` have `Map`, `AndThen`, `Filter`, `Or`, `OrElse`, `UnwrapOrElse`, `Expect` (and `MapErr`, `Ok`, `Err` on `Result`). The standard library has no `Http`: `zevic-lang/curl` (client) and `zevic-lang/httpd` (server) are packages, because HTTPS needs TLS.
 - **The format specifiers of `Printf`, `Eprintf` and `Text.Format` are one table** (see the standard library chapter of the specification). New: `%b` (binary), `%t` (`Bool`) and `%v` (the notation that fits the type). `%d` shows an unsigned integer as unsigned (`U64` above 2^63 was shown as negative), and `%x`, `%X`, `%o` show the bits of the type's own width (`-1: I32` is `ffffffff`, it was `ffffffffffffffff`). `%u` and `%{Type}` are deprecated: they still work, with a warning.

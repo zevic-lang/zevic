@@ -123,6 +123,11 @@ fn skipChar(s: String, start: I64) -> I64 {
 fn operatorAt(s: String, i: I64) -> String {
     let three: Array<String> = ["<<=", ">>=", "..=", "..."]
     let two: Array<String> = ["<<", ">>", "&&", "||", "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "->", "=>", ".."]
+    // `>>>` and `>>>=` are shifts when a space comes before them; `Array<Array<Array<I32>>>` is not
+    if (i > 0 && (s.ByteAt(i - 1) == b' ' || s.ByteAt(i - 1) == b'\t')) {
+        if (Text.HasAt(s, ">>>=", i)) { return ">>>=" }
+        if (Text.HasAt(s, ">>>", i)) { return ">>>" }
+    }
     // compare bytes: a Slice here could cut a multi-byte character in half
     for (t in three) {
         if (Text.HasAt(s, t, i)) { return t }

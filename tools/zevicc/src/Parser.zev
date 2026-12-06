@@ -21,7 +21,7 @@ fn binprec(k: T.Tk) -> I64 {
         T.Tk.Pipe => 4,
         T.Tk.Caret => 5,
         T.Tk.Amp => 6,
-        T.Tk.Shl | T.Tk.Shr => 7,
+        T.Tk.Shl | T.Tk.Shr | T.Tk.UShr => 7,
         T.Tk.Plus | T.Tk.Minus => 8,
         T.Tk.Star | T.Tk.Slash | T.Tk.Percent => 9,
         _ => 0,
@@ -31,7 +31,7 @@ fn binprec(k: T.Tk) -> I64 {
 fn isAssignOp(k: T.Tk) -> Bool {
     match (k) {
         T.Tk.Assign | T.Tk.PlusEq | T.Tk.MinusEq | T.Tk.StarEq | T.Tk.SlashEq => true,
-        T.Tk.PercentEq | T.Tk.AmpEq | T.Tk.PipeEq | T.Tk.CaretEq | T.Tk.ShlEq | T.Tk.ShrEq => true,
+        T.Tk.PercentEq | T.Tk.AmpEq | T.Tk.PipeEq | T.Tk.CaretEq | T.Tk.ShlEq | T.Tk.ShrEq | T.Tk.UShrEq => true,
         _ => false,
     }
 }
@@ -147,6 +147,10 @@ class Parser {
         } else if (this.kind() == T.Tk.Shr) {
             mut t: T.Token = this.peek()
             t.Kind = T.Tk.Gt
+            t.Pos = T.Pos.New(t.Pos.File, t.Pos.Line, t.Pos.Col + 1)
+        } else if (this.kind() == T.Tk.UShr) {
+            mut t: T.Token = this.peek()
+            t.Kind = T.Tk.Shr
             t.Pos = T.Pos.New(t.Pos.File, t.Pos.Line, t.Pos.Col + 1)
         } else if (this.kind() == T.Tk.Ge) {
             mut t: T.Token = this.peek()

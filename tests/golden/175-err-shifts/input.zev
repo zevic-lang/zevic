@@ -1,0 +1,8 @@
+module Main
+import Zevic.Console
+
+fn Main() {
+    let f: F64 = 2.0
+    Console.Println("${1 << f}")
+    Console.Println("${1.5 >>> 1}")
+}

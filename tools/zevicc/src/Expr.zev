@@ -510,19 +510,30 @@ fn genShift(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, amt: Ctx.Val, pos: Token
     let t: Types.Type = a.T
     let bits: I32 = t.Bits()
     let ll: String = F.LlOf(t)
+    // the amount, whatever its type, as an i64 (a negative one becomes a huge one, so that it is out of range too)
+    let abits: I32 = amt.T.Bits()
+    let allL: String = F.LlOf(amt.T)
+    mut x64: String = amt.V
+    if (abits < 64) {
+        x64 = F.Tmp()
+        F.Emit("${x64} = ${if (amt.T.IsSigned()) { "sext" } else { "zext" }} ${allL} ${amt.V} to i64")
+    }
     let bad: String = F.Tmp()
-    F.Emit("${bad} = icmp uge i32 ${amt.V}, ${bits}")
+    F.Emit("${bad} = icmp uge i64 ${x64}, ${bits}")
     let ok: String = F.NewLabel("ok")
     let panicL: String = coldPanic(F, "shift amount is out of range", pos)
     F.CondBr(bad, panicL, ok)
     F.StartBlock(ok)
-    mut x: String = amt.V
-    if (bits != 32) {
+    mut x: String = x64
+    if (bits < 64) {
         x = F.Tmp()
-        F.Emit("${x} = ${if (bits < 32) { "trunc" } else { "zext" }} i32 ${amt.V} to ${ll}")
+        F.Emit("${x} = trunc i64 ${x64} to ${ll}")
+    } else if (bits > 64) {
+        x = F.Tmp()
+        F.Emit("${x} = zext i64 ${x64} to ${ll}")
     }
     let r: String = F.Tmp()
-    let ins: String = if (op == Token.Tk.Shl) { "shl" } else { if (t.IsSigned()) { "ashr" } else { "lshr" } }
+    let ins: String = if (op == Token.Tk.Shl) { "shl" } else if (op == Token.Tk.UShr || !t.IsSigned()) { "lshr" } else { "ashr" }
     F.Emit("${r} = ${ins} ${ll} ${a.V}, ${x}")
     Ctx.Val.New(t, r)
 }
@@ -927,7 +938,7 @@ fn genBinary(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.V
         return genLogic(F, n)
     }
     let cmp: Bool = op == Token.Tk.EqEq || op == Token.Tk.Neq || op == Token.Tk.Lt || op == Token.Tk.Gt || op == Token.Tk.Le || op == Token.Tk.Ge
-    let shift: Bool = op == Token.Tk.Shl || op == Token.Tk.Shr
+    let shift: Bool = op == Token.Tk.Shl || op == Token.Tk.Shr || op == Token.Tk.UShr
     mut a: Ctx.Val = F.ErrVal()
     mut b: Ctx.Val = F.ErrVal()
     if (shift) {
@@ -949,8 +960,8 @@ fn genBinary(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.V
             g.Diag.Error(n.Pos, "`${op.Name()}` needs an integer on the left, found `${a.T.Name}`")
             return F.ErrVal()
         }
-        if (b.T.Id != g.Tt.I32.Id) {
-            g.Diag.Error(nn(n.B).Pos, "the shift amount must be `I32`, found `${b.T.Name}`")
+        if (!b.T.IsInt()) {
+            g.Diag.Error(nn(n.B).Pos, "the shift amount must be an integer, found `${b.T.Name}`")
             return F.ErrVal()
         }
         return genShift(F, op, a, b, n.Pos)
@@ -1545,6 +1556,7 @@ fn baseOp(k: Token.Tk) -> Token.Tk {
         Token.Tk.CaretEq => Token.Tk.Caret,
         Token.Tk.ShlEq => Token.Tk.Shl,
         Token.Tk.ShrEq => Token.Tk.Shr,
+        Token.Tk.UShrEq => Token.Tk.UShr,
         _ => Token.Tk.Assign,
     }
 }
@@ -1639,15 +1651,15 @@ fn genAssignPlace(mut F: Ctx.FnCtx, n: Ast.Node) -> (Option<Ast.Node>, String) {
     let cur: String = F.Tmp()
     F.Emit("${cur} = load ${F.LlOf(t)}, ptr ${ptr}")
     let a: Ctx.Val = Ctx.Val.New(t, cur)
-    let shift: Bool = op == Token.Tk.Shl || op == Token.Tk.Shr
+    let shift: Bool = op == Token.Tk.Shl || op == Token.Tk.Shr || op == Token.Tk.UShr
     mut b: Ctx.Val = genExpr(F, nn(n.B), if (shift) { Some(g.Tt.I32) } else { Some(t) })
     if (b.T.Id == g.Tt.Never.Id || g.IsErr(b.T) || g.IsErr(t)) {
         return (wbElem, wbName)
     }
     mut r: Ctx.Val = F.ErrVal()
     if (shift) {
-        if (!t.IsInt() || b.T.Id != g.Tt.I32.Id) {
-            g.Diag.Error(n.Pos, "`${n.Op.Name()}` needs an integer variable and an `I32` amount")
+        if (!t.IsInt() || !b.T.IsInt()) {
+            g.Diag.Error(n.Pos, "`${n.Op.Name()}` needs an integer variable and an integer amount")
             return (wbElem, wbName)
         }
         r = genShift(F, op, a, b, n.Pos)

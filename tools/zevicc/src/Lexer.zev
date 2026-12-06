@@ -73,13 +73,13 @@ let Suffixes: Array<String> = ["I8", "I16", "I32", "I64", "U8", "U16", "U32", "U
 fn continuesAfter(k: Token.Tk) -> Bool {
     match (k) {
         Token.Tk.Plus | Token.Tk.Minus | Token.Tk.Star | Token.Tk.Slash | Token.Tk.Percent => true,
-        Token.Tk.Amp | Token.Tk.Pipe | Token.Tk.Caret | Token.Tk.Shl | Token.Tk.Shr => true,
+        Token.Tk.Amp | Token.Tk.Pipe | Token.Tk.Caret | Token.Tk.Shl | Token.Tk.Shr | Token.Tk.UShr => true,
         Token.Tk.AndAnd | Token.Tk.OrOr | Token.Tk.EqEq | Token.Tk.Neq => true,
         Token.Tk.Lt | Token.Tk.Gt | Token.Tk.Le | Token.Tk.Ge => true,
         Token.Tk.Comma | Token.Tk.LParen | Token.Tk.LBrack | Token.Tk.LBrace => true,
         Token.Tk.Assign | Token.Tk.FatArrow | Token.Tk.Arrow | Token.Tk.Dot => true,
         Token.Tk.PlusEq | Token.Tk.MinusEq | Token.Tk.StarEq | Token.Tk.SlashEq | Token.Tk.PercentEq => true,
-        Token.Tk.AmpEq | Token.Tk.PipeEq | Token.Tk.CaretEq | Token.Tk.ShlEq | Token.Tk.ShrEq => true,
+        Token.Tk.AmpEq | Token.Tk.PipeEq | Token.Tk.CaretEq | Token.Tk.ShlEq | Token.Tk.ShrEq | Token.Tk.UShrEq => true,
         Token.Tk.Colon => true,
         _ => false,
     }
@@ -521,7 +521,12 @@ class Lexer {
             }
         } else if (c == 62) {
             // `>>` is only a shift token when it cannot close two generic lists; the parser splits it when needed
-            if (d == 62) {
+            // `>>>` is a shift too, unless it closes three generic lists
+            if (d == 62 && e == 62 && this.angle < 3) {
+                if (byteAt(this.s, this.i + 3) == 61) { k = Token.Tk.UShrEq
+                    len = 4 } else { k = Token.Tk.UShr
+                        len = 3 }
+            } else if (d == 62) {
                 if (e == 61) { k = Token.Tk.ShrEq
                     len = 3 } else { k = Token.Tk.Shr
                         len = 2 }
