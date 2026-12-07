@@ -1702,7 +1702,7 @@ All pure Zevic, no C code.
 
 `Option` and `Result` have more methods: `Map`, `AndThen`, `Filter`, `Or`, `OrElse`, `UnwrapOrElse`, `Expect` (and, on `Result`, `MapErr`, `Ok()`, `Err()`).
 
-### Sixth batch (unreleased)
+### Sixth batch (v0.10.0)
 
 All pure Zevic, no C code.
 
