@@ -6259,36 +6259,7 @@ class FmtPiece {
     mut Text: String = ""
     mut IsSpec: Bool = false
     mut Conv: U8 = 0
-    mut Want: String = ""
     mut Pre: String = "" // `%` with the flags, the width and the precision: the conversion is added when the type is known
-}
-
-// `%{I32}`: the type named in the format, as the conversion it stands for ('t' is Bool, shown as true/false)
-fn typedConv(name: String) -> U8 {
-    if (name == "I8" || name == "I16" || name == "I32" || name == "I64") {
-        return b'd'
-    }
-    if (name == "U8" || name == "U16" || name == "U32" || name == "U64") {
-        return b'u'
-    }
-    if (name == "F32" || name == "F64") {
-        return b'f'
-    }
-    if (name == "String") {
-        return b's'
-    }
-    if (name == "Char") {
-        return b'c'
-    }
-    if (name == "Bool") {
-        return b't'
-    }
-    0
-}
-
-fn typeByName(g: Gen.Gen, name: String) -> Option<Types.Type> {
-    let t: Types.Type = if (name == "I8") { g.Tt.I8 } else if (name == "I16") { g.Tt.I16 } else if (name == "I32") { g.Tt.I32 } else if (name == "I64") { g.Tt.I64 } else if (name == "U8") { g.Tt.U8 } else if (name == "U16") { g.Tt.U16 } else if (name == "U32") { g.Tt.U32 } else if (name == "U64") { g.Tt.U64 } else if (name == "F32") { g.Tt.F32 } else if (name == "F64") { g.Tt.F64 } else if (name == "Bool") { g.Tt.Bool } else if (name == "Char") { g.Tt.Char } else { g.Tt.Str }
-    Some(t)
 }
 
 // mode 0: Printf (stdout), 1: Eprintf (stderr), 2: Text.Format (returns a String)
@@ -6352,40 +6323,14 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
             }
         }
         if (j < len && f.ByteAt(j) == b'{') {
-            // `%{Type}`: flags, width and precision come before the brace (`%08{I32}`, `%.2{F64}`)
-            mut k: I64 = j + 1
-            while (k < len && f.ByteAt(k) != b'}') {
-                k += 1
-            }
-            if (k >= len) {
-                g.Diag.Error(fs.Pos, "`%{` in `${who}` is not closed with `}`")
-                return F.ErrVal()
-            }
-            let tname: String = f.Slice(j + 1, k)
-            g.Diag.Warn(fs.Pos, "`%{${tname}}` is deprecated: use `%d`, `%f`, `%s`, `%c` or `%t` (and convert the value to `${tname}` where the exact type matters)")
-            let tc: U8 = typedConv(tname)
-            if (tc == 0) {
-                g.Diag.Error(fs.Pos, "`%{${tname}}` in `${who}`: the type must be one of I8 I16 I32 I64 U8 U16 U32 U64 F32 F64 String Char Bool")
-                return F.ErrVal()
-            }
-            mut tp: FmtPiece = FmtPiece.New()
-            tp.IsSpec = true
-            tp.Conv = tc
-            tp.Want = tname
-            let tprec: String = if (hasPrec) { ".${if (prec.Len() > 0) { prec } else { "0" }}" } else { "" }
-            tp.Pre = "%${flags}${width}${tprec}"
-            pieces.Push(tp)
-            i = k + 1
-            continue
+            g.Diag.Error(fs.Pos, "`%{Type}` in `${who}` is not supported: use `%d`, `%f`, `%s`, `%c`, `%t` or `%v`, and convert the value to the type where the exact type matters")
+            return F.ErrVal()
         }
-        if (j >= len || !inSet(f.ByteAt(j), "duoxXbfeEgGsctvDi")) {
+        if (j >= len || !inSet(f.ByteAt(j), "doxXbfeEgGsctvDi")) {
             g.Diag.Error(fs.Pos, "invalid format specifier in `${who}` (use %d %x %X %o %b %f %e %g %s %c %t %v or %%)")
             return F.ErrVal()
         }
         let conv: U8 = if (f.ByteAt(j) == b'i') { b'd' } else { f.ByteAt(j) }
-        if (conv == b'u') {
-            g.Diag.Warn(fs.Pos, "`%u` is deprecated: `%d` prints an unsigned integer as unsigned")
-        }
         mut p: FmtPiece = FmtPiece.New()
         p.IsSpec = true
         p.Conv = conv
@@ -6419,7 +6364,7 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
         }
         let an: Ast.Node = n.List[ai]
         ai += 1
-        let hint: Option<Types.Type> = if (p.Want != "") { typeByName(g, p.Want) } else if (isFloatConv(p.Conv)) { Some(g.Tt.F64) } else { None }
+        let hint: Option<Types.Type> = if (isFloatConv(p.Conv)) { Some(g.Tt.F64) } else { None }
         let v: Ctx.Val = genExpr(F, an, hint)
         if (v.T.Id == g.Tt.Never.Id) {
             return F.NeverVal(None)
@@ -6442,10 +6387,7 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
                 return F.ErrVal()
             }
         }
-        if (p.Want != "") {
-            ok = v.T.Name == p.Want
-            need = "`${p.Want}`"
-        } else if (isIntConv(p.Conv)) {
+        if (isIntConv(p.Conv)) {
             ok = v.T.IsInt()
             need = "an integer"
         } else if (isFloatConv(p.Conv)) {
@@ -6462,7 +6404,7 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
             need = "a `Bool`"
         }
         if (!ok && !g.IsErr(v.T)) {
-            let shown: String = if (p.Want != "") { "%{${p.Want}}" } else { "%${byteStr(p.Conv)}" }
+            let shown: String = "%${byteStr(p.Conv)}"
             g.Diag.Error(an.Pos, "`${shown}` needs ${need}, found `${v.T.Name}`")
             return F.ErrVal()
         }
@@ -6813,7 +6755,7 @@ fn mkMethodCall(recv: Ast.Node, method: String, pos: Token.Pos, a1: Option<Ast.N
 
 // A one-byte (ASCII) string.
 fn byteStr(c: U8) -> String {
-    let all: String = "duoxXbfeEgGsctvDi"
+    let all: String = "doxXbfeEgGsctvDi"
     mut i: I64 = 0
     while (i < all.Len()) {
         if (all.ByteAt(i) == c) {

@@ -1572,7 +1572,7 @@ Prompt(msg: String) -> Option<String>   // show the message, then ReadLine
   | `%%` | | `%` |
 
   Flags (`-` `+` space `0` `#`), a width and a precision go between `%` and the letter, as in C. `#` adds `0x`, `0` or `0b` before a non-zero number. A precision is the least number of digits (integers) or the number of decimals (`%f`), or the longest text (`%s`). `%d` accepts every width of integer (decided from the type).
-- Deprecated, and still accepted with a warning: `%u` (the same as `%d`) and `%{Type}` (`%{I32}`, `%.2{F64}`, ...; use the letter and convert the value to the type where the exact type matters).
+- `%u` and `%{Type}` (`%{I32}`, ...) are errors (they were deprecated in 0.9.1 and removed after 0.10.0): use the letter, and convert the value to the type where the exact type matters.
 - `Text.Format(fmt, ...) -> String` uses the same format as `Printf` and returns a `String` without printing.
 - String interpolation `"${x}"` calls `x.ToString()`.
 

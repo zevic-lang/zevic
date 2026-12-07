@@ -19,7 +19,7 @@ fn Main() {
     Console.Println(Text.Format("%s", "日本語"))
     let small: I8 = -5
     let big: U64 = 18446744073709551615
-    Console.Println(Text.Format("%d %u", small, big))
+    Console.Println(Text.Format("%d %d", small, big))
     // a Format inside the arguments of another Format
     Console.Println(Text.Format("<%s|%s>", Pad(7), Text.Format("%03d", 5)))
     // a long result

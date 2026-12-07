@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Breaking: `%u` and `%{Type}` are removed** from `Printf`, `Eprintf` and `Text.Format` (deprecated since 0.9.1). `%d` already shows an unsigned integer as unsigned; use `%d`, `%f`, `%s`, `%c`, `%t` or `%v`, and convert the value (`x.ToI32()`) where the exact type matters. The compiler says so in the error.
+
 ## 0.10.0 (2026-12-07)
 - **Sixth batch of the standard library** (specification: "Sixth batch"): `Parse`, `Schema`, `Unit`, `Mime`, `Cookie`, `Color`, `Prop`, `Metrics`, `Cron` and `Pretty`.
 - **Shifts.** The shift amount can be of any integer type (it had to be `I32`), and `>>>` and `>>>=` shift logically also a signed integer: `(-16_I32) >>> 28` is `15`. `zevfmt` formats them.

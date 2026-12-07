@@ -5,6 +5,6 @@ import Zevic.Console
 fn Main() {
     let n: I32 = 1
     Console.Printf("%{I64}\n", n)
-    Console.Printf("%{Int}\n", n)
-    Console.Printf("%{I32\n", n)
+    Console.Printf("%u\n", n)
+    Console.Printf("%08{I32}\n", n)
 }

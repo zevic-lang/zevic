@@ -12,7 +12,7 @@ extern "zevic" {
 
 extern "intrinsic" {
     // C-style formatting that returns a String: `Text.Format("%5d|%-6s|%.2f", n, s, x)`. The format must be a
-    // string literal; the compiler checks the count and the types of the values (%d %u %o %x %X: integers,
+    // string literal; the compiler checks the count and the types of the values (%d %o %x %X %b: integers,
     // %f %e %g: decimal numbers, %s: String, %c: Char, %%). Flags, width and precision work as in C.
     fn Format(fmt: String, ...) -> String
 }
