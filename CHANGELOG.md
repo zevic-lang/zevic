@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.0 (2026-12-07)
 - **Sixth batch of the standard library** (specification: "Sixth batch"): `Parse`, `Schema`, `Unit`, `Mime`, `Cookie`, `Color`, `Prop`, `Metrics`, `Cron` and `Pretty`.
 - **Shifts.** The shift amount can be of any integer type (it had to be `I32`), and `>>>` and `>>>=` shift logically also a signed integer: `(-16_I32) >>> 28` is `15`. `zevfmt` formats them.
 

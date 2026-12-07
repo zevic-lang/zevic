@@ -4,7 +4,7 @@ source_filename = "zevic"
 @.str.0 = private unnamed_addr constant [5 x i8] c"bind\00"
 @.str.1 = private unnamed_addr constant [10 x i8] c"--version\00"
 @.str.2 = private unnamed_addr constant [8 x i8] c"zevicc \00"
-@.str.3 = private unnamed_addr constant [6 x i8] c"0.9.1\00"
+@.str.3 = private unnamed_addr constant [7 x i8] c"0.10.0\00"
 @.str.4 = private unnamed_addr constant [15 x i8] c"--print-stdlib\00"
 @.str.5 = private unnamed_addr constant [8 x i8] c"/stdlib\00"
 @.str.6 = private unnamed_addr constant [54 x i8] c"zevicc: error: cannot find the Zevic standard library\00"
@@ -2044,7 +2044,7 @@ and.end.6:
 then.7:
   %t25 = call ptr @zevic_sb_new()
   call void @zevic_sb_add(ptr %t25, ptr @.str.2, i64 7)
-  call void @zevic_sb_add(ptr %t25, ptr @.str.3, i64 5)
+  call void @zevic_sb_add(ptr %t25, ptr @.str.3, i64 6)
   call void @zevic_sb_finish(ptr %s1, ptr %t25)
   %t26 = load { ptr, i64 }, ptr %s1
   call void @"zevic_Zevic_Console_Println"({ ptr, i64 } %t26)
