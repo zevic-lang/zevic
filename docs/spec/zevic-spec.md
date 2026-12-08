@@ -1447,7 +1447,7 @@ The standard library follows these rules, and a new module is expected to.
 - **From text**: `Parse` reads a format for programs; `Convert.StringToI64` and its relatives read one number.
 - **Reading and writing**: a pair of names has the same stem: `ReadAll`/`WriteAll` (a whole `String`), `ReadBytes`/`WriteBytes`, `ReadLines`/`WriteLines`.
 - **Adding**: `Push` (the end of an `Array`), `Set` (a key of a `Map`), `Add` (to a set or a table), `Put` (to a cache, which may drop an old entry), `Append` (to the end of a file or a builder).
-- **Errors**: see `ErrorKind` in Core for which kind to return.
+- **Errors**: see `ErrorKind` in Core for which kind to return. The message says where first and what is wrong after a colon: a position (`3:7: expected a number`), a path (`user.tags[2]: is missing`), or the thing that is wrong (`number "abc": found a character that is not a digit`, `uuid "x": not hexadecimal`). Messages may be improved in any release; programs should test the kind, not the text.
 
 ### Core
 

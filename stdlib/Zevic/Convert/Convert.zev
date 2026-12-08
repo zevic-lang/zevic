@@ -308,7 +308,7 @@ extern "zevic" {
 }
 
 fn badNumber(s: String, why: String) -> Error {
-    Error.New(ErrorKind.InvalidFormat, "cannot read \"${s}\" as a number: ${why}")
+    Error.New(ErrorKind.InvalidFormat, "number \"${s}\": ${why}")
 }
 
 fn StringToI64(s: String) -> Result<I64, Error> {
@@ -337,7 +337,7 @@ fn StringToI64(s: String) -> Result<I64, Error> {
         }
         let d: U64 = (c - b'0').ToU64()
         if (acc > (limit - d) / 10) {
-            return Err(Error.New(ErrorKind.OutOfRange, "\"${s}\" does not fit in I64"))
+            return Err(Error.New(ErrorKind.OutOfRange, "number \"${s}\": does not fit in I64"))
         }
         acc = acc * 10 + d
         i += 1
@@ -372,7 +372,7 @@ fn StringToU64(s: String) -> Result<U64, Error> {
         }
         let d: U64 = (c - b'0').ToU64()
         if (acc > (18446744073709551615 - d) / 10) {
-            return Err(Error.New(ErrorKind.OutOfRange, "\"${s}\" does not fit in U64"))
+            return Err(Error.New(ErrorKind.OutOfRange, "number \"${s}\": does not fit in U64"))
         }
         acc = acc * 10 + d
         i += 1

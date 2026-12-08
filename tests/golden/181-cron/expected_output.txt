@@ -14,5 +14,5 @@ true
 a cron schedule has 5 fields, found 4
 minute: `60` is not within 0-59
 minute: the step in `*/0` must be at least 1
-cannot read "a" as a number: found a character that is not a digit
+number "a": found a character that is not a digit
 minute: `5-2` is not within 0-59
