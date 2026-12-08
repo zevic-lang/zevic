@@ -1,0 +1,17 @@
+module Main
+
+import Zevic.Console
+import Zevic.Convert
+
+fn parse(s: String) -> Result<I64, Error> {
+    Convert.StringToI64(s)
+}
+
+fn Main(args: Array<String>) -> Result<Unit, Error> {
+    Console.Println("start")
+    let a: I64 = parse("12")?
+    Console.Println("a = ${a}")
+    let b: I64 = parse("x1")?
+    Console.Println("not reached ${b}")
+    Ok(())
+}

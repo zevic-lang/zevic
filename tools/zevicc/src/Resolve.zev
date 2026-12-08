@@ -405,7 +405,7 @@ fn Resolve(mut pg: Program, mut diag: Diag.Diag) {
         Some(mm) => {
             match (mm.Decls.Get("Main")) {
                 Some(md) => {
-                    if (md.Node.Kind == Ast.NK.DFn && md.Node.List.Len() == 1 && pg.FindModule("Zevic.Env").IsNone()) {
+                    if (md.Node.Kind == Ast.NK.DFn && (md.Node.List.Len() == 1 || md.Node.A.IsSome()) && pg.FindModule("Zevic.Env").IsNone()) {
                         tryLoadModule(pg, diag, "Zevic.Env")
                     }
                 },

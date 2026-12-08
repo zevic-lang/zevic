@@ -205,6 +205,8 @@ fn GenProgram(mut g: Gen.Gen) -> Option<String> {
     let mdOpt: Option<Resolve.Decl> = if (g.TestMode || g.LibMode) { None } else { findMain(g) }
     mut mainIn: Option<Gen.Inst> = None
     mut argsIn: Option<Gen.Inst> = None
+    // `fn Main() -> Result<Unit, Error>`: the error is written to stderr and the exit code is 1 (Zevic.Env.FinishMain)
+    mut finishIn: Option<Gen.Inst> = None
     match (mdOpt) {
         Some(md) => {
             let fnNode: Ast.Node = md.Node
@@ -232,7 +234,21 @@ fn GenProgram(mut g: Gen.Gen) -> Option<String> {
                     }
                 }
                 if (mi.Ret.Id != g.Tt.Unit.Id && !g.IsErr(mi.Ret)) {
-                    g.Diag.Error(fnNode.Pos, "`Main` must not return a value (use `Env.Exit(code)` to set the exit code)")
+                    let isResult: Bool = Text.StartsWith(mi.Ret.Name, "Result<") && mi.Ret.Args.Len() == 2 && mi.Ret.Args[0].Id == g.Tt.Unit.Id && mi.Ret.Args[1].Name == "Error"
+                    let fin: Option<Resolve.Decl> = match (g.Pg.FindModule("Zevic.Env")) {
+                        Some(em) => em.Decls.Get("FinishMain"),
+                        None => None,
+                    }
+                    match (fin) {
+                        Some(fd) => {
+                            if (isResult) {
+                                finishIn = Some(Gen.GetInst(g, fd, None, None))
+                            } else {
+                                g.Diag.Error(fnNode.Pos, "`Main` returns nothing or a `Result<Unit, Error>` (use `Env.Exit(code)` to set the exit code)")
+                            }
+                        },
+                        None => g.Diag.Error(fnNode.Pos, "`Main` returns nothing or a `Result<Unit, Error>` (use `Env.Exit(code)` to set the exit code)"),
+                    }
                 }
             }
         },
@@ -305,12 +321,20 @@ fn GenProgram(mut g: Gen.Gen) -> Option<String> {
         Some(x) => x,
         None => return None,
     }
-    match (argsIn) {
+    let callArgs: String = match (argsIn) {
         Some(ai) => {
             let al: String = ctxLl(g, ai.Ret)
-            out = "${out}  %args = call ${al} @\"${ai.Name}\"()\n  call void @\"${mi.Name}\"(${al} %args)\n"
+            out = "${out}  %args = call ${al} @\"${ai.Name}\"()\n"
+            "${al} %args"
         },
-        None => { out = "${out}  call void @\"${mi.Name}\"()\n" },
+        None => "",
+    }
+    match (finishIn) {
+        Some(fi) => {
+            let rl: String = ctxLl(g, mi.Ret)
+            out = "${out}  %res = call ${rl} @\"${mi.Name}\"(${callArgs})\n  call void @\"${fi.Name}\"(${rl} %res)\n"
+        },
+        None => { out = "${out}  call void @\"${mi.Name}\"(${callArgs})\n" },
     }
     Some("${out}  ret i32 0\n}\n")
 }

@@ -611,6 +611,7 @@ fn Greet(name: String) {                 // only when the return value is Unit, 
 }
 
 fn Main() -> Unit { ... }                // it may be written too
+fn Main() -> Result<Unit, Error> { ... } // an error ends the program with exit code 1
 ```
 
 - The last expression of the body is the return value. To leave in the middle, write `return value` (just `return` for `Unit`).
@@ -933,9 +934,9 @@ Anything else (`Console`, `Math`, `Fs` and so on) needs an `import`.
 ### The entry point
 
 - An executable (`kind = "bin"`) starts at the public function `Main` of `module Main`. There must be **exactly one**.
-- Only two forms are allowed: `fn Main()` and `fn Main(args: Array<String>)`.
+- The parameters are none or `args: Array<String>`. The result is nothing (`Unit`) or `Result<Unit, Error>`: the four forms are all that are allowed.
 - `args` are the command-line arguments. The program name is not included (`args[0]` is the first argument).
-- The exit code is returned with `Env.Exit(code)` (needs `import Zevic.Env`). A form where `Main` returns a `Result` is not included for now.
+- The exit code is returned with `Env.Exit(code)` (needs `import Zevic.Env`). If `Main` returns a `Result<Unit, Error>` and it is an `Err`, the program writes `error: ` and the message to the standard error and ends with exit code 1, so `?` can be used in `Main`. A `Result` of another type is an error.
 - A library (`kind = "lib"`) has no `module Main`.
 
 ### Search rules
@@ -1032,7 +1033,8 @@ Assert(x > 0, "x must be positive")
 
 | Exit code | Meaning |
 | --- | --- |
-| 0 | `Main` returned normally |
+| 0 | `Main` returned normally (or `Ok(())`) |
+| 1 | `Main` returned an `Err` |
 | 101 | `Panic` |
 | any | `Env.Exit(code)` |
 
