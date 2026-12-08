@@ -1436,6 +1436,19 @@ myapp/
 
 The first things to implement are Core, Array, Map, Console and C. Names start with `Zevic.`, as in `Zevic.Core`. The types of Core and the prelude can be used without `import`.
 
+### Naming rules of the standard library
+
+The standard library follows these rules, and a new module is expected to.
+
+- **Counting**: `Len` is the number of elements (`Array`, `Map`, `String`, a cache); `Count` is the number of elements that have some property (the set bits of a `Bitset`, the matches of `Text.Count`); `Capacity` is how many it can hold; `Size` is a number of bytes (`Fs.Size`).
+- **Asking**: `Contains` asks about a value or a key in a collection (`Array`, `Map`, `Set`, `Bitset`); `Has` asks about a named item of a configuration (`Config.Has`, `Ini.HasSection`); `IsX` is a question about the value itself (`IsEmpty`, `IsFile`).
+- **Changing and not changing**: a method with `mut` changes the value (`Sort`, `Reverse`, `Push`); the functions that return a new value have the form of an adjective or a noun (`Sorted`, `Reversed`, `Slice`). A function of a module such as `Text.Reverse` never changes its argument.
+- **To text**: `Stringify` writes data in a format for programs (`Json`, `Toml`, `Yaml`, `Csv`); `Render` lays out something for people (`Table`, `Template`, `Pretty`, `Metrics`); `Format` fills a template (`Text.Format`); `ToString` is the plain text of one value.
+- **From text**: `Parse` reads a format for programs; `Convert.StringToI64` and its relatives read one number.
+- **Reading and writing**: a pair of names has the same stem: `ReadAll`/`WriteAll` (a whole `String`), `ReadBytes`/`WriteBytes`, `ReadLines`/`WriteLines`.
+- **Adding**: `Push` (the end of an `Array`), `Set` (a key of a `Map`), `Add` (to a set or a table), `Put` (to a cache, which may drop an old entry), `Append` (to the end of a file or a builder).
+- **Errors**: see `ErrorKind` in Core for which kind to return.
+
 ### Core
 
 ```
@@ -1666,7 +1679,7 @@ All pure Zevic, no C code. Each module is in `stdlib/Zevic/<Name>/<Name>.zev`.
 | Module | Role |
 | --- | --- |
 | `Zevic.Bits` | counting, rotating and swapping bits and bytes, powers of two, alignment (`CountOnes`, `RotateLeft`, `SwapBytes32`, `AlignUp`, ...). Positions and counts are `I32`. |
-| `Zevic.Bitset` | a set of small whole numbers in 64-bit words (`Set`, `Contains`, `Count`, `Next`, `Union`, ...) |
+| `Zevic.Bitset` | a set of small whole numbers in 64-bit words (`Set`, `Contains`, `Count`, `Capacity`, `Next`, `Union`, ...) |
 | `Zevic.Deque` | a double-ended queue in a ring buffer (`PushFront`, `PushBack`, `PopFront`, `PopBack`) |
 | `Zevic.Heap` | a priority queue; `Pop` gives the smallest by `Compare` |
 | `Zevic.Lru` | a cache that drops the least recently used entry |
@@ -1692,7 +1705,7 @@ All pure Zevic, no C code.
 
 | Module | Role |
 | --- | --- |
-| `Zevic.Seq` | more array functions: `Window`, `Pairwise`, `Flatten`, `Interleave`, `Rotate`, `Product`, `Combinations`, `Permutations`, `PowerSet`, `Transpose`, `Scan`, `Frequencies`, `Dedup`, `RunLengths`, `RangeStep`, `Sum`, ... |
+| `Zevic.Seq` | more array functions: `Window`, `Pairwise`, `Flatten`, `Interleave`, `Rotate`, `Product`, `Combinations`, `Permutations`, `PowerSet`, `Transpose`, `Scan`, `Frequencies`, `Dedup`, `RunLengths`, `RangeStep`, `Sum`, `Multiply`, ... |
 | `Zevic.Fmt` | numbers and text for people: `Bytes` (`1.5 KiB`), `Thousands`, `Ordinal`, `Plural`, `Percent`, `Ago`, `ListJoin`, `Roman`, `Wrap`, `Indent`, `Dedent` |
 | `Zevic.Cache` | a cache whose entries expire (time to live per entry, `GetOrCompute`, `Purge`); the clock can be replaced for tests |
 | `Zevic.Retry` | try again with a growing delay: `Policy`, `Run`, `RunWith` (own wait function, `ShouldRetry`) |

@@ -21,7 +21,7 @@ class Bitset {
         this.words = Array<U64>.Repeat(0_U64, (size + 63) / 64)
     }
 
-    fn Size() -> I64 { this.size }
+    fn Capacity() -> I64 { this.size }
 
     fn check(i: I64) {
         if (i < 0 || i >= this.size) { Panic("Bitset: ${i} is outside 0..${this.size}") }

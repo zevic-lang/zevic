@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Breaking: three names of the standard library changed.** `Bitset.Size` is `Bitset.Capacity` (how many bits it can hold; `Count` is the number of set bits). `Seq.ProductOf` is `Seq.Multiply` (it was easy to take for `Seq.Product`, the cartesian product). `Seq.SumF` is removed: `Stats.Sum` sums `Array<F64>`. The specification has a new section, "Naming rules of the standard library".
 - **Breaking: `ErrorKind` is an open enum.** A `match` on an `ErrorKind` needs a `_ =>` arm (or a name), because a later release may add a kind; the compiler reports it. The specification now says what each kind means.
 - **Breaking: `is` is a keyword.** It was a word only after an operand and could still be a name (`let is`); now it cannot (write `` `is` `` in backticks). `as` already was a keyword. With them, no new keyword needs to be reserved for the conversion syntax.
 - **Breaking: shadowing is an error.** A `let`, a `for` variable, a pattern variable or a lambda parameter cannot have the name of a variable of an outer scope of the same function: `` `x` hides a variable of an outer scope``, with a note that names the line of the outer one. Smart casts and `_` are not affected. Rename the inner variable.

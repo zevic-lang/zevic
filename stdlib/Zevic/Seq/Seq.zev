@@ -220,13 +220,7 @@ fn Sum(xs: Array<I64>) -> I64 {
     s
 }
 
-fn SumF(xs: Array<F64>) -> F64 {
-    mut s: F64 = 0.0
-    for (x in xs) { s += x }
-    s
-}
-
-fn ProductOf(xs: Array<I64>) -> I64 {
+fn Multiply(xs: Array<I64>) -> I64 {
     mut p: I64 = 1
     for (x in xs) { p *= x }
     p
