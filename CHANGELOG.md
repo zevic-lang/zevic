@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Breaking: `is` is a keyword.** It was a word only after an operand and could still be a name (`let is`); now it cannot (write `` `is` `` in backticks). `as` already was a keyword. With them, no new keyword needs to be reserved for the conversion syntax.
 - **Breaking: shadowing is an error.** A `let`, a `for` variable, a pattern variable or a lambda parameter cannot have the name of a variable of an outer scope of the same function: `` `x` hides a variable of an outer scope``, with a note that names the line of the outer one. Smart casts and `_` are not affected. Rename the inner variable.
 - **Breaking: `%u` and `%{Type}` are removed** from `Printf`, `Eprintf` and `Text.Format` (deprecated since 0.9.1). `%d` already shows an unsigned integer as unsigned; use `%d`, `%f`, `%s`, `%c`, `%t` or `%v`, and convert the value (`x.ToI32()`) where the exact type matters. The compiler says so in the error.
 

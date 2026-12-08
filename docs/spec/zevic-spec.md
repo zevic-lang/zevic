@@ -101,7 +101,7 @@ They cannot be used as identifiers. They are all in lower case; only `Self` is c
 | Declarations | `module` `import` `as` `fn` `let` `mut` |
 | Types | `class` `struct` `enum` `interface` `static` `Self` |
 | C interop | `extern` `export` |
-| Control | `if` `else` `while` `loop` `for` `in` `match` `return` `break` `continue` `defer` |
+| Control | `if` `else` `while` `loop` `for` `in` `is` `match` `return` `break` `continue` `defer` |
 | Asynchronous | `async` `await` |
 | Values | `true` `false` `this` |
 

@@ -30,6 +30,7 @@ fn keyword(s: String) -> Option<Token.Tk> {
         "module" => Some(Token.Tk.Module),
         "import" => Some(Token.Tk.Import),
         "as" => Some(Token.Tk.As),
+        "is" => Some(Token.Tk.Is),
         "fn" => Some(Token.Tk.Fn),
         "let" => Some(Token.Tk.Let),
         "mut" => Some(Token.Tk.Mut),

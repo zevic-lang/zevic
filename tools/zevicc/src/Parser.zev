@@ -772,15 +772,14 @@ class Parser {
         this.parsePostfix()
     }
 
-    // `is` is a word only here, after an operand: it stays usable as a name everywhere else
+    // `is` and `!is`, after an operand
     fn atIs() -> Bool {
         let t: T.Token = this.peek()
-        if (t.Kind == T.Tk.Ident && !t.Quoted && t.Text == "is") {
+        if (t.Kind == T.Tk.Is) {
             return true
         }
         if (t.Kind == T.Tk.Bang) {
-            let u: T.Token = this.peekAt(1)
-            return u.Kind == T.Tk.Ident && !u.Quoted && u.Text == "is"
+            return this.peekAt(1).Kind == T.Tk.Is
         }
         false
     }
