@@ -10,7 +10,7 @@ let hexUpper: String = "0123456789ABCDEF"
 let b64Std: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 let b64Url: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 
-fn invalid(what: String) -> Error { Error.New(ErrorKind.Invalid, what) }
+fn invalid(what: String) -> Error { Error.New(ErrorKind.Parse, what) }
 
 fn hexWith(b: Array<U8>, digits: String) -> String {
     mut sb: StringBuilder = StringBuilder.New()

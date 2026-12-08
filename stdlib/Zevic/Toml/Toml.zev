@@ -113,7 +113,7 @@ class tomlParser {
     fn Init(s: String) { this.s = s }
 
     fn Fail(msg: String) -> Error {
-        Error.New(ErrorKind.Invalid, "TOML line ${this.line}: ${msg}")
+        Error.New(ErrorKind.Parse, "TOML line ${this.line}: ${msg}")
     }
 
     fn AtEnd() -> Bool { this.pos >= this.s.Len() }
@@ -772,6 +772,6 @@ fn Stringify(v: Value) -> Result<String, Error> {
             writeTable([], t, sb, false)
             Ok(sb.ToString())
         },
-        _ => Err(Error.New(ErrorKind.Invalid, "a TOML document must be a table")),
+        _ => Err(Error.New(ErrorKind.InvalidFormat, "a TOML document must be a table")),
     }
 }

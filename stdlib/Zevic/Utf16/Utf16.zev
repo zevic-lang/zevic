@@ -11,7 +11,7 @@ module Zevic.Utf16
 import Zevic.Chars
 import Zevic.Text
 
-fn invalid(msg: String) -> Error { Error.New(ErrorKind.Invalid, msg) }
+fn invalid(msg: String) -> Error { Error.New(ErrorKind.InvalidFormat, msg) }
 
 // The UTF-16 units of a string.
 fn Encode(s: String) -> Array<U16> {

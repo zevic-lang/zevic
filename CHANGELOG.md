@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **The kinds of error of the standard library follow the rules in the specification.** A text that cannot be read now gives `ErrorKind.Parse` (it was `Invalid` in `Csv`, `Ini`, `Toml`, `Semver`, `Url`, `Uuid`, `Regex`, `Template`, `Encoding`, `Time`, `Rational` and the readers of `DateTime`, and `InvalidFormat` in `Yaml` and `Id`); data that is read but has the wrong structure or bytes gives `InvalidFormat` (`Bytes`, `Utf16`, a TOML document that is not a table); a number out of range gives `OutOfRange` (`Fmt.Roman`). A program that tests the kind may need to follow.
 - **Breaking: three names of the standard library changed.** `Bitset.Size` is `Bitset.Capacity` (how many bits it can hold; `Count` is the number of set bits). `Seq.ProductOf` is `Seq.Multiply` (it was easy to take for `Seq.Product`, the cartesian product). `Seq.SumF` is removed: `Stats.Sum` sums `Array<F64>`. The specification has a new section, "Naming rules of the standard library".
 - **Breaking: `ErrorKind` is an open enum.** A `match` on an `ErrorKind` needs a `_ =>` arm (or a name), because a later release may add a kind; the compiler reports it. The specification now says what each kind means.
 - **Breaking: `is` is a keyword.** It was a word only after an operand and could still be a name (`let is`); now it cannot (write `` `is` `` in backticks). `as` already was a keyword. With them, no new keyword needs to be reserved for the conversion syntax.

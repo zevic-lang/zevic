@@ -11,7 +11,7 @@ module Zevic.Csv
 import Zevic.Fs
 import Zevic.Text
 
-fn invalid(msg: String) -> Error { Error.New(ErrorKind.Invalid, msg) }
+fn invalid(msg: String) -> Error { Error.New(ErrorKind.Parse, msg) }
 
 fn lineOf(text: String, pos: I64) -> I64 {
     mut line: I64 = 1

@@ -103,14 +103,14 @@ fn Parse(text: String) -> Result<Uuid, Error> {
     mut hex: String = text
     if (text.Len() == 36) {
         if (text.ByteAt(8) != b'-' || text.ByteAt(13) != b'-' || text.ByteAt(18) != b'-' || text.ByteAt(23) != b'-') {
-            return Err(Error.New(ErrorKind.Invalid, "uuid \"${text}\": the hyphens are not in the right places"))
+            return Err(Error.New(ErrorKind.Parse, "uuid \"${text}\": the hyphens are not in the right places"))
         }
         hex = text.Slice(0, 8) + text.Slice(9, 13) + text.Slice(14, 18) + text.Slice(19, 23) + text.Slice(24, 36)
     } else if (text.Len() != 32) {
-        return Err(Error.New(ErrorKind.Invalid, "uuid \"${text}\": expected 36 characters, or 32 without hyphens"))
+        return Err(Error.New(ErrorKind.Parse, "uuid \"${text}\": expected 36 characters, or 32 without hyphens"))
     }
     match (Encoding.HexDecode(hex)) {
         Ok(b) => Ok(Uuid.New(b)),
-        Err(_) => Err(Error.New(ErrorKind.Invalid, "uuid \"${text}\": not hexadecimal")),
+        Err(_) => Err(Error.New(ErrorKind.Parse, "uuid \"${text}\": not hexadecimal")),
     }
 }

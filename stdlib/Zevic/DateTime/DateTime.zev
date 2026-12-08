@@ -23,6 +23,8 @@ let dayNames: Array<String> = ["Monday", "Tuesday", "Wednesday", "Thursday", "Fr
 
 fn invalid(what: String) -> Error { Error.New(ErrorKind.Invalid, what) }
 
+fn unreadable(what: String) -> Error { Error.New(ErrorKind.Parse, what) }
+
 // Division and remainder that round toward negative infinity (so that times before 1970 work).
 fn floorDiv(a: I64, b: I64) -> I64 {
     let q: I64 = a / b
@@ -443,17 +445,17 @@ fn readZone(mut r: dateReader) -> Result<Option<I32>, Error> {
     if (sign == 0) { return Ok(None) }
     let h: I64 = match (r.Digits(2)) {
         Some(v) => v,
-        None => return Err(invalid("a zone needs two digits for the hours")),
+        None => return Err(unreadable("a zone needs two digits for the hours")),
     }
     mut m: I64 = 0
     let hadColon: Bool = r.Eat(b':')
     match (r.Digits(2)) {
         Some(v) => { m = v },
         None => {
-            if (hadColon) { return Err(invalid("a zone needs two digits for the minutes")) }
+            if (hadColon) { return Err(unreadable("a zone needs two digits for the minutes")) }
         },
     }
-    if (h > 23 || m > 59) { return Err(invalid("the zone is not valid")) }
+    if (h > 23 || m > 59) { return Err(unreadable("the zone is not valid")) }
     Ok(Some(sign * (h * 3600 + m * 60).ToI32Wrap()))
 }
 
@@ -461,7 +463,7 @@ fn readZone(mut r: dateReader) -> Result<Option<I32>, Error> {
 // (`.25`, up to 9 digits) and a zone (`Z`, `+09:00`, `-0500`). A space may stand for the `T`. Text without a zone is UTC.
 fn Parse(text: String) -> Result<DateTime, Error> {
     mut r: dateReader = dateReader.New(text)
-    let bad: Error = invalid("not a date and time in ISO 8601 form: \"${text}\"")
+    let bad: Error = unreadable("not a date and time in ISO 8601 form: \"${text}\"")
     let year: I64 = match (r.Digits(4)) {
         Some(v) => v,
         None => return Err(bad),
@@ -519,7 +521,7 @@ fn Parse(text: String) -> Result<DateTime, Error> {
 // %% . Every other character must be the same in the text. Missing parts are 1970-01-01 00:00:00 UTC.
 fn ParseFormat(text: String, pattern: String) -> Result<DateTime, Error> {
     mut r: dateReader = dateReader.New(text)
-    let bad: Error = invalid("\"${text}\" does not match the pattern \"${pattern}\"")
+    let bad: Error = unreadable("\"${text}\" does not match the pattern \"${pattern}\"")
     mut year: I64 = 1970
     mut month: I64 = 1
     mut day: I64 = 1

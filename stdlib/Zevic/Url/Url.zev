@@ -15,7 +15,7 @@ import Zevic.Convert
 import Zevic.Encoding
 import Zevic.Text
 
-fn invalid(msg: String) -> Error { Error.New(ErrorKind.Invalid, msg) }
+fn invalid(msg: String) -> Error { Error.New(ErrorKind.Parse, msg) }
 
 struct Url : Equatable {
     mut Scheme: String

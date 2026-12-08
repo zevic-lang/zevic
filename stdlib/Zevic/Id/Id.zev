@@ -88,7 +88,7 @@ fn DecodeBase62(s: String) -> Result<U64, Error> {
     while (i < s.Len()) {
         match (Text.IndexOf(base62, s.Slice(i, i + 1))) {
             Some(d) => { x = x.WrapMul(62_U64).WrapAdd(d.ToU64Wrap()) },
-            None => { return Err(Error.New(ErrorKind.InvalidFormat, "Id.DecodeBase62: `${s.Slice(i, i + 1)}` is not a digit")) },
+            None => { return Err(Error.New(ErrorKind.Parse, "Id.DecodeBase62: `${s.Slice(i, i + 1)}` is not a digit")) },
         }
         i += 1
     }

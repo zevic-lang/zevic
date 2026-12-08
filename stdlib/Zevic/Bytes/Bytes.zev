@@ -23,7 +23,7 @@ fn IsUtf8(b: Array<U8>) -> Bool { zevic_utf8_valid(b.Ptr(), b.Len()) != 0 }
 // The bytes as a String; an error if they are not well-formed UTF-8.
 fn ToString(b: Array<U8>) -> Result<String, Error> {
     if (zevic_utf8_valid(b.Ptr(), b.Len()) == 0) {
-        return Err(Error.New(ErrorKind.Invalid, "the bytes are not valid UTF-8"))
+        return Err(Error.New(ErrorKind.InvalidFormat, "the bytes are not valid UTF-8"))
     }
     Ok(zevic_bytes_to_str(b.Ptr(), b.Len(), 0))
 }

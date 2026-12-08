@@ -119,7 +119,7 @@ class reParser {
     fn Init(src: Array<U32>) { this.src = src }
 
     fn Fail(msg: String) -> Error {
-        Error.New(ErrorKind.Invalid, "regex: ${msg} (at position ${this.pos})")
+        Error.New(ErrorKind.Parse, "regex: ${msg} (at position ${this.pos})")
     }
 
     fn AtEnd() -> Bool { this.pos >= this.src.Len() }

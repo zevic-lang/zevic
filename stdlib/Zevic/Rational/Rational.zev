@@ -124,7 +124,7 @@ fn FromI64(n: I64) -> Rational { Rational.New(n, 1) }
 // Reads "3/4", "-6/8" or "5"; also a decimal like "0.125" (exactly 1/8).
 fn Parse(text: String) -> Result<Rational, Error> {
     let s: String = Text.Trim(text)
-    let bad: Error = Error.New(ErrorKind.Invalid, "rational \"${text}\": expected a/b, a whole number or a decimal")
+    let bad: Error = Error.New(ErrorKind.Parse, "rational \"${text}\": expected a/b, a whole number or a decimal")
     match (Text.IndexOf(s, "/")) {
         Some(i) => {
             let n: I64 = match (Convert.StringToI64(Text.Trim(s.Slice(0, i)))) { Ok(v) => v, Err(_) => { return Err(bad) } }

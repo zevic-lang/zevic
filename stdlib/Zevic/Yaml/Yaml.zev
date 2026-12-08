@@ -30,7 +30,7 @@ class line {
 }
 
 fn invalid(no: I64, what: String) -> Error {
-    Error.New(ErrorKind.InvalidFormat, "Yaml: line ${no}: ${what}")
+    Error.New(ErrorKind.Parse, "Yaml: line ${no}: ${what}")
 }
 
 // The text without a comment: a `#` that starts the text or follows a space, outside quotes.

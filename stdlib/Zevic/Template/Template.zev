@@ -23,7 +23,7 @@ import Zevic.Encoding
 import Zevic.Html
 import Zevic.Text
 
-fn invalid(msg: String) -> Error { Error.New(ErrorKind.Invalid, msg) }
+fn invalid(msg: String) -> Error { Error.New(ErrorKind.Parse, msg) }
 
 // One piece of a parsed template.
 enum Node {

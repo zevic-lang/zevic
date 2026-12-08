@@ -106,7 +106,7 @@ fn trimDecimals(n: I64, unit: I64, name: String) -> String {
 }
 
 fn durationError(text: String, why: String) -> Error {
-    Error.New(ErrorKind.Invalid, "duration \"${text}\": ${why}")
+    Error.New(ErrorKind.Parse, "duration \"${text}\": ${why}")
 }
 
 // Reads "1h30m", "90s", "1.5h", "250ms", "10us", "5ns" or "-2m"; parts add up (units: h m s ms us ns).
