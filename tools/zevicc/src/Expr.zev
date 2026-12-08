@@ -2133,6 +2133,14 @@ fn genStringLit(mut F: Ctx.FnCtx, n: Ast.Node) -> Ctx.Val {
         mut s: Ctx.Val = F.ErrVal()
         if (part.Kind == Ast.NK.StrLit) {
             s = strVal(F, Gen.StrConst(g, part.Name))
+        } else if (part.Kind == Ast.NK.Str && part.Name2 == "fmt") {
+            // `${x:5.2}`: the same as `Text.Format("%5.2v", x)`
+            mut call: Ast.Node = Ast.Node.New(Ast.NK.Call, part.Pos)
+            call.List = part.List
+            s = genPrintf(F, call, 2)
+            if (s.T.Id == g.Tt.Never.Id) {
+                return F.NeverVal(Some(g.Tt.Str))
+            }
         } else {
             let v: Ctx.Val = genExpr(F, part, None)
             if (v.T.Id == g.Tt.Never.Id) {
@@ -6409,7 +6417,7 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
             if (v.T.IsInt()) {
                 p.Conv = b'd'
             } else if (v.T.IsFloat()) {
-                p.Conv = b'g'
+                p.Conv = if (Text.Contains(p.Pre, ".")) { b'f' } else { b'g' }
             } else if (v.T.Id == g.Tt.Str.Id) {
                 p.Conv = b's'
             } else if (v.T.Id == g.Tt.Char.Id) {

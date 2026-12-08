@@ -1,0 +1,9 @@
+module Main
+
+import Zevic.Console
+
+fn Main() {
+    let name: String = "a"
+    Console.Println("${name:5d}")
+    Console.Println("${3.5:5d}")
+}

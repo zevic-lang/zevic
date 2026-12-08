@@ -210,6 +210,7 @@ class StrPart {
     mut IsExpr: Bool
     mut Text: String
     mut Pos: Pos
+    mut Fmt: String = "" // the part after the `:` of `${x:5.2}`
 
     fn Init(isExpr: Bool, text: String, pos: Pos) {
         this.IsExpr = isExpr

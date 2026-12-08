@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Formats in string interpolation:** `"${price:8.2}"`, `"${n:05}"`, `"${flags:08b}"`, `"${name:-10}"`. The part after the `:` is a `Printf` format without the `%`; `${x:5.2}` is the same as `Text.Format("%5.2v", x)`. `%v` and a format without a letter now print a decimal number as `f` when there is a precision (`%.2v` of `3.14159` is `3.14`; it was `3.1`).
 - **`Main` can return `Result<Unit, Error>`.** `fn Main() -> Result<Unit, Error>` (also with `args`) lets a program use `?` at the top: an `Err` is written to stderr as `error: message` and the exit code is 1. A `Main` that returns anything else is an error.
 - The error messages of `Convert` read `number "abc": found a character that is not a digit` (they were `cannot read "abc" as a number: ...`): where first, then what is wrong, as in the other modules. The specification says so in the naming rules.
 - **The kinds of error of the standard library follow the rules in the specification.** A text that cannot be read now gives `ErrorKind.Parse` (it was `Invalid` in `Csv`, `Ini`, `Toml`, `Semver`, `Url`, `Uuid`, `Regex`, `Template`, `Encoding`, `Time`, `Rational` and the readers of `DateTime`, and `InvalidFormat` in `Yaml` and `Id`); data that is read but has the wrong structure or bytes gives `InvalidFormat` (`Bytes`, `Utf16`, a TOML document that is not a table); a number out of range gives `OutOfRange` (`Fmt.Roman`). A program that tests the kind may need to follow.

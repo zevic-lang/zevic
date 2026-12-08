@@ -303,6 +303,14 @@ class Parser {
         Ok(out)
     }
 
+    fn endsWithLetter(t: String) -> Bool {
+        if (t.IsEmpty()) {
+            return false
+        }
+        let c: U8 = t.ByteAt(t.Len() - 1)
+        (c >= 97 && c <= 122) || (c >= 65 && c <= 90)
+    }
+
     mut fn parseStringNode(t: T.Token) -> Result<Ast.Node, Error> {
         mut n: Ast.Node = newNode(Ast.NK.Str, t.Pos)
         for (sp in t.Parts) {
@@ -317,7 +325,22 @@ class Parser {
             mut sub: Parser = Parser.New(this.diag, this.file, toks)
             sub.quiet = this.quiet
             match (sub.interpolation(sp.Pos)) {
-                Ok(e) => n.List.Push(e),
+                Ok(e) => {
+                    if (sp.Fmt == "") {
+                        n.List.Push(e)
+                    } else {
+                        // `${x:5.2}` becomes a nested string `[format, x]` that the code generator formats like `Text.Format`
+                        mut fmtStr: Ast.Node = newNode(Ast.NK.Str, sp.Pos)
+                        mut fl: Ast.Node = newNode(Ast.NK.StrLit, sp.Pos)
+                        fl.SetName("%${sp.Fmt}${if (this.endsWithLetter(sp.Fmt)) { "" } else { "v" }}")
+                        fmtStr.List.Push(fl)
+                        mut holder: Ast.Node = newNode(Ast.NK.Str, sp.Pos)
+                        holder.Name2 = "fmt"
+                        holder.List.Push(fmtStr)
+                        holder.List.Push(e)
+                        n.List.Push(holder)
+                    }
+                },
                 Err(_) => {
                     if (this.quiet) {
                         return Err(failed())

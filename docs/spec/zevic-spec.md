@@ -174,7 +174,7 @@ b'a'    b'\n'    b'\xFF'      // a U8 byte (ASCII and \xNN)
 ```
 
 - The usable `\` escapes are `\n` `\r` `\t` `\\` `\"` `\'` `\0` `\$` `\u{...}`, and `\xNN` (only 00 to 7F; a string is always valid UTF-8).
-- A string may be written inside an interpolation `${expression}` (`"a ${f("b")} c"`). Interpolation takes no format specifier (use `Printf` for digits).
+- A string may be written inside an interpolation `${expression}` (`"a ${f("b")} c"`). A format can follow a `:` in it: `${x:8.2}`, `${n:05}`, `${flags:08b}`, `${name:-10}`. It is the format of `Printf` without the `%` (flags, a width, a precision, and a letter that can be left out: `d`, `x`, `X`, `o`, `b`, `f`, `e`, `g`, `s`, `c`, `t` or `v`); `${x:5.2}` is the same as `Text.Format("%5.2v", x)`. Without a letter, the notation fits the type (`d` for an integer, `s` for a `String`, `c` for a `Char`, `t` for a `Bool`, `g` for a decimal number, and `f` if the format has a precision). The `:` is the last one outside the brackets and strings of the expression, and what follows it must be such a format; a value that is formatted must be an integer, a decimal number, a `String`, a `Char` or a `Bool`. Without a `:`, `${x}` calls `x.ToString()` as before.
 - A newline cannot be written inside the quotes (to find a forgotten closing quote early).
 
 **Multi-line strings and raw strings**
@@ -1585,7 +1585,7 @@ Prompt(msg: String) -> Option<String>   // show the message, then ReadLine
   | `%s` | `String` | the text |
   | `%c` | `Char` | the character |
   | `%t` | `Bool` | `true` or `false` |
-  | `%v` | integer, decimal number, `String`, `Char`, `Bool` | the notation that fits the type (`%d`, `%g`, `%s`, `%c`, `%t`) |
+  | `%v` | integer, decimal number, `String`, `Char`, `Bool` | the notation that fits the type (`%d`, `%g` or `%f` with a precision, `%s`, `%c`, `%t`) |
   | `%%` | | `%` |
 
   Flags (`-` `+` space `0` `#`), a width and a precision go between `%` and the letter, as in C. `#` adds `0x`, `0` or `0b` before a non-zero number. A precision is the least number of digits (integers) or the number of decimals (`%f`), or the longest text (`%s`). `%d` accepts every width of integer (decided from the type).
@@ -2119,7 +2119,6 @@ To grow the language over a long time, it is run as a GitHub organization. The n
 | Generic constraints | To be added in implementation stage 5. The policy is not to provide `where`. |
 | A `Main` that returns a `Result` | Not allowed for now. To be reconsidered when needed. |
 | Reading and writing through pointers | The syntax `*p`. For now pointers are only passed. |
-| Formats in string interpolation | Whether to add format specifiers such as `"${x:5.2}"` |
 
 ### Future considerations (not included now)
 

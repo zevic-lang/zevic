@@ -1,0 +1,2 @@
+`%d` needs an integer, found `String`
+`%d` needs an integer, found `F64`

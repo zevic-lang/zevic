@@ -1,0 +1,18 @@
+module Main
+
+import Zevic.Console
+import Zevic.Text
+
+fn Main() {
+    let price: F64 = 3.14159
+    let n: I64 = 42
+    let big: U64 = 255
+    let name: String = "Zevic"
+    Console.Println("[${price:8.2}] [${price:.3}] [${price}] [${price:e}]")
+    Console.Println("[${n:5}] [${n:-5}] [${n:05}] [${n:+}] [${big:x}] [${big:08b}] [${big:#X}]")
+    Console.Println("[${name:10}] [${name:-10}] [${name:.3}]")
+    Console.Println("[${true:6}] [${'z':3}] [${n + 1:4}] [${(n * 2):6}]")
+    let xs: Array<I64> = [1, 2]
+    Console.Println("${xs.Map((v: I64) => v * 10).Len():4} ${xs[0]:3}|")
+    Console.Println("${Text.Format("%d", n)}")
+}
