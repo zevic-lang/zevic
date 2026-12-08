@@ -5542,6 +5542,14 @@ fn resolveTypePats(mut F: Ctx.FnCtx, pat: Option<Ast.Node>) {
     }
 }
 
+// Is this code in the module that declares `ErrorKind`?
+fn inCore(F: Ctx.FnCtx) -> Bool {
+    match (F.File.Mod) {
+        Some(m) => m.Name == "Zevic.Core",
+        None => false,
+    }
+}
+
 fn genMatch(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.Val {
     mut g: Gen.Gen = F.G
     let sp: Ctx.Place = genPlace(F, nn(n.A))
@@ -5558,6 +5566,18 @@ fn genMatch(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.Va
             // a guarded arm may fail, so it does not count
             if (arm.B.IsNone()) {
                 rows.Push([nn(arm.A)])
+            }
+        }
+        if (sp.T.Kind == Types.TKind.Enum && sp.T.Name == "ErrorKind" && !inCore(F)) {
+            // `ErrorKind` is open: a later release may add a kind, so a `match` on it needs `_` (or a name) for the others
+            mut open: Bool = false
+            for (r in rows) {
+                if (patIsWild(r[0])) {
+                    open = true
+                }
+            }
+            if (!open) {
+                g.Diag.Error(n.Pos, "a `match` on `ErrorKind` needs a `_ =>` arm: more kinds may be added in a later release")
             }
         }
         if (!rowsCover(rows, [sp.T])) {

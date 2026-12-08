@@ -992,7 +992,7 @@ class Error {
     mut Cause: Option<Error>
 }
 
-enum ErrorKind { NotFound, Invalid, Permission, Io, Parse, Timeout, Other }
+enum ErrorKind { NotFound, Invalid, InvalidFormat, OutOfRange, Permission, Io, Parse, Timeout, Other }
 ```
 
 | Method | Meaning |
@@ -1004,6 +1004,8 @@ enum ErrorKind { NotFound, Invalid, Permission, Io, Parse, Timeout, Other }
 | `o.OkOr(e)` | turn an `Option` into a `Result` (`Err(e)` for `None`) |
 | `r.Unwrap()` / `r.UnwrapOr(d)` | Panic on `Err` / a default value |
 - `ErrorKind` is only a classification; detailed information goes in the message.
+- What each kind means, for the standard library and for programs that follow it: `NotFound` (a file, a key or a name is not there), `Invalid` (the value of an argument is not acceptable: empty, not allowed), `InvalidFormat` (the text or data could be read, but its structure or content is not what was expected: a schema violation, a missing required item), `OutOfRange` (a number does not fit the type or the range), `Permission`, `Io` (the system failed to read or write), `Parse` (the text cannot be read: wrong syntax or number format), `Timeout`, `Other`.
+- `ErrorKind` is an **open** enum: a minor release may add a kind. So a `match` on an `ErrorKind` must have a `_` arm (or a name) for the other kinds, and the compiler says so if it does not. The other enums of the standard library are closed.
 - Your own types cannot be put in an `Error`. When the classification is not enough, use `Other` and tell them apart by the message.
 - `ToString()` prints `kind: message`, followed by `caused by: ...` if there is a cause.
 

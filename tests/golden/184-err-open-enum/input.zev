@@ -1,0 +1,17 @@
+module Main
+
+fn Describe(k: ErrorKind) -> String {
+    match (k) {
+        ErrorKind.NotFound => "nf",
+        ErrorKind.Invalid => "inv",
+        ErrorKind.InvalidFormat => "if",
+        ErrorKind.OutOfRange => "oor",
+        ErrorKind.Permission => "perm",
+        ErrorKind.Io => "io",
+        ErrorKind.Parse => "parse",
+        ErrorKind.Timeout => "to",
+        ErrorKind.Other => "other",
+    }
+}
+
+fn Main() {}

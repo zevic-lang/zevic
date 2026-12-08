@@ -1,0 +1,1 @@
+a `match` on `ErrorKind` needs a `_ =>` arm: more kinds may be added in a later release
