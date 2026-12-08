@@ -349,7 +349,7 @@ ws.Push("b")                // error: the content of a let cannot be changed
 - Function parameters are like `let` and cannot be changed. To change one, add `mut` (`fn Add(mut a: Array<I32>)`). Only a `mut` variable can be passed to a `mut` parameter.
 - Value types such as `struct` are copied, so this rule matters for reference types (`class`, `Array`, `Map` and `StringBuilder`).
 - At the top level of a module, only `let` (constants) can be written. `mut` cannot (global mutable state is forbidden).
-- Declaring the same name twice in the same scope is an error. Whether an inner scope may declare the same name as an outer one (shadowing) is undecided.
+- Declaring the same name twice in the same scope is an error. So is declaring a name that a variable of an outer scope of the same function already has (shadowing is not allowed): a `let`, a `for` variable, a pattern variable and the parameters of a lambda all count. Use another name. The one exception is a smart cast (`if (x is T)` makes `x` a `T` inside), which is the same variable. `_` can be used again and again.
 
 ### Blocks and expressions
 

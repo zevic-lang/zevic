@@ -1,0 +1,3 @@
+`y` hides a variable of an outer scope
+`x` hides a variable of an outer scope
+`y` hides a variable of an outer scope

@@ -721,7 +721,10 @@ fn collectLambdaNames(n: Option<Ast.Node>, mut heap: Map<String, Bool>) {
     for (c in x.List3) { collectLambdaNames(Some(c), heap) }
 }
 
-fn declareLocal(mut F: Ctx.FnCtx, name: String, t: Types.Type, isMut: Bool, pos: Token.Pos) -> Ctx.Local {
+fn declareLocal(mut F: Ctx.FnCtx, name: String, t: Types.Type, isMut: Bool, pos: Token.Pos) -> Ctx.Local { declareLocalAs(F, name, t, isMut, pos, true) }
+
+// `checkOuter` is false for a smart cast, which makes the same name again with a narrower type on purpose.
+fn declareLocalAs(mut F: Ctx.FnCtx, name: String, t: Types.Type, isMut: Bool, pos: Token.Pos, checkOuter: Bool) -> Ctx.Local {
     mut g: Gen.Gen = F.G
     let sc: Ctx.Scope = curScope(F)
     for (o in sc.Locals) {
@@ -729,6 +732,17 @@ fn declareLocal(mut F: Ctx.FnCtx, name: String, t: Types.Type, isMut: Bool, pos:
             g.Diag.Error(pos, "`${name}` is already declared in this scope")
             g.Diag.Note("the first declaration is at line ${o.Pos.Line}")
             break
+        }
+    }
+    if (checkOuter && name != "_" && !Text.StartsWith(name, "$")) {
+        match (F.FindLocal(name)) {
+            Some(o) => {
+                if (!sc.Locals.Contains(o)) {
+                    g.Diag.Error(pos, "`${name}` hides a variable of an outer scope")
+                    g.Diag.Note("the outer `${name}` is at line ${o.Pos.Line}; use another name")
+                }
+            },
+            None => {},
         }
     }
     mut ptr: String = ""
@@ -845,7 +859,7 @@ fn pushNarrow(mut F: Ctx.FnCtx, cond: Ast.Node, truth: Bool, errs: I64) -> I64 {
         scopes += 1
         let cur: Ctx.Val = F.LoadLocal(l)
         let nv: Ctx.Val = if (nr.T.Kind == Types.TKind.Union) { unionRemap(F, cur, l.T, nr.T) } else { unionExtract(F, cur, nr.T) }
-        let nl: Ctx.Local = declareLocal(F, nr.Name, nr.T, false, l.Pos)
+        let nl: Ctx.Local = declareLocalAs(F, nr.Name, nr.T, false, l.Pos, false)
         if (g.Tt.SizeOf(nr.T) > 0) {
             F.Emit("store ${F.LlOf(nr.T)} ${nv.V}, ptr ${nl.Ptr}")
         }
@@ -6662,6 +6676,15 @@ fn genLambda(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.V
         let pm: Ast.Node = n.List[pi]
         let pt: Types.Type = ptypes[pi]
         params = "${params}, ${lf.LlOf(pt)} %p${pi}"
+        if (pm.Name != "_") {
+            match (F.FindLocal(pm.Name)) {
+                Some(o) => {
+                    g.Diag.Error(pm.Pos, "`${pm.Name}` hides a variable of an outer scope")
+                    g.Diag.Note("the outer `${pm.Name}` is at line ${o.Pos.Line}; use another name")
+                },
+                None => {},
+            }
+        }
         let pl: Ctx.Local = declareLocal(lf, pm.Name, pt, false, pm.Pos)
         if (pt.Id != g.Tt.Unit.Id) {
             lf.StoreTo(pt, Ctx.Val.New(pt, "%p${pi}"), pl.Ptr)

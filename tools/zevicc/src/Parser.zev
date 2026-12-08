@@ -942,7 +942,7 @@ class Parser {
                             break
                         }
                     }
-                    let t: T.Token = this.expect(T.Tk.RParen, "`)`")?
+                    let rparen: T.Token = this.expect(T.Tk.RParen, "`)`")?
                 } else if (this.kind() == T.Tk.LBrace) {
                     this.next()
                     n.Flag2 = true
