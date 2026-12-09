@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **`*p` reads and writes through a pointer** (in `unsafe`): `let v: I64 = *p`, `*p = 3`, `*p += 1`, `*p.Offset(2) = 0`. It is the same as `p.Read(0)` and `p.Write(0, v)`, and it has their limits on the type pointed to.
 - **Formats in string interpolation:** `"${price:8.2}"`, `"${n:05}"`, `"${flags:08b}"`, `"${name:-10}"`. The part after the `:` is a `Printf` format without the `%`; `${x:5.2}` is the same as `Text.Format("%5.2v", x)`. `%v` and a format without a letter now print a decimal number as `f` when there is a precision (`%.2v` of `3.14159` is `3.14`; it was `3.1`).
 - **`Main` can return `Result<Unit, Error>`.** `fn Main() -> Result<Unit, Error>` (also with `args`) lets a program use `?` at the top: an `Err` is written to stderr as `error: message` and the exit code is 1. A `Main` that returns anything else is an error.
 - The error messages of `Convert` read `number "abc": found a character that is not a digit` (they were `cannot read "abc" as a number: ...`): where first, then what is wrong, as in the other modules. The specification says so in the naming rules.

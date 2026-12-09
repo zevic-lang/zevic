@@ -1,0 +1,19 @@
+module Main
+
+import Zevic.Console
+import Zevic.Unsafe
+
+fn Main() {
+    let n: I64 = 7
+    let m: I64 = n
+    *m = 3
+    let q: *I64 = Null
+    let z: I64 = *q
+    unsafe {
+        let k: I64 = 1
+        let w: I64 = k
+        *w = 2
+        let s: *String = Null
+        let t: String = *s
+    }
+}

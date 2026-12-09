@@ -1105,7 +1105,7 @@ unsafe {
 | `Unsafe.Alloc<T>(n: I64) -> *T` | memory for `n` values of `T`, filled with zeros; a null pointer when there is no memory |
 | `Unsafe.Free(p: *T)` | gives it back; only for what `Alloc` returned (`Free` of a null pointer does nothing) |
 | `Unsafe.Cast<U>(p) -> *U` | the same address as another type |
-| `p.Read(i) -> T`, `p.Write(i, v)` | the `i`-th value (counted in values, not bytes) |
+| `p.Read(i) -> T`, `p.Write(i, v)` | the `i`-th value (counted in values, not bytes); `*p` is `p.Read(0)` and `*p = v` is `p.Write(0, v)` |
 | `p.Offset(n) -> *T` | the pointer `n` values further |
 | `p.IsNull() -> Bool` | allowed outside `unsafe` |
 | `Unsafe.At<T>(address: U64) -> *T` | the pointer at a fixed address (memory-mapped registers, a frame buffer); `unsafe` only |
@@ -1309,7 +1309,7 @@ extern "C" {
 ```
 
 - A pointer is written `*T`. `*CVoid` is `void*`.
-- A pointer can **only be passed to C functions and received from them**. Syntax such as `*p` for reading and writing the content is not included for now.
+- A pointer is passed to C functions and received from them. Its content is read and written with `*p`, only in `unsafe` (see Unsafe): `let v: I64 = *p`, `*p = v`, `*p += 1` (the same as `p.Read(0)` and `p.Write(0, v)`). `*p` can be used as a prefix operator on any expression of a pointer type, such as `*p.Offset(2)` (`*(p.Offset(2))`). The type pointed to has the limits of `Read` and `Write` (no `String`, class or `Array`).
 - Pointers can be compared (`==`), including with `Null`. `Null` is a constant that can be used only for pointer types.
 - The address of the start of an `Array<T>` is obtained with `a.Ptr()`. This value is valid **only during the call** (the GC does not move memory, so the position does not change, but it becomes stale when the array grows).
 - For callbacks, Zevic functions (those that do not capture a closure) can be passed as `fn` types. Lambdas that capture cannot be passed.
@@ -2118,7 +2118,6 @@ To grow the language over a long time, it is run as a GitHub organization. The n
 | --- | --- |
 | Generic constraints | To be added in implementation stage 5. The policy is not to provide `where`. |
 | A `Main` that returns a `Result` | Not allowed for now. To be reconsidered when needed. |
-| Reading and writing through pointers | The syntax `*p`. For now pointers are only passed. |
 
 ### Future considerations (not included now)
 

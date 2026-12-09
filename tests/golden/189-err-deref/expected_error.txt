@@ -1,0 +1,4 @@
+`*` needs a pointer, found `I64`
+`*` on a pointer can only be used inside an `unsafe { ... }` block
+`*` needs a pointer, found `I64`
+`String` holds a reference managed by the garbage collector, so it cannot be kept in manual memory (only numbers, `Bool`, `Char`, pointers, and structs, tuples and enums made of them)

@@ -1,0 +1,47 @@
+module Main
+
+import Zevic.Console
+import Zevic.Unsafe
+
+struct Pt {
+    mut X: I32 = 0
+    mut Y: I32 = 0
+}
+
+unsafe fn bump(p: *I64) {
+    *p = *p + 1
+    *p += 10
+    *p *= 2
+}
+
+unsafe fn Run() {
+    let p: *I64 = Unsafe.Alloc<I64>(3)
+    *p = 5
+    bump(p)
+    Console.Println("${*p}")
+    let q: *I64 = p.Offset(1)
+    *q = 100
+    *p.Offset(2) = *q - 1
+    Console.Println("${p.Read(1)} ${*p.Offset(2)} ${- *q}")
+    let pp: *Pt = Unsafe.Alloc<Pt>(1)
+    mut w: Pt = Pt.New()
+    w.X = 3
+    w.Y = 4
+    *pp = w
+    let v: Pt = *pp
+    Console.Println("${v.X} ${v.Y}")
+    let a: I64 = 6
+    let b: I64 = *p
+    let c: I64 = a
+    *p = b
+    *q = c
+    Console.Println("${*p} ${*q}")
+    Unsafe.Free(p)
+    Unsafe.Free(pp)
+}
+
+fn Main() {
+    unsafe {
+        Run()
+    }
+}

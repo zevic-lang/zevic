@@ -779,7 +779,7 @@ class Parser {
             this.UsesAsync = true
             return Ok(n)
         }
-        if (t.Kind == T.Tk.Minus || t.Kind == T.Tk.Bang || t.Kind == T.Tk.Tilde || t.Kind == T.Tk.Amp) {
+        if (t.Kind == T.Tk.Minus || t.Kind == T.Tk.Bang || t.Kind == T.Tk.Tilde || t.Kind == T.Tk.Amp || t.Kind == T.Tk.Star) {
             this.depth += 1
             if (this.depth > 200) {
                 return Err(this.perr(t.Pos, "expression is nested too deeply"))

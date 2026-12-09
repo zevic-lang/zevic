@@ -1019,6 +1019,16 @@ fn genUnary(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.Va
             return genFloatLit(F, x, expect, true)
         }
     }
+    if (n.Op == Token.Tk.Star) {
+        // *p: the value a pointer points to (`p.Read(0)`)
+        let pl: Ctx.Place = genPlace(F, n)
+        if (g.IsErr(pl.T) || pl.T.Id == g.Tt.Never.Id) {
+            return if (pl.T.Id == g.Tt.Never.Id) { F.NeverVal(expect) } else { F.ErrVal() }
+        }
+        let r: String = F.Tmp()
+        F.Emit("${r} = load ${F.LlOf(pl.T)}, ptr ${pl.Ptr}")
+        return Ctx.Val.New(pl.T, r)
+    }
     if (n.Op == Token.Tk.Amp) {
         // &x: the address of a `mut` variable, to hand to a C function
         let x: Ast.Node = nn(n.A)
@@ -1611,6 +1621,13 @@ fn genLvalue(mut F: Ctx.FnCtx, n: Ast.Node) -> Option<(String, Types.Type)> {
         }
         return Some((p.Ptr, p.T))
     }
+    if (n.Kind == Ast.NK.Unary && n.Op == Token.Tk.Star) {
+        let p: Ctx.Place = genPlace(F, n)
+        if (g.IsErr(p.T) || p.T.Id == g.Tt.Never.Id || p.Ptr == "") {
+            return None
+        }
+        return Some((p.Ptr, p.T))
+    }
     g.Diag.Error(n.Pos, "this expression cannot be assigned to")
     None
 }
@@ -2033,6 +2050,27 @@ fn genPlace(mut F: Ctx.FnCtx, n: Ast.Node) -> Ctx.Place {
                 return placeErr(F)
             }
             return Ctx.Place.New(F.ThisSlot, thisType(F), F.ThisMut)
+        },
+        Ast.NK.Unary => {
+            if (n.Op == Token.Tk.Star) {
+                // `*p` is the place a pointer points to, so `*p = v` and `*p += v` work like for a variable
+                let pv: Ctx.Val = genExpr(F, nn(n.A), None)
+                if (pv.T.Id == g.Tt.Never.Id) {
+                    return Ctx.Place.New("", g.Tt.Never, false)
+                }
+                if (g.IsErr(pv.T)) {
+                    return placeErr(F)
+                }
+                if (pv.T.Kind != Types.TKind.Ptr) {
+                    g.Diag.Error(n.Pos, "`*` needs a pointer, found `${pv.T.Name}`")
+                    return placeErr(F)
+                }
+                let et: Types.Type = pv.T.Args[0]
+                if (!requireUnsafe(F, n.Pos, "`*` on a pointer") || !checkRawElem(F, n.Pos, et)) {
+                    return placeErr(F)
+                }
+                return Ctx.Place.New(pv.V, et, true)
+            }
         },
         Ast.NK.Index => {
             // an element of an array: a class element is a reference, so its fields can be changed in place; a struct

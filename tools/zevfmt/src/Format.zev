@@ -604,7 +604,7 @@ fn Format(src: String) -> Result<String, Error> {
             Some(p) => p,
             None => t,
         }
-        let thisPrefix: Bool = isPrefix(p0, t, first || startsLine && prev.IsNone())
+        let thisPrefix: Bool = isPrefix(p0, t, first || startsLine)
         out.Put(commentText(t))
         if (t.Kind == Scan.KOp && isOpener(t)) {
             stack.Push(level)
