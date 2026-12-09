@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 0.11.0 (2026-12-09)
+This release has the language changes that were to be done before 1.0. **Programs may need changes**: a name that hides an outer variable (rename it), a variable called `is` (use `` `is` `` or another name), `%u` and `%{Type}` in a format (use `%d` and the letters), a `match` on `ErrorKind` without `_ =>`, `Bitset.Size` (now `Capacity`), `Seq.ProductOf` (now `Multiply`) and `Seq.SumF` (use `Stats.Sum`). Each is under "Breaking" below.
 - **`*p` reads and writes through a pointer** (in `unsafe`): `let v: I64 = *p`, `*p = 3`, `*p += 1`, `*p.Offset(2) = 0`. It is the same as `p.Read(0)` and `p.Write(0, v)`, and it has their limits on the type pointed to.
 - **Formats in string interpolation:** `"${price:8.2}"`, `"${n:05}"`, `"${flags:08b}"`, `"${name:-10}"`. The part after the `:` is a `Printf` format without the `%`; `${x:5.2}` is the same as `Text.Format("%5.2v", x)`. `%v` and a format without a letter now print a decimal number as `f` when there is a precision (`%.2v` of `3.14159` is `3.14`; it was `3.1`).
 - **`Main` can return `Result<Unit, Error>`.** `fn Main() -> Result<Unit, Error>` (also with `args`) lets a program use `?` at the top: an `Err` is written to stderr as `error: message` and the exit code is 1. A `Main` that returns anything else is an error.
