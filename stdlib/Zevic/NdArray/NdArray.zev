@@ -14,6 +14,9 @@ module Zevic.NdArray
 // of bounds is: it is a bug in the program, not a condition to handle.
 
 import Zevic.Math
+import Zevic.Random
+
+fn absf(x: F64) -> F64 { if (x < 0.0) { 0.0 - x } else { x } }
 
 fn product(shape: Array<I64>) -> I64 {
     mut n: I64 = 1
@@ -25,6 +28,81 @@ fn showShape(shape: Array<I64>) -> String {
     mut parts: Array<String> = []
     for (d in shape) { parts.Push("${d}") }
     "[" + parts.Join(", ") + "]"
+}
+
+// The row (from `col` down) with the largest number in column `col`.
+fn pivotRow(a: Array<F64>, n: I64, col: I64) -> I64 {
+    mut best: I64 = col
+    mut r: I64 = col + 1
+    while (r < n) {
+        if (absf(a[r * n + col]) > absf(a[best * n + col])) { best = r }
+        r += 1
+    }
+    best
+}
+
+fn swapRows(mut a: Array<F64>, n: I64, i: I64, j: I64) {
+    mut c: I64 = 0
+    while (c < n) {
+        let t: F64 = a[i * n + c]
+        a[i * n + c] = a[j * n + c]
+        a[j * n + c] = t
+        c += 1
+    }
+}
+
+// Solves A X = B (A is n x n, B is n x m, both in row-major order) by Gauss-Jordan elimination with pivoting.
+// None when A has no inverse.
+fn gauss(a0: Array<F64>, n: I64, b0: Array<F64>, m: I64) -> Option<Array<F64>> {
+    mut a: Array<F64> = a0.Slice(0, a0.Len())
+    mut b: Array<F64> = b0.Slice(0, b0.Len())
+    mut col: I64 = 0
+    while (col < n) {
+        let p: I64 = pivotRow(a, n, col)
+        if (absf(a[p * n + col]) < 1.0e-12) { return None }
+        if (p != col) {
+            swapRows(a, n, p, col)
+            mut c: I64 = 0
+            while (c < m) {
+                let t: F64 = b[p * m + c]
+                b[p * m + c] = b[col * m + c]
+                b[col * m + c] = t
+                c += 1
+            }
+        }
+        let d: F64 = a[col * n + col]
+        mut c: I64 = 0
+        while (c < n) {
+            a[col * n + c] = a[col * n + c] / d
+            c += 1
+        }
+        c = 0
+        while (c < m) {
+            b[col * m + c] = b[col * m + c] / d
+            c += 1
+        }
+        mut r: I64 = 0
+        while (r < n) {
+            if (r != col) {
+                let f: F64 = a[r * n + col]
+                if (f != 0.0) {
+                    c = 0
+                    while (c < n) {
+                        a[r * n + c] = a[r * n + c] - f * a[col * n + c]
+                        c += 1
+                    }
+                    c = 0
+                    while (c < m) {
+                        b[r * m + c] = b[r * m + c] - f * b[col * m + c]
+                        c += 1
+                    }
+                }
+            }
+            r += 1
+        }
+        col += 1
+    }
+    Some(b)
 }
 
 class NdArray {
@@ -303,7 +381,196 @@ class NdArray {
         this.SumAxis(axis).MulScalar(1.0 / n.ToF64())
     }
 
+    // ---- statistics ----
+    // The variance of all the numbers (of the whole population; see `Zevic.Stats` for the sample variance).
+    fn Var() -> F64 {
+        let m: F64 = this.Mean()
+        mut s: F64 = 0.0
+        for (x in this.data) { s += (x - m) * (x - m) }
+        s / this.data.Len().ToF64()
+    }
+
+    fn Std() -> F64 { Math.Sqrt(this.Var()) }
+
+    // The sums so far: [1, 2, 3] gives [1, 3, 6] (of the flat order).
+    fn CumSum() -> NdArray {
+        mut out: Array<F64> = []
+        mut s: F64 = 0.0
+        for (x in this.data) {
+            s += x
+            out.Push(s)
+        }
+        NdArray.New(out, this.shape.Slice(0, this.shape.Len()))
+    }
+
+    // Every number held between low and high.
+    fn Clip(low: F64, high: F64) -> NdArray {
+        if (low > high) { Panic("NdArray.Clip: ${low} is more than ${high}") }
+        this.Map((v: F64) => if (v < low) { low } else if (v > high) { high } else { v })
+    }
+
+    fn Floor() -> NdArray { this.Map((v: F64) => Math.Floor(v)) }
+    fn Round() -> NdArray { this.Map((v: F64) => Math.Round(v)) }
+
+    // 1.0 where the number is more than x, else 0.0. With `Sum` this counts them, with `Mul` it selects them.
+    fn Gt(x: F64) -> NdArray { this.Map((v: F64) => if (v > x) { 1.0 } else { 0.0 }) }
+    fn Lt(x: F64) -> NdArray { this.Map((v: F64) => if (v < x) { 1.0 } else { 0.0 }) }
+
+    // The numbers in order, smallest first (a vector; a matrix is sorted as if it were flat).
+    fn Sorted() -> NdArray {
+        mut c: Array<F64> = this.data.Slice(0, this.data.Len())
+        c.SortBy((a: F64, b: F64) => if (a < b) { -1 } else if (a > b) { 1 } else { 0 })
+        NdArray.FromArray(c)
+    }
+
+    // ---- joining and cutting ----
+    // The vector from `start` up to (not including) `stop`.
+    fn Slice(start: I64, stop: I64) -> NdArray {
+        if (this.shape.Len() != 1) { Panic("NdArray.Slice: needs a vector, not the shape ${showShape(this.shape)}") }
+        if (start < 0 || stop < start || stop > this.data.Len()) {
+            Panic("NdArray.Slice: ${start}..${stop} is not inside 0..${this.data.Len()}")
+        }
+        NdArray.FromArray(this.data.Slice(start, stop))
+    }
+
+    // The numbers of this vector, then those of the other.
+    fn Concat(other: NdArray) -> NdArray {
+        if (this.shape.Len() != 1 || other.shape.Len() != 1) { Panic("NdArray.Concat: needs two vectors") }
+        mut out: Array<F64> = this.data.Slice(0, this.data.Len())
+        for (x in other.data) { out.Push(x) }
+        NdArray.FromArray(out)
+    }
+
+    // The rows of this matrix, then those of the other (the same number of columns).
+    fn VStack(other: NdArray) -> NdArray {
+        if (this.shape.Len() != 2 || other.shape.Len() != 2 || this.shape[1] != other.shape[1]) {
+            Panic("NdArray.VStack: the shapes ${showShape(this.shape)} and ${showShape(other.shape)} do not fit")
+        }
+        mut out: Array<F64> = this.data.Slice(0, this.data.Len())
+        for (x in other.data) { out.Push(x) }
+        NdArray.New(out, [this.shape[0] + other.shape[0], this.shape[1]])
+    }
+
+    // ---- random ----
+    // Numbers from 0.0 up to 1.0, every one equally likely. The same seed gives the same numbers.
+    static fn RandomUniform(shape: Array<I64>, mut rng: Random.Rng) -> NdArray {
+        mut data: Array<F64> = []
+        let n: I64 = product(shape)
+        mut i: I64 = 0
+        while (i < n) {
+            data.Push(rng.Float())
+            i += 1
+        }
+        NdArray.New(data, shape)
+    }
+
+    // Numbers of the normal distribution with the mean 0 and the standard deviation 1 (Box-Muller).
+    static fn RandomNormal(shape: Array<I64>, mut rng: Random.Rng) -> NdArray {
+        mut data: Array<F64> = []
+        let n: I64 = product(shape)
+        mut i: I64 = 0
+        while (i < n) {
+            let u: F64 = 1.0 - rng.Float() // 0.0 < u <= 1.0
+            let v: F64 = rng.Float()
+            data.Push(Math.Sqrt(-2.0 * Math.Log(u)) * Math.Cos(2.0 * Math.Pi * v))
+            i += 1
+        }
+        NdArray.New(data, shape)
+    }
+
     // ---- linear algebra ----
+    // The sum of the diagonal of a square matrix.
+    fn Trace() -> F64 {
+        if (this.shape.Len() != 2 || this.shape[0] != this.shape[1]) {
+            Panic("NdArray.Trace: needs a square matrix, not the shape ${showShape(this.shape)}")
+        }
+        mut s: F64 = 0.0
+        mut i: I64 = 0
+        while (i < this.shape[0]) {
+            s += this.data[i * this.shape[0] + i]
+            i += 1
+        }
+        s
+    }
+
+    // The matrix with this vector as its diagonal.
+    fn Diag() -> NdArray {
+        if (this.shape.Len() != 1) { Panic("NdArray.Diag: needs a vector, not the shape ${showShape(this.shape)}") }
+        let n: I64 = this.data.Len()
+        mut m: NdArray = NdArray.Zeros([n, n])
+        mut i: I64 = 0
+        while (i < n) {
+            m.data[i * n + i] = this.data[i]
+            i += 1
+        }
+        m
+    }
+
+    // The matrix with a row for every number of this vector and a column for every number of the other.
+    fn Outer(other: NdArray) -> NdArray {
+        if (this.shape.Len() != 1 || other.shape.Len() != 1) { Panic("NdArray.Outer: needs two vectors") }
+        mut out: Array<F64> = []
+        for (a in this.data) {
+            for (b in other.data) { out.Push(a * b) }
+        }
+        NdArray.New(out, [this.data.Len(), other.data.Len()])
+    }
+
+    // The determinant of a square matrix.
+    fn Det() -> F64 {
+        if (this.shape.Len() != 2 || this.shape[0] != this.shape[1]) {
+            Panic("NdArray.Det: needs a square matrix, not the shape ${showShape(this.shape)}")
+        }
+        let n: I64 = this.shape[0]
+        mut a: Array<F64> = this.data.Slice(0, this.data.Len())
+        mut det: F64 = 1.0
+        mut col: I64 = 0
+        while (col < n) {
+            let p: I64 = pivotRow(a, n, col)
+            if (absf(a[p * n + col]) < 1.0e-12) { return 0.0 }
+            if (p != col) {
+                swapRows(a, n, p, col)
+                det = 0.0 - det
+            }
+            det = det * a[col * n + col]
+            mut r: I64 = col + 1
+            while (r < n) {
+                let f: F64 = a[r * n + col] / a[col * n + col]
+                mut c: I64 = col
+                while (c < n) {
+                    a[r * n + c] = a[r * n + c] - f * a[col * n + c]
+                    c += 1
+                }
+                r += 1
+            }
+            col += 1
+        }
+        det
+    }
+
+    // The x of `this x = b` for a square matrix and a vector b. None when the matrix has no inverse.
+    fn Solve(b: NdArray) -> Option<NdArray> {
+        if (this.shape.Len() != 2 || this.shape[0] != this.shape[1] || b.shape.Len() != 1 || b.shape[0] != this.shape[0]) {
+            Panic("NdArray.Solve: the shapes ${showShape(this.shape)} and ${showShape(b.shape)} do not fit")
+        }
+        match (gauss(this.data, this.shape[0], b.data, 1)) {
+            Some(x) => Some(NdArray.FromArray(x)),
+            None => None,
+        }
+    }
+
+    // The inverse of a square matrix. None when there is none.
+    fn Inverse() -> Option<NdArray> {
+        if (this.shape.Len() != 2 || this.shape[0] != this.shape[1]) {
+            Panic("NdArray.Inverse: needs a square matrix, not the shape ${showShape(this.shape)}")
+        }
+        let n: I64 = this.shape[0]
+        match (gauss(this.data, n, NdArray.Eye(n).data, n)) {
+            Some(x) => Some(NdArray.New(x, [n, n])),
+            None => None,
+        }
+    }
+
     // The dot product of two vectors.
     fn Dot(other: NdArray) -> F64 {
         if (this.shape.Len() != 1 || other.shape.Len() != 1 || this.shape[0] != other.shape[0]) {

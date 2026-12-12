@@ -1,0 +1,19 @@
+module Main
+
+import Zevic.Console
+import Zevic.NdArray
+import Zevic.Random
+
+fn Main() {
+    let a: NdArray.NdArray = NdArray.NdArray.FromRows([[2.0, 1.0], [1.0, 3.0]])
+    Console.Println("det=${a.Det()} trace=${a.Trace()}")
+    Console.Println(a.Inverse().Unwrap().ToString())
+    Console.Println(a.Solve(NdArray.NdArray.FromArray([3.0, 5.0])).Unwrap().ToString())
+    Console.Println("${NdArray.NdArray.FromRows([[1.0, 2.0], [2.0, 4.0]]).Inverse().IsNone()}")
+    let v: NdArray.NdArray = NdArray.NdArray.FromArray([4.0, 1.0, 3.0, 2.0])
+    Console.Println("${v.Var()} ${v.Std()} ${v.CumSum().ToString()} ${v.Sorted().ToString()} ${v.Gt(2.0).Sum()} ${v.Clip(2.0, 3.0).ToString()}")
+    Console.Println("${v.Slice(1, 3).ToString()} ${v.Concat(v).Size()} ${a.VStack(a).ToString()} ${v.Slice(0, 2).Outer(v.Slice(2, 4)).ToString()} ${v.Diag().Trace()}")
+    mut rng: Random.Rng = Random.Rng.New(1)
+    let r: NdArray.NdArray = NdArray.NdArray.RandomNormal([1000], rng)
+    Console.Println("${r.Mean() > -0.2 && r.Mean() < 0.2} ${r.Std() > 0.8 && r.Std() < 1.2} ${NdArray.NdArray.RandomUniform([2, 2], rng).Max() < 1.0}")
+}
