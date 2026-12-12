@@ -1,0 +1,44 @@
+module Main
+
+import Zevic.Console
+import Zevic.Random
+import Zevic.Sim
+
+class Stats {
+    mut served: I64
+    mut totalWait: F64
+
+    fn Init() {
+        this.served = 0
+        this.totalWait = 0.0
+    }
+}
+
+fn Main() {
+    mut env: Sim.Environment = Sim.Environment.New()
+    mut counter: Sim.Resource = Sim.Resource.New(env, 1)
+    mut rng: Random.Rng = Random.Rng.New(7)
+    mut st: Stats = Stats.New()
+    mut i: I64 = 0
+    mut t: F64 = 0.0
+    while (i < 5) {
+        t += 1.0 + rng.Float()
+        let arrive: F64 = t
+        let id: I64 = i
+        env.Schedule(arrive, () => {
+            counter.Request(() => {
+                st.served += 1
+                st.totalWait += env.Now() - arrive
+                Console.Println("t=${env.Now()} customer ${id} starts")
+                env.Schedule(2.0, () => counter.Release())
+            })
+        })
+        i += 1
+    }
+    env.Run()
+    Console.Println("served=${st.served} end=${env.Now()} waited=${st.totalWait}")
+    mut buf: Sim.Store<I64> = Sim.Store.New(env)
+    buf.Get((x: I64) => Console.Println("got ${x} at ${env.Now()}"))
+    env.Schedule(4.0, () => buf.Put(99))
+    env.Run()
+}

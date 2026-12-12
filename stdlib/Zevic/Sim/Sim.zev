@@ -1,0 +1,175 @@
+module Zevic.Sim
+
+// Discrete-event simulation, in the spirit of SimPy: a clock that jumps from one event to the next, and things
+// that wait for each other (a counter with a queue of customers, a buffer between machines).
+//
+// SimPy writes a process as a generator that `yield`s what it waits for. Zevic has no generators, so a process
+// here is a chain of functions: you say what happens next, and when.
+//
+//     mut env: Sim.Environment = Sim.Environment.New()
+//     mut counter: Sim.Resource = Sim.Resource.New(env, 1)
+//     env.Schedule(0.0, () => counter.Request(() => {
+//         env.Schedule(3.0, () => counter.Release())          // served for 3 time units
+//     }))
+//     env.Run()
+//     env.Now()                                               // 3.0
+//
+// Events that happen at the same time run in the order in which they were scheduled. Everything is single
+// threaded, and a simulation with the same random seed (Zevic.Random) always gives the same result.
+
+import Zevic.Deque
+import Zevic.Heap
+
+struct Scheduled : Comparable {
+    mut Time: F64
+    mut Seq: I64
+    mut Action: fn() -> Unit
+
+    fn Init(time: F64, seq: I64, action: fn() -> Unit) {
+        this.Time = time
+        this.Seq = seq
+        this.Action = action
+    }
+
+    fn Equals(other: Scheduled) -> Bool { this.Time == other.Time && this.Seq == other.Seq }
+
+    fn Compare(other: Scheduled) -> I32 {
+        if (this.Time < other.Time) { return -1 }
+        if (this.Time > other.Time) { return 1 }
+        if (this.Seq < other.Seq) { return -1 }
+        if (this.Seq > other.Seq) { return 1 }
+        0
+    }
+}
+
+// The clock and the events that are still to happen.
+class Environment {
+    mut now: F64
+    mut seq: I64
+    mut queue: Heap.Heap<Scheduled>
+
+    fn Init() {
+        this.now = 0.0
+        this.seq = 0
+        this.queue = Heap.Heap.New()
+    }
+
+    // The time of the simulation.
+    fn Now() -> F64 { this.now }
+
+    // How many events wait.
+    fn Pending() -> I64 { this.queue.Len() }
+
+    // Runs `action` after `delay` time units (0.0 is "next, but after the events that are already due now").
+    // Panics when the delay is negative or not a number: time does not go back.
+    mut fn Schedule(delay: F64, action: fn() -> Unit) {
+        if (!(delay >= 0.0)) { Panic("Sim.Schedule: the delay ${delay} is not 0 or more") }
+        this.queue.Push(Scheduled.New(this.now + delay, this.seq, action))
+        this.seq += 1
+    }
+
+    // Runs the next event. False when there is none.
+    mut fn Step() -> Bool {
+        match (this.queue.Pop()) {
+            Some(e) => {
+                this.now = e.Time
+                let f: fn() -> Unit = e.Action
+                f()
+                true
+            },
+            None => false,
+        }
+    }
+
+    // Runs until no event is left.
+    mut fn Run() {
+        while (this.Step()) {}
+    }
+
+    // Runs the events up to and including time `t`, and sets the clock to `t`.
+    mut fn RunUntil(t: F64) {
+        loop {
+            match (this.queue.Peek()) {
+                Some(e) => {
+                    if (e.Time > t) { break }
+                },
+                None => break,
+            }
+            let _: Bool = this.Step()
+        }
+        if (t > this.now) { this.now = t }
+    }
+}
+
+// Something there is only a number of: counters, machines, parking places. `Request` asks for one; when it is
+// free (now, or when someone calls `Release`) the function you gave runs. Requests are served in order.
+class Resource {
+    mut env: Environment
+    mut capacity: I64
+    mut inUse: I64
+    mut waiting: Deque.Deque<fn() -> Unit>
+
+    fn Init(env: Environment, capacity: I64) {
+        if (capacity < 1) { Panic("Sim.Resource: the capacity ${capacity} is not 1 or more") }
+        this.env = env
+        this.capacity = capacity
+        this.inUse = 0
+        this.waiting = Deque.Deque.New()
+    }
+
+    fn Capacity() -> I64 { this.capacity }
+    // How many are in use now.
+    fn Count() -> I64 { this.inUse }
+    // How many requests wait.
+    fn QueueLength() -> I64 { this.waiting.Len() }
+
+    mut fn Request(granted: fn() -> Unit) {
+        if (this.inUse < this.capacity) {
+            this.inUse += 1
+            this.env.Schedule(0.0, granted)
+        } else {
+            this.waiting.PushBack(granted)
+        }
+    }
+
+    // Gives one back. The request that waited longest gets it. Panics when nothing is in use.
+    mut fn Release() {
+        if (this.inUse == 0) { Panic("Sim.Resource.Release: nothing is in use") }
+        match (this.waiting.PopFront()) {
+            Some(next) => this.env.Schedule(0.0, next),
+            None => { this.inUse -= 1 },
+        }
+    }
+}
+
+// A buffer of things (parts between two machines, messages): `Put` adds one, `Get` takes the oldest and runs
+// the function you give with it, now or when a thing arrives.
+class Store<T> {
+    mut env: Environment
+    mut items: Deque.Deque<T>
+    mut getters: Deque.Deque<fn(T) -> Unit>
+
+    fn Init(env: Environment) {
+        this.env = env
+        this.items = Deque.Deque.New()
+        this.getters = Deque.Deque.New()
+    }
+
+    fn Len() -> I64 { this.items.Len() }
+    // How many Gets wait for a thing.
+    fn Waiting() -> I64 { this.getters.Len() }
+
+    mut fn Put(x: T) {
+        match (this.getters.PopFront()) {
+            Some(g) => this.env.Schedule(0.0, () => g(x)),
+            None => this.items.PushBack(x),
+        }
+    }
+
+    mut fn Get(received: fn(T) -> Unit) {
+        match (this.items.PopFront()) {
+            Some(x) => this.env.Schedule(0.0, () => received(x)),
+            None => this.getters.PushBack(received),
+        }
+    }
+}
