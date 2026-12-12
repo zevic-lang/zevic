@@ -17,6 +17,10 @@ fn Main() {
 }
 ```
 
+## Direction: Raicho
+
+Zevic uses LLVM (through `clang`) today. **In the future, the main backend will be [Raicho](https://github.com/raicho-ir/raicho)** (the IR is `raicho-ir`), and LLVM will no longer be the main way to produce code. Until Raicho can build the compiler, the runtime and the tests, nothing changes for you: the compiler still writes LLVM IR, and `clang` is still needed. Work on the move is tracked in [`docs/plan.md`](docs/plan.md).
+
 ## Installing
 
 Each of these installs clang together with zevic.

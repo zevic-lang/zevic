@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **New standard library modules:** `Zevic.NdArray` is an array of numbers with a shape in the spirit of NumPy (`Zeros`, `Arange`, `Linspace`, `Reshape`, `Transpose`, `MatMul`, `Dot`, `SumAxis`, elementwise operations, a vector added to every row). `Zevic.Sim` is discrete-event simulation in the spirit of SimPy: an `Environment` with a clock, `Resource` (counters with a queue) and `Store<T>`. Zevic has no generators, so a process is a chain of functions given to `Schedule`, `Request` and `Get`.
+
 ## 0.11.0 (2026-12-09)
 This release has the language changes that were to be done before 1.0. **Programs may need changes**: a name that hides an outer variable (rename it), a variable called `is` (use `` `is` `` or another name), `%u` and `%{Type}` in a format (use `%d` and the letters), a `match` on `ErrorKind` without `_ =>`, `Bitset.Size` (now `Capacity`), `Seq.ProductOf` (now `Multiply`) and `Seq.SumF` (use `Stats.Sum`). Each is under "Breaking" below.
 - **`*p` reads and writes through a pointer** (in `unsafe`): `let v: I64 = *p`, `*p = 3`, `*p += 1`, `*p.Offset(2) = 0`. It is the same as `p.Read(0)` and `p.Write(0, v)`, and it has their limits on the type pointed to.

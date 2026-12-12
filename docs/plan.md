@@ -436,3 +436,12 @@ examples/                 samples (01 to 10, apps/)
 2. Check clang (0-3)
 3. Run a hand-written `hello.ll` (1-1)
 4. Start on `lexer.c` (the start of stage 1)
+
+## Backend: from LLVM to Raicho (future)
+
+The compiler writes textual LLVM IR and `clang` makes the machine code. The plan is to make [Raicho](https://github.com/raicho-ir/raicho) (`raicho-ir`, the IR, and `raicho`, the code generator) the main backend, and LLVM no longer the main one. Nothing is decided about the date. What has to be true first:
+
+- Raicho can compile the output of `zevicc` for the targets of the releases (Linux, macOS and Windows on x86_64 and AArch64), and the freestanding targets (`zevimg`, Zevix).
+- The runtime (`runtime/zevic_rt.c`) and the GC still link (through the C ABI, so they can stay C), and `import C` and `extern "C"` work as now.
+- All tests of the repository pass with it, and the compiler can build itself (the fixed point).
+- LLVM stays as a second backend (`--backend llvm`) for as long as it is useful for checking.
