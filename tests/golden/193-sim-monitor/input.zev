@@ -1,0 +1,39 @@
+module Main
+
+import Zevic.Console
+import Zevic.Random
+import Zevic.Sim
+
+fn Main() {
+    mut env: Sim.Environment = Sim.Environment.New()
+    mut machine: Sim.Resource = Sim.Resource.New(env, 1)
+    mut rng: Random.Rng = Random.Rng.New(3)
+    mut done: I64 = 0
+    mut t: F64 = 0.0
+    mut i: I64 = 0
+    while (i < 20) {
+        t += Sim.Exponential(rng, 2.0)
+        env.Schedule(t, () => Sim.Steps(env, [
+            (next: fn() -> Unit) => machine.Request(next),
+            (next: fn() -> Unit) => env.Schedule(1.5, next),
+            (next: fn() -> Unit) => {
+                machine.Release()
+                done += 1
+                next()
+            },
+        ]))
+        i += 1
+    }
+    env.Run()
+    Console.Println("done=${done} end=${env.Now() > 20.0} util=${machine.Utilization() > 0.3 && machine.Utilization() <= 1.0} longest=${machine.LongestQueue() >= 1}")
+    mut tank: Sim.Container = Sim.Container.New(env, 10.0, 2.0)
+    tank.Get(5.0, () => Console.Println("got 5 at ${env.Now() > 30.0} level=${tank.Level()}"))
+    env.Schedule(2.0, () => tank.Put(4.0, () => Console.Println("put 4 at ${env.Now() > 30.0}")))
+    mut ticks: I64 = 0
+    Sim.Every(env, 1.0, () => {
+        ticks += 1
+        ticks < 3
+    })
+    env.Run()
+    Console.Println("ticks=${ticks} level=${tank.Level()}")
+}
