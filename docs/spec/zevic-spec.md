@@ -1693,8 +1693,8 @@ All pure Zevic, no C code. Each module is in `stdlib/Zevic/<Name>/<Name>.zev`.
 | `Zevic.Utf16` | UTF-16 units and bytes (with byte order mark), surrogate pairs |
 | `Zevic.Html` | `Escape`, `Unescape` (named and numeric references), `StripTags` |
 | `Zevic.Stats` | mean, median, percentile, variance, standard deviation, correlation, mode, linear fit |
-| `Zevic.NdArray` | arrays of numbers with a shape (like NumPy): `Zeros`, `Ones`, `Arange`, `Linspace`, `Eye`, `Reshape`, `Transpose`, `MatMul`, `Dot`, `SumAxis`, elementwise operations, a vector added to every row |
-| `Zevic.Sim` | discrete-event simulation (like SimPy): `Environment` (the clock, `Schedule`, `Run`), `Resource` (`Request`, `Release`), `Store<T>` (`Put`, `Get`) |
+| `Zevic.NdArray` | arrays of numbers with a shape (like NumPy): `Zeros`, `Ones`, `Arange`, `Linspace`, `Eye`, `Reshape`, `Transpose`, `MatMul`, `Dot`, `Det`, `Inverse`, `Solve`, `SumAxis`, `Var`, `Std`, `CumSum`, `Concat`, `VStack`, `RandomNormal`, elementwise operations, a vector added to every row |
+| `Zevic.Sim` | discrete-event simulation (like SimPy): `Environment` (the clock, `Schedule`, `Run`), `Resource` (`Request`, `Release`, `Utilization`), `Container`, `Store<T>`, `Monitor`, `Every`, `Exponential`, `Steps` |
 | `Zevic.Diff` | the shortest edit script between two sequences (Myers); `Lines`, `Unified` (the `diff -u` form) |
 | `Zevic.Ansi` | terminal colors and styles, `Strip`, `Width`, `Enabled` (`NO_COLOR`) |
 | `Zevic.Table` | text tables with aligned columns: plain, boxed, Markdown |
