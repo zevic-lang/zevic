@@ -1,0 +1,20 @@
+module Main
+
+import Zevic.Console
+import Zevic.NdArray
+
+fn Main() {
+    let a: NdArray.NdArray = NdArray.NdArray.Arange(0.0, 6.0, 1.0).Reshape([2, 3])
+    Console.Println("${a.ToString()} sum=${a.Sum()} mean=${a.Mean()} min=${a.Min()} max=${a.Max()} argmax=${a.ArgMax()}")
+    Console.Println("${a.SumAxis(0).ToString()} ${a.SumAxis(1).ToString()} ${a.MeanAxis(0).ToString()}")
+    Console.Println(a.Transpose().MatMul(a).ToString())
+    Console.Println(a.Add(NdArray.NdArray.FromArray([10.0, 20.0, 30.0])).ToString())
+    Console.Println(a.MulScalar(2.0).AddScalar(1.0).Sub(a).ToString())
+    Console.Println(NdArray.NdArray.Linspace(0.0, 1.0, 5).ToString())
+    Console.Println(NdArray.NdArray.Arange(5.0, 0.0, -2.0).ToString())
+    Console.Println(NdArray.NdArray.Eye(2).MatMul(NdArray.NdArray.FromArray([3.0, 4.0])).ToString())
+    Console.Println("${NdArray.NdArray.FromArray([3.0, 4.0]).Norm()} ${a.Get([1, 2])} ${a.Row(1).ToString()} ${a.Col(2).ToString()}")
+    Console.Println("${NdArray.NdArray.FromArray([1.0, 2.0, 3.0]).Dot(NdArray.NdArray.FromArray([4.0, 5.0, 6.0]))}")
+    let m: NdArray.NdArray = NdArray.NdArray.FromRows([[1.0, 2.0], [3.0, 4.0]])
+    Console.Println("${m.Transpose().ToString()} ${m.Shape()[1]} ${m.Size()} ${NdArray.NdArray.Zeros([2]).ToString()}")
+}

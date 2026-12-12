@@ -1,0 +1,376 @@
+module Zevic.NdArray
+
+// An array of numbers with a shape, in the spirit of NumPy: one `Array<F64>` in row-major order and the sizes of
+// the dimensions. Operations make a new array; the array you call them on does not change.
+//
+//     let a: NdArray.NdArray = NdArray.NdArray.Arange(0.0, 6.0, 1.0).Reshape([2, 3])
+//     a.Sum()                                    // 15.0
+//     a.SumAxis(0)                               // [3.0, 5.0, 7.0]
+//     a.Transpose().MatMul(a)                    // a 3x3 matrix
+//     a.Add(NdArray.NdArray.FromArray([10.0, 20.0, 30.0]))     // the row is added to every row
+//
+// Two shapes work together when they are the same, or when one of them is a single number (`AddScalar`), or a
+// vector that fits the last dimension of the other (as above). A mistake in a shape is a Panic, as an index out
+// of bounds is: it is a bug in the program, not a condition to handle.
+
+import Zevic.Math
+
+fn product(shape: Array<I64>) -> I64 {
+    mut n: I64 = 1
+    for (d in shape) { n = n * d }
+    n
+}
+
+fn showShape(shape: Array<I64>) -> String {
+    mut parts: Array<String> = []
+    for (d in shape) { parts.Push("${d}") }
+    "[" + parts.Join(", ") + "]"
+}
+
+class NdArray {
+    mut data: Array<F64>
+    mut shape: Array<I64>
+
+    fn Init(data: Array<F64>, shape: Array<I64>) {
+        if (product(shape) != data.Len()) {
+            Panic("NdArray: ${data.Len()} numbers do not fit the shape ${showShape(shape)}")
+        }
+        this.data = data
+        this.shape = shape
+    }
+
+    // ---- making arrays ----
+    static fn FromArray(xs: Array<F64>) -> NdArray { NdArray.New(xs.Slice(0, xs.Len()), [xs.Len()]) }
+
+    // A matrix from its rows. All rows must have the same length.
+    static fn FromRows(rows: Array<Array<F64>>) -> NdArray {
+        mut data: Array<F64> = []
+        let cols: I64 = if (rows.IsEmpty()) { 0 } else { rows[0].Len() }
+        for (r in rows) {
+            if (r.Len() != cols) { Panic("NdArray.FromRows: the rows have different lengths (${cols} and ${r.Len()})") }
+            for (x in r) { data.Push(x) }
+        }
+        NdArray.New(data, [rows.Len(), cols])
+    }
+
+    static fn Full(shape: Array<I64>, value: F64) -> NdArray {
+        mut data: Array<F64> = []
+        let n: I64 = product(shape)
+        mut i: I64 = 0
+        while (i < n) {
+            data.Push(value)
+            i += 1
+        }
+        NdArray.New(data, shape)
+    }
+
+    static fn Zeros(shape: Array<I64>) -> NdArray { NdArray.Full(shape, 0.0) }
+    static fn Ones(shape: Array<I64>) -> NdArray { NdArray.Full(shape, 1.0) }
+
+    // The numbers from start up to (not including) stop, step apart.
+    static fn Arange(start: F64, stop: F64, step: F64) -> NdArray {
+        if (step == 0.0) { Panic("NdArray.Arange: the step is 0") }
+        mut data: Array<F64> = []
+        mut i: I64 = 0
+        mut x: F64 = start
+        while ((step > 0.0 && x < stop) || (step < 0.0 && x > stop)) {
+            data.Push(x)
+            i += 1
+            x = start + i.ToF64() * step
+        }
+        NdArray.FromArray(data)
+    }
+
+    // n numbers from start to stop, both included.
+    static fn Linspace(start: F64, stop: F64, n: I64) -> NdArray {
+        mut data: Array<F64> = []
+        if (n == 1) { data.Push(start) }
+        mut i: I64 = 0
+        while (n > 1 && i < n) {
+            data.Push(start + (stop - start) * i.ToF64() / (n - 1).ToF64())
+            i += 1
+        }
+        NdArray.FromArray(data)
+    }
+
+    // The identity matrix of n rows.
+    static fn Eye(n: I64) -> NdArray {
+        mut m: NdArray = NdArray.Zeros([n, n])
+        mut i: I64 = 0
+        while (i < n) {
+            m.data[i * n + i] = 1.0
+            i += 1
+        }
+        m
+    }
+
+    // ---- the shape ----
+    fn Shape() -> Array<I64> { this.shape.Slice(0, this.shape.Len()) }
+    fn Ndim() -> I64 { this.shape.Len() }
+    fn Size() -> I64 { this.data.Len() }
+    fn ToArray() -> Array<F64> { this.data.Slice(0, this.data.Len()) }
+
+    // The same numbers in another shape.
+    fn Reshape(shape: Array<I64>) -> NdArray { NdArray.New(this.data.Slice(0, this.data.Len()), shape) }
+
+    fn flatIndex(idx: Array<I64>) -> I64 {
+        if (idx.Len() != this.shape.Len()) {
+            Panic("NdArray: ${idx.Len()} indexes for the shape ${showShape(this.shape)}")
+        }
+        mut k: I64 = 0
+        mut d: I64 = 0
+        while (d < idx.Len()) {
+            if (idx[d] < 0 || idx[d] >= this.shape[d]) {
+                Panic("NdArray: the index ${idx[d]} is outside 0..${this.shape[d]} in dimension ${d}")
+            }
+            k = k * this.shape[d] + idx[d]
+            d += 1
+        }
+        k
+    }
+
+    // The number at an index (one index for every dimension).
+    fn Get(idx: Array<I64>) -> F64 { this.data[this.flatIndex(idx)] }
+
+    mut fn Set(idx: Array<I64>, value: F64) { this.data[this.flatIndex(idx)] = value }
+
+    // Row i of a matrix, as a vector.
+    fn Row(i: I64) -> NdArray {
+        if (this.shape.Len() != 2) { Panic("NdArray.Row: needs a matrix, not the shape ${showShape(this.shape)}") }
+        if (i < 0 || i >= this.shape[0]) { Panic("NdArray.Row: ${i} is outside 0..${this.shape[0]}") }
+        let c: I64 = this.shape[1]
+        NdArray.New(this.data.Slice(i * c, (i + 1) * c), [c])
+    }
+
+    fn Col(j: I64) -> NdArray {
+        if (this.shape.Len() != 2) { Panic("NdArray.Col: needs a matrix, not the shape ${showShape(this.shape)}") }
+        if (j < 0 || j >= this.shape[1]) { Panic("NdArray.Col: ${j} is outside 0..${this.shape[1]}") }
+        mut out: Array<F64> = []
+        mut i: I64 = 0
+        while (i < this.shape[0]) {
+            out.Push(this.data[i * this.shape[1] + j])
+            i += 1
+        }
+        NdArray.New(out, [this.shape[0]])
+    }
+
+    fn Transpose() -> NdArray {
+        if (this.shape.Len() == 1) { return this.Reshape(this.shape) }
+        if (this.shape.Len() != 2) { Panic("NdArray.Transpose: needs a vector or a matrix, not the shape ${showShape(this.shape)}") }
+        let r: I64 = this.shape[0]
+        let c: I64 = this.shape[1]
+        mut out: Array<F64> = []
+        mut j: I64 = 0
+        while (j < c) {
+            mut i: I64 = 0
+            while (i < r) {
+                out.Push(this.data[i * c + j])
+                i += 1
+            }
+            j += 1
+        }
+        NdArray.New(out, [c, r])
+    }
+
+    // ---- elementwise ----
+    fn Map(f: fn(F64) -> F64) -> NdArray { NdArray.New(this.data.Map(f), this.shape.Slice(0, this.shape.Len())) }
+
+    fn AddScalar(x: F64) -> NdArray { this.Map((v: F64) => v + x) }
+    fn MulScalar(x: F64) -> NdArray { this.Map((v: F64) => v * x) }
+    fn Neg() -> NdArray { this.Map((v: F64) => 0.0 - v) }
+    fn Abs() -> NdArray { this.Map((v: F64) => if (v < 0.0) { 0.0 - v } else { v }) }
+    fn Sqrt() -> NdArray { this.Map((v: F64) => Math.Sqrt(v)) }
+    fn Exp() -> NdArray { this.Map((v: F64) => Math.Exp(v)) }
+    fn Log() -> NdArray { this.Map((v: F64) => Math.Log(v)) }
+    fn Sin() -> NdArray { this.Map((v: F64) => Math.Sin(v)) }
+    fn Cos() -> NdArray { this.Map((v: F64) => Math.Cos(v)) }
+    fn Pow(p: F64) -> NdArray { this.Map((v: F64) => Math.Pow(v, p)) }
+
+    // op on the numbers of two arrays that have the same shape, or of a matrix and a vector as long as its rows.
+    fn zip(other: NdArray, name: String, f: fn(F64, F64) -> F64) -> NdArray {
+        mut out: Array<F64> = []
+        if (this.shape == other.shape) {
+            mut i: I64 = 0
+            while (i < this.data.Len()) {
+                out.Push(f(this.data[i], other.data[i]))
+                i += 1
+            }
+            return NdArray.New(out, this.shape.Slice(0, this.shape.Len()))
+        }
+        if (other.shape.Len() == 1 && this.shape.Len() >= 1 && other.shape[0] == this.shape[this.shape.Len() - 1]) {
+            let w: I64 = other.shape[0]
+            mut i: I64 = 0
+            while (i < this.data.Len()) {
+                out.Push(f(this.data[i], other.data[i % w]))
+                i += 1
+            }
+            return NdArray.New(out, this.shape.Slice(0, this.shape.Len()))
+        }
+        Panic("NdArray.${name}: the shapes ${showShape(this.shape)} and ${showShape(other.shape)} do not fit")
+    }
+
+    fn Add(other: NdArray) -> NdArray { this.zip(other, "Add", (a: F64, b: F64) => a + b) }
+    fn Sub(other: NdArray) -> NdArray { this.zip(other, "Sub", (a: F64, b: F64) => a - b) }
+    fn Mul(other: NdArray) -> NdArray { this.zip(other, "Mul", (a: F64, b: F64) => a * b) }
+    fn Div(other: NdArray) -> NdArray { this.zip(other, "Div", (a: F64, b: F64) => a / b) }
+
+    // ---- reductions ----
+    fn Sum() -> F64 {
+        mut s: F64 = 0.0
+        for (x in this.data) { s += x }
+        s
+    }
+
+    fn Mean() -> F64 {
+        if (this.data.IsEmpty()) { Panic("NdArray.Mean: the array is empty") }
+        this.Sum() / this.data.Len().ToF64()
+    }
+
+    fn Min() -> F64 {
+        if (this.data.IsEmpty()) { Panic("NdArray.Min: the array is empty") }
+        mut m: F64 = this.data[0]
+        for (x in this.data) { if (x < m) { m = x } }
+        m
+    }
+
+    fn Max() -> F64 {
+        if (this.data.IsEmpty()) { Panic("NdArray.Max: the array is empty") }
+        mut m: F64 = this.data[0]
+        for (x in this.data) { if (x > m) { m = x } }
+        m
+    }
+
+    // The position (in the flat order) of the smallest and the largest number; the first one if there are several.
+    fn ArgMin() -> I64 {
+        if (this.data.IsEmpty()) { Panic("NdArray.ArgMin: the array is empty") }
+        mut k: I64 = 0
+        mut i: I64 = 1
+        while (i < this.data.Len()) {
+            if (this.data[i] < this.data[k]) { k = i }
+            i += 1
+        }
+        k
+    }
+
+    fn ArgMax() -> I64 {
+        if (this.data.IsEmpty()) { Panic("NdArray.ArgMax: the array is empty") }
+        mut k: I64 = 0
+        mut i: I64 = 1
+        while (i < this.data.Len()) {
+            if (this.data[i] > this.data[k]) { k = i }
+            i += 1
+        }
+        k
+    }
+
+    // The sums along an axis of a matrix: axis 0 gives one number per column, axis 1 one per row.
+    fn SumAxis(axis: I64) -> NdArray {
+        if (this.shape.Len() != 2) { Panic("NdArray.SumAxis: needs a matrix, not the shape ${showShape(this.shape)}") }
+        if (axis != 0 && axis != 1) { Panic("NdArray.SumAxis: the axis is 0 or 1, not ${axis}") }
+        let r: I64 = this.shape[0]
+        let c: I64 = this.shape[1]
+        mut out: Array<F64> = []
+        if (axis == 0) {
+            mut j: I64 = 0
+            while (j < c) {
+                mut s: F64 = 0.0
+                mut i: I64 = 0
+                while (i < r) {
+                    s += this.data[i * c + j]
+                    i += 1
+                }
+                out.Push(s)
+                j += 1
+            }
+        } else {
+            mut i: I64 = 0
+            while (i < r) {
+                mut s: F64 = 0.0
+                mut j: I64 = 0
+                while (j < c) {
+                    s += this.data[i * c + j]
+                    j += 1
+                }
+                out.Push(s)
+                i += 1
+            }
+        }
+        NdArray.FromArray(out)
+    }
+
+    fn MeanAxis(axis: I64) -> NdArray {
+        let n: I64 = this.shape[axis]
+        this.SumAxis(axis).MulScalar(1.0 / n.ToF64())
+    }
+
+    // ---- linear algebra ----
+    // The dot product of two vectors.
+    fn Dot(other: NdArray) -> F64 {
+        if (this.shape.Len() != 1 || other.shape.Len() != 1 || this.shape[0] != other.shape[0]) {
+            Panic("NdArray.Dot: needs two vectors of the same length, not ${showShape(this.shape)} and ${showShape(other.shape)}")
+        }
+        mut s: F64 = 0.0
+        mut i: I64 = 0
+        while (i < this.data.Len()) {
+            s += this.data[i] * other.data[i]
+            i += 1
+        }
+        s
+    }
+
+    // The product of two matrices (m x n and n x p), or of a matrix and a vector (n).
+    fn MatMul(other: NdArray) -> NdArray {
+        if (this.shape.Len() != 2 || other.shape.Len() > 2 || other.shape.Len() == 0 || this.shape[1] != other.shape[0]) {
+            Panic("NdArray.MatMul: the shapes ${showShape(this.shape)} and ${showShape(other.shape)} do not fit")
+        }
+        let m: I64 = this.shape[0]
+        let n: I64 = this.shape[1]
+        let p: I64 = if (other.shape.Len() == 2) { other.shape[1] } else { 1 }
+        mut out: Array<F64> = []
+        mut i: I64 = 0
+        while (i < m) {
+            mut j: I64 = 0
+            while (j < p) {
+                mut s: F64 = 0.0
+                mut k: I64 = 0
+                while (k < n) {
+                    s += this.data[i * n + k] * other.data[k * p + j]
+                    k += 1
+                }
+                out.Push(s)
+                j += 1
+            }
+            i += 1
+        }
+        if (other.shape.Len() == 2) { NdArray.New(out, [m, p]) } else { NdArray.New(out, [m]) }
+    }
+
+    // The length of a vector (or the Frobenius norm of a matrix).
+    fn Norm() -> F64 {
+        mut s: F64 = 0.0
+        for (x in this.data) { s += x * x }
+        Math.Sqrt(s)
+    }
+
+    // ---- showing ----
+    fn ToString() -> String {
+        if (this.shape.Len() == 2) {
+            mut rows: Array<String> = []
+            mut i: I64 = 0
+            while (i < this.shape[0]) {
+                mut cells: Array<String> = []
+                mut j: I64 = 0
+                while (j < this.shape[1]) {
+                    cells.Push("${this.data[i * this.shape[1] + j]}")
+                    j += 1
+                }
+                rows.Push("[" + cells.Join(", ") + "]")
+                i += 1
+            }
+            return "[" + rows.Join(", ") + "]"
+        }
+        mut cells: Array<String> = []
+        for (x in this.data) { cells.Push("${x}") }
+        "[" + cells.Join(", ") + "]"
+    }
+}
