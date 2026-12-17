@@ -316,6 +316,38 @@ fn importC(mut pg: Program, mut diag: Diag.Diag, info: FileInfo, im: Ast.Node) -
     pg.FindModule(modName)
 }
 
+fn startsLower(s: String) -> Bool {
+    if (s.Len() == 0) { return false }
+    let c: I64 = s.ByteAt(0).ToI64()
+    c >= 97 && c <= 122
+}
+
+// The index of the first segment of a module path (after the first one) that starts with a lowercase letter, or -1.
+fn privateSegmentIndex(path: Array<String>) -> I64 {
+    mut i: I64 = 1
+    while (i < path.Len()) {
+        if (startsLower(path[i])) { return i }
+        i += 1
+    }
+    -1
+}
+
+// The part of the path up to and including that segment: `Lib.internal` for `Lib.internal.Tool`.
+fn firstPrivateSegment(path: Array<String>) -> String {
+    let i: I64 = privateSegmentIndex(path)
+    if (i < 0) { return "" }
+    path.Slice(0, i).Join(".")
+}
+
+// A module whose name has a segment that starts with a lowercase letter (`Lib.internal`) is private to its parent
+// (`Lib`): only `Lib` itself and the modules below it (`Lib.Net`, `Lib.internal.x`) may import it.
+fn moduleVisibleFrom(path: Array<String>, from: String) -> Bool {
+    let i: I64 = privateSegmentIndex(path)
+    if (i < 0) { return true }
+    let parent: String = path.Slice(0, i).Join(".")
+    from == parent || Text.StartsWith(from, "${parent}.")
+}
+
 fn resolveFileImports(mut pg: Program, mut diag: Diag.Diag, mut info: FileInfo) {
     let sf: Ast.SourceFile = info.Sf
     mut self: Module = match (info.Mod) {
@@ -360,6 +392,11 @@ fn resolveFileImports(mut pg: Program, mut diag: Diag.Diag, mut info: FileInfo) 
         }
         if (m.Id == self.Id) {
             diag.Error(im.Pos, "a module cannot import itself")
+            continue
+        }
+        if (!moduleVisibleFrom(im.Path, self.Name)) {
+            let hidden: String = firstPrivateSegment(im.Path)
+            diag.Error(im.Pos, "module `${name}` is private to `${hidden}` (a module name that starts with a lowercase letter can be imported only from inside its parent module)")
             continue
         }
         let key: String = if (im.HasName) { im.Name } else { name }
