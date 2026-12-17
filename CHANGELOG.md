@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.11.2 (2026-12-17)
 - **A module with a lower-case name is private to its parent.** `import Server.internal` works only from `Server` and the modules below it, as names that start with a lower-case letter were already private to their module. Nothing in the standard library or the examples used such a module before.
+- **zevdoc skips private modules**, and the spec now says a module name may have lower-case parts after the first.
 
 ## 0.11.1 (2026-12-14)
 A release with two new standard library modules and no change to the language: programs of 0.11.0 build as they are.

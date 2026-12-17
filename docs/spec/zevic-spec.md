@@ -893,7 +893,7 @@ fn Main(args: Array<String>) {
 
 ### module
 
-- The name is PascalCase separated by `.` (`MyApp.Util.Math`). Every part starts with a capital letter.
+- The name is PascalCase separated by `.` (`MyApp.Util.Math`). The first part starts with a capital letter. A later part may start with a lowercase letter (`MyApp.Server.internal`); such a module is private and can be imported only from its parent module and the modules below it. zevdoc does not document it.
 - Several files that declare a `module` of the same name form one module.
 - The module name matches the directory structure in the package (`src/Util/Math.zev` is `MyApp.Util.Math`). Only the `src/Main.zev` of an executable is `module Main`.
 - The standard library starts with `Zevic.` (`Zevic.Console`, `Zevic.Fs`). `Zevic` is reserved and cannot be used for the name of a user's package.
