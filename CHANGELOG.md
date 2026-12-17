@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **A module with a lower-case name is private to its parent.** `import Server.internal` works only from `Server` and the modules below it, as names that start with a lower-case letter were already private to their module. Nothing in the standard library or the examples used such a module before.
+
 ## 0.11.1 (2026-12-14)
 A release with two new standard library modules and no change to the language: programs of 0.11.0 build as they are.
 - **New standard library modules:** `Zevic.NdArray` is an array of numbers with a shape in the spirit of NumPy (`Zeros`, `Arange`, `Linspace`, `Reshape`, `Transpose`, `MatMul`, `Dot`, `SumAxis`, elementwise operations, a vector added to every row, `Det`, `Inverse`, `Solve`, `Var`, `Std`, `CumSum`, `Clip`, `Concat`, `VStack`, `RandomUniform`, `RandomNormal`). `Zevic.Sim` is discrete-event simulation in the spirit of SimPy: an `Environment` with a clock, `Resource` (counters with a queue, with `Utilization` and `AverageQueueLength`), `Container` (an amount), `Store<T>`, `Monitor` (a value averaged over time), and `Every`, `Exponential` and `Steps` (a process as a list of steps). Zevic has no generators, so a process is a chain of functions given to `Schedule`, `Request` and `Get`.

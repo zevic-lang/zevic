@@ -919,6 +919,7 @@ fn Main(args: Array<String>) {
 - It applies to all of functions, types, fields, methods and `static` fields.
 - Even when a type is public, its lower-case fields are not visible from outside.
 - There are no keywords such as `private`.
+- **Modules too.** A module name whose segment (after the first) starts with a lower-case letter is private to its parent: `Server.internal` can be imported only by `Server` and the modules below it (`Server.Net`, `Server.internal.x`). From anywhere else, `import Server.internal` is an error. This is like `internal` in Go; use it for the parts of a package that other packages must not depend on.
 
 ### The prelude
 
