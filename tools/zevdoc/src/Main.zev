@@ -103,6 +103,18 @@ fn sortModules(mods: Array<Scan.Module>) -> Array<Scan.Module> {
     sorted
 }
 
+// A module with a lowercase segment after the first (`Lib.internal.Tool`) is private to its parent and not documented.
+fn isPrivateModule(name: String) -> Bool {
+    let parts: Array<String> = Text.Split(name, ".")
+    mut i: I64 = 1
+    while (i < parts.Len()) {
+        let c: I64 = parts[i].ByteAt(0).ToI64()
+        if (c >= 97 && c <= 122) { return true }
+        i += 1
+    }
+    false
+}
+
 fn Main() {
     let args: Array<String> = Env.RawArgs()
     if (args.Contains("-h") || args.Contains("--help")) {
@@ -123,7 +135,7 @@ fn Main() {
             match (Fs.ReadAll(f)) {
                 Ok(text) => {
                     let m: Scan.Module = Scan.Parse(f, text)
-                    if (!m.Name.IsEmpty()) { mods.Push(m) }
+                    if (!m.Name.IsEmpty() && !isPrivateModule(m.Name)) { mods.Push(m) }
                 },
                 Err(e) => Env.Exit(fail(e.Message())),
             }
