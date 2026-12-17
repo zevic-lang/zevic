@@ -1,0 +1,15 @@
+module Server
+
+import Server.internal
+
+class Config {
+    mut Name: String
+    mut offset: I64
+
+    fn Init() {
+        this.Name = ""
+        this.offset = 0
+    }
+}
+
+fn Port(c: Config) -> I64 { Server.internal.Base() + c.offset }

@@ -1,0 +1,13 @@
+module Main
+
+import Server
+import Zevic.Console
+
+// A name that starts with a capital letter is public; one that starts with a small letter is private to its
+// module. This holds for modules too: `Server.internal` can be imported only from inside `Server`, so `Main`
+// uses it only through `Server.Port`.
+fn Main() {
+    mut s: Server.Config = Server.Config.New()
+    s.Name = "demo"
+    Console.Println("${s.Name} listens on ${Server.Port(s)}")
+}

@@ -1,0 +1,5 @@
+[package]
+name = "PrivateModules"
+version = "0.11.1"
+kind = "bin"
+zevic = ">=0.11"
