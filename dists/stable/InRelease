@@ -8,28 +8,28 @@ Codename: stable
 Architectures: amd64 arm64
 Components: main
 Description: Zevic programming language packages
-Date: Sun, 13 Dec 2026 22:42:46 UTC
+Date: Thu, 17 Dec 2026 09:39:42 UTC
 MD5Sum:
- 594f152d7867637482120bb5556bec1a              808 main/binary-amd64/Packages
- 5328af276ec1da5422a8a544eebc5f1c              521 main/binary-amd64/Packages.gz
- 17afe26815bec7d73cb90039756f463a              808 main/binary-arm64/Packages
- 82a057e4e4b832d9ed6e1073cc29c12c              524 main/binary-arm64/Packages.gz
+ 97063ebf670808ccb47908f21fd6cde4              808 main/binary-amd64/Packages
+ 1fac3b1bce859546d6b7a6a77907eba9              523 main/binary-amd64/Packages.gz
+ 9ab885bbb4b5a82b6b974cff95d972e5              808 main/binary-arm64/Packages
+ 444fcddc78d38d3b9e4667db79d7107f              523 main/binary-arm64/Packages.gz
 SHA256:
- 15e7f93dce497e5d2fc314e26af4a3a142c75f09e7700e6355e8df07c55e14c8              808 main/binary-amd64/Packages
- b55fadbb1bb8e275ab1c3eaa9fe4f20146b5ebb35a5d73720de26b4842d039ca              521 main/binary-amd64/Packages.gz
- 8a670963e00464e8ba051d7fa8258600a94a0b1c93899422ae8e38a6f53d6aea              808 main/binary-arm64/Packages
- 254fd3a11675d362166929b1cd57264fd8b899e65b6882d378b21bdb7d01f328              524 main/binary-arm64/Packages.gz
+ bee3a5c6d4c5734152da997252aa7702cf732619b6665e8594704d7c685e5a78              808 main/binary-amd64/Packages
+ de950b309e4ee305ad84c4698b8eea8e22b64404cc12db4e8fe1327c836975ba              523 main/binary-amd64/Packages.gz
+ 5479b234db542d8aced37326ca8a1ee2e27e4a5333e0ffe499de66fbcf383f39              808 main/binary-arm64/Packages
+ 1918a66953723f0f7d7dfbf3f80e36c3f12d72872be414bbfe9fd3cd92921621              523 main/binary-arm64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iQGzBAEBCgAdFiEExwc/L0xwYcfOSfSB5tl30tJghYMFAmsfH2YACgkQ5tl30tJg
-hYOVRAv/cRuIjqq1gyT6ROV4qjAETZjmv7Q3hQtGgme+MPrt9ZYm1q+SC3I71PS0
-Vg6W8e7DLstHqCYFrWGRpdQEUJJIa40jjB5OiJf7ir2K5KPWcAYa9LfSQ+j9oqsK
-B/p2J4UNcPZLAdgZf/V7oH9cVmsDPqdTKBqJ5f8qnRU+Oqrzk4Lox0VXymi8NaLw
-ACa8qV8dAx/8TPnX5x4hBuGEn5Zq17om3o5wJZG9fegiagp/RrjxymmjfHSJ9mjz
-HatY/jRQakNBykGyANlvXch9GUUsXDYiJOgjjW8+PiizqbbckVqliQ0opHLyzAED
-kFNKUEpgAz/n2KgiZUuKWRIbQlgwZxEoZTWB+9H6tNXK0Hnnn6Qy8HEXmlDpXE+l
-oN/EVf3px3I81mG+yNwvdz51eFsZKXt0GQENHqLcekNlhtPP33h7+qhLQltNQ0x8
-p6kQ9mUomwOrlrSbWiasCJmZuSY9Kv+vAAa6smObuiOFePMFtALinL30fhtm/S4B
-OKUfGHYb
-=RUGO
+iQGzBAEBCgAdFiEExwc/L0xwYcfOSfSB5tl30tJghYMFAmsjrd4ACgkQ5tl30tJg
+hYPX8wwAhaVJtg1aQNUVpY7mJljxoAatm+uS0051W+5dSOhaMkAtEMo/oBi+MPVH
+v9DhhiDN2RtSl/fB0bQj1hvurHUnZ5urNQwdXDXiIFG9+HDhHfozduXOrH7PEXfX
+as2BYDOxj9zXK/umY4oPMiK43eikdkPpzaRYF3MNLNf0tVKLLuc/zd8f2OtwKT38
+DhA/PZO96AYOqupH7fAGFd+/ocDW0xu1WcqfyBtySQjzF983ggX8+V0tQ8rL86b1
+Kqbre6pP536yu+9GjkHU058gcW/yTCIR1aSGMzaGYDq4GD4OvZA2FZK8C0vJz2xv
+TPLcIbxo5+W9R9vDo/bRq39Sexd6QKL4aYqWsy2gs22PDuVAlrkgvKLMAweUTNmS
+QRpiCJBp8pYuNgggcEZLVIKUXXUUBS33JzIjP4XBjjPzrGeHjjGBVtbe5dIGTxyY
+Ykrgf/uCyz4Y/jCLlppN3my/PBtMxipypOZCqooCAuLc3QuhCi0Q0hsn7nMGCgS+
+itY7fcyP
+=BNcZ
 -----END PGP SIGNATURE-----
