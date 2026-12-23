@@ -228,6 +228,15 @@ class FnCtx {
         this.Emit("switch ${ty} ${v}, label %${default} [${sw} ]")
     }
 
+    // a call through a function pointer `fp` whose first argument is the pointer `env`
+    mut fn CallEnv(res: String, ret: String, fp: String, env: String, tys: Array<String>, vs: Array<String>) {
+        this.Emit("${res} = call ${ret} ${fp}(ptr ${env}${envArgs(tys, vs)})")
+    }
+
+    mut fn CallEnvVoid(fp: String, env: String, tys: Array<String>, vs: Array<String>) {
+        this.Emit("call void ${fp}(ptr ${env}${envArgs(tys, vs)})")
+    }
+
     mut fn ICmp(res: String, pred: String, ty: String, a: String, b: String) {
         this.Emit("${res} = icmp ${pred} ${ty} ${a}, ${b}")
     }
@@ -372,4 +381,8 @@ fn callArgs(tys: Array<String>, vs: Array<String>) -> String {
         i += 1
     }
     parts.Join(", ")
+}
+
+fn envArgs(tys: Array<String>, vs: Array<String>) -> String {
+    if (tys.Len() == 0) { "" } else { ", ${callArgs(tys, vs)}" }
 }

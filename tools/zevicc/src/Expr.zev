@@ -3542,7 +3542,8 @@ fn genCallValue(mut F: Ctx.FnCtx, call: Ast.Node, f: Ctx.Val, expect: Option<Typ
         }
         return F.ErrVal()
     }
-    mut args: String = ""
+    mut atys: Array<String> = []
+    mut avs: Array<String> = []
     mut never: Bool = false
     mut i: I64 = 0
     while (i < ft.Args.Len()) {
@@ -3555,7 +3556,8 @@ fn genCallValue(mut F: Ctx.FnCtx, call: Ast.Node, f: Ctx.Val, expect: Option<Typ
             if (g.IsErr(v.T)) {
                 return F.ErrVal()
             }
-            args = "${args}, ${F.LlOf(pt)} ${v.V}"
+            atys.Push(F.LlOf(pt))
+            avs.Push(v.V)
         }
         i += 1
     }
@@ -3571,7 +3573,7 @@ fn genCallValue(mut F: Ctx.FnCtx, call: Ast.Node, f: Ctx.Val, expect: Option<Typ
         None => g.Tt.Unit,
     }
     if (ret.Id == g.Tt.Unit.Id || ret.Id == g.Tt.Never.Id) {
-        F.Emit("call void ${fp}(ptr ${env}${args})")
+        F.CallEnvVoid(fp, env, atys, avs)
         if (ret.Id == g.Tt.Never.Id) {
             F.Unreachable()
             F.Term = true
@@ -3580,7 +3582,7 @@ fn genCallValue(mut F: Ctx.FnCtx, call: Ast.Node, f: Ctx.Val, expect: Option<Typ
         return F.UnitVal()
     }
     let r: String = F.Tmp()
-    F.Emit("${r} = call ${F.LlOf(ret)} ${fp}(ptr ${env}${args})")
+    F.CallEnv(r, F.LlOf(ret), fp, env, atys, avs)
     Ctx.Val.New(ret, r)
 }
 
@@ -6263,7 +6265,8 @@ fn genIfaceMethod(mut F: Ctx.FnCtx, call: Ast.Node, p: Ctx.Place, recvNode: Ast.
         Some(od) => od.FileInfo(),
         None => F.File,
     }
-    mut args: String = ""
+    mut atys: Array<String> = []
+    mut avs: Array<String> = []
     mut never: Bool = false
     mut k: I64 = 0
     while (k < nparams) {
@@ -6277,7 +6280,8 @@ fn genIfaceMethod(mut F: Ctx.FnCtx, call: Ast.Node, p: Ctx.Place, recvNode: Ast.
             if (g.IsErr(v.T)) {
                 return F.ErrVal()
             }
-            args = "${args}, ${F.LlOf(pt)} ${v.V}"
+            atys.Push(F.LlOf(pt))
+            avs.Push(v.V)
         }
         k += 1
     }
@@ -6301,7 +6305,7 @@ fn genIfaceMethod(mut F: Ctx.FnCtx, call: Ast.Node, p: Ctx.Place, recvNode: Ast.
     F.Gep(slot, true, "ptr", "${vt}", ["i64"], ["${idx}"])
     F.Load(fp, "ptr", slot)
     if (ret.Id == g.Tt.Unit.Id || ret.Id == g.Tt.Never.Id) {
-        F.Emit("call void ${fp}(ptr ${obj}${args})")
+        F.CallEnvVoid(fp, obj, atys, avs)
         if (ret.Id == g.Tt.Never.Id) {
             F.Unreachable()
             F.Term = true
@@ -6310,7 +6314,7 @@ fn genIfaceMethod(mut F: Ctx.FnCtx, call: Ast.Node, p: Ctx.Place, recvNode: Ast.
         return F.UnitVal()
     }
     let r: String = F.Tmp()
-    F.Emit("${r} = call ${F.LlOf(ret)} ${fp}(ptr ${obj}${args})")
+    F.CallEnv(r, F.LlOf(ret), fp, obj, atys, avs)
     Ctx.Val.New(ret, r)
 }
 
