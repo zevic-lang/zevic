@@ -36,7 +36,7 @@ fn emitFunction(mut g: Gen.Gen, mut inst: Gen.Inst) {
         if (st.Kind == Types.TKind.Class) {
             // a class `this` is an object pointer; keep it in a slot so it can be used like a variable
             fc.ThisSlot = fc.NewSlot(st)
-            fc.Emit("store ptr %this, ptr ${fc.ThisSlot}")
+            fc.Store("ptr", "%this", fc.ThisSlot)
         } else {
             fc.ThisSlot = "%this"
         }

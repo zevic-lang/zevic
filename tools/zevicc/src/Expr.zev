@@ -232,7 +232,7 @@ fn genToString(mut F: Ctx.FnCtx, v: Ctx.Val, pos: Token.Pos) -> Ctx.Val {
         mut x: String = v.V
         if (bits < 64) {
             x = F.Tmp()
-            F.Emit("${x} = ${if (t.IsSigned()) { "sext" } else { "zext" }} i${bits} ${v.V} to i64")
+            F.Cast(x, if (t.IsSigned()) { "sext" } else { "zext" }, "i${bits}", v.V, "i64")
         }
         if (t.IsSigned()) {
             rtDecl(F, "zevic_i64_to_str", "declare void @zevic_i64_to_str(ptr, i64)")
@@ -1060,7 +1060,7 @@ fn genUnary(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.Va
     match (n.Op) {
         Token.Tk.Minus => {
             if (t.IsFloat()) {
-                F.Emit("${r} = fneg ${F.LlOf(t)} ${v.V}")
+                F.Fneg(r, F.LlOf(t), v.V)
                 return res
             }
             if (t.IsSigned()) {
@@ -6528,7 +6528,7 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
             mut x: String = v.V
             if (bits < 64) {
                 x = F.Tmp()
-                F.Emit("${x} = ${if (signed && !wide) { "sext" } else { "zext" }} i${bits} ${v.V} to i64")
+                F.Cast(x, if (signed && !wide) { "sext" } else { "zext" }, "i${bits}", v.V, "i64")
             }
             let text: String = if (p.Conv == b'b') { "${p.Pre}b" } else if (wide) { "${p.Pre}ll${byteStr(p.Conv)}" } else if (signed) { "${p.Pre}lld" } else { "${p.Pre}llu" }
             let c: String = Gen.StrConst(g, text)
@@ -6721,15 +6721,15 @@ fn genLambda(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.V
     if (usesThis) {
         let gp: String = lf.Tmp()
         let tp: String = lf.Tmp()
-        lf.Emit("${gp} = getelementptr inbounds ptr, ptr %env, i64 ${slot}")
+        lf.Gep(gp, true, "ptr", "%env", ["i64"], ["${slot}"])
         slot += 1
-        lf.Emit("${tp} = load ptr, ptr ${gp}")
+        lf.Load(tp, "ptr", gp)
         lf.HasThis = true
         lf.ThisT = F.ThisT
         lf.ThisMut = F.ThisMut
         if (thisType(F).Kind == Types.TKind.Class) {
             lf.ThisSlot = lf.NewSlot(thisType(F))
-            lf.Emit("store ptr ${tp}, ptr ${lf.ThisSlot}")
+            lf.Store("ptr", "${tp}", lf.ThisSlot)
         } else {
             lf.ThisSlot = tp
         }
@@ -6737,9 +6737,9 @@ fn genLambda(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.V
     for (cl in capLocals) {
         let gp: String = lf.Tmp()
         let cp: String = lf.Tmp()
-        lf.Emit("${gp} = getelementptr inbounds ptr, ptr %env, i64 ${slot}")
+        lf.Gep(gp, true, "ptr", "%env", ["i64"], ["${slot}"])
         slot += 1
-        lf.Emit("${cp} = load ptr, ptr ${gp}")
+        lf.Load(cp, "ptr", gp)
         let unusedLocal: Ctx.Local = lf.BindLocalPtr(cl.Name, cl.T, cl.Mut, cp, cl.Pos)
     }
     mut params: String = "ptr %env"
@@ -6817,7 +6817,7 @@ fn genLambda(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.V
     let ft: Types.Type = g.Tt.Fn(ptypes, ret)
     let a: String = F.Tmp()
     let b: String = F.Tmp()
-    F.Emit("${a} = insertvalue { ptr, ptr } undef, ptr @\"${lname}\", 0")
+    F.InsertValue(a, "{ ptr, ptr }", "undef", "ptr", "@\"${lname}\"", "0")
     F.InsertValue(b, "{ ptr, ptr }", "${a}", "ptr", "${env}", "1")
     if (env == "null") {
         g.Noenv.Set("${F.Inst.Name}:${b}", lname)

@@ -242,6 +242,10 @@ class FnCtx {
         this.Emit("call ${ret} ${callee}(${callArgs(tys, vs)})")
     }
 
+    mut fn Fneg(res: String, ty: String, v: String) {
+        this.Emit("${res} = fneg ${ty} ${v}")
+    }
+
     mut fn ICmp(res: String, pred: String, ty: String, a: String, b: String) {
         this.Emit("${res} = icmp ${pred} ${ty} ${a}, ${b}")
     }
