@@ -165,6 +165,35 @@ class FnCtx {
         this.Emit("call void ${callee}(${callArgs(tys, vs)})")
     }
 
+    mut fn ExtractValue(res: String, aggTy: String, agg: String, idx: String) {
+        this.Emit("${res} = extractvalue ${aggTy} ${agg}, ${idx}")
+    }
+
+    mut fn InsertValue(res: String, aggTy: String, agg: String, elemTy: String, v: String, idx: String) {
+        this.Emit("${res} = insertvalue ${aggTy} ${agg}, ${elemTy} ${v}, ${idx}")
+    }
+
+    mut fn Select(res: String, cond: String, ty: String, a: String, b: String) {
+        this.Emit("${res} = select i1 ${cond}, ${ty} ${a}, ${ty} ${b}")
+    }
+
+    mut fn FCmp(res: String, pred: String, ty: String, a: String, b: String) {
+        this.Emit("${res} = fcmp ${pred} ${ty} ${a}, ${b}")
+    }
+
+    mut fn Bin(res: String, op: String, ty: String, a: String, b: String) {
+        this.Emit("${res} = ${op} ${ty} ${a}, ${b}")
+    }
+
+    mut fn Cast(res: String, op: String, fromTy: String, v: String, toTy: String) {
+        this.Emit("${res} = ${op} ${fromTy} ${v} to ${toTy}")
+    }
+
+    // `res = getelementptr [inbounds] ty, ptr base, ity idx, ...`
+    mut fn Gep(res: String, inbounds: Bool, ty: String, base: String, ity: Array<String>, idx: Array<String>) {
+        this.Emit("${res} = getelementptr ${if (inbounds) { "inbounds " } else { "" }}${ty}, ptr ${base}, ${callArgs(ity, idx)}")
+    }
+
     mut fn ICmp(res: String, pred: String, ty: String, a: String, b: String) {
         this.Emit("${res} = icmp ${pred} ${ty} ${a}, ${b}")
     }

@@ -202,8 +202,8 @@ fn strParts(mut F: Ctx.FnCtx, s: Ctx.Val) -> (String, String) {
     }
     let p: String = F.Tmp()
     let n: String = F.Tmp()
-    F.Emit("${p} = extractvalue { ptr, i64 } ${s.V}, 0")
-    F.Emit("${n} = extractvalue { ptr, i64 } ${s.V}, 1")
+    F.ExtractValue(p, "{ ptr, i64 }", "${s.V}", "0")
+    F.ExtractValue(n, "{ ptr, i64 }", "${s.V}", "1")
     (p, n)
 }
 
@@ -245,14 +245,14 @@ fn genToString(mut F: Ctx.FnCtx, v: Ctx.Val, pos: Token.Pos) -> Ctx.Val {
         mut x: String = v.V
         if (t.Id == g.Tt.F32.Id) {
             x = F.Tmp()
-            F.Emit("${x} = fpext float ${v.V} to double")
+            F.Cast(x, "fpext", "float", "${v.V}", "double")
         }
         rtDecl(F, "zevic_f64_to_str", "declare void @zevic_f64_to_str(ptr, double)")
         return callStrOut(F, "zevic_f64_to_str", "double ${x}")
     }
     if (t.Id == g.Tt.Bool.Id) {
         let x: String = F.Tmp()
-        F.Emit("${x} = zext i1 ${v.V} to i32")
+        F.Cast(x, "zext", "i1", "${v.V}", "i32")
         rtDecl(F, "zevic_bool_to_str", "declare void @zevic_bool_to_str(ptr, i32)")
         return callStrOut(F, "zevic_bool_to_str", "i32 ${x}")
     }
@@ -343,7 +343,7 @@ fn coerce(mut F: Ctx.FnCtx, pos: Token.Pos, v: Ctx.Val, want: Types.Type, what: 
 
 fn tagPtr(mut F: Ctx.FnCtx, et: Types.Type, slot: String) -> String {
     let p: String = F.Tmp()
-    F.Emit("${p} = getelementptr inbounds ${F.LlOf(et)}, ptr ${slot}, i32 0, i32 0")
+    F.Gep(p, true, "${F.LlOf(et)}", "${slot}", ["i32", "i32"], ["0", "0"])
     p
 }
 
@@ -353,7 +353,7 @@ fn payloadPtr(mut F: Ctx.FnCtx, et: Types.Type, slot: String) -> String {
         return slot
     }
     let p: String = F.Tmp()
-    F.Emit("${p} = getelementptr inbounds ${F.LlOf(et)}, ptr ${slot}, i32 0, i32 1")
+    F.Gep(p, true, "${F.LlOf(et)}", "${slot}", ["i32", "i32"], ["0", "1"])
     p
 }
 
@@ -376,7 +376,7 @@ fn unionRemap(mut F: Ctx.FnCtx, v: Ctx.Val, from: Types.Type, to: Types.Type) ->
             let c: String = F.Tmp()
             F.ICmp(c, "eq", "i32", "${tg}", "${i}")
             let nx: String = F.Tmp()
-            F.Emit("${nx} = select i1 ${c}, i32 ${di}, i32 ${base}")
+            F.Select(nx, "${c}", "i32", "${di}", "${base}")
             base = nx
         }
         i += 1
@@ -461,8 +461,8 @@ fn genIntArith(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, b: Ctx.Val, pos: Toke
         let v: String = F.Tmp()
         let o: String = F.Tmp()
         F.Emit("${r} = call { ${ll}, i1 } @${fnName}(${ll} ${a.V}, ${ll} ${b.V})")
-        F.Emit("${v} = extractvalue { ${ll}, i1 } ${r}, 0")
-        F.Emit("${o} = extractvalue { ${ll}, i1 } ${r}, 1")
+        F.ExtractValue(v, "{ ${ll}, i1 }", "${r}", "0")
+        F.ExtractValue(o, "{ ${ll}, i1 }", "${r}", "1")
         let ok: String = F.NewLabel("ok")
         let panicL: String = coldPanic(F, "integer overflow", pos)
         F.CondBr(o, panicL, ok)
@@ -484,7 +484,7 @@ fn genIntArith(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, b: Ctx.Val, pos: Toke
             let both: String = F.Tmp()
             F.ICmp(c1, "eq", "${ll}", "${a.V}", "${min}")
             F.ICmp(c2, "eq", "${ll}", "${b.V}", "-1")
-            F.Emit("${both} = and i1 ${c1}, ${c2}")
+            F.Bin(both, "and", "i1", "${c1}", "${c2}")
             let ok2: String = F.NewLabel("ok")
             let panic2: String = coldPanic(F, "integer overflow", pos)
             F.CondBr(both, panic2, ok2)
@@ -527,10 +527,10 @@ fn genShift(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, amt: Ctx.Val, pos: Token
     mut x: String = x64
     if (bits < 64) {
         x = F.Tmp()
-        F.Emit("${x} = trunc i64 ${x64} to ${ll}")
+        F.Cast(x, "trunc", "i64", "${x64}", "${ll}")
     } else if (bits > 64) {
         x = F.Tmp()
-        F.Emit("${x} = zext i64 ${x64} to ${ll}")
+        F.Cast(x, "zext", "i64", "${x64}", "${ll}")
     }
     let r: String = F.Tmp()
     let ins: String = if (op == Token.Tk.Shl) { "shl" } else if (op == Token.Tk.UShr || !t.IsSigned()) { "lshr" } else { "ashr" }
@@ -586,7 +586,7 @@ fn genCompare(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, b: Ctx.Val, pos: Token
         let isF: Bool = t.Ll == "float" || t.Ll == "double"
         let isP: Bool = t.Ll == "ptr"
         if (isF) {
-            F.Emit("${r} = fcmp ${fcmpPred(op)} ${t.Ll} ${a.V}, ${b.V}")
+            F.FCmp(r, "${fcmpPred(op)}", "${t.Ll}", "${a.V}", "${b.V}")
             return res
         }
         if (isP && op != Token.Tk.EqEq && op != Token.Tk.Neq) {
@@ -597,7 +597,7 @@ fn genCompare(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, b: Ctx.Val, pos: Token
         return res
     }
     if (t.IsFloat()) {
-        F.Emit("${r} = fcmp ${fcmpPred(op)} ${F.LlOf(t)} ${a.V}, ${b.V}")
+        F.FCmp(r, "${fcmpPred(op)}", "${F.LlOf(t)}", "${a.V}", "${b.V}")
         return res
     }
     if (t.Kind == Types.TKind.Str) {
@@ -630,7 +630,7 @@ fn genCompare(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, b: Ctx.Val, pos: Token
             return e
         }
         let n: String = F.Tmp()
-        F.Emit("${n} = xor i1 ${e.V}, true")
+        F.Bin(n, "xor", "i1", "${e.V}", "true")
         return Ctx.Val.New(g.Tt.Bool, n)
     }
     // A struct or class that implements Comparable: a < b is a.Compare(b) < 0.
@@ -1074,7 +1074,7 @@ fn genUnary(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.Va
                 g.Diag.Error(n.Pos, "`!` needs a `Bool`, found `${t.Name}`")
                 return F.ErrVal()
             }
-            F.Emit("${r} = xor i1 ${v.V}, true")
+            F.Bin(r, "xor", "i1", "${v.V}", "true")
             res
         },
         Token.Tk.Tilde => {
@@ -1082,7 +1082,7 @@ fn genUnary(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.Va
                 g.Diag.Error(n.Pos, "`~` needs an integer, found `${t.Name}`")
                 return F.ErrVal()
             }
-            F.Emit("${r} = xor ${F.LlOf(t)} ${v.V}, -1")
+            F.Bin(r, "xor", "${F.LlOf(t)}", "${v.V}", "-1")
             res
         },
         _ => F.ErrVal(),
@@ -1175,7 +1175,7 @@ fn genTuple(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.Va
     while (k < vals.Len()) {
         let v: Ctx.Val = vals[k]
         let r: String = F.Tmp()
-        F.Emit("${r} = insertvalue ${F.LlOf(tt)} ${acc}, ${F.LlOf(v.T)} ${v.V}, ${k}")
+        F.InsertValue(r, "${F.LlOf(tt)}", "${acc}", "${F.LlOf(v.T)}", "${v.V}", "${k}")
         acc = r
         k += 1
     }
@@ -1559,7 +1559,7 @@ fn bindPattern(mut F: Ctx.FnCtx, pat: Ast.Node, v: Ctx.Val, isMut: Bool) {
             while (i < pat.List.Len()) {
                 let et: Types.Type = v.T.Args[i]
                 let r: String = F.Tmp()
-                F.Emit("${r} = extractvalue ${F.LlOf(v.T)} ${v.V}, ${i}")
+                F.ExtractValue(r, "${F.LlOf(v.T)}", "${v.V}", "${i}")
                 bindPattern(F, pat.List[i], Ctx.Val.New(et, r), isMut)
                 i += 1
             }
@@ -1833,7 +1833,7 @@ fn genForRange(mut F: Ctx.FnCtx, n: Ast.Node) {
         F.StartBlock(step)
     }
     let nx: String = F.Tmp()
-    F.Emit("${nx} = add ${ll} ${cur2}, 1")
+    F.Bin(nx, "add", "${ll}", "${cur2}", "1")
     F.StoreTo(t, Ctx.Val.New(t, nx), ctr)
     F.Br(head)
     F.StartBlock(end)
@@ -2136,7 +2136,7 @@ fn genPlace(mut F: Ctx.FnCtx, n: Ast.Node) -> Ctx.Place {
                     sll = F.LlOf(bt)
                 }
                 let gep: String = F.Tmp()
-                F.Emit("${gep} = getelementptr inbounds ${sll}, ptr ${base}, i32 0, i32 ${idx}")
+                F.Gep(gep, true, "${sll}", "${base}", ["i32", "i32"], ["0", "${idx}"])
                 // a `let` field can be set only by `Init` (through `this`)
                 let fld: Types.Field = bt.Fields[idx]
                 mut letHere: Bool = false
@@ -2380,7 +2380,7 @@ fn makeAggregate(mut F: Ctx.FnCtx, tt: Types.Type, vals: Array<Ctx.Val>) -> Ctx.
     while (i < vals.Len()) {
         let v: Ctx.Val = vals[i]
         let r: String = F.Tmp()
-        F.Emit("${r} = insertvalue ${F.LlOf(tt)} ${acc}, ${F.LlOf(v.T)} ${v.V}, ${i}")
+        F.InsertValue(r, "${F.LlOf(tt)}", "${acc}", "${F.LlOf(v.T)}", "${v.V}", "${i}")
         acc = r
         i += 1
     }
@@ -2599,14 +2599,14 @@ fn genIndexAssign(mut F: Ctx.FnCtx, n: Ast.Node) {
 fn elemSize(mut F: Ctx.FnCtx, et: Types.Type) -> String {
     let g1: String = F.Tmp()
     let sz: String = F.Tmp()
-    F.Emit("${g1} = getelementptr ${F.LlOf(et)}, ptr null, i32 1")
-    F.Emit("${sz} = ptrtoint ptr ${g1} to i64")
+    F.Gep(g1, false, "${F.LlOf(et)}", "null", ["i32"], ["1"])
+    F.Cast(sz, "ptrtoint", "ptr", "${g1}", "i64")
     sz
 }
 
 fn elemPtr(mut F: Ctx.FnCtx, et: Types.Type, base: String, idx: String) -> String {
     let p: String = F.Tmp()
-    F.Emit("${p} = getelementptr inbounds ${F.LlOf(et)}, ptr ${base}, i64 ${idx}")
+    F.Gep(p, true, "${F.LlOf(et)}", "${base}", ["i64"], ["${idx}"])
     p
 }
 
@@ -2655,7 +2655,7 @@ fn genArrayLit(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx
     rtDecl(F, "zevic_alloc", "declare ptr @zevic_alloc(i64)")
     let bytes: String = F.Tmp()
     let buf: String = F.Tmp()
-    F.Emit("${bytes} = mul i64 ${cnt}, ${elemSize(F, et)}")
+    F.Bin(bytes, "mul", "i64", "${cnt}", "${elemSize(F, et)}")
     F.Call(buf, "ptr", "@zevic_alloc", ["i64"], ["${bytes}"])
     mut failed: Bool = false
     mut i: I64 = 0
@@ -2700,11 +2700,11 @@ fn genArrayLit(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx
     let gb: String = F.Tmp()
     let gl: String = F.Tmp()
     let gc: String = F.Tmp()
-    F.Emit("${gb} = getelementptr inbounds ${F.LlOf(vt)}, ptr ${obj}, i32 0, i32 ${bi}")
+    F.Gep(gb, true, "${F.LlOf(vt)}", "${obj}", ["i32", "i32"], ["0", "${bi}"])
     F.Store("ptr", buf, gb)
-    F.Emit("${gl} = getelementptr inbounds ${F.LlOf(vt)}, ptr ${obj}, i32 0, i32 ${li}")
+    F.Gep(gl, true, "${F.LlOf(vt)}", "${obj}", ["i32", "i32"], ["0", "${li}"])
     F.Store("i64", "${cnt}", gl)
-    F.Emit("${gc} = getelementptr inbounds ${F.LlOf(vt)}, ptr ${obj}, i32 0, i32 ${ci}")
+    F.Gep(gc, true, "${F.LlOf(vt)}", "${obj}", ["i32", "i32"], ["0", "${ci}"])
     F.Store("i64", "${cnt}", gc)
     Ctx.Val.New(at, obj)
 }
@@ -3308,7 +3308,7 @@ fn genCallDecl(mut F: Ctx.FnCtx, callIn: Ast.Node, d: Resolve.Decl, self: Option
         }
         if (v.T.Kind == Types.TKind.CType && v.T.Ll == "float") {
             let r: String = F.Tmp()
-            F.Emit("${r} = fpext float ${v.V} to double")
+            F.Cast(r, "fpext", "float", "${v.V}", "double")
             v = Ctx.Val.New(nnT(g.Tt.CByName("CDouble")), r)
         } else if (v.T.Kind == Types.TKind.CType && Text.StartsWith(v.T.Ll, "i") && v.T.Size < 4) {
             let r: String = F.Tmp()
@@ -3564,8 +3564,8 @@ fn genCallValue(mut F: Ctx.FnCtx, call: Ast.Node, f: Ctx.Val, expect: Option<Typ
     }
     let fp: String = F.Tmp()
     let env: String = F.Tmp()
-    F.Emit("${fp} = extractvalue { ptr, ptr } ${f.V}, 0")
-    F.Emit("${env} = extractvalue { ptr, ptr } ${f.V}, 1")
+    F.ExtractValue(fp, "{ ptr, ptr }", "${f.V}", "0")
+    F.ExtractValue(env, "{ ptr, ptr }", "${f.V}", "1")
     let ret: Types.Type = match (ft.Ret) {
         Some(r) => r,
         None => g.Tt.Unit,
@@ -3970,7 +3970,7 @@ fn genBufNew(mut F: Ctx.FnCtx, call: Ast.Node, t: Types.Type) -> Ctx.Val {
     let et: Types.Type = t.Args[0]
     let bytes: String = F.Tmp()
     let p: String = F.Tmp()
-    F.Emit("${bytes} = mul i64 ${cap.V}, ${elemSize(F, et)}")
+    F.Bin(bytes, "mul", "i64", "${cap.V}", "${elemSize(F, et)}")
     rtDecl(F, "zevic_alloc", "declare ptr @zevic_alloc(i64)")
     F.Call(p, "ptr", "@zevic_alloc", ["i64"], ["${bytes}"])
     Ctx.Val.New(t, p)
@@ -4028,7 +4028,7 @@ fn genBufMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String) -
         let sp: String = elemPtr(F, et, src.V, from.V)
         let dp: String = elemPtr(F, et, recv.V, to.V)
         let bytes: String = F.Tmp()
-        F.Emit("${bytes} = mul i64 ${n.V}, ${elemSize(F, et)}")
+        F.Bin(bytes, "mul", "i64", "${n.V}", "${elemSize(F, et)}")
         Gen.Declare(g, "llvm.memmove.p0.p0.i64", "declare void @llvm.memmove.p0.p0.i64(ptr, ptr, i64, i1 immarg)")
         F.CallVoid("@llvm.memmove.p0.p0.i64", ["ptr", "ptr", "i64", "i1"], ["${dp}", "${sp}", "${bytes}", "false"])
         return F.UnitVal()
@@ -4253,7 +4253,7 @@ fn genUnsafeIntrinsic(mut F: Ctx.FnCtx, call: Ast.Node, d: Resolve.Decl, last: A
             return F.ErrVal()
         }
         let p: String = F.Tmp()
-        F.Emit("${p} = inttoptr i64 ${addr.V} to ptr")
+        F.Cast(p, "inttoptr", "i64", "${addr.V}", "ptr")
         return Ctx.Val.New(g.Tt.Ptr(t), p)
     }
     if (d.Name == "CallbackAt") {
@@ -4323,7 +4323,7 @@ fn genPtrMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String) -
     }
     if (name == "Address" && nargs == 0) {
         let r: String = F.Tmp()
-        F.Emit("${r} = ptrtoint ptr ${recv.V} to i64")
+        F.Cast(r, "ptrtoint", "ptr", "${recv.V}", "i64")
         return Ctx.Val.New(g.Tt.U64, r)
     }
     let known: Bool = (name == "Read" && nargs == 1) || (name == "Write" && nargs == 2) || (name == "Offset" && nargs == 1)
@@ -4411,7 +4411,7 @@ fn genExternStructNew(mut F: Ctx.FnCtx, call: Ast.Node, d: Resolve.Decl, t: Type
             return F.ErrVal()
         }
         let gep: String = F.Tmp()
-        F.Emit("${gep} = getelementptr inbounds ${F.LlOf(t)}, ptr ${slot}, i32 0, i32 ${i}")
+        F.Gep(gep, true, "${F.LlOf(t)}", "${slot}", ["i32", "i32"], ["0", "${i}"])
         F.StoreTo(f.T, v, gep)
         i += 1
     }
@@ -4490,7 +4490,7 @@ fn genConstruct(mut F: Ctx.FnCtx, call: Ast.Node, d: Resolve.Decl, t: Types.Type
                 F.Scope = ss
                 if (!g.IsErr(v.T) && v.T.Id != g.Tt.Never.Id) {
                     let gep: String = F.Tmp()
-                    F.Emit("${gep} = getelementptr inbounds ${F.LlOf(vt)}, ptr ${obj}, i32 0, i32 ${i}")
+                    F.Gep(gep, true, "${F.LlOf(vt)}", "${obj}", ["i32", "i32"], ["0", "${i}"])
                     F.StoreTo(f.T, v, gep)
                 }
             },
@@ -4547,7 +4547,7 @@ fn castInt(mut F: Ctx.FnCtx, v: Ctx.Val, to: Types.Type) -> Ctx.Val {
     }
     let r: String = F.Tmp()
     if (tb < fb) {
-        F.Emit("${r} = trunc ${F.LlOf(v.T)} ${v.V} to ${F.LlOf(to)}")
+        F.Cast(r, "trunc", "${F.LlOf(v.T)}", "${v.V}", "${F.LlOf(to)}")
     } else {
         F.Emit("${r} = ${if (v.T.IsSigned()) { "sext" } else { "zext" }} ${F.LlOf(v.T)} ${v.V} to ${F.LlOf(to)}")
     }
@@ -4570,16 +4570,16 @@ fn castFloatToInt(mut F: Ctx.FnCtx, v: Ctx.Val, to: Types.Type, pos: Token.Pos) 
     mut x: String = v.V
     if (v.T.Kind == Types.TKind.F32) {
         x = F.Tmp()
-        F.Emit("${x} = fpext float ${v.V} to double")
+        F.Cast(x, "fpext", "float", "${v.V}", "double")
     }
     let lo: F64 = if (sgn) { 0.0 - pow2(bits - 1) } else { 0.0 }
     let hi: F64 = pow2(if (sgn) { bits - 1 } else { bits })
     let c1: String = F.Tmp()
     let c2: String = F.Tmp()
     let both: String = F.Tmp()
-    F.Emit("${c1} = fcmp oge double ${x}, ${doubleHex(lo)}")
-    F.Emit("${c2} = fcmp olt double ${x}, ${doubleHex(hi)}")
-    F.Emit("${both} = and i1 ${c1}, ${c2}")
+    F.FCmp(c1, "oge", "double", "${x}", "${doubleHex(lo)}")
+    F.FCmp(c2, "olt", "double", "${x}", "${doubleHex(hi)}")
+    F.Bin(both, "and", "i1", "${c1}", "${c2}")
     let ok: String = F.NewLabel("ok")
     let bad: String = coldPanic(F, "conversion from a decimal number is out of range (or NaN)", pos)
     F.CondBr(both, ok, bad)
@@ -4712,10 +4712,10 @@ fn genBuiltinIfaceMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: 
         } else {
             if (t.Kind == Types.TKind.Bool) {
                 x = F.Tmp()
-                F.Emit("${x} = zext i1 ${recv.V} to i64")
+                F.Cast(x, "zext", "i1", "${recv.V}", "i64")
             } else if (t.Kind == Types.TKind.Char) {
                 x = F.Tmp()
-                F.Emit("${x} = zext i32 ${recv.V} to i64")
+                F.Cast(x, "zext", "i32", "${recv.V}", "i64")
             } else if (t.Bits() == 64) {
                 x = recv.V
             } else {
@@ -4746,8 +4746,8 @@ fn genBuiltinIfaceMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: 
     let gt: Ctx.Val = genCompare(F, Token.Tk.Gt, recv, o, call.Pos)
     let a: String = F.Tmp()
     let b: String = F.Tmp()
-    F.Emit("${a} = select i1 ${gt.V}, i32 1, i32 0")
-    F.Emit("${b} = select i1 ${lt.V}, i32 -1, i32 ${a}")
+    F.Select(a, "${gt.V}", "i32", "1", "0")
+    F.Select(b, "${lt.V}", "i32", "-1", "${a}")
     Some(Ctx.Val.New(g.Tt.I32, b))
 }
 
@@ -4860,7 +4860,7 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
         let sgn: Bool = t.IsSigned()
         let pred: String = if (name == "Min") { if (sgn) { "slt" } else { "ult" } } else { if (sgn) { "sgt" } else { "ugt" } }
         F.ICmp(c, "${pred}", "${F.LlOf(t)}", "${recv.V}", "${o.V}")
-        F.Emit("${r} = select i1 ${c}, ${F.LlOf(t)} ${recv.V}, ${F.LlOf(t)} ${o.V}")
+        F.Select(r, "${c}", "${F.LlOf(t)}", "${recv.V}", "${o.V}")
         return Ctx.Val.New(t, r)
     }
     // Min / Max / Clamp on decimal numbers (integers are handled above)
@@ -4871,8 +4871,8 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
         }
         let c: String = F.Tmp()
         let r: String = F.Tmp()
-        F.Emit("${c} = fcmp ${if (name == "Min") { "olt" } else { "ogt" }} ${F.LlOf(t)} ${recv.V}, ${o.V}")
-        F.Emit("${r} = select i1 ${c}, ${F.LlOf(t)} ${recv.V}, ${F.LlOf(t)} ${o.V}")
+        F.FCmp(c, "${if (name == "Min") { "olt" } else { "ogt" }}", "${F.LlOf(t)}", "${recv.V}", "${o.V}")
+        F.Select(r, "${c}", "${F.LlOf(t)}", "${recv.V}", "${o.V}")
         return Ctx.Val.New(t, r)
     }
     if (t.IsNumeric() && name == "Clamp") {
@@ -4905,9 +4905,9 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
         let c2: String = F.Tmp()
         let m2: String = F.Tmp()
         F.Emit("${c1} = ${lt} ${ll} ${recv.V}, ${lo.V}")
-        F.Emit("${m1} = select i1 ${c1}, ${ll} ${lo.V}, ${ll} ${recv.V}")
+        F.Select(m1, "${c1}", "${ll}", "${lo.V}", "${recv.V}")
         F.Emit("${c2} = ${gt} ${ll} ${m1}, ${hi.V}")
-        F.Emit("${m2} = select i1 ${c2}, ${ll} ${hi.V}, ${ll} ${m1}")
+        F.Select(m2, "${c2}", "${ll}", "${hi.V}", "${m1}")
         return Ctx.Val.New(t, m2)
     }
     if (t.IsInt() && name == "Abs" && nargs == 0) {
@@ -4918,7 +4918,7 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
         let r: String = F.Tmp()
         F.ICmp(r, "slt", "${F.LlOf(t)}", "${recv.V}", "0")
         let sel: String = F.Tmp()
-        F.Emit("${sel} = select i1 ${r}, ${F.LlOf(t)} ${n.V}, ${F.LlOf(t)} ${recv.V}")
+        F.Select(sel, "${r}", "${F.LlOf(t)}", "${n.V}", "${recv.V}")
         return Ctx.Val.New(t, sel)
     }
     if (t.IsFloat() && name == "Abs" && nargs == 0) {
@@ -4931,13 +4931,13 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
     if (t.IsFloat() && (name == "IsNaN" || name == "IsInf") && nargs == 0) {
         let r: String = F.Tmp()
         if (name == "IsNaN") {
-            F.Emit("${r} = fcmp uno ${F.LlOf(t)} ${recv.V}, ${recv.V}")
+            F.FCmp(r, "uno", "${F.LlOf(t)}", "${recv.V}", "${recv.V}")
         } else {
             let intr: String = if (t.Kind == Types.TKind.F64) { "llvm.fabs.f64" } else { "llvm.fabs.f32" }
             Gen.Declare(g, intr, "declare ${F.LlOf(t)} @${intr}(${F.LlOf(t)})")
             let a: String = F.Tmp()
             F.Emit("${a} = call ${F.LlOf(t)} @${intr}(${F.LlOf(t)} ${recv.V})")
-            F.Emit("${r} = fcmp oeq ${F.LlOf(t)} ${a}, 0x7FF0000000000000")
+            F.FCmp(r, "oeq", "${F.LlOf(t)}", "${a}", "0x7FF0000000000000")
         }
         return Ctx.Val.New(g.Tt.Bool, r)
     }
@@ -5010,7 +5010,7 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
             F.StartBlock(ok)
             let gp: String = F.Tmp()
             let r: String = F.Tmp()
-            F.Emit("${gp} = getelementptr inbounds i8, ptr ${p}, i64 ${i.V}")
+            F.Gep(gp, true, "i8", "${p}", ["i64"], ["${i.V}"])
             F.Load(r, "i8", gp)
             return Ctx.Val.New(g.Tt.U8, r)
         }
@@ -5025,7 +5025,7 @@ fn wildNode() -> Ast.Node { Ast.Node.New(Ast.NK.PWild, Token.Pos.New(0, 0, 0)) }
 
 fn fieldPlace(mut F: Ctx.FnCtx, base: String, agg: Types.Type, idx: I64, ft: Types.Type, isMut: Bool) -> Ctx.Place {
     let gep: String = F.Tmp()
-    F.Emit("${gep} = getelementptr inbounds ${F.LlOf(agg)}, ptr ${base}, i32 0, i32 ${idx}")
+    F.Gep(gep, true, "${F.LlOf(agg)}", "${base}", ["i32", "i32"], ["0", "${idx}"])
     Ctx.Place.New(gep, ft, isMut)
 }
 
@@ -6010,8 +6010,8 @@ fn genEqParts(mut F: Ctx.FnCtx, types: Array<Types.Type>, a: Ctx.Val, b: Ctx.Val
         let ft: Types.Type = types[i]
         let xv: String = F.Tmp()
         let yv: String = F.Tmp()
-        F.Emit("${xv} = extractvalue ${F.LlOf(a.T)} ${a.V}, ${i}")
-        F.Emit("${yv} = extractvalue ${F.LlOf(b.T)} ${b.V}, ${i}")
+        F.ExtractValue(xv, "${F.LlOf(a.T)}", "${a.V}", "${i}")
+        F.ExtractValue(yv, "${F.LlOf(b.T)}", "${b.V}", "${i}")
         let e: Ctx.Val = genEq(F, Ctx.Val.New(ft, xv), Ctx.Val.New(ft, yv), pos)
         if (g.IsErr(e.T)) {
             return e
@@ -6020,7 +6020,7 @@ fn genEqParts(mut F: Ctx.FnCtx, types: Array<Types.Type>, a: Ctx.Val, b: Ctx.Val
             acc = e.V
         } else {
             let r: String = F.Tmp()
-            F.Emit("${r} = and i1 ${acc}, ${e.V}")
+            F.Bin(r, "and", "i1", "${acc}", "${e.V}")
             acc = r
         }
         i += 1
@@ -6214,8 +6214,8 @@ fn toIface(mut F: Ctx.FnCtx, pos: Token.Pos, v: Ctx.Val, it: Types.Type, what: S
     let vt: String = vtableFor(g, v.T, it)
     let a: String = F.Tmp()
     let b: String = F.Tmp()
-    F.Emit("${a} = insertvalue { ptr, ptr } undef, ptr ${obj}, 0")
-    F.Emit("${b} = insertvalue { ptr, ptr } ${a}, ptr ${vt}, 1")
+    F.InsertValue(a, "{ ptr, ptr }", "undef", "ptr", "${obj}", "0")
+    F.InsertValue(b, "{ ptr, ptr }", "${a}", "ptr", "${vt}", "1")
     Ctx.Val.New(it, b)
 }
 
@@ -6296,9 +6296,9 @@ fn genIfaceMethod(mut F: Ctx.FnCtx, call: Ast.Node, p: Ctx.Place, recvNode: Ast.
     let vt: String = F.Tmp()
     let slot: String = F.Tmp()
     let fp: String = F.Tmp()
-    F.Emit("${obj} = extractvalue { ptr, ptr } ${recv.V}, 0")
-    F.Emit("${vt} = extractvalue { ptr, ptr } ${recv.V}, 1")
-    F.Emit("${slot} = getelementptr inbounds ptr, ptr ${vt}, i64 ${idx}")
+    F.ExtractValue(obj, "{ ptr, ptr }", "${recv.V}", "0")
+    F.ExtractValue(vt, "{ ptr, ptr }", "${recv.V}", "1")
+    F.Gep(slot, true, "ptr", "${vt}", ["i64"], ["${idx}"])
     F.Load(fp, "ptr", slot)
     if (ret.Id == g.Tt.Unit.Id || ret.Id == g.Tt.Never.Id) {
         F.Emit("call void ${fp}(ptr ${obj}${args})")
@@ -6532,7 +6532,7 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
             mut x: String = v.V
             if (v.T.Id == g.Tt.F32.Id) {
                 x = F.Tmp()
-                F.Emit("${x} = fpext float ${v.V} to double")
+                F.Cast(x, "fpext", "float", "${v.V}", "double")
             }
             F.CallVoid("@zevic_printf_f", ["i32", "ptr", "double"], ["${stream}", "${constPtr(c)}", "${x}"])
         } else if (p.Conv == b't') {
@@ -6541,8 +6541,8 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
             let fc: String = Gen.StrConst(g, "false")
             let bp: String = F.Tmp()
             let bn: String = F.Tmp()
-            F.Emit("${bp} = select i1 ${v.V}, ptr ${constPtr(tc)}, ptr ${constPtr(fc)}")
-            F.Emit("${bn} = select i1 ${v.V}, i64 4, i64 5")
+            F.Select(bp, "${v.V}", "ptr", "${constPtr(tc)}", "${constPtr(fc)}")
+            F.Select(bn, "${v.V}", "i64", "4", "5")
             F.CallVoid("@zevic_printf_s", ["i32", "ptr", "ptr", "i64"], ["${stream}", "${constPtr(c)}", "${bp}", "${bn}"])
         } else if (p.Conv == b's') {
             let c: String = Gen.StrConst(g, "${p.Pre}s")
@@ -6797,13 +6797,13 @@ fn genLambda(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.V
                 F.Load(tv, "ptr", F.ThisSlot)
             }
             let gp: String = F.Tmp()
-            F.Emit("${gp} = getelementptr inbounds ptr, ptr ${env}, i64 ${si}")
+            F.Gep(gp, true, "ptr", "${env}", ["i64"], ["${si}"])
             si += 1
             F.Store("ptr", tv, gp)
         }
         for (cl in capLocals) {
             let gp: String = F.Tmp()
-            F.Emit("${gp} = getelementptr inbounds ptr, ptr ${env}, i64 ${si}")
+            F.Gep(gp, true, "ptr", "${env}", ["i64"], ["${si}"])
             si += 1
             F.Store("ptr", cl.Ptr, gp)
         }
@@ -6812,7 +6812,7 @@ fn genLambda(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.V
     let a: String = F.Tmp()
     let b: String = F.Tmp()
     F.Emit("${a} = insertvalue { ptr, ptr } undef, ptr @\"${lname}\", 0")
-    F.Emit("${b} = insertvalue { ptr, ptr } ${a}, ptr ${env}, 1")
+    F.InsertValue(b, "{ ptr, ptr }", "${a}", "ptr", "${env}", "1")
     if (env == "null") {
         g.Noenv.Set("${F.Inst.Name}:${b}", lname)
     }
