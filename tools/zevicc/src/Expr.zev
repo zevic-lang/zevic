@@ -1462,9 +1462,9 @@ fn genReturn(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.V
     runAllDefers(F, None)
     let rt: Types.Type = F.Ret.Unwrap()
     if (rt.Id == g.Tt.Unit.Id || rt.Id == g.Tt.Never.Id) {
-        F.Emit("ret void")
+        F.RetVoid()
     } else {
-        F.Emit("ret ${F.LlOf(rt)} ${v.V}")
+        F.Ret("${F.LlOf(rt)}", "${v.V}")
     }
     F.Term = true
     F.NeverVal(expect)
@@ -5781,7 +5781,7 @@ fn genTry(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.Val 
     let ev: Ctx.Val = loadPlace(F, ep)
     let rv: Ctx.Val = buildVariant(F, ret, nnV(findVariant(ret, "Err")), [ev])
     runAllDefers(F, None)
-    F.Emit("ret ${F.LlOf(ret)} ${rv.V}")
+    F.Ret("${F.LlOf(ret)}", "${rv.V}")
     F.Term = true
     F.StartBlock(okL)
     if (okT.Id == g.Tt.Unit.Id) {
@@ -6765,7 +6765,7 @@ fn genLambda(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.V
     }
     if (!lf.Term) {
         if (ret.Id == g.Tt.Unit.Id) {
-            lf.Emit("ret void")
+            lf.RetVoid()
         } else if (ret.Id == g.Tt.Never.Id) {
             lf.Unreachable()
         } else {
@@ -6773,7 +6773,7 @@ fn genLambda(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.V
             if (g.IsErr(v.T)) {
                 lf.Unreachable()
             } else {
-                lf.Emit("ret ${lf.LlOf(ret)} ${v.V}")
+                lf.Ret("${lf.LlOf(ret)}", "${v.V}")
             }
         }
         lf.Term = true

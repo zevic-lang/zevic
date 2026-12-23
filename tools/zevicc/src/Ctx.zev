@@ -198,6 +198,14 @@ class FnCtx {
         this.Emit("unreachable")
     }
 
+    mut fn RetVoid() {
+        this.Emit("ret void")
+    }
+
+    mut fn Ret(ty: String, v: String) {
+        this.Emit("ret ${ty} ${v}")
+    }
+
     mut fn ICmp(res: String, pred: String, ty: String, a: String, b: String) {
         this.Emit("${res} = icmp ${pred} ${ty} ${a}, ${b}")
     }

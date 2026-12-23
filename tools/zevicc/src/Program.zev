@@ -65,7 +65,7 @@ fn emitFunction(mut g: Gen.Gen, mut inst: Gen.Inst) {
     mut v: Ctx.Val = Expr.GenBlock(fc, body, Some(inst.Ret))
     if (!fc.Term) {
         if (inst.Ret.Id == g.Tt.Unit.Id) {
-            fc.Emit("ret void")
+            fc.RetVoid()
         } else if (inst.Ret.Id == g.Tt.Never.Id) {
             fc.Unreachable()
         } else {
@@ -74,7 +74,7 @@ fn emitFunction(mut g: Gen.Gen, mut inst: Gen.Inst) {
             if (g.IsErr(v.T)) {
                 fc.Unreachable()
             } else {
-                fc.Emit("ret ${fc.LlOf(inst.Ret)} ${v.V}")
+                fc.Ret("${fc.LlOf(inst.Ret)}", "${v.V}")
             }
         }
         fc.Term = true
