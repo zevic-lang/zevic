@@ -460,7 +460,7 @@ fn genIntArith(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, b: Ctx.Val, pos: Toke
         let r: String = F.Tmp()
         let v: String = F.Tmp()
         let o: String = F.Tmp()
-        F.Emit("${r} = call { ${ll}, i1 } @${fnName}(${ll} ${a.V}, ${ll} ${b.V})")
+        F.Call(r, "{ ${ll}, i1 }", "@${fnName}", [ll, ll], [a.V, b.V])
         F.ExtractValue(v, "{ ${ll}, i1 }", "${r}", "0")
         F.ExtractValue(o, "{ ${ll}, i1 }", "${r}", "1")
         let ok: String = F.NewLabel("ok")
@@ -2166,7 +2166,7 @@ fn genStringLit(mut F: Ctx.FnCtx, n: Ast.Node) -> Ctx.Val {
     rtDecl(F, "zevic_sb_add", "declare void @zevic_sb_add(ptr, ptr, i64)")
     rtDecl(F, "zevic_sb_finish", "declare void @zevic_sb_finish(ptr, ptr)")
     let sb: String = F.Tmp()
-    F.Emit("${sb} = call ptr @zevic_sb_new()")
+    F.Call(sb, "ptr", "@zevic_sb_new", [], [])
     for (part in n.List) {
         mut s: Ctx.Val = F.ErrVal()
         if (part.Kind == Ast.NK.StrLit) {
@@ -4925,7 +4925,7 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
         let intr: String = if (t.Kind == Types.TKind.F64) { "llvm.fabs.f64" } else { "llvm.fabs.f32" }
         Gen.Declare(g, intr, "declare ${F.LlOf(t)} @${intr}(${F.LlOf(t)})")
         let r: String = F.Tmp()
-        F.Emit("${r} = call ${F.LlOf(t)} @${intr}(${F.LlOf(t)} ${recv.V})")
+        F.Call(r, F.LlOf(t), "@${intr}", [F.LlOf(t)], [recv.V])
         return Ctx.Val.New(t, r)
     }
     if (t.IsFloat() && (name == "IsNaN" || name == "IsInf") && nargs == 0) {
@@ -4936,7 +4936,7 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
             let intr: String = if (t.Kind == Types.TKind.F64) { "llvm.fabs.f64" } else { "llvm.fabs.f32" }
             Gen.Declare(g, intr, "declare ${F.LlOf(t)} @${intr}(${F.LlOf(t)})")
             let a: String = F.Tmp()
-            F.Emit("${a} = call ${F.LlOf(t)} @${intr}(${F.LlOf(t)} ${recv.V})")
+            F.Call(a, F.LlOf(t), "@${intr}", [F.LlOf(t)], [recv.V])
             F.FCmp(r, "oeq", "${F.LlOf(t)}", "${a}", "0x7FF0000000000000")
         }
         return Ctx.Val.New(g.Tt.Bool, r)
@@ -6494,7 +6494,7 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
     if (mode == 2) {
         rtDecl(F, "zevic_fmt_begin", "declare void @zevic_fmt_begin()")
         rtDecl(F, "zevic_fmt_end", "declare void @zevic_fmt_end(ptr)")
-        F.Emit("call void @zevic_fmt_begin()")
+        F.CallVoid("@zevic_fmt_begin", [], [])
     }
     rtDecl(F, "zevic_printf_lit", "declare void @zevic_printf_lit(i32, ptr, i64)")
     rtDecl(F, "zevic_printf_i", "declare void @zevic_printf_i(i32, ptr, i64)")
