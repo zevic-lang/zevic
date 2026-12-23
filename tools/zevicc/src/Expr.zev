@@ -212,7 +212,7 @@ fn callStrOut(mut F: Ctx.FnCtx, fnName: String, args: String) -> Ctx.Val {
     let slot: String = F.NewSlot(F.G.Tt.Str)
     F.Emit("call void @${fnName}(ptr ${slot}${if (args != "") { ", " } else { "" }}${args})")
     let t: String = F.Tmp()
-    F.Emit("${t} = load { ptr, i64 }, ptr ${slot}")
+    F.Load(t, "{ ptr, i64 }", slot)
     Ctx.Val.New(F.G.Tt.Str, t)
 }
 
@@ -361,9 +361,9 @@ fn payloadPtr(mut F: Ctx.FnCtx, et: Types.Type, slot: String) -> String {
 // never reach here at run time, their tag becomes 0).
 fn unionRemap(mut F: Ctx.FnCtx, v: Ctx.Val, from: Types.Type, to: Types.Type) -> Ctx.Val {
     let src: String = F.NewSlot(from)
-    F.Emit("store ${F.LlOf(from)} ${v.V}, ptr ${src}")
+    F.Store("${F.LlOf(from)}", v.V, src)
     let tg: String = F.Tmp()
-    F.Emit("${tg} = load i32, ptr ${tagPtr(F, from, src)}")
+    F.Load(tg, "i32", "${tagPtr(F, from, src)}")
     let dst: String = F.NewSlot(to)
     mut base: String = tg
     mut i: I64 = 0
@@ -381,15 +381,15 @@ fn unionRemap(mut F: Ctx.FnCtx, v: Ctx.Val, from: Types.Type, to: Types.Type) ->
         }
         i += 1
     }
-    F.Emit("store i32 ${base}, ptr ${tagPtr(F, to, dst)}")
+    F.Store("i32", base, "${tagPtr(F, to, dst)}")
     let words: I32 = if (from.PayloadWords < to.PayloadWords) { from.PayloadWords } else { to.PayloadWords }
     if (words > 0) {
         let pv: String = F.Tmp()
-        F.Emit("${pv} = load [${words} x i64], ptr ${payloadPtr(F, from, src)}")
-        F.Emit("store [${words} x i64] ${pv}, ptr ${payloadPtr(F, to, dst)}")
+        F.Load(pv, "[${words} x i64]", "${payloadPtr(F, from, src)}")
+        F.Store("[${words} x i64]", pv, "${payloadPtr(F, to, dst)}")
     }
     let r: String = F.Tmp()
-    F.Emit("${r} = load ${F.LlOf(to)}, ptr ${dst}")
+    F.Load(r, "${F.LlOf(to)}", dst)
     Ctx.Val.New(to, r)
 }
 
@@ -400,9 +400,9 @@ fn unionExtract(mut F: Ctx.FnCtx, v: Ctx.Val, m: Types.Type) -> Ctx.Val {
         return Ctx.Val.New(m, "zeroinitializer")
     }
     let slot: String = F.NewSlot(v.T)
-    F.Emit("store ${F.LlOf(v.T)} ${v.V}, ptr ${slot}")
+    F.Store("${F.LlOf(v.T)}", v.V, slot)
     let r: String = F.Tmp()
-    F.Emit("${r} = load ${F.LlOf(m)}, ptr ${payloadPtr(F, v.T, slot)}")
+    F.Load(r, "${F.LlOf(m)}", "${payloadPtr(F, v.T, slot)}")
     Ctx.Val.New(m, r)
 }
 
@@ -426,12 +426,12 @@ fn unionCoerce(mut F: Ctx.FnCtx, pos: Token.Pos, v: Ctx.Val, want: Types.Type, w
         return F.ErrVal()
     }
     let slot: String = F.NewSlot(want)
-    F.Emit("store i32 ${idx}, ptr ${tagPtr(F, want, slot)}")
+    F.Store("i32", "${idx}", "${tagPtr(F, want, slot)}")
     if (g.Tt.SizeOf(v.T) > 0) {
-        F.Emit("store ${F.LlOf(v.T)} ${v.V}, ptr ${payloadPtr(F, want, slot)}")
+        F.Store("${F.LlOf(v.T)}", v.V, "${payloadPtr(F, want, slot)}")
     }
     let r: String = F.Tmp()
-    F.Emit("${r} = load ${F.LlOf(want)}, ptr ${slot}")
+    F.Load(r, "${F.LlOf(want)}", slot)
     Ctx.Val.New(want, r)
 }
 
@@ -861,7 +861,7 @@ fn pushNarrow(mut F: Ctx.FnCtx, cond: Ast.Node, truth: Bool, errs: I64) -> I64 {
         let nv: Ctx.Val = if (nr.T.Kind == Types.TKind.Union) { unionRemap(F, cur, l.T, nr.T) } else { unionExtract(F, cur, nr.T) }
         let nl: Ctx.Local = declareLocalAs(F, nr.Name, nr.T, false, l.Pos, false)
         if (g.Tt.SizeOf(nr.T) > 0) {
-            F.Emit("store ${F.LlOf(nr.T)} ${nv.V}, ptr ${nl.Ptr}")
+            F.Store("${F.LlOf(nr.T)}", nv.V, nl.Ptr)
         }
     }
     scopes
@@ -887,9 +887,9 @@ fn genIs(mut F: Ctx.FnCtx, n: Ast.Node) -> Ctx.Val {
         return F.ErrVal()
     }
     let slot: String = F.NewSlot(v.T)
-    F.Emit("store ${F.LlOf(v.T)} ${v.V}, ptr ${slot}")
+    F.Store("${F.LlOf(v.T)}", v.V, slot)
     let tg: String = F.Tmp()
-    F.Emit("${tg} = load i32, ptr ${tagPtr(F, v.T, slot)}")
+    F.Load(tg, "i32", "${tagPtr(F, v.T, slot)}")
     let r: String = F.Tmp()
     F.Emit("${r} = icmp ${if (n.Flag) { "ne" } else { "eq" }} i32 ${tg}, ${idx}")
     Ctx.Val.New(g.Tt.Bool, r)
@@ -1026,7 +1026,7 @@ fn genUnary(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.Va
             return if (pl.T.Id == g.Tt.Never.Id) { F.NeverVal(expect) } else { F.ErrVal() }
         }
         let r: String = F.Tmp()
-        F.Emit("${r} = load ${F.LlOf(pl.T)}, ptr ${pl.Ptr}")
+        F.Load(r, "${F.LlOf(pl.T)}", pl.Ptr)
         return Ctx.Val.New(pl.T, r)
     }
     if (n.Op == Token.Tk.Amp) {
@@ -1680,7 +1680,7 @@ fn genAssignPlace(mut F: Ctx.FnCtx, n: Ast.Node) -> (Option<Ast.Node>, String) {
     }
     let op: Token.Tk = baseOp(n.Op)
     let cur: String = F.Tmp()
-    F.Emit("${cur} = load ${F.LlOf(t)}, ptr ${ptr}")
+    F.Load(cur, "${F.LlOf(t)}", ptr)
     let a: Ctx.Val = Ctx.Val.New(t, cur)
     let shift: Bool = op == Token.Tk.Shl || op == Token.Tk.Shr || op == Token.Tk.UShr
     mut b: Ctx.Val = genExpr(F, nn(n.B), if (shift) { Some(g.Tt.I32) } else { Some(t) })
@@ -1789,7 +1789,7 @@ fn genForRange(mut F: Ctx.FnCtx, n: Ast.Node) {
     F.GotoBlock(head)
     let cur: String = F.Tmp()
     let c: String = F.Tmp()
-    F.Emit("${cur} = load ${ll}, ptr ${ctr}")
+    F.Load(cur, ll, ctr)
     let pred: String = if (r.Flag) { if (sgn) { "sle" } else { "ule" } } else { if (sgn) { "slt" } else { "ult" } }
     F.Emit("${c} = icmp ${pred} ${ll} ${cur}, ${b.V}")
     F.CondBr(c, body, end)
@@ -1823,7 +1823,7 @@ fn genForRange(mut F: Ctx.FnCtx, n: Ast.Node) {
     }
     F.StartBlock(cont)
     let cur2: String = F.Tmp()
-    F.Emit("${cur2} = load ${ll}, ptr ${ctr}")
+    F.Load(cur2, ll, ctr)
     if (r.Flag) {
         // inclusive: stop after the upper bound without overflowing
         let last: String = F.Tmp()
@@ -1981,7 +1981,7 @@ fn loadPlace(mut F: Ctx.FnCtx, p: Ctx.Place) -> Ctx.Val {
         return F.UnitVal()
     }
     let t: String = F.Tmp()
-    F.Emit("${t} = load ${F.LlOf(p.T)}, ptr ${p.Ptr}")
+    F.Load(t, "${F.LlOf(p.T)}", p.Ptr)
     Ctx.Val.New(p.T, t)
 }
 
@@ -2130,7 +2130,7 @@ fn genPlace(mut F: Ctx.FnCtx, n: Ast.Node) -> Ctx.Place {
                 mut sll: String = ""
                 if (bt.Kind == Types.TKind.Class) {
                     base = F.Tmp()
-                    F.Emit("${base} = load ptr, ptr ${b.Ptr}")
+                    F.Load(base, "ptr", b.Ptr)
                     sll = F.LlOf(objTuple(g, bt))
                 } else {
                     sll = F.LlOf(bt)
@@ -2389,18 +2389,18 @@ fn makeAggregate(mut F: Ctx.FnCtx, tt: Types.Type, vals: Array<Ctx.Val>) -> Ctx.
 
 fn buildVariant(mut F: Ctx.FnCtx, et: Types.Type, v: Types.Variant, vals: Array<Ctx.Val>) -> Ctx.Val {
     let slot: String = F.NewSlot(et)
-    F.Emit("store i32 ${v.Tag}, ptr ${tagPtr(F, et, slot)}")
+    F.Store("i32", "${v.Tag}", "${tagPtr(F, et, slot)}")
     match (v.Payload) {
         Some(pl) => {
             if (vals.Len() > 0) {
                 let pv: Ctx.Val = makeAggregate(F, pl, vals)
-                F.Emit("store ${F.LlOf(pl)} ${pv.V}, ptr ${payloadPtr(F, et, slot)}")
+                F.Store("${F.LlOf(pl)}", pv.V, "${payloadPtr(F, et, slot)}")
             }
         },
         None => {},
     }
     let t: String = F.Tmp()
-    F.Emit("${t} = load ${F.LlOf(et)}, ptr ${slot}")
+    F.Load(t, "${F.LlOf(et)}", slot)
     Ctx.Val.New(et, t)
 }
 
@@ -2701,11 +2701,11 @@ fn genArrayLit(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx
     let gl: String = F.Tmp()
     let gc: String = F.Tmp()
     F.Emit("${gb} = getelementptr inbounds ${F.LlOf(vt)}, ptr ${obj}, i32 0, i32 ${bi}")
-    F.Emit("store ptr ${buf}, ptr ${gb}")
+    F.Store("ptr", buf, gb)
     F.Emit("${gl} = getelementptr inbounds ${F.LlOf(vt)}, ptr ${obj}, i32 0, i32 ${li}")
-    F.Emit("store i64 ${cnt}, ptr ${gl}")
+    F.Store("i64", "${cnt}", gl)
     F.Emit("${gc} = getelementptr inbounds ${F.LlOf(vt)}, ptr ${obj}, i32 0, i32 ${ci}")
-    F.Emit("store i64 ${cnt}, ptr ${gc}")
+    F.Store("i64", "${cnt}", gc)
     Ctx.Val.New(at, obj)
 }
 
@@ -3102,7 +3102,7 @@ fn emitCall(mut F: Ctx.FnCtx, inst: Gen.Inst, args: Array<Ctx.Val>) -> Ctx.Val {
                 return F.UnitVal()
             }
             let t: String = F.Tmp()
-            F.Emit("${t} = load { ptr, i64 }, ptr ${slot}")
+            F.Load(t, "{ ptr, i64 }", slot)
             return Ctx.Val.New(g.Tt.Str, t)
         }
         let t: String = F.Tmp()
@@ -3435,7 +3435,7 @@ fn genStringFromC(mut F: Ctx.FnCtx, call: Ast.Node, lossy: Bool) -> Ctx.Val {
         F.StartBlock(lg)
     }
     let r: String = F.Tmp()
-    F.Emit("${r} = load { ptr, i64 }, ptr ${slot}")
+    F.Load(r, "{ ptr, i64 }", slot)
     Ctx.Val.New(g.Tt.Str, r)
 }
 
@@ -3700,7 +3700,7 @@ fn genUserMethod(mut F: Ctx.FnCtx, call: Ast.Node, p: Ctx.Place, recvNode: Ast.N
     mut recvV: String = p.Ptr
     if (t.Kind == Types.TKind.Class) {
         let o: String = F.Tmp()
-        F.Emit("${o} = load ptr, ptr ${p.Ptr}")
+        F.Load(o, "ptr", p.Ptr)
         recvV = o
     }
     let recv: Ctx.Val = Ctx.Val.New(g.Tt.Ptr(g.Tt.U8), recvV)
@@ -3994,7 +3994,7 @@ fn genBufMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String) -
         }
         let gp: String = elemPtr(F, et, recv.V, i.V)
         let r: String = F.Tmp()
-        F.Emit("${r} = load ${F.LlOf(et)}, ptr ${gp}")
+        F.Load(r, "${F.LlOf(et)}", gp)
         return Ctx.Val.New(et, r)
     }
     if (name == "Set" && nargs == 2) {
@@ -4359,7 +4359,7 @@ fn genPtrMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String) -
     }
     if (name == "Read" || name == "ReadVolatile") {
         let r: String = F.Tmp()
-        F.Emit("${r} = load ${if (isVol) { "volatile " } else { "" }}${F.LlOf(et)}, ptr ${elemPtr(F, et, recv.V, i.V)}")
+        F.Load(r, "${if (isVol) { "volatile " } else { "" }}${F.LlOf(et)}", "${elemPtr(F, et, recv.V, i.V)}")
         return Ctx.Val.New(et, r)
     }
     mut v: Ctx.Val = genExpr(F, call.List[1], Some(et))
@@ -4371,7 +4371,7 @@ fn genPtrMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String) -
         return F.ErrVal()
     }
     if (isVol) {
-        F.Emit("store volatile ${F.LlOf(et)} ${v.V}, ptr ${elemPtr(F, et, recv.V, i.V)}")
+        F.Store("volatile ${F.LlOf(et)}", v.V, "${elemPtr(F, et, recv.V, i.V)}")
     } else {
         F.StoreTo(et, v, elemPtr(F, et, recv.V, i.V))
     }
@@ -4398,7 +4398,7 @@ fn genExternStructNew(mut F: Ctx.FnCtx, call: Ast.Node, d: Resolve.Decl, t: Type
         return F.ErrVal()
     }
     let slot: String = F.NewSlot(t)
-    F.Emit("store ${F.LlOf(t)} zeroinitializer, ptr ${slot}")
+    F.Store("${F.LlOf(t)}", "zeroinitializer", slot)
     mut i: I64 = 0
     while (i < t.Fields.Len()) {
         let f: Types.Field = t.Fields[i]
@@ -4416,7 +4416,7 @@ fn genExternStructNew(mut F: Ctx.FnCtx, call: Ast.Node, d: Resolve.Decl, t: Type
         i += 1
     }
     let r: String = F.Tmp()
-    F.Emit("${r} = load ${F.LlOf(t)}, ptr ${slot}")
+    F.Load(r, "${F.LlOf(t)}", slot)
     Ctx.Val.New(t, r)
 }
 
@@ -4445,7 +4445,7 @@ fn genConstruct(mut F: Ctx.FnCtx, call: Ast.Node, d: Resolve.Decl, t: Types.Type
         F.Emit("${obj} = call ptr @zevic_alloc(i64 ${g.Tt.SizeOf(vt)})")
     } else {
         obj = F.NewSlot(t)
-        F.Emit("store ${F.LlOf(t)} zeroinitializer, ptr ${obj}")
+        F.Store("${F.LlOf(t)}", "zeroinitializer", obj)
     }
     // field initial values, evaluated as the type's own code would
     mut tenv: Gen.Env = Gen.Env.New()
@@ -4521,7 +4521,7 @@ fn genConstruct(mut F: Ctx.FnCtx, call: Ast.Node, d: Resolve.Decl, t: Types.Type
         return Ctx.Val.New(t, obj)
     }
     let v: String = F.Tmp()
-    F.Emit("${v} = load ${F.LlOf(t)}, ptr ${obj}")
+    F.Load(v, "${F.LlOf(t)}", obj)
     Ctx.Val.New(t, v)
 }
 
@@ -4994,7 +4994,7 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
             let slot: String = F.NewSlot(g.Tt.Str)
             F.Emit("call void @zevic_str_slice(ptr ${slot}, ptr ${p}, i64 ${n}, i64 ${a.V}, i64 ${b.V})")
             let r: String = F.Tmp()
-            F.Emit("${r} = load { ptr, i64 }, ptr ${slot}")
+            F.Load(r, "{ ptr, i64 }", slot)
             return Ctx.Val.New(g.Tt.Str, r)
         }
         if (name == "ByteAt" && nargs == 1) {
@@ -5011,7 +5011,7 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
             let gp: String = F.Tmp()
             let r: String = F.Tmp()
             F.Emit("${gp} = getelementptr inbounds i8, ptr ${p}, i64 ${i.V}")
-            F.Emit("${r} = load i8, ptr ${gp}")
+            F.Load(r, "i8", gp)
             return Ctx.Val.New(g.Tt.U8, r)
         }
     }
@@ -5120,7 +5120,7 @@ fn patTest(mut F: Ctx.FnCtx, mut pat: Ast.Node, pl: Ctx.Place, fail: String) {
             pat.Aux = Some(mt)
             let tg: String = F.Tmp()
             let eq: String = F.Tmp()
-            F.Emit("${tg} = load i32, ptr ${tagPtr(F, pl.T, pl.Ptr)}")
+            F.Load(tg, "i32", "${tagPtr(F, pl.T, pl.Ptr)}")
             F.Emit("${eq} = icmp eq i32 ${tg}, ${idx}")
             let ok: String = F.NewLabel("pat.type")
             F.CondBr(eq, ok, fail)
@@ -5201,7 +5201,7 @@ fn patTest(mut F: Ctx.FnCtx, mut pat: Ast.Node, pl: Ctx.Place, fail: String) {
             }
             let tg: String = F.Tmp()
             let eq: String = F.Tmp()
-            F.Emit("${tg} = load i32, ptr ${tagPtr(F, pl.T, pl.Ptr)}")
+            F.Load(tg, "i32", "${tagPtr(F, pl.T, pl.Ptr)}")
             F.Emit("${eq} = icmp eq i32 ${tg}, ${v.Tag}")
             let ok: String = F.NewLabel("pat.tag")
             F.CondBr(eq, ok, fail)
@@ -5770,7 +5770,7 @@ fn genTry(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.Val 
     let sp: Ctx.Place = spill(F, v)
     let tg: String = F.Tmp()
     let isok: String = F.Tmp()
-    F.Emit("${tg} = load i32, ptr ${tagPtr(F, v.T, sp.Ptr)}")
+    F.Load(tg, "i32", "${tagPtr(F, v.T, sp.Ptr)}")
     F.Emit("${isok} = icmp eq i32 ${tg}, ${ok.Tag}")
     let okL: String = F.NewLabel("try.ok")
     let errL: String = F.NewLabel("try.err")
@@ -6037,8 +6037,8 @@ fn genEqEnum(mut F: Ctx.FnCtx, a: Ctx.Val, b: Ctx.Val, pos: Token.Pos) -> Ctx.Va
     let ta: String = F.Tmp()
     let tb: String = F.Tmp()
     let tagok: String = F.Tmp()
-    F.Emit("${ta} = load i32, ptr ${tagPtr(F, t, pa.Ptr)}")
-    F.Emit("${tb} = load i32, ptr ${tagPtr(F, t, pb.Ptr)}")
+    F.Load(ta, "i32", "${tagPtr(F, t, pa.Ptr)}")
+    F.Load(tb, "i32", "${tagPtr(F, t, pb.Ptr)}")
     F.Emit("${tagok} = icmp eq i32 ${ta}, ${tb}")
     mut anyPayload: Bool = false
     for (v in t.Variants) {
@@ -6050,7 +6050,7 @@ fn genEqEnum(mut F: Ctx.FnCtx, a: Ctx.Val, b: Ctx.Val, pos: Token.Pos) -> Ctx.Va
         return Ctx.Val.New(g.Tt.Bool, tagok)
     }
     let res: String = F.NewSlot(g.Tt.Bool)
-    F.Emit("store i1 false, ptr ${res}")
+    F.Store("i1", "false", res)
     let cmp: String = F.NewLabel("eq.cmp")
     let same: String = F.NewLabel("eq.same")
     let done: String = F.NewLabel("eq.done")
@@ -6077,23 +6077,23 @@ fn genEqEnum(mut F: Ctx.FnCtx, a: Ctx.Val, b: Ctx.Val, pos: Token.Pos) -> Ctx.Va
             let pl: Types.Type = variantPayload(v)
             let xv: String = F.Tmp()
             let yv: String = F.Tmp()
-            F.Emit("${xv} = load ${F.LlOf(pl)}, ptr ${payloadPtr(F, t, pa.Ptr)}")
-            F.Emit("${yv} = load ${F.LlOf(pl)}, ptr ${payloadPtr(F, t, pb.Ptr)}")
+            F.Load(xv, "${F.LlOf(pl)}", "${payloadPtr(F, t, pa.Ptr)}")
+            F.Load(yv, "${F.LlOf(pl)}", "${payloadPtr(F, t, pb.Ptr)}")
             let e: Ctx.Val = genEqParts(F, pl.Args, Ctx.Val.New(pl, xv), Ctx.Val.New(pl, yv), pos)
             if (g.IsErr(e.T)) {
                 return e
             }
-            F.Emit("store i1 ${e.V}, ptr ${res}")
+            F.Store("i1", e.V, res)
             F.Br(done)
         }
         i += 1
     }
     F.StartBlock(same)
-    F.Emit("store i1 true, ptr ${res}")
+    F.Store("i1", "true", res)
     F.Br(done)
     F.StartBlock(done)
     let r: String = F.Tmp()
-    F.Emit("${r} = load i1, ptr ${res}")
+    F.Load(r, "i1", res)
     Ctx.Val.New(g.Tt.Bool, r)
 }
 
@@ -6299,7 +6299,7 @@ fn genIfaceMethod(mut F: Ctx.FnCtx, call: Ast.Node, p: Ctx.Place, recvNode: Ast.
     F.Emit("${obj} = extractvalue { ptr, ptr } ${recv.V}, 0")
     F.Emit("${vt} = extractvalue { ptr, ptr } ${recv.V}, 1")
     F.Emit("${slot} = getelementptr inbounds ptr, ptr ${vt}, i64 ${idx}")
-    F.Emit("${fp} = load ptr, ptr ${slot}")
+    F.Load(fp, "ptr", slot)
     if (ret.Id == g.Tt.Unit.Id || ret.Id == g.Tt.Never.Id) {
         F.Emit("call void ${fp}(ptr ${obj}${args})")
         if (ret.Id == g.Tt.Never.Id) {
@@ -6557,7 +6557,7 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
         let slot: String = F.NewSlot(g.Tt.Str)
         F.Emit("call void @zevic_fmt_end(ptr ${slot})")
         let r: String = F.Tmp()
-        F.Emit("${r} = load { ptr, i64 }, ptr ${slot}")
+        F.Load(r, "{ ptr, i64 }", slot)
         return Ctx.Val.New(g.Tt.Str, r)
     }
     F.UnitVal()
@@ -6794,18 +6794,18 @@ fn genLambda(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.V
             mut tv: String = F.ThisSlot
             if (thisType(F).Kind == Types.TKind.Class) {
                 tv = F.Tmp()
-                F.Emit("${tv} = load ptr, ptr ${F.ThisSlot}")
+                F.Load(tv, "ptr", F.ThisSlot)
             }
             let gp: String = F.Tmp()
             F.Emit("${gp} = getelementptr inbounds ptr, ptr ${env}, i64 ${si}")
             si += 1
-            F.Emit("store ptr ${tv}, ptr ${gp}")
+            F.Store("ptr", tv, gp)
         }
         for (cl in capLocals) {
             let gp: String = F.Tmp()
             F.Emit("${gp} = getelementptr inbounds ptr, ptr ${env}, i64 ${si}")
             si += 1
-            F.Emit("store ptr ${cl.Ptr}, ptr ${gp}")
+            F.Store("ptr", cl.Ptr, gp)
         }
     }
     let ft: Types.Type = g.Tt.Fn(ptypes, ret)

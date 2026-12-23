@@ -151,6 +151,15 @@ class FnCtx {
         this.StartBlock(label)
     }
 
+    // `res = load ty, ptr p` (an IR builder call: the LLVM text is written here and nowhere else)
+    mut fn Load(res: String, ty: String, ptr: String) {
+        this.Emit("${res} = load ${ty}, ptr ${ptr}")
+    }
+
+    mut fn Store(ty: String, v: String, ptr: String) {
+        this.Emit("store ${ty} ${v}, ptr ${ptr}")
+    }
+
     mut fn Br(label: String) {
         this.Emit("br label %${label}")
         this.Term = true
