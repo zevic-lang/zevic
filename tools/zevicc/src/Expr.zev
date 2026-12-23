@@ -492,7 +492,7 @@ fn genIntArith(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, b: Ctx.Val, pos: Toke
         }
         let r: String = F.Tmp()
         let ins: String = if (op == Token.Tk.Slash) { if (sgn) { "sdiv" } else { "udiv" } } else { if (sgn) { "srem" } else { "urem" } }
-        F.Emit("${r} = ${ins} ${ll} ${a.V}, ${b.V}")
+        F.Bin(r, ins, "${ll}", "${a.V}", "${b.V}")
         return Ctx.Val.New(t, r)
     }
     let ins: String = match (op) {
@@ -501,7 +501,7 @@ fn genIntArith(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, b: Ctx.Val, pos: Toke
         _ => "xor",
     }
     let r: String = F.Tmp()
-    F.Emit("${r} = ${ins} ${ll} ${a.V}, ${b.V}")
+    F.Bin(r, ins, "${ll}", "${a.V}", "${b.V}")
     Ctx.Val.New(t, r)
 }
 
@@ -516,7 +516,7 @@ fn genShift(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, amt: Ctx.Val, pos: Token
     mut x64: String = amt.V
     if (abits < 64) {
         x64 = F.Tmp()
-        F.Emit("${x64} = ${if (amt.T.IsSigned()) { "sext" } else { "zext" }} ${allL} ${amt.V} to i64")
+        F.Cast(x64, if (amt.T.IsSigned()) { "sext" } else { "zext" }, "${allL}", "${amt.V}", "i64")
     }
     let bad: String = F.Tmp()
     F.ICmp(bad, "uge", "i64", "${x64}", "${bits}")
@@ -534,7 +534,7 @@ fn genShift(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, amt: Ctx.Val, pos: Token
     }
     let r: String = F.Tmp()
     let ins: String = if (op == Token.Tk.Shl) { "shl" } else if (op == Token.Tk.UShr || !t.IsSigned()) { "lshr" } else { "ashr" }
-    F.Emit("${r} = ${ins} ${ll} ${a.V}, ${x}")
+    F.Bin(r, ins, "${ll}", "${a.V}", "${x}")
     Ctx.Val.New(t, r)
 }
 
@@ -547,7 +547,7 @@ fn genFloatArith(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, b: Ctx.Val) -> Ctx.
         _ => "frem",
     }
     let r: String = F.Tmp()
-    F.Emit("${r} = ${ins} ${F.LlOf(a.T)} ${a.V}, ${b.V}")
+    F.Bin(r, ins, "${F.LlOf(a.T)}", "${a.V}", "${b.V}")
     Ctx.Val.New(a.T, r)
 }
 
@@ -3313,7 +3313,7 @@ fn genCallDecl(mut F: Ctx.FnCtx, callIn: Ast.Node, d: Resolve.Decl, self: Option
         } else if (v.T.Kind == Types.TKind.CType && Text.StartsWith(v.T.Ll, "i") && v.T.Size < 4) {
             let r: String = F.Tmp()
             let sgn: Bool = v.T.PayloadWords == 1 && v.T.Name != "CBool"
-            F.Emit("${r} = ${if (sgn) { "sext" } else { "zext" }} ${v.T.Ll} ${v.V} to i32")
+            F.Cast(r, if (sgn) { "sext" } else { "zext" }, "${v.T.Ll}", "${v.V}", "i32")
             v = Ctx.Val.New(nnT(g.Tt.CByName(if (sgn) { "CInt" } else { "CUInt" })), r)
         }
         vals.Push(v)
@@ -4549,7 +4549,7 @@ fn castInt(mut F: Ctx.FnCtx, v: Ctx.Val, to: Types.Type) -> Ctx.Val {
     if (tb < fb) {
         F.Cast(r, "trunc", "${F.LlOf(v.T)}", "${v.V}", "${F.LlOf(to)}")
     } else {
-        F.Emit("${r} = ${if (v.T.IsSigned()) { "sext" } else { "zext" }} ${F.LlOf(v.T)} ${v.V} to ${F.LlOf(to)}")
+        F.Cast(r, if (v.T.IsSigned()) { "sext" } else { "zext" }, "${F.LlOf(v.T)}", "${v.V}", "${F.LlOf(to)}")
     }
     Ctx.Val.New(to, r)
 }
@@ -4585,7 +4585,7 @@ fn castFloatToInt(mut F: Ctx.FnCtx, v: Ctx.Val, to: Types.Type, pos: Token.Pos) 
     F.CondBr(both, ok, bad)
     F.StartBlock(ok)
     let r: String = F.Tmp()
-    F.Emit("${r} = ${if (sgn) { "fptosi" } else { "fptoui" }} double ${x} to ${F.LlOf(to)}")
+    F.Cast(r, if (sgn) { "fptosi" } else { "fptoui" }, "double", "${x}", "${F.LlOf(to)}")
     Ctx.Val.New(to, r)
 }
 
@@ -4595,9 +4595,9 @@ fn castToFloat(mut F: Ctx.FnCtx, v: Ctx.Val, to: Types.Type) -> Ctx.Val {
     }
     let r: String = F.Tmp()
     if (v.T.IsInt()) {
-        F.Emit("${r} = ${if (v.T.IsSigned()) { "sitofp" } else { "uitofp" }} ${F.LlOf(v.T)} ${v.V} to ${F.LlOf(to)}")
+        F.Cast(r, if (v.T.IsSigned()) { "sitofp" } else { "uitofp" }, "${F.LlOf(v.T)}", "${v.V}", "${F.LlOf(to)}")
     } else {
-        F.Emit("${r} = ${if (to.Kind == Types.TKind.F64) { "fpext" } else { "fptrunc" }} ${F.LlOf(v.T)} ${v.V} to ${F.LlOf(to)}")
+        F.Cast(r, if (to.Kind == Types.TKind.F64) { "fpext" } else { "fptrunc" }, "${F.LlOf(v.T)}", "${v.V}", "${F.LlOf(to)}")
     }
     Ctx.Val.New(to, r)
 }
@@ -4720,7 +4720,7 @@ fn genBuiltinIfaceMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: 
                 x = recv.V
             } else {
                 x = F.Tmp()
-                F.Emit("${x} = ${if (t.IsSigned()) { "sext" } else { "zext" }} ${F.LlOf(t)} ${recv.V} to i64")
+                F.Cast(x, if (t.IsSigned()) { "sext" } else { "zext" }, "${F.LlOf(t)}", "${recv.V}", "i64")
             }
             Gen.Declare(g, "zevic_hash_u64", "declare i64 @zevic_hash_u64(i64)")
             let h: String = F.Tmp()
@@ -4843,7 +4843,7 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
         }
         let op: String = if (name == "WrapAdd") { "add" } else if (name == "WrapSub") { "sub" } else { "mul" }
         let r: String = F.Tmp()
-        F.Emit("${r} = ${op} ${F.LlOf(t)} ${recv.V}, ${o.V}")
+        F.Bin(r, op, "${F.LlOf(t)}", "${recv.V}", "${o.V}")
         return Ctx.Val.New(t, r)
     }
     if (t.IsInt() && (name == "Min" || name == "Max")) {
@@ -4896,7 +4896,7 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
         let gt: String = if (fl) { "fcmp ogt" } else if (sgn) { "icmp sgt" } else { "icmp ugt" }
         let ll: String = F.LlOf(t)
         let bad: String = F.Tmp()
-        F.Emit("${bad} = ${gt} ${ll} ${lo.V}, ${hi.V}")
+        F.Bin(bad, gt, "${ll}", "${lo.V}", "${hi.V}")
         let ok: String = F.NewLabel("ok")
         F.CondBr(bad, coldPanic(F, "Clamp: the lowest value is greater than the highest", call.Pos), ok)
         F.StartBlock(ok)
@@ -4904,9 +4904,9 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
         let m1: String = F.Tmp()
         let c2: String = F.Tmp()
         let m2: String = F.Tmp()
-        F.Emit("${c1} = ${lt} ${ll} ${recv.V}, ${lo.V}")
+        F.Bin(c1, lt, "${ll}", "${recv.V}", "${lo.V}")
         F.Select(m1, "${c1}", "${ll}", "${lo.V}", "${recv.V}")
-        F.Emit("${c2} = ${gt} ${ll} ${m1}, ${hi.V}")
+        F.Bin(c2, gt, "${ll}", "${m1}", "${hi.V}")
         F.Select(m2, "${c2}", "${ll}", "${hi.V}", "${m1}")
         return Ctx.Val.New(t, m2)
     }
