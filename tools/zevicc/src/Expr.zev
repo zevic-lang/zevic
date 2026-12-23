@@ -374,7 +374,7 @@ fn unionRemap(mut F: Ctx.FnCtx, v: Ctx.Val, from: Types.Type, to: Types.Type) ->
         }
         if (di != i) {
             let c: String = F.Tmp()
-            F.Emit("${c} = icmp eq i32 ${tg}, ${i}")
+            F.ICmp(c, "eq", "i32", "${tg}", "${i}")
             let nx: String = F.Tmp()
             F.Emit("${nx} = select i1 ${c}, i32 ${di}, i32 ${base}")
             base = nx
@@ -471,7 +471,7 @@ fn genIntArith(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, b: Ctx.Val, pos: Toke
     }
     if (op == Token.Tk.Slash || op == Token.Tk.Percent) {
         let z: String = F.Tmp()
-        F.Emit("${z} = icmp eq ${ll} ${b.V}, 0")
+        F.ICmp(z, "eq", "${ll}", "${b.V}", "0")
         let ok: String = F.NewLabel("ok")
         let panicL: String = coldPanic(F, if (op == Token.Tk.Slash) { "division by zero" } else { "remainder by zero" }, pos)
         F.CondBr(z, panicL, ok)
@@ -482,8 +482,8 @@ fn genIntArith(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, b: Ctx.Val, pos: Toke
             let c1: String = F.Tmp()
             let c2: String = F.Tmp()
             let both: String = F.Tmp()
-            F.Emit("${c1} = icmp eq ${ll} ${a.V}, ${min}")
-            F.Emit("${c2} = icmp eq ${ll} ${b.V}, -1")
+            F.ICmp(c1, "eq", "${ll}", "${a.V}", "${min}")
+            F.ICmp(c2, "eq", "${ll}", "${b.V}", "-1")
             F.Emit("${both} = and i1 ${c1}, ${c2}")
             let ok2: String = F.NewLabel("ok")
             let panic2: String = coldPanic(F, "integer overflow", pos)
@@ -519,7 +519,7 @@ fn genShift(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, amt: Ctx.Val, pos: Token
         F.Emit("${x64} = ${if (amt.T.IsSigned()) { "sext" } else { "zext" }} ${allL} ${amt.V} to i64")
     }
     let bad: String = F.Tmp()
-    F.Emit("${bad} = icmp uge i64 ${x64}, ${bits}")
+    F.ICmp(bad, "uge", "i64", "${x64}", "${bits}")
     let ok: String = F.NewLabel("ok")
     let panicL: String = coldPanic(F, "shift amount is out of range", pos)
     F.CondBr(bad, panicL, ok)
@@ -579,7 +579,7 @@ fn genCompare(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, b: Ctx.Val, pos: Token
     let r: String = F.Tmp()
     let res: Ctx.Val = Ctx.Val.New(g.Tt.Bool, r)
     if (t.IsInt() || t.Kind == Types.TKind.Char || t.Kind == Types.TKind.Bool) {
-        F.Emit("${r} = icmp ${icmpPred(op, t.IsSigned())} ${F.LlOf(t)} ${a.V}, ${b.V}")
+        F.ICmp(r, "${icmpPred(op, t.IsSigned())}", "${F.LlOf(t)}", "${a.V}", "${b.V}")
         return res
     }
     if (t.Kind == Types.TKind.CType && t.Name != "CVoid") {
@@ -593,7 +593,7 @@ fn genCompare(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, b: Ctx.Val, pos: Token
             g.Diag.Error(pos, "`CString` values can only be compared with `==` and `!=`")
             return F.ErrVal()
         }
-        F.Emit("${r} = icmp ${icmpPred(op, t.PayloadWords == 1)} ${t.Ll} ${a.V}, ${b.V}")
+        F.ICmp(r, "${icmpPred(op, t.PayloadWords == 1)}", "${t.Ll}", "${a.V}", "${b.V}")
         return res
     }
     if (t.IsFloat()) {
@@ -607,7 +607,7 @@ fn genCompare(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, b: Ctx.Val, pos: Token
         if (op == Token.Tk.EqEq || op == Token.Tk.Neq) {
             rtDecl(F, "zevic_str_eq", "declare i32 @zevic_str_eq(ptr, i64, ptr, i64)")
             F.Emit("${c} = call i32 @zevic_str_eq(ptr ${ap}, i64 ${an}, ptr ${bp}, i64 ${bn})")
-            F.Emit("${r} = icmp ${if (op == Token.Tk.EqEq) { "ne" } else { "eq" }} i32 ${c}, 0")
+            F.ICmp(r, "${if (op == Token.Tk.EqEq) { "ne" } else { "eq" }}", "i32", "${c}", "0")
         } else {
             rtDecl(F, "zevic_str_cmp", "declare i32 @zevic_str_cmp(ptr, i64, ptr, i64)")
             F.Emit("${c} = call i32 @zevic_str_cmp(ptr ${ap}, i64 ${an}, ptr ${bp}, i64 ${bn})")
@@ -617,7 +617,7 @@ fn genCompare(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, b: Ctx.Val, pos: Token
                 Token.Tk.Gt => "sgt",
                 _ => "sge",
             }
-            F.Emit("${r} = icmp ${p} i32 ${c}, 0")
+            F.ICmp(r, "${p}", "i32", "${c}", "0")
         }
         return res
     }
@@ -648,7 +648,7 @@ fn genCompare(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, b: Ctx.Val, pos: Token
                         Token.Tk.Gt => "sgt",
                         _ => "sge",
                     }
-                    F.Emit("${r} = icmp ${p} i32 ${c.V}, 0")
+                    F.ICmp(r, "${p}", "i32", "${c.V}", "0")
                     return res
                 }
             },
@@ -891,7 +891,7 @@ fn genIs(mut F: Ctx.FnCtx, n: Ast.Node) -> Ctx.Val {
     let tg: String = F.Tmp()
     F.Load(tg, "i32", "${tagPtr(F, v.T, slot)}")
     let r: String = F.Tmp()
-    F.Emit("${r} = icmp ${if (n.Flag) { "ne" } else { "eq" }} i32 ${tg}, ${idx}")
+    F.ICmp(r, "${if (n.Flag) { "ne" } else { "eq" }}", "i32", "${tg}", "${idx}")
     Ctx.Val.New(g.Tt.Bool, r)
 }
 
@@ -1791,7 +1791,7 @@ fn genForRange(mut F: Ctx.FnCtx, n: Ast.Node) {
     let c: String = F.Tmp()
     F.Load(cur, ll, ctr)
     let pred: String = if (r.Flag) { if (sgn) { "sle" } else { "ule" } } else { if (sgn) { "slt" } else { "ult" } }
-    F.Emit("${c} = icmp ${pred} ${ll} ${cur}, ${b.V}")
+    F.ICmp(c, "${pred}", "${ll}", "${cur}", "${b.V}")
     F.CondBr(c, body, end)
     F.StartBlock(body)
     // the loop variable is an immutable alias of the counter
@@ -1828,7 +1828,7 @@ fn genForRange(mut F: Ctx.FnCtx, n: Ast.Node) {
         // inclusive: stop after the upper bound without overflowing
         let last: String = F.Tmp()
         let step: String = F.NewLabel("for.step")
-        F.Emit("${last} = icmp eq ${ll} ${cur2}, ${b.V}")
+        F.ICmp(last, "eq", "${ll}", "${cur2}", "${b.V}")
         F.CondBr(last, end, step)
         F.StartBlock(step)
     }
@@ -3427,7 +3427,7 @@ fn genStringFromC(mut F: Ctx.FnCtx, call: Ast.Node, lossy: Bool) -> Ctx.Val {
         let bad: String = F.Tmp()
         let lb: String = F.NewLabel("fromc.bad")
         let lg: String = F.NewLabel("fromc.ok")
-        F.Emit("${bad} = icmp eq i32 ${ok}, 0")
+        F.ICmp(bad, "eq", "i32", "${ok}", "0")
         F.Emit("br i1 ${bad}, label %${lb}, label %${lg}")
         F.StartBlock(lb)
         let msg: Ctx.Val = strVal(F, Gen.StrConst(g, "String.FromC: the C string is not valid UTF-8 (use String.FromCLossy)"))
@@ -4318,7 +4318,7 @@ fn genPtrMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String) -
     let nargs: I64 = call.List.Len()
     if (name == "IsNull" && nargs == 0) {
         let r: String = F.Tmp()
-        F.Emit("${r} = icmp eq ptr ${recv.V}, null")
+        F.ICmp(r, "eq", "ptr", "${recv.V}", "null")
         return Ctx.Val.New(g.Tt.Bool, r)
     }
     if (name == "Address" && nargs == 0) {
@@ -4859,7 +4859,7 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
         let r: String = F.Tmp()
         let sgn: Bool = t.IsSigned()
         let pred: String = if (name == "Min") { if (sgn) { "slt" } else { "ult" } } else { if (sgn) { "sgt" } else { "ugt" } }
-        F.Emit("${c} = icmp ${pred} ${F.LlOf(t)} ${recv.V}, ${o.V}")
+        F.ICmp(c, "${pred}", "${F.LlOf(t)}", "${recv.V}", "${o.V}")
         F.Emit("${r} = select i1 ${c}, ${F.LlOf(t)} ${recv.V}, ${F.LlOf(t)} ${o.V}")
         return Ctx.Val.New(t, r)
     }
@@ -4916,7 +4916,7 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
         }
         let n: Ctx.Val = genIntArith(F, Token.Tk.Minus, Ctx.Val.New(t, "0"), recv, call.Pos)
         let r: String = F.Tmp()
-        F.Emit("${r} = icmp slt ${F.LlOf(t)} ${recv.V}, 0")
+        F.ICmp(r, "slt", "${F.LlOf(t)}", "${recv.V}", "0")
         let sel: String = F.Tmp()
         F.Emit("${sel} = select i1 ${r}, ${F.LlOf(t)} ${n.V}, ${F.LlOf(t)} ${recv.V}")
         return Ctx.Val.New(t, sel)
@@ -4959,7 +4959,7 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
         if (name == "IsEmpty" && nargs == 0) {
             let (p, n): (String, String) = strParts(F, recv)
             let r: String = F.Tmp()
-            F.Emit("${r} = icmp eq i64 ${n}, 0")
+            F.ICmp(r, "eq", "i64", "${n}", "0")
             return Ctx.Val.New(g.Tt.Bool, r)
         }
         if (name == "CharCount" && nargs == 0) {
@@ -4987,7 +4987,7 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
             let ok: String = F.Tmp()
             let bad: String = F.Tmp()
             F.Emit("${ok} = call i32 @zevic_str_slice_ok(ptr ${p}, i64 ${n}, i64 ${a.V}, i64 ${b.V})")
-            F.Emit("${bad} = icmp eq i32 ${ok}, 0")
+            F.ICmp(bad, "eq", "i32", "${ok}", "0")
             let go: String = F.NewLabel("ok")
             F.CondBr(bad, coldPanic(F, "string slice out of range or not on character boundaries", call.Pos), go)
             F.StartBlock(go)
@@ -5004,7 +5004,7 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
             }
             let (p, n): (String, String) = strParts(F, recv)
             let bad: String = F.Tmp()
-            F.Emit("${bad} = icmp uge i64 ${i.V}, ${n}")
+            F.ICmp(bad, "uge", "i64", "${i.V}", "${n}")
             let ok: String = F.NewLabel("ok")
             F.CondBr(bad, coldPanic(F, "string index out of range", call.Pos), ok)
             F.StartBlock(ok)
@@ -5121,7 +5121,7 @@ fn patTest(mut F: Ctx.FnCtx, mut pat: Ast.Node, pl: Ctx.Place, fail: String) {
             let tg: String = F.Tmp()
             let eq: String = F.Tmp()
             F.Load(tg, "i32", "${tagPtr(F, pl.T, pl.Ptr)}")
-            F.Emit("${eq} = icmp eq i32 ${tg}, ${idx}")
+            F.ICmp(eq, "eq", "i32", "${tg}", "${idx}")
             let ok: String = F.NewLabel("pat.type")
             F.CondBr(eq, ok, fail)
             F.StartBlock(ok)
@@ -5202,7 +5202,7 @@ fn patTest(mut F: Ctx.FnCtx, mut pat: Ast.Node, pl: Ctx.Place, fail: String) {
             let tg: String = F.Tmp()
             let eq: String = F.Tmp()
             F.Load(tg, "i32", "${tagPtr(F, pl.T, pl.Ptr)}")
-            F.Emit("${eq} = icmp eq i32 ${tg}, ${v.Tag}")
+            F.ICmp(eq, "eq", "i32", "${tg}", "${v.Tag}")
             let ok: String = F.NewLabel("pat.tag")
             F.CondBr(eq, ok, fail)
             F.StartBlock(ok)
@@ -5771,7 +5771,7 @@ fn genTry(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.Val 
     let tg: String = F.Tmp()
     let isok: String = F.Tmp()
     F.Load(tg, "i32", "${tagPtr(F, v.T, sp.Ptr)}")
-    F.Emit("${isok} = icmp eq i32 ${tg}, ${ok.Tag}")
+    F.ICmp(isok, "eq", "i32", "${tg}", "${ok.Tag}")
     let okL: String = F.NewLabel("try.ok")
     let errL: String = F.NewLabel("try.err")
     F.CondBr(isok, okL, errL)
@@ -6039,7 +6039,7 @@ fn genEqEnum(mut F: Ctx.FnCtx, a: Ctx.Val, b: Ctx.Val, pos: Token.Pos) -> Ctx.Va
     let tagok: String = F.Tmp()
     F.Load(ta, "i32", "${tagPtr(F, t, pa.Ptr)}")
     F.Load(tb, "i32", "${tagPtr(F, t, pb.Ptr)}")
-    F.Emit("${tagok} = icmp eq i32 ${ta}, ${tb}")
+    F.ICmp(tagok, "eq", "i32", "${ta}", "${tb}")
     mut anyPayload: Bool = false
     for (v in t.Variants) {
         if (v.Payload.IsSome()) {
@@ -6133,12 +6133,12 @@ fn genEq(mut F: Ctx.FnCtx, a: Ctx.Val, b: Ctx.Val, pos: Token.Pos) -> Ctx.Val {
             None => {},
         }
         let r: String = F.Tmp()
-        F.Emit("${r} = icmp eq ptr ${a.V}, ${b.V}")
+        F.ICmp(r, "eq", "ptr", "${a.V}", "${b.V}")
         return Ctx.Val.New(g.Tt.Bool, r)
     }
     if (t.Kind == Types.TKind.Ptr) {
         let r: String = F.Tmp()
-        F.Emit("${r} = icmp eq ptr ${a.V}, ${b.V}")
+        F.ICmp(r, "eq", "ptr", "${a.V}", "${b.V}")
         return Ctx.Val.New(g.Tt.Bool, r)
     }
     genCompare(F, Token.Tk.EqEq, a, b, pos)
