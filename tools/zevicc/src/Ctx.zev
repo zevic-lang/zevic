@@ -156,6 +156,15 @@ class FnCtx {
         this.Emit("${res} = load ${ty}, ptr ${ptr}")
     }
 
+    // `res = call ret callee(tys[i] vs[i], ...)`; `callee` is `@name` or the `%` operand of a function pointer
+    mut fn Call(res: String, ret: String, callee: String, tys: Array<String>, vs: Array<String>) {
+        this.Emit("${res} = call ${ret} ${callee}(${callArgs(tys, vs)})")
+    }
+
+    mut fn CallVoid(callee: String, tys: Array<String>, vs: Array<String>) {
+        this.Emit("call void ${callee}(${callArgs(tys, vs)})")
+    }
+
     mut fn ICmp(res: String, pred: String, ty: String, a: String, b: String) {
         this.Emit("${res} = icmp ${pred} ${ty} ${a}, ${b}")
     }
@@ -290,4 +299,14 @@ class FnCtx {
         }
         l
     }
+}
+
+fn callArgs(tys: Array<String>, vs: Array<String>) -> String {
+    mut parts: Array<String> = []
+    mut i: I64 = 0
+    while (i < tys.Len()) {
+        parts.Push("${tys[i]} ${vs[i]}")
+        i += 1
+    }
+    parts.Join(", ")
 }

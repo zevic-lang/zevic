@@ -606,11 +606,11 @@ fn genCompare(mut F: Ctx.FnCtx, op: Token.Tk, a: Ctx.Val, b: Ctx.Val, pos: Token
         let c: String = F.Tmp()
         if (op == Token.Tk.EqEq || op == Token.Tk.Neq) {
             rtDecl(F, "zevic_str_eq", "declare i32 @zevic_str_eq(ptr, i64, ptr, i64)")
-            F.Emit("${c} = call i32 @zevic_str_eq(ptr ${ap}, i64 ${an}, ptr ${bp}, i64 ${bn})")
+            F.Call(c, "i32", "@zevic_str_eq", ["ptr", "i64", "ptr", "i64"], ["${ap}", "${an}", "${bp}", "${bn}"])
             F.ICmp(r, "${if (op == Token.Tk.EqEq) { "ne" } else { "eq" }}", "i32", "${c}", "0")
         } else {
             rtDecl(F, "zevic_str_cmp", "declare i32 @zevic_str_cmp(ptr, i64, ptr, i64)")
-            F.Emit("${c} = call i32 @zevic_str_cmp(ptr ${ap}, i64 ${an}, ptr ${bp}, i64 ${bn})")
+            F.Call(c, "i32", "@zevic_str_cmp", ["ptr", "i64", "ptr", "i64"], ["${ap}", "${an}", "${bp}", "${bn}"])
             let p: String = match (op) {
                 Token.Tk.Lt => "slt",
                 Token.Tk.Le => "sle",
@@ -751,7 +751,7 @@ fn declareLocalAs(mut F: Ctx.FnCtx, name: String, t: Types.Type, isMut: Bool, po
         // a lambda may capture this variable: give it a cell on the heap that outlives the call
         rtDecl(F, "zevic_alloc", "declare ptr @zevic_alloc(i64)")
         ptr = F.Tmp()
-        F.Emit("${ptr} = call ptr @zevic_alloc(i64 ${size})")
+        F.Call(ptr, "ptr", "@zevic_alloc", ["i64"], ["${size}"])
     } else {
         ptr = F.NewSlot(t)
     }
@@ -2187,7 +2187,7 @@ fn genStringLit(mut F: Ctx.FnCtx, n: Ast.Node) -> Ctx.Val {
             s = genToString(F, v, part.Pos)
         }
         let (p, len): (String, String) = strParts(F, s)
-        F.Emit("call void @zevic_sb_add(ptr ${sb}, ptr ${p}, i64 ${len})")
+        F.CallVoid("@zevic_sb_add", ["ptr", "ptr", "i64"], ["${sb}", "${p}", "${len}"])
     }
     callStrOut(F, "zevic_sb_finish", "ptr ${sb}")
 }
@@ -2656,7 +2656,7 @@ fn genArrayLit(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx
     let bytes: String = F.Tmp()
     let buf: String = F.Tmp()
     F.Emit("${bytes} = mul i64 ${cnt}, ${elemSize(F, et)}")
-    F.Emit("${buf} = call ptr @zevic_alloc(i64 ${bytes})")
+    F.Call(buf, "ptr", "@zevic_alloc", ["i64"], ["${bytes}"])
     mut failed: Bool = false
     mut i: I64 = 0
     while (i < cnt) {
@@ -2689,7 +2689,7 @@ fn genArrayLit(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx
     Gen.EnsureMembers(g, at)
     let vt: Types.Type = objTuple(g, at)
     let obj: String = F.Tmp()
-    F.Emit("${obj} = call ptr @zevic_alloc(i64 ${g.Tt.SizeOf(vt)})")
+    F.Call(obj, "ptr", "@zevic_alloc", ["i64"], ["${g.Tt.SizeOf(vt)}"])
     let bi: I64 = findFieldIdx(at, "buf")
     let li: I64 = findFieldIdx(at, "len")
     let ci: I64 = findFieldIdx(at, "cap")
@@ -3053,7 +3053,7 @@ fn emitCall(mut F: Ctx.FnCtx, inst: Gen.Inst, args: Array<Ctx.Val>) -> Ctx.Val {
         // an assertion reports the line of the call, not a line inside the library
         rtDecl(F, "zevic_test_at", "declare void @zevic_test_at(ptr, i32)")
         let fc: String = Gen.StrConst(g, Gen.SrcName(g, g.CallPos.File))
-        F.Emit("call void @zevic_test_at(ptr ${constPtr(fc)}, i32 ${g.CallPos.Line})")
+        F.CallVoid("@zevic_test_at", ["ptr", "i32"], ["${constPtr(fc)}", "${g.CallPos.Line}"])
     }
     if (inst.IsExtern && !zevicAbi) {
         g.Diag.Error(inst.D.Node.Pos, "`extern \"${abi}\"` functions are not supported yet")
@@ -3347,7 +3347,7 @@ fn emitPanicCall(mut F: Ctx.FnCtx, msg: Ctx.Val, pos: Token.Pos) {
     Gen.Declare(g, "zevic_panic", "declare void @zevic_panic(ptr, i64, ptr, i32) noreturn")
     let (p, n): (String, String) = strParts(F, msg)
     let fc: String = Gen.StrConst(g, Gen.SrcName(g, pos.File))
-    F.Emit("call void @zevic_panic(ptr ${p}, i64 ${n}, ptr ${constPtr(fc)}, i32 ${pos.Line})")
+    F.CallVoid("@zevic_panic", ["ptr", "i64", "ptr", "i32"], ["${p}", "${n}", "${constPtr(fc)}", "${pos.Line}"])
     F.Emit("unreachable")
     F.Term = true
 }
@@ -3422,7 +3422,7 @@ fn genStringFromC(mut F: Ctx.FnCtx, call: Ast.Node, lossy: Bool) -> Ctx.Val {
     Gen.Declare(g, "zevic_str_from_c", "declare i32 @zevic_str_from_c(ptr, ptr, i32)")
     let slot: String = F.NewSlot(g.Tt.Str)
     let ok: String = F.Tmp()
-    F.Emit("${ok} = call i32 @zevic_str_from_c(ptr ${slot}, ptr ${c.V}, i32 ${if (lossy) { 1 } else { 0 }})")
+    F.Call(ok, "i32", "@zevic_str_from_c", ["ptr", "ptr", "i32"], ["${slot}", "${c.V}", "${if (lossy) { 1 } else { 0 }}"])
     if (!lossy) {
         let bad: String = F.Tmp()
         let lb: String = F.NewLabel("fromc.bad")
@@ -3457,7 +3457,7 @@ fn genNewString(mut F: Ctx.FnCtx, call: Ast.Node) -> Ctx.Val {
     Gen.Declare(g, "zevic_new_cstring", "declare ptr @zevic_new_cstring(ptr, i64)")
     let (p, n): (String, String) = strParts(F, s)
     let r: String = F.Tmp()
-    F.Emit("${r} = call ptr @zevic_new_cstring(ptr ${p}, i64 ${n})")
+    F.Call(r, "ptr", "@zevic_new_cstring", ["ptr", "i64"], ["${p}", "${n}"])
     Ctx.Val.New(nnT(g.Tt.CByName("CString")), r)
 }
 
@@ -3480,7 +3480,7 @@ fn genFree(mut F: Ctx.FnCtx, call: Ast.Node) -> Ctx.Val {
         return F.ErrVal()
     }
     Gen.Declare(g, "free", "declare void @free(ptr)")
-    F.Emit("call void @free(ptr ${p.V})")
+    F.CallVoid("@free", ["ptr"], ["${p.V}"])
     F.UnitVal()
 }
 
@@ -3972,7 +3972,7 @@ fn genBufNew(mut F: Ctx.FnCtx, call: Ast.Node, t: Types.Type) -> Ctx.Val {
     let p: String = F.Tmp()
     F.Emit("${bytes} = mul i64 ${cap.V}, ${elemSize(F, et)}")
     rtDecl(F, "zevic_alloc", "declare ptr @zevic_alloc(i64)")
-    F.Emit("${p} = call ptr @zevic_alloc(i64 ${bytes})")
+    F.Call(p, "ptr", "@zevic_alloc", ["i64"], ["${bytes}"])
     Ctx.Val.New(t, p)
 }
 
@@ -4030,7 +4030,7 @@ fn genBufMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String) -
         let bytes: String = F.Tmp()
         F.Emit("${bytes} = mul i64 ${n.V}, ${elemSize(F, et)}")
         Gen.Declare(g, "llvm.memmove.p0.p0.i64", "declare void @llvm.memmove.p0.p0.i64(ptr, ptr, i64, i1 immarg)")
-        F.Emit("call void @llvm.memmove.p0.p0.i64(ptr ${dp}, ptr ${sp}, i64 ${bytes}, i1 false)")
+        F.CallVoid("@llvm.memmove.p0.p0.i64", ["ptr", "ptr", "i64", "i1"], ["${dp}", "${sp}", "${bytes}", "false"])
         return F.UnitVal()
     }
     if (name == "Ptr" && nargs == 0) {
@@ -4212,7 +4212,7 @@ fn genUnsafeIntrinsic(mut F: Ctx.FnCtx, call: Ast.Node, d: Resolve.Decl, last: A
         }
         rtDecl(F, "zevic_calloc", "declare ptr @zevic_calloc(i64, i64)")
         let p: String = F.Tmp()
-        F.Emit("${p} = call ptr @zevic_calloc(i64 ${n.V}, i64 ${elemSize(F, t)})")
+        F.Call(p, "ptr", "@zevic_calloc", ["i64", "i64"], ["${n.V}", "${elemSize(F, t)}"])
         return Ctx.Val.New(g.Tt.Ptr(t), p)
     }
     if (d.Name == "Free") {
@@ -4232,7 +4232,7 @@ fn genUnsafeIntrinsic(mut F: Ctx.FnCtx, call: Ast.Node, d: Resolve.Decl, last: A
             return F.ErrVal()
         }
         Gen.Declare(g, "free", "declare void @free(ptr)")
-        F.Emit("call void @free(ptr ${p.V})")
+        F.CallVoid("@free", ["ptr"], ["${p.V}"])
         return F.UnitVal()
     }
     if (d.Name == "At") {
@@ -4442,7 +4442,7 @@ fn genConstruct(mut F: Ctx.FnCtx, call: Ast.Node, d: Resolve.Decl, t: Types.Type
     if (isClass) {
         rtDecl(F, "zevic_alloc", "declare ptr @zevic_alloc(i64)")
         obj = F.Tmp()
-        F.Emit("${obj} = call ptr @zevic_alloc(i64 ${g.Tt.SizeOf(vt)})")
+        F.Call(obj, "ptr", "@zevic_alloc", ["i64"], ["${g.Tt.SizeOf(vt)}"])
     } else {
         obj = F.NewSlot(t)
         F.Store("${F.LlOf(t)}", "zeroinitializer", obj)
@@ -4708,7 +4708,7 @@ fn genBuiltinIfaceMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: 
             let (p, n): (String, String) = strParts(F, recv)
             Gen.Declare(g, "zevic_str_hash", "declare i64 @zevic_str_hash(ptr, i64)")
             x = F.Tmp()
-            F.Emit("${x} = call i64 @zevic_str_hash(ptr ${p}, i64 ${n})")
+            F.Call(x, "i64", "@zevic_str_hash", ["ptr", "i64"], ["${p}", "${n}"])
         } else {
             if (t.Kind == Types.TKind.Bool) {
                 x = F.Tmp()
@@ -4724,7 +4724,7 @@ fn genBuiltinIfaceMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: 
             }
             Gen.Declare(g, "zevic_hash_u64", "declare i64 @zevic_hash_u64(i64)")
             let h: String = F.Tmp()
-            F.Emit("${h} = call i64 @zevic_hash_u64(i64 ${x})")
+            F.Call(h, "i64", "@zevic_hash_u64", ["i64"], ["${x}"])
             x = h
         }
         return Some(Ctx.Val.New(g.Tt.U64, x))
@@ -4966,7 +4966,7 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
             let (p, n): (String, String) = strParts(F, recv)
             rtDecl(F, "zevic_str_char_count", "declare i64 @zevic_str_char_count(ptr, i64)")
             let r: String = F.Tmp()
-            F.Emit("${r} = call i64 @zevic_str_char_count(ptr ${p}, i64 ${n})")
+            F.Call(r, "i64", "@zevic_str_char_count", ["ptr", "i64"], ["${p}", "${n}"])
             return Ctx.Val.New(g.Tt.I64, r)
         }
         if (name == "Slice" && nargs == 2) {
@@ -4986,13 +4986,13 @@ fn genPrimMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String, 
             rtDecl(F, "zevic_str_slice", "declare void @zevic_str_slice(ptr, ptr, i64, i64, i64)")
             let ok: String = F.Tmp()
             let bad: String = F.Tmp()
-            F.Emit("${ok} = call i32 @zevic_str_slice_ok(ptr ${p}, i64 ${n}, i64 ${a.V}, i64 ${b.V})")
+            F.Call(ok, "i32", "@zevic_str_slice_ok", ["ptr", "i64", "i64", "i64"], ["${p}", "${n}", "${a.V}", "${b.V}"])
             F.ICmp(bad, "eq", "i32", "${ok}", "0")
             let go: String = F.NewLabel("ok")
             F.CondBr(bad, coldPanic(F, "string slice out of range or not on character boundaries", call.Pos), go)
             F.StartBlock(go)
             let slot: String = F.NewSlot(g.Tt.Str)
-            F.Emit("call void @zevic_str_slice(ptr ${slot}, ptr ${p}, i64 ${n}, i64 ${a.V}, i64 ${b.V})")
+            F.CallVoid("@zevic_str_slice", ["ptr", "ptr", "i64", "i64", "i64"], ["${slot}", "${p}", "${n}", "${a.V}", "${b.V}"])
             let r: String = F.Tmp()
             F.Load(r, "{ ptr, i64 }", slot)
             return Ctx.Val.New(g.Tt.Str, r)
@@ -6208,7 +6208,7 @@ fn toIface(mut F: Ctx.FnCtx, pos: Token.Pos, v: Ctx.Val, it: Types.Type, what: S
         // a struct or enum goes to the heap, so the interface value can point at it
         rtDecl(F, "zevic_alloc", "declare ptr @zevic_alloc(i64)")
         obj = F.Tmp()
-        F.Emit("${obj} = call ptr @zevic_alloc(i64 ${g.Tt.SizeOf(v.T)})")
+        F.Call(obj, "ptr", "@zevic_alloc", ["i64"], ["${g.Tt.SizeOf(v.T)}"])
         F.StoreTo(v.T, v, obj)
     }
     let vt: String = vtableFor(g, v.T, it)
@@ -6506,7 +6506,7 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
     for (p in pieces) {
         if (!p.IsSpec) {
             let lc: String = Gen.StrConst(g, p.Text)
-            F.Emit("call void @zevic_printf_lit(i32 ${stream}, ptr ${constPtr(lc)}, i64 ${p.Text.Len()})")
+            F.CallVoid("@zevic_printf_lit", ["i32", "ptr", "i64"], ["${stream}", "${constPtr(lc)}", "${p.Text.Len()}"])
             continue
         }
         let v: Ctx.Val = vals[vi]
@@ -6534,7 +6534,7 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
                 x = F.Tmp()
                 F.Emit("${x} = fpext float ${v.V} to double")
             }
-            F.Emit("call void @zevic_printf_f(i32 ${stream}, ptr ${constPtr(c)}, double ${x})")
+            F.CallVoid("@zevic_printf_f", ["i32", "ptr", "double"], ["${stream}", "${constPtr(c)}", "${x}"])
         } else if (p.Conv == b't') {
             let c: String = Gen.StrConst(g, "${p.Pre}s")
             let tc: String = Gen.StrConst(g, "true")
@@ -6543,19 +6543,19 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
             let bn: String = F.Tmp()
             F.Emit("${bp} = select i1 ${v.V}, ptr ${constPtr(tc)}, ptr ${constPtr(fc)}")
             F.Emit("${bn} = select i1 ${v.V}, i64 4, i64 5")
-            F.Emit("call void @zevic_printf_s(i32 ${stream}, ptr ${constPtr(c)}, ptr ${bp}, i64 ${bn})")
+            F.CallVoid("@zevic_printf_s", ["i32", "ptr", "ptr", "i64"], ["${stream}", "${constPtr(c)}", "${bp}", "${bn}"])
         } else if (p.Conv == b's') {
             let c: String = Gen.StrConst(g, "${p.Pre}s")
             let (sp, sn): (String, String) = strParts(F, v)
-            F.Emit("call void @zevic_printf_s(i32 ${stream}, ptr ${constPtr(c)}, ptr ${sp}, i64 ${sn})")
+            F.CallVoid("@zevic_printf_s", ["i32", "ptr", "ptr", "i64"], ["${stream}", "${constPtr(c)}", "${sp}", "${sn}"])
         } else {
             let c: String = Gen.StrConst(g, "${p.Pre}s")
-            F.Emit("call void @zevic_printf_c(i32 ${stream}, ptr ${constPtr(c)}, i32 ${v.V})")
+            F.CallVoid("@zevic_printf_c", ["i32", "ptr", "i32"], ["${stream}", "${constPtr(c)}", "${v.V}"])
         }
     }
     if (mode == 2) {
         let slot: String = F.NewSlot(g.Tt.Str)
-        F.Emit("call void @zevic_fmt_end(ptr ${slot})")
+        F.CallVoid("@zevic_fmt_end", ["ptr"], ["${slot}"])
         let r: String = F.Tmp()
         F.Load(r, "{ ptr, i64 }", slot)
         return Ctx.Val.New(g.Tt.Str, r)
@@ -6788,7 +6788,7 @@ fn genLambda(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.V
     if (nslots > 0) {
         rtDecl(F, "zevic_alloc", "declare ptr @zevic_alloc(i64)")
         env = F.Tmp()
-        F.Emit("${env} = call ptr @zevic_alloc(i64 ${nslots * 8})")
+        F.Call(env, "ptr", "@zevic_alloc", ["i64"], ["${nslots * 8}"])
         mut si: I64 = 0
         if (usesThis) {
             mut tv: String = F.ThisSlot
