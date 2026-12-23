@@ -67,12 +67,12 @@ fn emitFunction(mut g: Gen.Gen, mut inst: Gen.Inst) {
         if (inst.Ret.Id == g.Tt.Unit.Id) {
             fc.Emit("ret void")
         } else if (inst.Ret.Id == g.Tt.Never.Id) {
-            fc.Emit("unreachable")
+            fc.Unreachable()
         } else {
             let at: Token.Pos = if (v.T.Id == g.Tt.Unit.Id) { body.EndPos } else { body.Pos }
             v = Expr.Coerce(fc, at, v, inst.Ret, "the function result (the body must end with a value or `return`)")
             if (g.IsErr(v.T)) {
-                fc.Emit("unreachable")
+                fc.Unreachable()
             } else {
                 fc.Emit("ret ${fc.LlOf(inst.Ret)} ${v.V}")
             }

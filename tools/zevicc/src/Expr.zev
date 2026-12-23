@@ -1249,7 +1249,7 @@ fn genIf(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.Val {
     }
     F.StartBlock(endL)
     if (!live1 && !live2) {
-        F.Emit("unreachable")
+        F.Unreachable()
         F.Term = true
         return F.NeverVal(want)
     }
@@ -1760,7 +1760,7 @@ fn genLoop(mut F: Ctx.FnCtx, n: Ast.Node) {
     F.StartBlock(end)
     if (!lp.BrkUsed) {
         // a `loop` with no `break` never finishes, so what follows it is unreachable
-        F.Emit("unreachable")
+        F.Unreachable()
         F.Term = true
     }
 }
@@ -3094,7 +3094,7 @@ fn emitCall(mut F: Ctx.FnCtx, inst: Gen.Inst, args: Array<Ctx.Val>) -> Ctx.Val {
         if (noValue) {
             F.Emit("call void @${inst.Name}(${a})")
             if (ret.Id == g.Tt.Never.Id) {
-                F.Emit("unreachable")
+                F.Unreachable()
                 F.Term = true
                 return F.NeverVal(None)
             }
@@ -3120,7 +3120,7 @@ fn emitCall(mut F: Ctx.FnCtx, inst: Gen.Inst, args: Array<Ctx.Val>) -> Ctx.Val {
     if (ret.Id == g.Tt.Unit.Id || ret.Id == g.Tt.Never.Id) {
         F.Emit("call void @\"${inst.Name}\"(${a})")
         if (ret.Id == g.Tt.Never.Id) {
-            F.Emit("unreachable")
+            F.Unreachable()
             F.Term = true
             return F.NeverVal(None)
         }
@@ -3348,7 +3348,7 @@ fn emitPanicCall(mut F: Ctx.FnCtx, msg: Ctx.Val, pos: Token.Pos) {
     let (p, n): (String, String) = strParts(F, msg)
     let fc: String = Gen.StrConst(g, Gen.SrcName(g, pos.File))
     F.CallVoid("@zevic_panic", ["ptr", "i64", "ptr", "i32"], ["${p}", "${n}", "${constPtr(fc)}", "${pos.Line}"])
-    F.Emit("unreachable")
+    F.Unreachable()
     F.Term = true
 }
 
@@ -3393,7 +3393,7 @@ fn genAssertBuiltin(mut F: Ctx.FnCtx, n: Ast.Node) -> Ctx.Val {
     if (m.T.Id != g.Tt.Never.Id && !g.IsErr(m.T)) {
         emitPanicCall(F, m, n.Pos)
     } else if (!F.Term) {
-        F.Emit("unreachable")
+        F.Unreachable()
         F.Term = true
     }
     F.StartBlock(ok)
@@ -3573,7 +3573,7 @@ fn genCallValue(mut F: Ctx.FnCtx, call: Ast.Node, f: Ctx.Val, expect: Option<Typ
     if (ret.Id == g.Tt.Unit.Id || ret.Id == g.Tt.Never.Id) {
         F.Emit("call void ${fp}(ptr ${env}${args})")
         if (ret.Id == g.Tt.Never.Id) {
-            F.Emit("unreachable")
+            F.Unreachable()
             F.Term = true
             return F.NeverVal(expect)
         }
@@ -5699,11 +5699,11 @@ fn genMatch(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.Va
         }
         F.StartBlock(next)
     }
-    F.Emit("unreachable")
+    F.Unreachable()
     F.Term = true
     F.StartBlock(endL)
     if (rvals.Len() == 0) {
-        F.Emit("unreachable")
+        F.Unreachable()
         F.Term = true
         return F.NeverVal(expect)
     }
@@ -6303,7 +6303,7 @@ fn genIfaceMethod(mut F: Ctx.FnCtx, call: Ast.Node, p: Ctx.Place, recvNode: Ast.
     if (ret.Id == g.Tt.Unit.Id || ret.Id == g.Tt.Never.Id) {
         F.Emit("call void ${fp}(ptr ${obj}${args})")
         if (ret.Id == g.Tt.Never.Id) {
-            F.Emit("unreachable")
+            F.Unreachable()
             F.Term = true
             return F.NeverVal(None)
         }
@@ -6767,11 +6767,11 @@ fn genLambda(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.V
         if (ret.Id == g.Tt.Unit.Id) {
             lf.Emit("ret void")
         } else if (ret.Id == g.Tt.Never.Id) {
-            lf.Emit("unreachable")
+            lf.Unreachable()
         } else {
             v = coerce(lf, body.Pos, v, ret, "the result of the lambda")
             if (g.IsErr(v.T)) {
-                lf.Emit("unreachable")
+                lf.Unreachable()
             } else {
                 lf.Emit("ret ${lf.LlOf(ret)} ${v.V}")
             }

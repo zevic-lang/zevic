@@ -194,6 +194,10 @@ class FnCtx {
         this.Emit("${res} = getelementptr ${if (inbounds) { "inbounds " } else { "" }}${ty}, ptr ${base}, ${callArgs(ity, idx)}")
     }
 
+    mut fn Unreachable() {
+        this.Emit("unreachable")
+    }
+
     mut fn ICmp(res: String, pred: String, ty: String, a: String, b: String) {
         this.Emit("${res} = icmp ${pred} ${ty} ${a}, ${b}")
     }
