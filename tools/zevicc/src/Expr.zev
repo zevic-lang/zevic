@@ -2985,7 +2985,8 @@ fn cCallback(mut F: Ctx.FnCtx, v: Ctx.Val) -> Option<String> {
 // A call to an `extern "C"` function.
 fn emitCCall(mut F: Ctx.FnCtx, inst: Gen.Inst, args: Array<Ctx.Val>) -> Ctx.Val {
     mut g: Gen.Gen = F.G
-    mut a: String = ""
+    mut atys: Array<String> = []
+    mut avs: Array<String> = []
     mut ptypes: String = ""
     let ret: Types.Type = inst.Ret
     mut variadic: Bool = false
@@ -2997,9 +2998,7 @@ fn emitCCall(mut F: Ctx.FnCtx, inst: Gen.Inst, args: Array<Ctx.Val>) -> Ctx.Val 
     mut i: I64 = 0
     while (i < args.Len()) {
         let v: Ctx.Val = args[i]
-        if (i > 0) {
-            a = "${a}, "
-        }
+
         let attr: String = cExtAttr(v.T)
         mut ll: String = F.LlOf(v.T)
         mut vv: String = v.V
@@ -3012,7 +3011,8 @@ fn emitCCall(mut F: Ctx.FnCtx, inst: Gen.Inst, args: Array<Ctx.Val>) -> Ctx.Val 
                 None => return F.ErrVal(),
             }
         }
-        a = "${a}${ll}${attr} ${vv}"
+        atys.Push("${ll}${attr}")
+        avs.Push(vv)
         if (i < inst.Ptypes.Len()) {
             if (i > 0) {
                 ptypes = "${ptypes}, "
@@ -3031,11 +3031,11 @@ fn emitCCall(mut F: Ctx.FnCtx, inst: Gen.Inst, args: Array<Ctx.Val>) -> Ctx.Val 
     // a variadic callee is called through its full function type
     let fty: String = if (variadic) { " ${rl} (${ptypes})" } else { " ${rl}" }
     if (isVoid) {
-        F.Emit("call${fty} @${inst.Name}(${a})")
+        F.CallNoRes(Text.Trim(fty), "@${inst.Name}", atys, avs)
         return F.UnitVal()
     }
     let t: String = F.Tmp()
-    F.Emit("${t} = call${rattr}${fty} @${inst.Name}(${a})")
+    F.Call(t, Text.Trim("${rattr}${fty}"), "@${inst.Name}", atys, avs)
     Ctx.Val.New(ret, t)
 }
 
@@ -3061,38 +3061,42 @@ fn emitCall(mut F: Ctx.FnCtx, inst: Gen.Inst, args: Array<Ctx.Val>) -> Ctx.Val {
     }
     let isStr: Bool = ret.Id == g.Tt.Str.Id
     let noValue: Bool = isStr || ret.Id == g.Tt.Unit.Id || ret.Id == g.Tt.Never.Id
-    mut a: String = ""
+    mut atys: Array<String> = []
+    mut avs: Array<String> = []
     if (zevicAbi) {
         mut ptypes: String = ""
         mut slot: String = ""
         if (isStr) {
             slot = F.NewSlot(g.Tt.Str)
-            a = "ptr ${slot}"
+            atys.Push("ptr")
+            avs.Push(slot)
             ptypes = "ptr"
         }
         for (v in args) {
             if (v.T.Id == g.Tt.Unit.Id) {
                 continue
             }
-            if (a.Len() > 0) {
-                a = "${a}, "
-            }
+
             if (ptypes.Len() > 0) {
                 ptypes = "${ptypes}, "
             }
             if (v.T.Id == g.Tt.Str.Id) {
                 let (p, n): (String, String) = strParts(F, v)
-                a = "${a}ptr ${p}, i64 ${n}"
+                atys.Push("ptr")
+                avs.Push(p)
+                atys.Push("i64")
+                avs.Push(n)
                 ptypes = "${ptypes}ptr, i64"
             } else {
-                a = "${a}${F.LlOf(v.T)} ${v.V}"
+                atys.Push(F.LlOf(v.T))
+                avs.Push(v.V)
                 ptypes = "${ptypes}${F.LlOf(v.T)}"
             }
         }
         let rl: String = if (noValue) { "void" } else { F.LlOf(ret) }
         Gen.Declare(g, inst.Name, "declare ${rl} @${inst.Name}(${ptypes})")
         if (noValue) {
-            F.Emit("call void @${inst.Name}(${a})")
+            F.CallVoid("@${inst.Name}", atys, avs)
             if (ret.Id == g.Tt.Never.Id) {
                 F.Unreachable()
                 F.Term = true
@@ -3106,19 +3110,17 @@ fn emitCall(mut F: Ctx.FnCtx, inst: Gen.Inst, args: Array<Ctx.Val>) -> Ctx.Val {
             return Ctx.Val.New(g.Tt.Str, t)
         }
         let t: String = F.Tmp()
-        F.Emit("${t} = call ${F.LlOf(ret)} @${inst.Name}(${a})")
+        F.Call(t, F.LlOf(ret), "@${inst.Name}", atys, avs)
         return Ctx.Val.New(ret, t)
     }
     mut i: I64 = 0
     while (i < args.Len()) {
-        if (i > 0) {
-            a = "${a}, "
-        }
-        a = "${a}${F.LlOf(args[i].T)} ${args[i].V}"
+        atys.Push(F.LlOf(args[i].T))
+        avs.Push(args[i].V)
         i += 1
     }
     if (ret.Id == g.Tt.Unit.Id || ret.Id == g.Tt.Never.Id) {
-        F.Emit("call void @\"${inst.Name}\"(${a})")
+        F.CallVoid("@\"${inst.Name}\"", atys, avs)
         if (ret.Id == g.Tt.Never.Id) {
             F.Unreachable()
             F.Term = true
@@ -3127,7 +3129,7 @@ fn emitCall(mut F: Ctx.FnCtx, inst: Gen.Inst, args: Array<Ctx.Val>) -> Ctx.Val {
         return F.UnitVal()
     }
     let t: String = F.Tmp()
-    F.Emit("${t} = call ${F.LlOf(ret)} @\"${inst.Name}\"(${a})")
+    F.Call(t, F.LlOf(ret), "@\"${inst.Name}\"", atys, avs)
     Ctx.Val.New(ret, t)
 }
 

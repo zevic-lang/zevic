@@ -237,6 +237,11 @@ class FnCtx {
         this.Emit("call void ${fp}(ptr ${env}${envArgs(tys, vs)})")
     }
 
+    // a call whose result is unused but whose `ret` text is not plain `void` (a variadic function type)
+    mut fn CallNoRes(ret: String, callee: String, tys: Array<String>, vs: Array<String>) {
+        this.Emit("call ${ret} ${callee}(${callArgs(tys, vs)})")
+    }
+
     mut fn ICmp(res: String, pred: String, ty: String, a: String, b: String) {
         this.Emit("${res} = icmp ${pred} ${ty} ${a}, ${b}")
     }
