@@ -6055,17 +6055,19 @@ fn genEqEnum(mut F: Ctx.FnCtx, a: Ctx.Val, b: Ctx.Val, pos: Token.Pos) -> Ctx.Va
     F.CondBr(tagok, cmp, done)
     F.StartBlock(cmp)
     mut labels: Array<String> = []
-    mut sw: String = ""
+    mut swCases: Array<String> = []
+    mut swTargets: Array<String> = []
     for (v in t.Variants) {
         if (v.Payload.IsSome()) {
             let l: String = F.NewLabel("eq.variant")
             labels.Push(l)
-            sw = "${sw} i32 ${v.Tag}, label %${l}"
+            swCases.Push("${v.Tag}")
+            swTargets.Push(l)
         } else {
             labels.Push("")
         }
     }
-    F.Emit("switch i32 ${ta}, label %${same} [${sw} ]")
+    F.Switch("i32", ta, same, swCases, swTargets)
     F.Term = true
     mut i: I64 = 0
     while (i < t.Variants.Len()) {

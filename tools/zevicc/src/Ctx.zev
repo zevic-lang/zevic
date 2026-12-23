@@ -217,6 +217,17 @@ class FnCtx {
         this.Emit("${res} = phi ${ty} ${parts}")
     }
 
+    // `switch ty v, label %default [ ty case, label %target ... ]`
+    mut fn Switch(ty: String, v: String, default: String, cases: Array<String>, targets: Array<String>) {
+        mut sw: String = ""
+        mut i: I64 = 0
+        while (i < cases.Len()) {
+            sw = "${sw} ${ty} ${cases[i]}, label %${targets[i]}"
+            i += 1
+        }
+        this.Emit("switch ${ty} ${v}, label %${default} [${sw} ]")
+    }
+
     mut fn ICmp(res: String, pred: String, ty: String, a: String, b: String) {
         this.Emit("${res} = icmp ${pred} ${ty} ${a}, ${b}")
     }
