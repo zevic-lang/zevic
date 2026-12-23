@@ -208,9 +208,9 @@ fn strParts(mut F: Ctx.FnCtx, s: Ctx.Val) -> (String, String) {
 }
 
 // Calls a runtime function that returns a String through an out pointer.
-fn callStrOut(mut F: Ctx.FnCtx, fnName: String, args: String) -> Ctx.Val {
+fn callStrOut(mut F: Ctx.FnCtx, fnName: String, tys: Array<String>, vs: Array<String>) -> Ctx.Val {
     let slot: String = F.NewSlot(F.G.Tt.Str)
-    F.Emit("call void @${fnName}(ptr ${slot}${if (args != "") { ", " } else { "" }}${args})")
+    F.CallEnvVoid("@${fnName}", slot, tys, vs)
     let t: String = F.Tmp()
     F.Load(t, "{ ptr, i64 }", slot)
     Ctx.Val.New(F.G.Tt.Str, t)
@@ -236,10 +236,10 @@ fn genToString(mut F: Ctx.FnCtx, v: Ctx.Val, pos: Token.Pos) -> Ctx.Val {
         }
         if (t.IsSigned()) {
             rtDecl(F, "zevic_i64_to_str", "declare void @zevic_i64_to_str(ptr, i64)")
-            return callStrOut(F, "zevic_i64_to_str", "i64 ${x}")
+            return callStrOut(F, "zevic_i64_to_str", ["i64"], ["${x}"])
         }
         rtDecl(F, "zevic_u64_to_str", "declare void @zevic_u64_to_str(ptr, i64)")
-        return callStrOut(F, "zevic_u64_to_str", "i64 ${x}")
+        return callStrOut(F, "zevic_u64_to_str", ["i64"], ["${x}"])
     }
     if (t.IsFloat()) {
         mut x: String = v.V
@@ -248,17 +248,17 @@ fn genToString(mut F: Ctx.FnCtx, v: Ctx.Val, pos: Token.Pos) -> Ctx.Val {
             F.Cast(x, "fpext", "float", "${v.V}", "double")
         }
         rtDecl(F, "zevic_f64_to_str", "declare void @zevic_f64_to_str(ptr, double)")
-        return callStrOut(F, "zevic_f64_to_str", "double ${x}")
+        return callStrOut(F, "zevic_f64_to_str", ["double"], ["${x}"])
     }
     if (t.Id == g.Tt.Bool.Id) {
         let x: String = F.Tmp()
         F.Cast(x, "zext", "i1", "${v.V}", "i32")
         rtDecl(F, "zevic_bool_to_str", "declare void @zevic_bool_to_str(ptr, i32)")
-        return callStrOut(F, "zevic_bool_to_str", "i32 ${x}")
+        return callStrOut(F, "zevic_bool_to_str", ["i32"], ["${x}"])
     }
     if (t.Id == g.Tt.Char.Id) {
         rtDecl(F, "zevic_char_to_str", "declare void @zevic_char_to_str(ptr, i32)")
-        return callStrOut(F, "zevic_char_to_str", "i32 ${v.V}")
+        return callStrOut(F, "zevic_char_to_str", ["i32"], ["${v.V}"])
     }
     if (t.Id == g.Tt.Unit.Id) {
         return strVal(F, Gen.StrConst(g, "()"))
@@ -992,7 +992,7 @@ fn genBinary(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.V
         let (ap, an): (String, String) = strParts(F, a)
         let (bp, bn): (String, String) = strParts(F, b)
         rtDecl(F, "zevic_str_concat", "declare void @zevic_str_concat(ptr, ptr, i64, ptr, i64)")
-        return callStrOut(F, "zevic_str_concat", "ptr ${ap}, i64 ${an}, ptr ${bp}, i64 ${bn}")
+        return callStrOut(F, "zevic_str_concat", ["ptr", "i64", "ptr", "i64"], ["${ap}", "${an}", "${bp}", "${bn}"])
     }
     if (t.IsFloat()) {
         if (op == Token.Tk.Plus || op == Token.Tk.Minus || op == Token.Tk.Star || op == Token.Tk.Slash || op == Token.Tk.Percent) {
@@ -1703,7 +1703,7 @@ fn genAssignPlace(mut F: Ctx.FnCtx, n: Ast.Node) -> (Option<Ast.Node>, String) {
             let (ap, an): (String, String) = strParts(F, a)
             let (bp, bn): (String, String) = strParts(F, b)
             rtDecl(F, "zevic_str_concat", "declare void @zevic_str_concat(ptr, ptr, i64, ptr, i64)")
-            r = callStrOut(F, "zevic_str_concat", "ptr ${ap}, i64 ${an}, ptr ${bp}, i64 ${bn}")
+            r = callStrOut(F, "zevic_str_concat", ["ptr", "i64", "ptr", "i64"], ["${ap}", "${an}", "${bp}", "${bn}"])
         } else if (t.IsFloat() && op != Token.Tk.Amp && op != Token.Tk.Pipe && op != Token.Tk.Caret) {
             r = genFloatArith(F, op, a, b)
         } else if (t.IsInt()) {
@@ -2189,7 +2189,7 @@ fn genStringLit(mut F: Ctx.FnCtx, n: Ast.Node) -> Ctx.Val {
         let (p, len): (String, String) = strParts(F, s)
         F.CallVoid("@zevic_sb_add", ["ptr", "ptr", "i64"], ["${sb}", "${p}", "${len}"])
     }
-    callStrOut(F, "zevic_sb_finish", "ptr ${sb}")
+    callStrOut(F, "zevic_sb_finish", ["ptr"], ["${sb}"])
 }
 
 fn thisType(F: Ctx.FnCtx) -> Types.Type {
@@ -6532,7 +6532,7 @@ fn genPrintf(mut F: Ctx.FnCtx, n: Ast.Node, mode: I64) -> Ctx.Val {
             }
             let text: String = if (p.Conv == b'b') { "${p.Pre}b" } else if (wide) { "${p.Pre}ll${byteStr(p.Conv)}" } else if (signed) { "${p.Pre}lld" } else { "${p.Pre}llu" }
             let c: String = Gen.StrConst(g, text)
-            F.Emit("call void @${if (p.Conv == b'b') { "zevic_printf_b" } else { "zevic_printf_i" }}(i32 ${stream}, ptr ${constPtr(c)}, i64 ${x})")
+            F.CallVoid("@${if (p.Conv == b'b') { "zevic_printf_b" } else { "zevic_printf_i" }}", ["i32", "ptr", "i64"], ["${stream}", constPtr(c), x])
         } else if (isFloatConv(p.Conv)) {
             let c: String = Gen.StrConst(g, "${p.Pre}${byteStr(p.Conv)}")
             mut x: String = v.V
