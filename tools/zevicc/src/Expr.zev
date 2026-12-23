@@ -925,9 +925,9 @@ fn genLogic(mut F: Ctx.FnCtx, n: Ast.Node) -> Ctx.Val {
     let r: String = F.Tmp()
     let shortV: String = if (isAnd) { "false" } else { "true" }
     if (bLive) {
-        F.Emit("${r} = phi i1 [ ${shortV}, %${from} ], [ ${b.V}, %${from2} ]")
+        F.Phi(r, "i1", [shortV, b.V], [from, from2])
     } else {
-        F.Emit("${r} = phi i1 [ ${shortV}, %${from} ]")
+        F.Phi(r, "i1", [shortV], [from])
     }
     Ctx.Val.New(g.Tt.Bool, r)
 }
@@ -1266,11 +1266,11 @@ fn genIf(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.Val {
     }
     let r: String = F.Tmp()
     if (live1 && live2) {
-        F.Emit("${r} = phi ${F.LlOf(rt)} [ ${v1.V}, %${pred1} ], [ ${v2.V}, %${pred2} ]")
+        F.Phi(r, F.LlOf(rt), [v1.V, v2.V], [pred1, pred2])
     } else if (live1) {
-        F.Emit("${r} = phi ${F.LlOf(rt)} [ ${v1.V}, %${pred1} ]")
+        F.Phi(r, F.LlOf(rt), [v1.V], [pred1])
     } else {
-        F.Emit("${r} = phi ${F.LlOf(rt)} [ ${v2.V}, %${pred2} ]")
+        F.Phi(r, F.LlOf(rt), [v2.V], [pred2])
     }
     Ctx.Val.New(rt, r)
 }
@@ -3428,7 +3428,7 @@ fn genStringFromC(mut F: Ctx.FnCtx, call: Ast.Node, lossy: Bool) -> Ctx.Val {
         let lb: String = F.NewLabel("fromc.bad")
         let lg: String = F.NewLabel("fromc.ok")
         F.ICmp(bad, "eq", "i32", "${ok}", "0")
-        F.Emit("br i1 ${bad}, label %${lb}, label %${lg}")
+        F.CondBr(bad, lb, lg)
         F.StartBlock(lb)
         let msg: Ctx.Val = strVal(F, Gen.StrConst(g, "String.FromC: the C string is not valid UTF-8 (use String.FromCLossy)"))
         emitPanicCall(F, msg, call.Pos)
@@ -5720,13 +5720,11 @@ fn genMatch(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.Va
         return F.UnitVal()
     }
     let r: String = F.Tmp()
-    mut parts: String = ""
-    mut i: I64 = 0
-    while (i < rvals.Len()) {
-        parts = "${parts}${if (i > 0) { ", " } else { "" }}[ ${rvals[i].V}, %${rlabels[i]} ]"
-        i += 1
+    mut pvals: Array<String> = []
+    for (rv in rvals) {
+        pvals.Push(rv.V)
     }
-    F.Emit("${r} = phi ${F.LlOf(rtype)} ${parts}")
+    F.Phi(r, F.LlOf(rtype), pvals, rlabels)
     Ctx.Val.New(rtype, r)
 }
 

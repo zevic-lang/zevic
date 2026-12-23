@@ -206,6 +206,17 @@ class FnCtx {
         this.Emit("ret ${ty} ${v}")
     }
 
+    // `res = phi ty [ vals[i], %preds[i] ], ...`
+    mut fn Phi(res: String, ty: String, vals: Array<String>, preds: Array<String>) {
+        mut parts: String = ""
+        mut i: I64 = 0
+        while (i < vals.Len()) {
+            parts = "${parts}${if (i > 0) { ", " } else { "" }}[ ${vals[i]}, %${preds[i]} ]"
+            i += 1
+        }
+        this.Emit("${res} = phi ${ty} ${parts}")
+    }
+
     mut fn ICmp(res: String, pred: String, ty: String, a: String, b: String) {
         this.Emit("${res} = icmp ${pred} ${ty} ${a}, ${b}")
     }
