@@ -66,6 +66,24 @@ class Rec {
     }
 }
 
+// A function of the program as the Raicho backend sees it.
+class RFn {
+    mut Name: String
+    // the LLVM spelling of the result type ("void" for none) and of each parameter
+    mut Ret: String
+    mut PTys: Array<String> = []
+    mut PNames: Array<String> = []
+    mut Recs: Array<Rec> = []
+    mut Cold: Array<Rec> = []
+    // an `export "C"` function: aggregates cross as scalar fields
+    mut CAbi: Bool = false
+
+    fn Init(name: String, ret: String) {
+        this.Name = name
+        this.Ret = ret
+    }
+}
+
 class Gen {
     mut Pg: Resolve.Program
     mut Diag: Diag.Diag
@@ -90,6 +108,9 @@ class Gen {
     mut Funcs: Sb = Sb.New()
     // the Raicho backend (`--backend raicho`): functions are kept as lists of builder calls
     mut Raicho: Bool = false
+    mut RFuncs: Array<RFn> = []
+    // `--backend raicho`: globals and declarations as Raicho text
+    mut RGlobals: Sb = Sb.New()
     mut Declared: Map<String, Bool> = Map.New()
     mut NStr: I64 = 0
     mut StrConst: Map<String, String> = Map.New()

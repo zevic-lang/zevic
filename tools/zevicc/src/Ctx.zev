@@ -84,6 +84,9 @@ class FnCtx {
     mut Allocas: Gen.Sb = Gen.Sb.New()
     mut Cold: Gen.Sb = Gen.Sb.New()
     mut Recs: Array<Gen.Rec> = []
+    mut ColdRecs: Array<Gen.Rec> = []
+    mut PTys: Array<String> = []
+    mut PNames: Array<String> = []
     mut NTmp: I64 = 0
     // how many `unsafe { }` blocks the code being generated is inside
     mut Unsafe: I64 = 0
@@ -114,6 +117,41 @@ class FnCtx {
         this.File = file
         this.Env = inst.Env
         this.Ret = ret
+    }
+
+    // a parameter of the function being built (its LLVM type and name)
+    mut fn AddParam(ty: String, name: String) {
+        this.PTys.Push(ty)
+        this.PNames.Push(name)
+    }
+
+    // a block at the end of the function that reports a panic and does not return
+    mut fn ColdPanic(label: String, msgPtr: String, msgLen: I64, filePtr: String, line: I32) {
+        this.Cold.Put("${label}:\n  call void @zevic_panic(ptr ${msgPtr}, i64 ${msgLen}, ptr ${filePtr}, i32 ${line})\n  unreachable\n")
+        if (this.G.Raicho) {
+            mut a: Gen.Rec = Gen.Rec.New("label")
+            a.Aux = [label]
+            this.ColdRecs.Push(a)
+            mut c: Gen.Rec = Gen.Rec.New("call")
+            c.Tys = ["ptr", "i64", "ptr", "i32"]
+            c.Vals = [msgPtr, "${msgLen}", filePtr, "${line}"]
+            c.Aux = ["void", "@zevic_panic"]
+            this.ColdRecs.Push(c)
+            this.ColdRecs.Push(Gen.Rec.New("unreachable"))
+        }
+    }
+
+    // keeps the finished function for the Raicho backend
+    mut fn KeepRaicho(name: String, ret: String, cabi: Bool) {
+        if (this.G.Raicho) {
+            mut r: Gen.RFn = Gen.RFn.New(name, ret)
+            r.PTys = this.PTys
+            r.PNames = this.PNames
+            r.Recs = this.Recs
+            r.Cold = this.ColdRecs
+            r.CAbi = cabi
+            this.G.RFuncs.Push(r)
+        }
     }
 
     mut fn Tmp() -> String {

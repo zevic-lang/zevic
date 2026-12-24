@@ -29,6 +29,7 @@ fn emitFunction(mut g: Gen.Gen, mut inst: Gen.Inst) {
     mut params: String = ""
     if (inst.HasThis) {
         params = "ptr %this"
+        fc.AddParam("ptr", "%this")
         fc.HasThis = true
         fc.ThisT = inst.SelfT
         fc.ThisMut = fnNode.IsMutFn || fnNode.Name == "Init"
@@ -49,6 +50,7 @@ fn emitFunction(mut g: Gen.Gen, mut inst: Gen.Inst) {
             params = "${params}, "
         }
         params = "${params}${fc.LlOf(pt)}${if (inst.IsExport) { Expr.CExtAttr(pt) } else { "" }} %p${i}"
+        fc.AddParam(fc.LlOf(pt), "%p${i}")
         let l: Ctx.Local = Expr.DeclareLocal(fc, pn.Name, pt, pn.Flag, pn.Pos)
         if (pt.Id != g.Tt.Unit.Id) {
             fc.StoreTo(pt, Ctx.Val.New(pt, "%p${i}"), l.Ptr)
@@ -86,6 +88,7 @@ fn emitFunction(mut g: Gen.Gen, mut inst: Gen.Inst) {
             rl = "${ra.Slice(1, ra.Len())} ${rl}"
         }
     }
+    fc.KeepRaicho(inst.Name, if (inst.Ret.Id == g.Tt.Unit.Id || inst.Ret.Id == g.Tt.Never.Id) { "void" } else { fc.LlOf(inst.Ret) }, inst.IsExport)
     g.Funcs.Put("define ${rl} @\"${inst.Name}\"(${params}) {\nentry:\n${fc.Allocas.String()}${fc.Code.String()}${fc.Cold.String()}}\n\n")
 }
 

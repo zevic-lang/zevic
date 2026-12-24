@@ -294,7 +294,7 @@ fn coldPanic(mut F: Ctx.FnCtx, msg: String, pos: Token.Pos) -> String {
     // the constants are `{ ptr @x, i64 n }`; the runtime takes the pieces
     let mp: String = m.Slice(6, Text.IndexOf(m, ",").Unwrap())
     let fp: String = fl.Slice(6, Text.IndexOf(fl, ",").Unwrap())
-    F.Cold.Put("${label}:\n  call void @zevic_panic(ptr ${mp}, i64 ${msg.Len()}, ptr ${fp}, i32 ${pos.Line})\n  unreachable\n")
+    F.ColdPanic(label, mp, msg.Len(), fp, pos.Line)
     label
 }
 
@@ -6743,11 +6743,13 @@ fn genLambda(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.V
         let unusedLocal: Ctx.Local = lf.BindLocalPtr(cl.Name, cl.T, cl.Mut, cp, cl.Pos)
     }
     mut params: String = "ptr %env"
+    lf.AddParam("ptr", "%env")
     mut pi: I64 = 0
     while (pi < n.List.Len()) {
         let pm: Ast.Node = n.List[pi]
         let pt: Types.Type = ptypes[pi]
         params = "${params}, ${lf.LlOf(pt)} %p${pi}"
+        lf.AddParam(lf.LlOf(pt), "%p${pi}")
         if (pm.Name != "_") {
             match (F.FindLocal(pm.Name)) {
                 Some(o) => {
@@ -6787,6 +6789,7 @@ fn genLambda(mut F: Ctx.FnCtx, n: Ast.Node, expect: Option<Types.Type>) -> Ctx.V
     let lname: String = "lambda.${g.NLambda}"
     g.NLambda += 1
     let rl: String = if (ret.Id == g.Tt.Unit.Id || ret.Id == g.Tt.Never.Id) { "void" } else { lf.LlOf(ret) }
+    lf.KeepRaicho(lname, rl, false)
     g.Funcs.Put("define ${rl} @\"${lname}\"(${params}) {\nentry:\n${lf.Allocas.String()}${lf.Code.String()}${lf.Cold.String()}}\n\n")
 
     // the environment: the cells of the captured variables (and `this`)
