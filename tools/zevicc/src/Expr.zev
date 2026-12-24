@@ -2973,6 +2973,19 @@ fn cCallback(mut F: Ctx.FnCtx, v: Ctx.Val) -> Option<String> {
         let isVoid: Bool = r.Id == g.Tt.Unit.Id || r.Id == g.Tt.Never.Id || (r.Kind == Types.TKind.CType && r.Name == "CVoid")
         let rl: String = if (isVoid) { "void" } else { r.Ll }
         let ra: String = if (isVoid) { "" } else { cExtAttr(r) }
+        mut wpt: Array<String> = []
+        mut wpn: Array<String> = []
+        mut wat: Array<String> = ["ptr"]
+        mut wav: Array<String> = ["null"]
+        mut wi: I64 = 0
+        while (wi < ft.Args.Len()) {
+            wpt.Push(ft.Args[wi].Ll)
+            wpn.Push("%p${wi}")
+            wat.Push(ft.Args[wi].Ll)
+            wav.Push("%p${wi}")
+            wi += 1
+        }
+        Gen.RecForward(g, wrapper, rl, wpt, wpn, tg, rl, wat, wav, false, true)
         if (isVoid) {
             g.Funcs.Put("define void @\"${wrapper}\"(${ps}) {\nentry:\n  call void @\"${tg}\"(ptr null${cargs})\n  ret void\n}\n\n")
         } else {
@@ -6610,6 +6623,19 @@ fn fnValueOf(mut F: Ctx.FnCtx, d: Resolve.Decl, pos: Token.Pos) -> Ctx.Val {
         }
         let isVoid: Bool = inst.Ret.Id == g.Tt.Unit.Id || inst.Ret.Id == g.Tt.Never.Id
         let rl: String = if (isVoid) { "void" } else { F.LlOf(inst.Ret) }
+        mut tpt: Array<String> = ["ptr"]
+        mut tpn: Array<String> = ["%env"]
+        mut tat: Array<String> = []
+        mut tav: Array<String> = []
+        mut ti: I64 = 0
+        while (ti < inst.Ptypes.Len()) {
+            tpt.Push(F.LlOf(inst.Ptypes[ti]))
+            tpn.Push("%p${ti}")
+            tat.Push(F.LlOf(inst.Ptypes[ti]))
+            tav.Push("%p${ti}")
+            ti += 1
+        }
+        Gen.RecForward(g, thunk, rl, tpt, tpn, inst.Name, if (isVoid) { "void" } else { rl }, tat, tav, inst.Ret.Id == g.Tt.Never.Id, false)
         if (inst.Ret.Id == g.Tt.Never.Id) {
             g.Funcs.Put("define ${rl} @\"${thunk}\"(ptr %env${ps}) {\nentry:\n  call void @\"${inst.Name}\"(${cargs})\n  unreachable\n}\n\n")
         } else if (isVoid) {

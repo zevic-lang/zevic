@@ -84,6 +84,34 @@ class RFn {
     }
 }
 
+// A function that only forwards to another one (a thunk or a C wrapper):
+// `callee` is called with `args` (LLVM type, value) and its result is returned.
+fn RecForward(mut g: Gen, name: String, ret: String, ptys: Array<String>, pnames: Array<String>, callee: String, calleeRet: String, atys: Array<String>, avals: Array<String>, never: Bool, cabi: Bool) {
+    if (g.Raicho) {
+        mut r: RFn = RFn.New(name, ret)
+        r.PTys = ptys
+        r.PNames = pnames
+        r.CAbi = cabi
+        mut c: Rec = Rec.New("call")
+        c.Res = if (calleeRet == "void") { "" } else { "%r" }
+        c.Tys = atys
+        c.Vals = avals
+        c.Aux = [calleeRet, "@\"${callee}\""]
+        r.Recs.Push(c)
+        if (never) {
+            r.Recs.Push(Rec.New("unreachable"))
+        } else if (ret == "void") {
+            r.Recs.Push(Rec.New("retvoid"))
+        } else {
+            mut t: Rec = Rec.New("ret")
+            t.Tys = [ret]
+            t.Vals = ["%r"]
+            r.Recs.Push(t)
+        }
+        g.RFuncs.Push(r)
+    }
+}
+
 class Gen {
     mut Pg: Resolve.Program
     mut Diag: Diag.Diag
