@@ -75,6 +75,25 @@ class Place {
     }
 }
 
+// One builder call, kept for the Raicho backend (the LLVM backend writes text and does not read these).
+//   Op:    load store icmp fcmp bin cast gep extract insert select call callv callenv callenvv callnores fneg
+//          phi switch br condbr ret retvoid unreachable label slot
+//   Res:   the result operand (`%t3`) or ""
+//   Tys:   the types of the operands (as LLVM spells them); Vals: the operands; Aux: the other words
+//          (a predicate, an opcode, a label, a callee)
+class Rec {
+    mut Op: String
+    mut Res: String = ""
+    mut Tys: Array<String> = []
+    mut Vals: Array<String> = []
+    mut Aux: Array<String> = []
+    mut Flag: Bool = false
+
+    fn Init(op: String) {
+        this.Op = op
+    }
+}
+
 class FnCtx {
     mut G: Gen.Gen
     mut Inst: Gen.Inst
@@ -83,6 +102,7 @@ class FnCtx {
     mut Code: Gen.Sb = Gen.Sb.New()
     mut Allocas: Gen.Sb = Gen.Sb.New()
     mut Cold: Gen.Sb = Gen.Sb.New()
+    mut Recs: Array<Rec> = []
     mut NTmp: I64 = 0
     // how many `unsafe { }` blocks the code being generated is inside
     mut Unsafe: I64 = 0
@@ -127,8 +147,22 @@ class FnCtx {
         s
     }
 
+    // Keeps a builder call for the Raicho backend.
+    mut fn Rc(op: String, res: String, tys: Array<String>, vals: Array<String>, aux: Array<String>, flag: Bool) {
+        if (this.G.Raicho) {
+            mut r: Rec = Rec.New(op)
+            r.Res = res
+            r.Tys = tys
+            r.Vals = vals
+            r.Aux = aux
+            r.Flag = flag
+            this.Recs.Push(r)
+        }
+    }
+
     mut fn StartBlock(label: String) {
         this.Code.Put("${label}:\n")
+        this.Rc("label", "", [], [], [label], false)
         this.Cur = label
         this.Term = false
     }
@@ -146,6 +180,7 @@ class FnCtx {
     mut fn GotoBlock(label: String) {
         if (!this.Term) {
             this.Code.Put("  br label %${label}\n")
+            this.Rc("br", "", [], [], [label], false)
             this.Term = true
         }
         this.StartBlock(label)
@@ -154,56 +189,77 @@ class FnCtx {
     // `res = load ty, ptr p` (an IR builder call: the LLVM text is written here and nowhere else)
     mut fn Load(res: String, ty: String, ptr: String) {
         this.Emit("${res} = load ${ty}, ptr ${ptr}")
+        this.Rc("load", res, [ty], [ptr], [], false)
     }
 
     // `res = call ret callee(tys[i] vs[i], ...)`; `callee` is `@name` or the `%` operand of a function pointer
     mut fn Call(res: String, ret: String, callee: String, tys: Array<String>, vs: Array<String>) {
         this.Emit("${res} = call ${ret} ${callee}(${callArgs(tys, vs)})")
+        this.Rc("call", res, tys, vs, [ret, callee], false)
     }
 
     mut fn CallVoid(callee: String, tys: Array<String>, vs: Array<String>) {
         this.Emit("call void ${callee}(${callArgs(tys, vs)})")
+        this.Rc("call", "", tys, vs, ["void", callee], false)
     }
 
     mut fn ExtractValue(res: String, aggTy: String, agg: String, idx: String) {
         this.Emit("${res} = extractvalue ${aggTy} ${agg}, ${idx}")
+        this.Rc("extract", res, [aggTy], [agg], [idx], false)
     }
 
     mut fn InsertValue(res: String, aggTy: String, agg: String, elemTy: String, v: String, idx: String) {
         this.Emit("${res} = insertvalue ${aggTy} ${agg}, ${elemTy} ${v}, ${idx}")
+        this.Rc("insert", res, [aggTy, elemTy], [agg, v], [idx], false)
     }
 
     mut fn Select(res: String, cond: String, ty: String, a: String, b: String) {
         this.Emit("${res} = select i1 ${cond}, ${ty} ${a}, ${ty} ${b}")
+        this.Rc("select", res, [ty], [cond, a, b], [], false)
     }
 
     mut fn FCmp(res: String, pred: String, ty: String, a: String, b: String) {
         this.Emit("${res} = fcmp ${pred} ${ty} ${a}, ${b}")
+        this.Rc("fcmp", res, [ty], [a, b], [pred], false)
     }
 
     mut fn Bin(res: String, op: String, ty: String, a: String, b: String) {
         this.Emit("${res} = ${op} ${ty} ${a}, ${b}")
+        this.Rc("bin", res, [ty], [a, b], [op], false)
     }
 
     mut fn Cast(res: String, op: String, fromTy: String, v: String, toTy: String) {
         this.Emit("${res} = ${op} ${fromTy} ${v} to ${toTy}")
+        this.Rc("cast", res, [fromTy, toTy], [v], [op], false)
     }
 
     // `res = getelementptr [inbounds] ty, ptr base, ity idx, ...`
     mut fn Gep(res: String, inbounds: Bool, ty: String, base: String, ity: Array<String>, idx: Array<String>) {
         this.Emit("${res} = getelementptr ${if (inbounds) { "inbounds " } else { "" }}${ty}, ptr ${base}, ${callArgs(ity, idx)}")
+        mut gt: Array<String> = [ty]
+        mut gv: Array<String> = [base]
+        for (x in ity) {
+            gt.Push(x)
+        }
+        for (x in idx) {
+            gv.Push(x)
+        }
+        this.Rc("gep", res, gt, gv, [], inbounds)
     }
 
     mut fn Unreachable() {
         this.Emit("unreachable")
+        this.Rc("unreachable", "", [], [], [], false)
     }
 
     mut fn RetVoid() {
         this.Emit("ret void")
+        this.Rc("retvoid", "", [], [], [], false)
     }
 
     mut fn Ret(ty: String, v: String) {
         this.Emit("ret ${ty} ${v}")
+        this.Rc("ret", "", [ty], [v], [], false)
     }
 
     // `res = phi ty [ vals[i], %preds[i] ], ...`
@@ -215,6 +271,7 @@ class FnCtx {
             i += 1
         }
         this.Emit("${res} = phi ${ty} ${parts}")
+        this.Rc("phi", res, [ty], vals, preds, false)
     }
 
     // `switch ty v, label %default [ ty case, label %target ... ]`
@@ -226,41 +283,58 @@ class FnCtx {
             i += 1
         }
         this.Emit("switch ${ty} ${v}, label %${default} [${sw} ]")
+        mut sa: Array<String> = [default]
+        for (x in targets) {
+            sa.Push(x)
+        }
+        mut sv: Array<String> = [v]
+        for (x in cases) {
+            sv.Push(x)
+        }
+        this.Rc("switch", "", [ty], sv, sa, false)
     }
 
     // a call through a function pointer `fp` whose first argument is the pointer `env`
     mut fn CallEnv(res: String, ret: String, fp: String, env: String, tys: Array<String>, vs: Array<String>) {
         this.Emit("${res} = call ${ret} ${fp}(ptr ${env}${envArgs(tys, vs)})")
+        this.Rc("callenv", res, tys, vs, [ret, fp, env], false)
     }
 
     mut fn CallEnvVoid(fp: String, env: String, tys: Array<String>, vs: Array<String>) {
         this.Emit("call void ${fp}(ptr ${env}${envArgs(tys, vs)})")
+        this.Rc("callenv", "", tys, vs, ["void", fp, env], false)
     }
 
     // a call whose result is unused but whose `ret` text is not plain `void` (a variadic function type)
     mut fn CallNoRes(ret: String, callee: String, tys: Array<String>, vs: Array<String>) {
         this.Emit("call ${ret} ${callee}(${callArgs(tys, vs)})")
+        this.Rc("call", "", tys, vs, [ret, callee], false)
     }
 
     mut fn Fneg(res: String, ty: String, v: String) {
         this.Emit("${res} = fneg ${ty} ${v}")
+        this.Rc("fneg", res, [ty], [v], [], false)
     }
 
     mut fn ICmp(res: String, pred: String, ty: String, a: String, b: String) {
         this.Emit("${res} = icmp ${pred} ${ty} ${a}, ${b}")
+        this.Rc("icmp", res, [ty], [a, b], [pred], false)
     }
 
     mut fn Store(ty: String, v: String, ptr: String) {
         this.Emit("store ${ty} ${v}, ptr ${ptr}")
+        this.Rc("store", "", [ty], [v, ptr], [], false)
     }
 
     mut fn Br(label: String) {
         this.Emit("br label %${label}")
+        this.Rc("br", "", [], [], [label], false)
         this.Term = true
     }
 
     mut fn CondBr(cond: String, t: String, f: String) {
         this.Emit("br i1 ${cond}, label %${t}, label %${f}")
+        this.Rc("condbr", "", [], [cond], [t, f], false)
         this.Term = true
     }
 
@@ -270,6 +344,7 @@ class FnCtx {
         mut tt: Types.TypeTable = this.G.Tt
         let al: I64 = tt.AlignOf(t)
         this.Allocas.Put("  ${name} = alloca ${tt.LlOf(t)}, align ${if (al < 1) { 1 } else { al }}\n")
+        this.Rc("slot", name, [tt.LlOf(t)], [], ["${if (al < 1) { 1 } else { al }}"], false)
         name
     }
 

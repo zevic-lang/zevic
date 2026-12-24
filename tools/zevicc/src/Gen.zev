@@ -69,6 +69,8 @@ class Gen {
     mut Globals: Sb = Sb.New()
     mut Decls: Sb = Sb.New()
     mut Funcs: Sb = Sb.New()
+    // the Raicho backend (`--backend raicho`): functions are kept as lists of builder calls
+    mut Raicho: Bool = false
     mut Declared: Map<String, Bool> = Map.New()
     mut NStr: I64 = 0
     mut StrConst: Map<String, String> = Map.New()
