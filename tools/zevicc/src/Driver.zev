@@ -720,3 +720,58 @@ fn IsWindows() -> Bool { isWindows() }
 
 // The executable suffix of the target.
 fn ExeSuffix(o: BuildOpts) -> String { if (TargetWindows(o)) { ".exe" } else { "" } }
+
+// ---- the Raicho backend ----
+
+// A tool of the Raicho toolchain: the environment variable, the copy built under third_party/, or the one on PATH.
+fn raichoTool(home: String, env: String, sub: String, name: String) -> String {
+    match (Env.Get(env)) {
+        Some(p) => return p,
+        None => {},
+    }
+    let built: String = "${home}/third_party/${sub}"
+    if (Fs.Exists(built)) {
+        return built
+    }
+    name
+}
+
+// Builds the program from the Raicho IR text at `rchPath` without LLVM or clang: `raicho cc` writes the object file,
+// rcc compiles the runtime and the C files and links everything.
+fn BuildRaicho(home: String, rchPath: String, outPath: String, o: BuildOpts) -> I32 {
+    let raicho: String = raichoTool(home, "ZEVIC_RAICHO", "raicho/build/raicho", "raicho")
+    let rcc: String = raichoTool(home, "ZEVIC_RCC", "rcc/build/rcc", "rcc")
+    let obj: String = "${outPath}.zevic.o"
+    let c1: I32 = run(raicho, ["cc", rchPath, "-o", obj])
+    if (c1 != 0) {
+        return c1
+    }
+    let own: Bool = true
+    let inc: String = "${home}/runtime"
+    let cflags: Array<String> = ["-O2", "-w", "-DZEVIC_GC_OWN", "-DZEVIC_NO_UNWIND_INIT", "-I${inc}"]
+    let rtSrc: String = "${home}/runtime/zevic_rt.c"
+    let gcSrc: String = "${home}/runtime/gc_own.c"
+    let rtObj: Option<String> = cachedObject(rcc, "rch_zevic_rt", rtSrc, [rtSrc, "${home}/runtime/zevic_rt.h", "${home}/runtime/zevic_gc.h", "${home}/runtime/zevic_bin.h"], cflags)
+    let gcObj: Option<String> = cachedObject(rcc, "rch_gc_own", gcSrc, [gcSrc, "${home}/runtime/zevic_gc.h"], cflags)
+    mut args: Array<String> = [obj]
+    match (rtObj) {
+        Some(x) => args.Push(x),
+        None => return 2,
+    }
+    match (gcObj) {
+        Some(x) => args.Push(x),
+        None => return 2,
+    }
+    for (f in o.Inputs) {
+        args.Push(f)
+    }
+    for (d in o.IncDirs) { args.Push("-I${d}") }
+    for (d in o.Defines) { args.Push("-D${d}") }
+    for (d in o.LibDirs) { args.Push("-L${d}") }
+    for (l in o.Libs) { args.Push("-l${l}") }
+    args.Push("-o")
+    args.Push(outPath)
+    let rc: I32 = run(rcc, args)
+    let r: Result<Unit, Error> = Fs.Remove(obj)
+    rc
+}
