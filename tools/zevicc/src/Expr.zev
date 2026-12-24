@@ -6174,6 +6174,7 @@ fn vtableFor(mut g: Gen.Gen, t: Types.Type, it: Types.Type) -> String {
     mut all: Array<Gen.IMethod> = []
     Gen.CollectIfaceMethods(g, it, all, 0)
     mut e: String = ""
+    mut rd: Gen.RData = Gen.RData.New(name)
     mut i: I64 = 0
     while (i < all.Len()) {
         let m: Gen.IMethod = all[i]
@@ -6200,6 +6201,7 @@ fn vtableFor(mut g: Gen.Gen, t: Types.Type, it: Types.Type) -> String {
                 Some(dd) => {
                     let inst: Gen.Inst = Gen.GetInst(g, dd, Some(t), None)
                     e = "${e}ptr @\"${inst.Name}\""
+                    rd.Relocs.Push("${i * 8}:@\"${inst.Name}\"")
                 },
                 None => { e = "${e}ptr null" },
             }
@@ -6207,6 +6209,17 @@ fn vtableFor(mut g: Gen.Gen, t: Types.Type, it: Types.Type) -> String {
         i += 1
     }
     g.Globals.Put("${name} = private unnamed_addr constant [${all.Len()} x ptr] [${e}]\n")
+    if (g.Raicho) {
+        rd.Size = all.Len() * 8
+        mut z: String = ""
+        mut zi: I64 = 0
+        while (zi < rd.Size) {
+            z = "${z}00"
+            zi += 1
+        }
+        rd.Hex = z
+        g.RData.Push(rd)
+    }
     name
 }
 

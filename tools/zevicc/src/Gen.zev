@@ -112,6 +112,19 @@ fn RecForward(mut g: Gen, name: String, ret: String, ptys: Array<String>, pnames
     }
 }
 
+// A constant data object for the Raicho backend: its bytes in hex and the pointers inside it.
+class RData {
+    mut Name: String
+    mut Hex: String = ""
+    mut Size: I64 = 0
+    // each relocation is "offset:@symbol"
+    mut Relocs: Array<String> = []
+
+    fn Init(name: String) {
+        this.Name = name
+    }
+}
+
 class Gen {
     mut Pg: Resolve.Program
     mut Diag: Diag.Diag
@@ -138,7 +151,7 @@ class Gen {
     mut Raicho: Bool = false
     mut RFuncs: Array<RFn> = []
     // `--backend raicho`: globals and declarations as Raicho text
-    mut RGlobals: Sb = Sb.New()
+    mut RData: Array<RData> = []
     mut Declared: Map<String, Bool> = Map.New()
     mut NStr: I64 = 0
     mut StrConst: Map<String, String> = Map.New()
@@ -1247,6 +1260,18 @@ fn StrConst(mut g: Gen, s: String) -> String {
             g.NStr += 1
             g.StrConst.Set(key, nm)
             g.Globals.Put("${nm} = private unnamed_addr constant [${n + 1} x i8] c\"${llEscape(s)}\\00\"\n")
+            if (g.Raicho) {
+                mut d: RData = RData.New(nm)
+                mut hx: String = ""
+                mut bi: I64 = 0
+                while (bi < n) {
+                    hx = "${hx}${HexN(s.ByteAt(bi).ToU64Wrap(), 2)}"
+                    bi += 1
+                }
+                d.Hex = "${hx}00"
+                d.Size = n + 1
+                g.RData.Push(d)
+            }
             nm
         },
     }
