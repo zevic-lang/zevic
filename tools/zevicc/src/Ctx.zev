@@ -244,7 +244,14 @@ class FnCtx {
 
     mut fn Bin(res: String, op: String, ty: String, a: String, b: String) {
         this.Emit("${res} = ${op} ${ty} ${a}, ${b}")
-        this.Rc("bin", res, [ty], [a, b], [op], false)
+        // a comparison chosen at run time of the compiler comes in as "icmp slt"
+        if (Text.StartsWith(op, "icmp ")) {
+            this.Rc("icmp", res, [ty], [a, b], [op.Slice(5, op.Len())], false)
+        } else if (Text.StartsWith(op, "fcmp ")) {
+            this.Rc("fcmp", res, [ty], [a, b], [op.Slice(5, op.Len())], false)
+        } else {
+            this.Rc("bin", res, [ty], [a, b], [op], false)
+        }
     }
 
     mut fn Cast(res: String, op: String, fromTy: String, v: String, toTy: String) {
