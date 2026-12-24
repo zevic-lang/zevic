@@ -171,12 +171,14 @@ fn parseNum(s: String) -> I64 {
         neg = true
         i = 1
     }
-    mut n: I64 = 0
+    // wraps around, so that 18446744073709551615 reads as -1
+    mut n: U64 = 0_U64
     while (i < s.Len()) {
-        n = n * 10 + (s.ByteAt(i) - b'0').ToI64()
+        n = n.WrapMul(10_U64).WrapAdd((s.ByteAt(i) - b'0').ToU64())
         i += 1
     }
-    if (neg) { 0 - n } else { n }
+    let v: I64 = n.ToI64Wrap()
+    if (neg) { (0_I64).WrapSub(v) } else { v }
 }
 
 fn parseTyAt(mut c: Cur) -> Ty {
