@@ -47,6 +47,25 @@ class Sb {
     fn String() -> String { this.Parts.Join("") }
 }
 
+// One builder call, kept for the Raicho backend (the LLVM backend writes text and does not read these).
+//   Op:    load store icmp fcmp bin cast gep extract insert select call callv callenv callenvv callnores fneg
+//          phi switch br condbr ret retvoid unreachable label slot
+//   Res:   the result operand (`%t3`) or ""
+//   Tys:   the types of the operands (as LLVM spells them); Vals: the operands; Aux: the other words
+//          (a predicate, an opcode, a label, a callee)
+class Rec {
+    mut Op: String
+    mut Res: String = ""
+    mut Tys: Array<String> = []
+    mut Vals: Array<String> = []
+    mut Aux: Array<String> = []
+    mut Flag: Bool = false
+
+    fn Init(op: String) {
+        this.Op = op
+    }
+}
+
 class Gen {
     mut Pg: Resolve.Program
     mut Diag: Diag.Diag

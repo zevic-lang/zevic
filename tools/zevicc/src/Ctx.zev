@@ -75,25 +75,6 @@ class Place {
     }
 }
 
-// One builder call, kept for the Raicho backend (the LLVM backend writes text and does not read these).
-//   Op:    load store icmp fcmp bin cast gep extract insert select call callv callenv callenvv callnores fneg
-//          phi switch br condbr ret retvoid unreachable label slot
-//   Res:   the result operand (`%t3`) or ""
-//   Tys:   the types of the operands (as LLVM spells them); Vals: the operands; Aux: the other words
-//          (a predicate, an opcode, a label, a callee)
-class Rec {
-    mut Op: String
-    mut Res: String = ""
-    mut Tys: Array<String> = []
-    mut Vals: Array<String> = []
-    mut Aux: Array<String> = []
-    mut Flag: Bool = false
-
-    fn Init(op: String) {
-        this.Op = op
-    }
-}
-
 class FnCtx {
     mut G: Gen.Gen
     mut Inst: Gen.Inst
@@ -102,7 +83,7 @@ class FnCtx {
     mut Code: Gen.Sb = Gen.Sb.New()
     mut Allocas: Gen.Sb = Gen.Sb.New()
     mut Cold: Gen.Sb = Gen.Sb.New()
-    mut Recs: Array<Rec> = []
+    mut Recs: Array<Gen.Rec> = []
     mut NTmp: I64 = 0
     // how many `unsafe { }` blocks the code being generated is inside
     mut Unsafe: I64 = 0
@@ -150,7 +131,7 @@ class FnCtx {
     // Keeps a builder call for the Raicho backend.
     mut fn Rc(op: String, res: String, tys: Array<String>, vals: Array<String>, aux: Array<String>, flag: Bool) {
         if (this.G.Raicho) {
-            mut r: Rec = Rec.New(op)
+            mut r: Gen.Rec = Gen.Rec.New(op)
             r.Res = res
             r.Tys = tys
             r.Vals = vals

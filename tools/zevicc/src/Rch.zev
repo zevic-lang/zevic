@@ -1,0 +1,1279 @@
+module Zevicc.Rch
+
+// The Raicho backend: the builder calls of a function (Gen.Rec) become Raicho IR text (`.rcht`).
+//
+//   - i1 is held in an i8 (0 or 1); a comparison gives an i8.
+//   - A first-class aggregate value ({ ptr, i64 }, [N x T], ...) is the address of a private stack slot that holds it.
+//     A load or a store of an aggregate copies bytes; extractvalue is an offset; insertvalue copies and then writes.
+//   - A function of the program takes an aggregate parameter as a pointer to the caller's copy and returns an aggregate
+//     through a hidden first parameter (the address of the caller's slot). A declared (C) function takes the scalar
+//     fields of an aggregate one by one, as a C compiler does.
+//   - `llvm.*.with.overflow.*` gives a pair (value, flag) that only extractvalue may use.
+//   - A parameter of a block is visible only in its own block in Raicho, so a parameter is copied into a value at the
+//     start of the block.
+//   - A phi becomes the parameters of its block; a branch passes the arguments.
+
+import Zevic.Text
+import Zevicc.Gen as Gen
+
+// ---- types ----
+
+class Ty {
+    // 0 void, 1 i1, 2 i8, 3 i16, 4 i32, 5 i64, 6 float, 7 double, 8 ptr, 9 struct, 10 array
+    mut Kind: I64
+    mut N: I64 = 0
+    mut Elems: Array<Ty> = []
+    mut Offs: Array<I64> = []
+    mut Size: I64 = 0
+    mut Align: I64 = 1
+
+    fn Init(kind: I64) {
+        this.Kind = kind
+    }
+
+    fn IsAgg() -> Bool { this.Kind == 9 || this.Kind == 10 }
+
+    fn IsFloat() -> Bool { this.Kind == 6 || this.Kind == 7 }
+
+    // the Raicho type of a scalar
+    fn R() -> String {
+        if (this.Kind == 1 || this.Kind == 2) {
+            return "i8"
+        }
+        if (this.Kind == 3) {
+            return "i16"
+        }
+        if (this.Kind == 4) {
+            return "i32"
+        }
+        if (this.Kind == 5) {
+            return "i64"
+        }
+        if (this.Kind == 6) {
+            return "f32"
+        }
+        if (this.Kind == 7) {
+            return "f64"
+        }
+        "ptr"
+    }
+}
+
+fn alignUp(v: I64, a: I64) -> I64 {
+    (v + a - 1) / a * a
+}
+
+fn layout(mut t: Ty) {
+    if (t.Kind == 1 || t.Kind == 2) {
+        t.Size = 1
+        t.Align = 1
+    } else if (t.Kind == 3) {
+        t.Size = 2
+        t.Align = 2
+    } else if (t.Kind == 4 || t.Kind == 6) {
+        t.Size = 4
+        t.Align = 4
+    } else if (t.Kind == 5 || t.Kind == 7 || t.Kind == 8) {
+        t.Size = 8
+        t.Align = 8
+    } else if (t.Kind == 10) {
+        t.Size = t.Elems[0].Size * t.N
+        t.Align = t.Elems[0].Align
+    } else if (t.Kind == 9) {
+        mut off: I64 = 0
+        mut al: I64 = 1
+        for (e in t.Elems) {
+            off = alignUp(off, e.Align)
+            t.Offs.Push(off)
+            off += e.Size
+            if (e.Align > al) {
+                al = e.Align
+            }
+        }
+        t.Size = alignUp(off, al)
+        t.Align = al
+    }
+}
+
+class Cur {
+    mut S: String
+    mut P: I64 = 0
+
+    fn Init(s: String) {
+        this.S = s
+    }
+
+    fn Ws() {
+        // (no state change here: see SkipWs)
+    }
+
+    mut fn SkipWs() {
+        while (this.P < this.S.Len() && (this.S.ByteAt(this.P) == b' ' || this.S.ByteAt(this.P) == b'\n' || this.S.ByteAt(this.P) == b'\t')) {
+            this.P += 1
+        }
+    }
+
+    mut fn Peek() -> U8 {
+        this.SkipWs()
+        if (this.P < this.S.Len()) { this.S.ByteAt(this.P) } else { 0 }
+    }
+
+    mut fn Eat(c: U8) -> Bool {
+        if (this.Peek() == c) {
+            this.P += 1
+            return true
+        }
+        false
+    }
+
+    // is the word `w` next? (a whole word)
+    mut fn AtWord(w: String) -> Bool {
+        this.SkipWs()
+        if (!Text.HasAt(this.S, w, this.P)) {
+            return false
+        }
+        let e: I64 = this.P + w.Len()
+        if (e < this.S.Len()) {
+            let c: U8 = this.S.ByteAt(e)
+            if (isIdent(c)) {
+                return false
+            }
+        }
+        true
+    }
+
+    mut fn EatWord(w: String) -> Bool {
+        if (this.AtWord(w)) {
+            this.P += w.Len()
+            return true
+        }
+        false
+    }
+
+    mut fn Word() -> String {
+        this.SkipWs()
+        let s: I64 = this.P
+        while (this.P < this.S.Len() && isIdent(this.S.ByteAt(this.P))) {
+            this.P += 1
+        }
+        this.S.Slice(s, this.P)
+    }
+}
+
+fn isIdent(c: U8) -> Bool {
+    (c >= b'a' && c <= b'z') || (c >= b'A' && c <= b'Z') || (c >= b'0' && c <= b'9') || c == b'_' || c == b'.' || c == b'$' || c == b'-'
+}
+
+fn parseNum(s: String) -> I64 {
+    mut neg: Bool = false
+    mut i: I64 = 0
+    if (s.Len() > 0 && s.ByteAt(0) == b'-') {
+        neg = true
+        i = 1
+    }
+    mut n: I64 = 0
+    while (i < s.Len()) {
+        n = n * 10 + (s.ByteAt(i) - b'0').ToI64()
+        i += 1
+    }
+    if (neg) { 0 - n } else { n }
+}
+
+fn parseTyAt(mut c: Cur) -> Ty {
+    if (c.Eat(b'{')) {
+        mut t: Ty = Ty.New(9)
+        if (!c.Eat(b'}')) {
+            loop {
+                t.Elems.Push(parseTyAt(c))
+                if (!c.Eat(b',')) {
+                    break
+                }
+            }
+            c.Eat(b'}')
+        }
+        layout(t)
+        return t
+    }
+    if (c.Eat(b'[')) {
+        mut t: Ty = Ty.New(10)
+        t.N = parseNum(c.Word())
+        c.EatWord("x")
+        t.Elems.Push(parseTyAt(c))
+        c.Eat(b']')
+        layout(t)
+        return t
+    }
+    let w: String = c.Word()
+    mut k: I64 = 8
+    if (w == "void") {
+        k = 0
+    } else if (w == "i1") {
+        k = 1
+    } else if (w == "i8") {
+        k = 2
+    } else if (w == "i16") {
+        k = 3
+    } else if (w == "i32") {
+        k = 4
+    } else if (w == "i64") {
+        k = 5
+    } else if (w == "float") {
+        k = 6
+    } else if (w == "double") {
+        k = 7
+    }
+    mut t: Ty = Ty.New(k)
+    layout(t)
+    t
+}
+
+fn ParseTy(s: String) -> Ty {
+    mut c: Cur = Cur.New(s)
+    parseTyAt(c)
+}
+
+// the scalar fields of a type with their byte offsets
+fn leaves(t: Ty, base: I64, mut tys: Array<Ty>, mut offs: Array<I64>) {
+    if (t.Kind == 9) {
+        mut i: I64 = 0
+        while (i < t.Elems.Len()) {
+            leaves(t.Elems[i], base + t.Offs[i], tys, offs)
+            i += 1
+        }
+    } else if (t.Kind == 10) {
+        mut i: I64 = 0
+        while (i < t.N) {
+            leaves(t.Elems[0], base + i * t.Elems[0].Size, tys, offs)
+            i += 1
+        }
+    } else if (t.Kind != 0) {
+        tys.Push(t)
+        offs.Push(base)
+    }
+}
+
+// ---- the signature of a function ----
+
+class Sig {
+    mut Name: String
+    mut Ret: Ty
+    mut Ptys: Array<Ty> = []
+    // a function of the program (an aggregate is passed by address) or a C function (the fields are passed one by one)
+    mut Defined: Bool = true
+    mut Variadic: Bool = false
+
+    fn Init(name: String, ret: Ty) {
+        this.Name = name
+        this.Ret = ret
+    }
+
+    // the parameter list of the Raicho signature
+    fn Params() -> String {
+        mut parts: Array<String> = []
+        if (this.Defined && this.Ret.IsAgg()) {
+            parts.Push("ptr")
+        }
+        for (t in this.Ptys) {
+            if (t.IsAgg()) {
+                if (this.Defined) {
+                    parts.Push("ptr")
+                } else {
+                    mut tys: Array<Ty> = []
+                    mut offs: Array<I64> = []
+                    leaves(t, 0, tys, offs)
+                    for (x in tys) {
+                        parts.Push(x.R())
+                    }
+                }
+            } else if (t.Kind != 0) {
+                parts.Push(t.R())
+            }
+        }
+        Text.Join(parts, ", ")
+    }
+
+    fn RetR() -> String {
+        if (this.Ret.Kind == 0 || this.Ret.IsAgg()) { "void" } else { this.Ret.R() }
+    }
+}
+
+// ---- symbols ----
+
+fn plainSym(n: String) -> Bool {
+    if (n.Len() == 0) {
+        return false
+    }
+    let f: U8 = n.ByteAt(0)
+    if (f >= b'0' && f <= b'9') {
+        return false
+    }
+    mut i: I64 = 0
+    while (i < n.Len()) {
+        let c: U8 = n.ByteAt(i)
+        if (!((c >= b'a' && c <= b'z') || (c >= b'A' && c <= b'Z') || (c >= b'0' && c <= b'9') || c == b'_' || c == b'.' || c == b'$')) {
+            return false
+        }
+        i += 1
+    }
+    true
+}
+
+// `@name` or `@"name"` in LLVM text -> the Raicho symbol with its `@`
+fn Sym(llvm: String) -> String {
+    mut n: String = llvm.Slice(1, llvm.Len())
+    if (n.Len() >= 2 && n.ByteAt(0) == b'"') {
+        n = n.Slice(1, n.Len() - 1)
+    }
+    if (plainSym(n)) { "@${n}" } else { "@\"${n}\"" }
+}
+
+fn symName(llvm: String) -> String {
+    mut n: String = llvm.Slice(1, llvm.Len())
+    if (n.Len() >= 2 && n.ByteAt(0) == b'"') {
+        n = n.Slice(1, n.Len() - 1)
+    }
+    n
+}
+
+// ---- a function being lowered ----
+
+class Loc {
+    mut T: Ty
+    mut R: String
+    mut R2: String = ""
+    mut Pair: Bool = false
+
+    fn Init(t: Ty, r: String) {
+        this.T = t
+        this.R = r
+    }
+}
+
+class Block {
+    mut Label: String
+    mut Name: String
+    mut Recs: Array<Gen.Rec> = []
+
+    fn Init(label: String, name: String) {
+        this.Label = label
+        this.Name = name
+    }
+}
+
+class Fn {
+    mut Sigs: Map<String, Sig>
+    mut Locals: Map<String, Loc> = Map.New()
+    mut Blocks: Array<Block> = []
+    mut BlockOf: Map<String, I64> = Map.New()
+    mut Out: Array<String> = []
+    mut Cur: Array<String> = []
+    mut Slots: Array<String> = []
+    mut NTmp: I64 = 0
+    mut NSlots: I64 = 0
+    mut Err: String = ""
+    mut RetT: Ty
+    mut Name: String = ""
+
+    fn Init(sigs: Map<String, Sig>, ret: Ty) {
+        this.Sigs = sigs
+        this.RetT = ret
+    }
+
+    mut fn Fresh() -> String {
+        let s: String = "x${this.NTmp}"
+        this.NTmp += 1
+        s
+    }
+
+    mut fn E(line: String) {
+        this.Cur.Push("  ${line}\n")
+    }
+
+    mut fn Fail(msg: String) {
+        if (this.Err == "") {
+            this.Err = "${this.Name}: ${msg}"
+        }
+    }
+
+    mut fn Iconst(ty: String, v: I64) -> String {
+        let r: String = this.Fresh()
+        this.E("%${r} = iconst.${ty} ${v}")
+        r
+    }
+
+    mut fn PtrAdd(base: String, off: I64) -> String {
+        if (off == 0) {
+            return base
+        }
+        let c: String = this.Iconst("i64", off)
+        let r: String = this.Fresh()
+        this.E("%${r} = ptradd %${base}, %${c}")
+        r
+    }
+
+    mut fn NewSlot(size: I64, align: I64) -> String {
+        let sz: I64 = if (size < 1) { 1 } else { size }
+        let al: I64 = if (align < 1) { 1 } else if (align > 16) { 16 } else { align }
+        let k: I64 = this.NSlots
+        this.NSlots += 1
+        this.Slots.Push("  slot ${k}: size=${sz} align=${al}\n")
+        let r: String = this.Fresh()
+        this.E("%${r} = slotaddr ${k}")
+        r
+    }
+
+    mut fn Memcpy(dst: String, src: String, n: I64) {
+        if (n <= 0) {
+            return
+        }
+        let c: String = this.Iconst("i64", n)
+        this.E("memcpy %${dst}, %${src}, %${c}")
+    }
+
+    mut fn Def(name: String, t: Ty, r: String) {
+        this.Locals.Set(name, Loc.New(t, r))
+    }
+
+    mut fn StoreScalar(t: Ty, addr: String, v: String, vol: Bool) {
+        this.E("store.${t.R()} %${addr}, %${v}${if (vol) { " volatile" } else { "" }}")
+    }
+
+    mut fn LoadScalar(t: Ty, addr: String) -> String {
+        let r: String = this.Fresh()
+        this.E("%${r} = load.${t.R()} %${addr}")
+        r
+    }
+
+    // a number operand as text: decimal -> i64 value; `0x...` -> bits
+    mut fn ScalarConst(t: Ty, v: String) -> String {
+        if (t.Kind == 8) {
+            if (v == "null" || v == "undef" || v == "zeroinitializer" || v == "poison") {
+                let z: String = this.Iconst("i64", 0)
+                let r: String = this.Fresh()
+                this.E("%${r} = inttoptr.ptr %${z}")
+                return r
+            }
+            if (v.ByteAt(0) == b'@') {
+                let r: String = this.Fresh()
+                this.E("%${r} = globaladdr ${Sym(v)}")
+                return r
+            }
+            let z: String = this.Iconst("i64", parseNum(v))
+            let r: String = this.Fresh()
+            this.E("%${r} = inttoptr.ptr %${z}")
+            return r
+        }
+        if (t.IsFloat()) {
+            let r: String = this.Fresh()
+            if (v == "undef" || v == "zeroinitializer" || v == "poison") {
+                this.E("%${r} = fconst.${t.R()} 0x0")
+            } else if (Text.StartsWith(v, "0x")) {
+                this.E("%${r} = fconst.${t.R()} ${Text.ToLower(v)}")
+            } else {
+                this.Fail("float constant ${v}")
+                this.E("%${r} = fconst.${t.R()} 0x0")
+            }
+            return r
+        }
+        if (v == "true") {
+            return this.Iconst(t.R(), 1)
+        }
+        if (v == "false" || v == "undef" || v == "zeroinitializer" || v == "poison" || v == "null") {
+            return this.Iconst(t.R(), 0)
+        }
+        mut n: I64 = parseNum(v)
+        if (t.Kind == 1) {
+            n = n & 1
+        }
+        this.Iconst(t.R(), n)
+    }
+
+    // the Raicho value of an operand; an aggregate is the address of the slot that holds it
+    mut fn Mat(v: String, t: Ty) -> String {
+        if (v.Len() > 0 && v.ByteAt(0) == b'%') {
+            match (this.Locals.Get(v.Slice(1, v.Len()))) {
+                Some(l) => { return l.R },
+                None => {
+                    this.Fail("unknown local ${v}")
+                    return "bad"
+                },
+            }
+        }
+        if (t.IsAgg()) {
+            let s: String = this.NewSlot(t.Size, t.Align)
+            this.StoreConstAgg(v, t, s)
+            return s
+        }
+        this.ScalarConst(t, v)
+    }
+
+    // writes a constant aggregate (text: `{ ty v, ... }`, `[ ty v, ... ]`, `zeroinitializer`, `undef`) at `addr`
+    mut fn StoreConstAgg(v: String, t: Ty, addr: String) {
+        if (v == "undef" || v == "poison") {
+            return
+        }
+        if (v == "zeroinitializer") {
+            let z: String = this.Iconst("i8", 0)
+            let n: String = this.Iconst("i64", t.Size)
+            this.E("memset %${addr}, %${z}, %${n}")
+            return
+        }
+        if (v.Len() > 0 && v.ByteAt(0) == b'%') {
+            let src: String = this.Mat(v, t)
+            this.Memcpy(addr, src, t.Size)
+            return
+        }
+        mut c: Cur = Cur.New(v)
+        let open: Bool = c.Eat(b'{')
+        if (!open) {
+            c.Eat(b'[')
+        }
+        mut i: I64 = 0
+        let n: I64 = if (t.Kind == 9) { t.Elems.Len() } else { t.N }
+        while (i < n) {
+            if (i > 0) {
+                c.Eat(b',')
+            }
+            let et: Ty = parseTyAt(c)
+            let ev: String = operandText(c)
+            let off: I64 = if (t.Kind == 9) { t.Offs[i] } else { i * t.Elems[0].Size }
+            let ea: String = this.PtrAdd(addr, off)
+            if (et.IsAgg()) {
+                this.StoreConstAgg(ev, et, ea)
+            } else {
+                let x: String = this.ScalarConst(et, ev)
+                this.StoreScalar(et, ea, x, false)
+            }
+            i += 1
+        }
+    }
+}
+
+// The text of one operand at the cursor: a word, a `%x`, `@"x"`, or a `{ ... }` / `[ ... ]` constant.
+fn operandText(mut c: Cur) -> String {
+    c.SkipWs()
+    let s: I64 = c.P
+    let f: U8 = c.Peek()
+    if (f == b'{' || f == b'[') {
+        mut depth: I64 = 0
+        loop {
+            let ch: U8 = c.S.ByteAt(c.P)
+            if (ch == b'{' || ch == b'[') {
+                depth += 1
+            }
+            if (ch == b'}' || ch == b']') {
+                depth -= 1
+            }
+            c.P += 1
+            if (depth == 0 || c.P >= c.S.Len()) {
+                break
+            }
+        }
+        return c.S.Slice(s, c.P)
+    }
+    if (f == b'%' || f == b'@') {
+        c.P += 1
+        if (c.P < c.S.Len() && c.S.ByteAt(c.P) == b'"') {
+            c.P += 1
+            while (c.P < c.S.Len() && c.S.ByteAt(c.P) != b'"') {
+                c.P += 1
+            }
+            c.P += 1
+        } else {
+            while (c.P < c.S.Len() && isIdent(c.S.ByteAt(c.P))) {
+                c.P += 1
+            }
+        }
+        return c.S.Slice(s, c.P)
+    }
+    while (c.P < c.S.Len() && isIdent(c.S.ByteAt(c.P))) {
+        c.P += 1
+    }
+    c.S.Slice(s, c.P)
+}
+
+// ---- lowering ----
+
+fn llName(v: String) -> String {
+    v.Slice(1, v.Len())
+}
+
+// the text of a type with its parameter attributes and function-type suffix removed
+fn stripAttrs(s: String) -> String {
+    mut t: String = Text.Trim(s)
+    loop {
+        if (Text.StartsWith(t, "signext ")) {
+            t = Text.Trim(t.Slice(8, t.Len()))
+        } else if (Text.StartsWith(t, "zeroext ")) {
+            t = Text.Trim(t.Slice(8, t.Len()))
+        } else if (Text.StartsWith(t, "noundef ")) {
+            t = Text.Trim(t.Slice(8, t.Len()))
+        } else {
+            break
+        }
+    }
+    // `i32 (ptr, ...)`: the function type of a variadic callee
+    match (Text.IndexOf(t, " (")) {
+        Some(i) => { t = t.Slice(0, i) },
+        None => {},
+    }
+    t
+}
+
+fn tyOf(s: String) -> Ty {
+    ParseTy(stripAttrs(s))
+}
+
+class Pair {
+    mut A: String
+    mut B: String
+
+    fn Init(a: String, b: String) {
+        this.A = a
+        this.B = b
+    }
+}
+
+fn splitIdx(s: String) -> Array<I64> {
+    mut out: Array<I64> = []
+    for (p in Text.Split(s, ",")) {
+        out.Push(parseNum(Text.Trim(p)))
+    }
+    out
+}
+
+// the value (and type) of a pair or aggregate offset: `idx` walks into `t`
+fn walk(t: Ty, idx: Array<I64>, mut off: Array<I64>) -> Ty {
+    mut cur: Ty = t
+    mut o: I64 = 0
+    for (i in idx) {
+        if (cur.Kind == 9) {
+            o += cur.Offs[i]
+            cur = cur.Elems[i]
+        } else {
+            o += i * cur.Elems[0].Size
+            cur = cur.Elems[0]
+        }
+    }
+    off.Push(o)
+    cur
+}
+
+fn lowerLoad(mut f: Fn, r: Gen.Rec) {
+    let t: Ty = tyOf(r.Tys[0])
+    let p: String = f.Mat(r.Vals[0], Ty.New(8))
+    if (t.IsAgg()) {
+        let s: String = f.NewSlot(t.Size, t.Align)
+        f.Memcpy(s, p, t.Size)
+        f.Def(llName(r.Res), t, s)
+    } else {
+        f.Def(llName(r.Res), t, f.LoadScalar(t, p))
+    }
+}
+
+fn lowerStore(mut f: Fn, r: Gen.Rec) {
+    let t: Ty = tyOf(r.Tys[0])
+    let p: String = f.Mat(r.Vals[1], Ty.New(8))
+    if (t.IsAgg()) {
+        f.StoreConstAgg(r.Vals[0], t, p)
+    } else {
+        f.StoreScalar(t, p, f.Mat(r.Vals[0], t), false)
+    }
+}
+
+fn lowerICmp(mut f: Fn, r: Gen.Rec) {
+    let t: Ty = tyOf(r.Tys[0])
+    mut a: String = f.Mat(r.Vals[0], t)
+    mut b: String = f.Mat(r.Vals[1], t)
+    mut tn: String = t.R()
+    if (t.Kind == 8) {
+        let a2: String = f.Fresh()
+        let b2: String = f.Fresh()
+        f.E("%${a2} = ptrtoint.i64 %${a}")
+        f.E("%${b2} = ptrtoint.i64 %${b}")
+        a = a2
+        b = b2
+        tn = "i64"
+    }
+    let p: String = r.Aux[0]
+    mut m: String = p
+    mut swap: Bool = false
+    if (p == "ugt") {
+        m = "ult"
+        swap = true
+    } else if (p == "uge") {
+        m = "ule"
+        swap = true
+    } else if (p == "sgt") {
+        m = "slt"
+        swap = true
+    } else if (p == "sge") {
+        m = "sle"
+        swap = true
+    }
+    let d: String = f.Fresh()
+    f.E("%${d} = ${m}.${tn} %${if (swap) { b } else { a }}, %${if (swap) { a } else { b }}")
+    f.Def(llName(r.Res), Ty.New(1), d)
+}
+
+fn lowerFCmp(mut f: Fn, r: Gen.Rec) {
+    let t: Ty = tyOf(r.Tys[0])
+    let a: String = f.Mat(r.Vals[0], t)
+    let b: String = f.Mat(r.Vals[1], t)
+    let tn: String = t.R()
+    let p: String = r.Aux[0]
+    let d: String = f.Fresh()
+    if (p == "oeq") {
+        f.E("%${d} = fcmp.eq.${tn} %${a}, %${b}")
+    } else if (p == "olt") {
+        f.E("%${d} = fcmp.lt.${tn} %${a}, %${b}")
+    } else if (p == "ole") {
+        f.E("%${d} = fcmp.le.${tn} %${a}, %${b}")
+    } else if (p == "ogt") {
+        f.E("%${d} = fcmp.lt.${tn} %${b}, %${a}")
+    } else if (p == "oge") {
+        f.E("%${d} = fcmp.le.${tn} %${b}, %${a}")
+    } else if (p == "uno") {
+        f.E("%${d} = fcmp.uno.${tn} %${a}, %${b}")
+    } else if (p == "ord") {
+        let u: String = f.Fresh()
+        f.E("%${u} = fcmp.uno.${tn} %${a}, %${b}")
+        let one: String = f.Iconst("i8", 1)
+        f.E("%${d} = xor.i8 %${u}, %${one}")
+    } else if (p == "une") {
+        let e: String = f.Fresh()
+        f.E("%${e} = fcmp.eq.${tn} %${a}, %${b}")
+        let one: String = f.Iconst("i8", 1)
+        f.E("%${d} = xor.i8 %${e}, %${one}")
+    } else {
+        f.Fail("fcmp ${p}")
+    }
+    f.Def(llName(r.Res), Ty.New(1), d)
+}
+
+fn lowerCast(mut f: Fn, r: Gen.Rec) {
+    let from: Ty = tyOf(r.Tys[0])
+    let to: Ty = tyOf(r.Tys[1])
+    let op: String = r.Aux[0]
+    let a: String = f.Mat(r.Vals[0], from)
+    mut d: String = ""
+    if (op == "bitcast" && from.Kind == to.Kind) {
+        d = a
+    } else if (op == "zext") {
+        if (from.Kind == 1 && to.Kind == 2) {
+            d = a
+        } else {
+            d = f.Fresh()
+            f.E("%${d} = zext.${to.R()} %${a}")
+        }
+    } else if (op == "sext") {
+        if (from.Kind == 1) {
+            mut z: String = a
+            if (to.Kind != 2) {
+                z = f.Fresh()
+                f.E("%${z} = zext.${to.R()} %${a}")
+            }
+            d = f.Fresh()
+            f.E("%${d} = neg.${to.R()} %${z}")
+        } else {
+            d = f.Fresh()
+            f.E("%${d} = sext.${to.R()} %${a}")
+        }
+    } else if (op == "trunc") {
+        if (to.Kind == 1) {
+            mut t8: String = a
+            if (from.Kind != 2) {
+                t8 = f.Fresh()
+                f.E("%${t8} = trunc.i8 %${a}")
+            }
+            let one: String = f.Iconst("i8", 1)
+            d = f.Fresh()
+            f.E("%${d} = and.i8 %${t8}, %${one}")
+        } else {
+            d = f.Fresh()
+            f.E("%${d} = trunc.${to.R()} %${a}")
+        }
+    } else {
+        d = f.Fresh()
+        f.E("%${d} = ${op}.${to.R()} %${a}")
+    }
+    f.Def(llName(r.Res), to, d)
+}
+
+fn lowerGep(mut f: Fn, r: Gen.Rec) {
+    let t: Ty = tyOf(r.Tys[0])
+    let base: String = f.Mat(r.Vals[0], Ty.New(8))
+    mut off: I64 = 0
+    mut dyn: String = ""
+    mut cur: Ty = t
+    mut k: I64 = 1
+    while (k < r.Vals.Len()) {
+        let ix: String = r.Vals[k]
+        let ity: Ty = tyOf(r.Tys[k])
+        if (k == 1) {
+            if (ix.Len() > 0 && ix.ByteAt(0) == b'%') {
+                mut v: String = f.Mat(ix, ity)
+                if (ity.Kind != 5) {
+                    let w: String = f.Fresh()
+                    f.E("%${w} = sext.i64 %${v}")
+                    v = w
+                }
+                dyn = v
+            } else {
+                off += parseNum(ix) * t.Size
+            }
+        } else if (cur.Kind == 9) {
+            let n: I64 = parseNum(ix)
+            off += cur.Offs[n]
+            cur = cur.Elems[n]
+        } else {
+            off += parseNum(ix) * cur.Elems[0].Size
+            cur = cur.Elems[0]
+        }
+        k += 1
+    }
+    mut res: String = base
+    if (dyn != "") {
+        let sz: String = f.Iconst("i64", t.Size)
+        let m: String = f.Fresh()
+        f.E("%${m} = mul.i64 %${dyn}, %${sz}")
+        let a: String = f.Fresh()
+        f.E("%${a} = ptradd %${base}, %${m}")
+        res = a
+    }
+    f.Def(llName(r.Res), Ty.New(8), f.PtrAdd(res, off))
+}
+
+fn lowerExtract(mut f: Fn, r: Gen.Rec) {
+    let idx: Array<I64> = splitIdx(r.Aux[0])
+    if (r.Vals[0].Len() > 0 && r.Vals[0].ByteAt(0) == b'%') {
+        match (f.Locals.Get(llName(r.Vals[0]))) {
+            Some(l) => {
+                if (l.Pair) {
+                    if (idx[0] == 0) {
+                        f.Def(llName(r.Res), l.T, l.R)
+                    } else {
+                        f.Def(llName(r.Res), Ty.New(1), l.R2)
+                    }
+                    return
+                }
+            },
+            None => {},
+        }
+    }
+    let t: Ty = tyOf(r.Tys[0])
+    let base: String = f.Mat(r.Vals[0], t)
+    mut offs: Array<I64> = []
+    let et: Ty = walk(t, idx, offs)
+    let a: String = f.PtrAdd(base, offs[0])
+    if (et.IsAgg()) {
+        f.Def(llName(r.Res), et, a)
+    } else {
+        f.Def(llName(r.Res), et, f.LoadScalar(et, a))
+    }
+}
+
+fn lowerInsert(mut f: Fn, r: Gen.Rec) {
+    let t: Ty = tyOf(r.Tys[0])
+    let idx: Array<I64> = splitIdx(r.Aux[0])
+    let slot: String = f.NewSlot(t.Size, t.Align)
+    if (r.Vals[0] == "undef" || r.Vals[0] == "poison") {
+        // nothing to copy
+    } else {
+        f.StoreConstAgg(r.Vals[0], t, slot)
+    }
+    mut offs: Array<I64> = []
+    let et: Ty = walk(t, idx, offs)
+    let a: String = f.PtrAdd(slot, offs[0])
+    if (et.IsAgg()) {
+        f.StoreConstAgg(r.Vals[1], et, a)
+    } else {
+        f.StoreScalar(et, a, f.Mat(r.Vals[1], et), false)
+    }
+    f.Def(llName(r.Res), t, slot)
+}
+
+fn lowerCall(mut f: Fn, r: Gen.Rec) {
+    let callee: String = r.Aux[1]
+    let retTxt: String = r.Aux[0]
+    let name: String = symName(callee)
+    if (Text.StartsWith(name, "llvm.")) {
+        lowerIntrinsic(f, r, name)
+        return
+    }
+    let ret: Ty = tyOf(retTxt)
+    let sig: Sig = match (f.Sigs.Get(name)) {
+        Some(s) => s,
+        None => {
+            f.Fail("a call of the unknown function ${name}")
+            return
+        },
+    }
+    mut args: Array<String> = []
+    mut sret: String = ""
+    if (sig.Defined && ret.IsAgg()) {
+        sret = f.NewSlot(ret.Size, ret.Align)
+        args.Push("%${sret}")
+    }
+    mut k: I64 = 0
+    while (k < r.Vals.Len()) {
+        let t: Ty = tyOf(r.Tys[k])
+        let v: String = f.Mat(r.Vals[k], t)
+        if (t.IsAgg() && !sig.Defined) {
+            mut tys: Array<Ty> = []
+            mut offs: Array<I64> = []
+            leaves(t, 0, tys, offs)
+            mut j: I64 = 0
+            while (j < tys.Len()) {
+                let a: String = f.PtrAdd(v, offs[j])
+                args.Push("%${f.LoadScalar(tys[j], a)}")
+                j += 1
+            }
+        } else if (t.Kind != 0) {
+            args.Push("%${v}")
+        }
+        k += 1
+    }
+    if (!sig.Defined && ret.IsAgg()) {
+        f.Fail("the C function ${name} returns a structure by value")
+        return
+    }
+    let list: String = Text.Join(args, ", ")
+    if (sig.RetR() == "void") {
+        f.E("call ${Sym(callee)}(${list})")
+        if (r.Res != "" && ret.IsAgg()) {
+            f.Def(llName(r.Res), ret, sret)
+        }
+    } else {
+        let d: String = f.Fresh()
+        f.E("%${d} = call ${Sym(callee)}(${list})")
+        if (r.Res != "") {
+            f.Def(llName(r.Res), ret, d)
+        }
+    }
+}
+
+// a call through a function pointer whose first argument is `env`
+fn lowerCallEnv(mut f: Fn, r: Gen.Rec) {
+    let ret: Ty = tyOf(r.Aux[0])
+    let fp: String = f.Mat(r.Aux[1], Ty.New(8))
+    let env: String = f.Mat(r.Aux[2], Ty.New(8))
+    mut args: Array<String> = []
+    mut sigp: Array<String> = []
+    mut sret: String = ""
+    if (ret.IsAgg()) {
+        sret = f.NewSlot(ret.Size, ret.Align)
+        args.Push("%${sret}")
+        sigp.Push("ptr")
+    }
+    args.Push("%${env}")
+    sigp.Push("ptr")
+    mut k: I64 = 0
+    while (k < r.Vals.Len()) {
+        let t: Ty = tyOf(r.Tys[k])
+        if (t.Kind != 0) {
+            args.Push("%${f.Mat(r.Vals[k], t)}")
+            sigp.Push(if (t.IsAgg()) { "ptr" } else { t.R() })
+        }
+        k += 1
+    }
+    let rr: String = if (ret.Kind == 0 || ret.IsAgg()) { "void" } else { ret.R() }
+    if (rr == "void") {
+        f.E("call_indirect %${fp}, sig(${Text.Join(sigp, ", ")}) -> void cc=c(${Text.Join(args, ", ")})")
+        if (r.Res != "" && ret.IsAgg()) {
+            f.Def(llName(r.Res), ret, sret)
+        }
+    } else {
+        let d: String = f.Fresh()
+        f.E("%${d} = call_indirect %${fp}, sig(${Text.Join(sigp, ", ")}) -> ${rr} cc=c(${Text.Join(args, ", ")})")
+        f.Def(llName(r.Res), ret, d)
+    }
+}
+
+fn lowerIntrinsic(mut f: Fn, r: Gen.Rec, name: String) {
+    match (Text.IndexOf(name, ".with.overflow.")) {
+        Some(i) => {
+            // llvm.sadd.with.overflow.i64
+            let kind: String = name.Slice(5, i)
+            let t: Ty = tyOf(r.Tys[0])
+            let a: String = f.Mat(r.Vals[0], t)
+            let b: String = f.Mat(r.Vals[1], t)
+            let base: String = if (kind.ByteAt(1) == b'a') { "add" } else if (kind.ByteAt(1) == b's') { "sub" } else { "mul" }
+            let v: String = f.Fresh()
+            let fl: String = f.Fresh()
+            f.E("%${v} = ${base}.${t.R()} %${a}, %${b}")
+            f.E("%${fl} = ${kind}_ovf.${t.R()} %${a}, %${b}")
+            mut l: Loc = Loc.New(t, v)
+            l.R2 = fl
+            l.Pair = true
+            f.Locals.Set(llName(r.Res), l)
+            return
+        },
+        None => {},
+    }
+    if (Text.StartsWith(name, "llvm.memmove") || Text.StartsWith(name, "llvm.memcpy")) {
+        let d: String = f.Mat(r.Vals[0], Ty.New(8))
+        let s: String = f.Mat(r.Vals[1], Ty.New(8))
+        let c: String = f.Mat(r.Vals[2], Ty.New(5))
+        f.E("${if (Text.StartsWith(name, "llvm.memmove")) { "memmove" } else { "memcpy" }} %${d}, %${s}, %${c}")
+        return
+    }
+    if (Text.StartsWith(name, "llvm.memset")) {
+        let d: String = f.Mat(r.Vals[0], Ty.New(8))
+        let s: String = f.Mat(r.Vals[1], Ty.New(2))
+        let c: String = f.Mat(r.Vals[2], Ty.New(5))
+        f.E("memset %${d}, %${s}, %${c}")
+        return
+    }
+    if (Text.StartsWith(name, "llvm.fabs.")) {
+        let t: Ty = tyOf(r.Tys[0])
+        let a: String = f.Mat(r.Vals[0], t)
+        let d: String = f.Fresh()
+        f.E("%${d} = fabs.${t.R()} %${a}")
+        f.Def(llName(r.Res), t, d)
+        return
+    }
+    if (Text.StartsWith(name, "llvm.sqrt.")) {
+        let t: Ty = tyOf(r.Tys[0])
+        let a: String = f.Mat(r.Vals[0], t)
+        let d: String = f.Fresh()
+        f.E("%${d} = fsqrt.${t.R()} %${a}")
+        f.Def(llName(r.Res), t, d)
+        return
+    }
+    f.Fail("the intrinsic ${name}")
+}
+
+// the arguments of the edge into block `to` from the block labelled `from`: "b3(%x1, %x2)"
+fn edge(mut f: Fn, from: String, to: String) -> String {
+    let bi: I64 = match (f.BlockOf.Get(to)) {
+        Some(i) => i,
+        None => {
+            f.Fail("a branch to the unknown block ${to}")
+            return "entry()"
+        },
+    }
+    let b: Block = f.Blocks[bi]
+    mut parts: Array<String> = []
+    for (p in b.Recs) {
+        if (p.Op != "phi") {
+            break
+        }
+        mut found: Bool = false
+        mut j: I64 = 0
+        while (j < p.Aux.Len()) {
+            if (p.Aux[j] == from) {
+                let t: Ty = tyOf(p.Tys[0])
+                parts.Push("%${f.Mat(p.Vals[j], t)}")
+                found = true
+                break
+            }
+            j += 1
+        }
+        if (!found) {
+            f.Fail("a phi of ${b.Label} has no input from ${from}")
+        }
+    }
+    "${b.Name}(${Text.Join(parts, ", ")})"
+}
+
+fn lowerRec(mut f: Fn, r: Gen.Rec, from: String) {
+    let op: String = r.Op
+    if (op == "load") {
+        lowerLoad(f, r)
+    } else if (op == "store") {
+        lowerStore(f, r)
+    } else if (op == "icmp") {
+        lowerICmp(f, r)
+    } else if (op == "fcmp") {
+        lowerFCmp(f, r)
+    } else if (op == "bin") {
+        let t: Ty = tyOf(r.Tys[0])
+        let a: String = f.Mat(r.Vals[0], t)
+        let b: String = f.Mat(r.Vals[1], t)
+        let d: String = f.Fresh()
+        f.E("%${d} = ${r.Aux[0]}.${t.R()} %${a}, %${b}")
+        f.Def(llName(r.Res), t, d)
+    } else if (op == "fneg") {
+        let t: Ty = tyOf(r.Tys[0])
+        let a: String = f.Mat(r.Vals[0], t)
+        let d: String = f.Fresh()
+        f.E("%${d} = fneg.${t.R()} %${a}")
+        f.Def(llName(r.Res), t, d)
+    } else if (op == "cast") {
+        lowerCast(f, r)
+    } else if (op == "gep") {
+        lowerGep(f, r)
+    } else if (op == "extract") {
+        lowerExtract(f, r)
+    } else if (op == "insert") {
+        lowerInsert(f, r)
+    } else if (op == "select") {
+        let t: Ty = tyOf(r.Tys[0])
+        let c: String = f.Mat(r.Vals[0], Ty.New(1))
+        let a: String = f.Mat(r.Vals[1], t)
+        let b: String = f.Mat(r.Vals[2], t)
+        let d: String = f.Fresh()
+        f.E("%${d} = select.${if (t.IsAgg()) { "ptr" } else { t.R() }} %${c}, %${a}, %${b}")
+        f.Def(llName(r.Res), t, d)
+    } else if (op == "call") {
+        lowerCall(f, r)
+    } else if (op == "callenv") {
+        lowerCallEnv(f, r)
+    } else if (op == "phi" || op == "slot" || op == "label") {
+        // phis are the parameters of their block, slots are made at the start of the function
+    } else if (op == "br") {
+        f.E("br ${edge(f, from, r.Aux[0])}")
+    } else if (op == "condbr") {
+        let c: String = f.Mat(r.Vals[0], Ty.New(1))
+        f.E("brif %${c}, ${edge(f, from, r.Aux[0])}, ${edge(f, from, r.Aux[1])}")
+    } else if (op == "switch") {
+        let t: Ty = tyOf(r.Tys[0])
+        let v: String = f.Mat(r.Vals[0], t)
+        mut s: String = "default ${edge(f, from, r.Aux[0])}"
+        mut k: I64 = 1
+        while (k < r.Aux.Len()) {
+            s = "${s}, case ${r.Vals[k]}: ${edge(f, from, r.Aux[k])}"
+            k += 1
+        }
+        f.E("switch.${t.R()} %${v}, ${s}")
+    } else if (op == "ret") {
+        let t: Ty = tyOf(r.Tys[0])
+        if (t.IsAgg()) {
+            let v: String = f.Mat(r.Vals[0], t)
+            f.Memcpy("sret", v, t.Size)
+            f.E("ret")
+        } else {
+            f.E("ret %${f.Mat(r.Vals[0], t)}")
+        }
+    } else if (op == "retvoid") {
+        f.E("ret")
+    } else if (op == "unreachable") {
+        f.E("unreachable")
+    } else {
+        f.Fail("the operation ${op}")
+    }
+}
+
+fn copyParam(mut pre: Array<String>, dst: String, src: String, ty: String) {
+    if (ty == "ptr") {
+        pre.Push("  %${dst} = ptradd %${src}, 0\n")
+    } else if (ty == "f32" || ty == "f64") {
+        pre.Push("  %${dst}_n = fneg.${ty} %${src}\n")
+        pre.Push("  %${dst} = fneg.${ty} %${dst}_n\n")
+    } else {
+        pre.Push("  %${dst} = or.${ty} %${src}, 0\n")
+    }
+}
+
+// Raicho IR text for one function. `pnames` are the LLVM names of the parameters (`%p0`); the second part of the result
+// is an error message or "".
+fn LowerFunction(sigs: Map<String, Sig>, sig: Sig, pnames: Array<String>, recs: Array<Gen.Rec>, cold: Array<Gen.Rec>) -> (String, String) {
+    mut f: Fn = Fn.New(sigs, sig.Ret)
+    f.Name = sig.Name
+    // blocks
+    mut entry: Block = Block.New("entry", "entry")
+    f.BlockOf.Set("entry", 0)
+    f.Blocks.Push(entry)
+    mut cur: Block = entry
+    mut all: Array<Gen.Rec> = []
+    for (r in recs) {
+        all.Push(r)
+    }
+    for (r in cold) {
+        all.Push(r)
+    }
+    for (r in all) {
+        if (r.Op == "label") {
+            let label: String = r.Aux[0]
+            let nb: Block = Block.New(label, "b${f.Blocks.Len()}")
+            f.BlockOf.Set(label, f.Blocks.Len())
+            f.Blocks.Push(nb)
+            cur = nb
+        } else if (r.Op == "slot") {
+            // the slots are made in the entry block
+            entry.Recs.Push(r)
+        } else {
+            cur.Recs.Push(r)
+        }
+    }
+    // the entry block first: parameters and slots
+    mut text: Array<String> = []
+    mut pre: Array<String> = []
+    mut hdr: Array<String> = []
+    if (sig.Defined && sig.Ret.IsAgg()) {
+        hdr.Push("%in_sret: ptr")
+        copyParam(pre, "sret", "in_sret", "ptr")
+    }
+    mut pi: I64 = 0
+    while (pi < sig.Ptys.Len()) {
+        let t: Ty = sig.Ptys[pi]
+        if (t.Kind != 0) {
+            let tn: String = if (t.IsAgg()) { "ptr" } else { t.R() }
+            hdr.Push("%in_p${pi}: ${tn}")
+            copyParam(pre, "p${pi}", "in_p${pi}", tn)
+            f.Def(llName(pnames[pi]), t, "p${pi}")
+        }
+        pi += 1
+    }
+    for (r in entry.Recs) {
+        if (r.Op == "slot") {
+            let t: Ty = tyOf(r.Tys[0])
+            f.Cur = []
+            let s: String = f.NewSlot(t.Size, t.Align)
+            for (l in f.Cur) {
+                pre.Push(l)
+            }
+            f.Def(llName(r.Res), Ty.New(8), s)
+        }
+    }
+    // the blocks
+    mut bi: I64 = 0
+    while (bi < f.Blocks.Len()) {
+        let b: Block = f.Blocks[bi]
+        f.Cur = []
+        mut params: Array<String> = []
+        mut phiCopies: Array<String> = []
+        if (bi == 0) {
+            for (h in hdr) {
+                params.Push(h)
+            }
+            for (l in pre) {
+                phiCopies.Push(l)
+            }
+        }
+        mut np: I64 = 0
+        for (p in b.Recs) {
+            if (p.Op != "phi") {
+                break
+            }
+            let t: Ty = tyOf(p.Tys[0])
+            let tn: String = if (t.IsAgg()) { "ptr" } else { t.R() }
+            params.Push("%in_ph${bi}_${np}: ${tn}")
+            copyParam(phiCopies, "ph${bi}_${np}", "in_ph${bi}_${np}", tn)
+            f.Def(llName(p.Res), t, "ph${bi}_${np}")
+            np += 1
+        }
+        for (r in b.Recs) {
+            lowerRec(f, r, b.Label)
+        }
+        text.Push("${b.Name}(${Text.Join(params, ", ")}):\n")
+        for (l in phiCopies) {
+            text.Push(l)
+        }
+        for (l in f.Cur) {
+            text.Push(l)
+        }
+        bi += 1
+    }
+    mut out: Array<String> = []
+    out.Push("func ${Sym("@${sig.Name}")}(${sig.Params()}) -> ${sig.RetR()} cc=c {\n")
+    for (s in f.Slots) {
+        out.Push(s)
+    }
+    for (l in text) {
+        out.Push(l)
+    }
+    out.Push("}\n\n")
+    (Text.Join(out, ""), f.Err)
+}
