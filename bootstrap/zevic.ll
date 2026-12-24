@@ -1546,431 +1546,453 @@ source_filename = "zevic"
 @.str.1542 = private unnamed_addr constant [10 x i8] c"--sysroot\00"
 @.str.1543 = private unnamed_addr constant [7 x i8] c"--test\00"
 @.str.1544 = private unnamed_addr constant [10 x i8] c"--emit-ll\00"
-@.str.1545 = private unnamed_addr constant [10 x i8] c"--keep-ll\00"
-@.str.1546 = private unnamed_addr constant [4 x i8] c"-O1\00"
-@.str.1547 = private unnamed_addr constant [5 x i8] c"--cc\00"
-@.str.1548 = private unnamed_addr constant [6 x i8] c"--cxx\00"
-@.str.1549 = private unnamed_addr constant [3 x i8] c".s\00"
-@.str.1550 = private unnamed_addr constant [3 x i8] c".S\00"
-@.str.1551 = private unnamed_addr constant [24 x i8] c"error: unknown option `\00"
-@.str.1552 = private unnamed_addr constant [36 x i8] c"error: don't know what to do with `\00"
-@.str.1553 = private unnamed_addr constant [25 x i8] c"` (expected a .zev file)\00"
-@.str.1554 = private unnamed_addr constant [47 x i8] c"error: --freestanding cannot be combined with \00"
-@.str.1555 = private unnamed_addr constant [42 x i8] c"--test (a test program needs the runtime)\00"
-@.str.1556 = private unnamed_addr constant [87 x i8] c"--lib (a freestanding program is already a library: give -o name.o for an object file)\00"
-@.str.1557 = private unnamed_addr constant [82 x i8] c"error: --test does not work for WebAssembly yet (the test runner needs a process)\00"
-@.str.1558 = private unnamed_addr constant [138 x i8] c"error: --linker-script and --entry are not used for WebAssembly (the module has no start function; pass options to wasm-ld with --ldflag)\00"
-@.str.1559 = private unnamed_addr constant [67 x i8] c"error: --linker-script and --entry are for --freestanding programs\00"
-@.str.1560 = private unnamed_addr constant [10 x i8] c"_test.zev\00"
-@.str.1561 = private unnamed_addr constant [11 x i8] c"zevic-shim\00"
-@.str.1562 = private unnamed_addr constant [83 x i8] c"zevicc: error: cannot make a temporary directory for the C functions of `import C`\00"
-@.str.1563 = private unnamed_addr constant [12 x i8] c"/import_c.c\00"
-@.str.1564 = private unnamed_addr constant [44 x i8] c"// Written by the compiler for `import C`.\0A\00"
-@.str.1565 = private unnamed_addr constant [29 x i8] c"zevicc: error: cannot write \00"
-@.str.1566 = private unnamed_addr constant [7 x i8] c" error\00"
-@.str.1567 = private unnamed_addr constant [7 x i8] c" found\00"
-@.str.1568 = private unnamed_addr constant [22 x i8] c"error: cannot write `\00"
-@.str.1569 = private unnamed_addr constant [4 x i8] c".ll\00"
-@.str.1570 = private unnamed_addr constant [14 x i8] c"ZEVIC_SYSROOT\00"
-@.str.1571 = private unnamed_addr constant [86 x i8] c"error: --test builds a program that runs here, so it cannot be combined with --target\00"
-@.str.1572 = private unnamed_addr constant [9 x i8] c"/zig/zig\00"
-@.str.1573 = private unnamed_addr constant [6 x i8] c".wasm\00"
-@.str.1574 = private unnamed_addr constant [5 x i8] c".elf\00"
-@.str.1575 = private unnamed_addr constant [10 x i8] c".zevic.ll\00"
-@.str.1576 = private unnamed_addr constant [32 x i8] c"error: clang failed (exit code \00"
-@.str.1577 = private unnamed_addr constant [19 x i8] c") while building `\00"
-@.str.1578 = private unnamed_addr constant [21 x i8] c"note: building for `\00"
-@.str.1579 = private unnamed_addr constant [153 x i8] c"` needs that system's C headers and libraries: give `--sysroot <dir>` (or ZEVIC_SYSROOT), or Zig (`install.sh --with-zig`, or ZEVIC_CLANG=<path to zig>)\00"
-@.str.1580 = private unnamed_addr constant [14 x i8] c"StringBuilder\00"
-@.str.1581 = private unnamed_addr constant [5 x i8] c"Same\00"
-@.str.1582 = private unnamed_addr constant [27 x i8] c"tools/zevicc/src/Names.zev\00"
-@.str.1583 = private unnamed_addr constant [28 x i8] c"tools/zevicc/src/Parser.zev\00"
-@.str.1584 = private unnamed_addr constant [13 x i8] c"syntax error\00"
-@.str.1585 = private unnamed_addr constant [9 x i8] c"a number\00"
-@.str.1586 = private unnamed_addr constant [9 x i8] c"a string\00"
-@.str.1587 = private unnamed_addr constant [12 x i8] c"a character\00"
-@.str.1588 = private unnamed_addr constant [20 x i8] c"the end of the line\00"
-@.str.1589 = private unnamed_addr constant [20 x i8] c"the end of the file\00"
-@.str.1590 = private unnamed_addr constant [10 x i8] c"expected \00"
-@.str.1591 = private unnamed_addr constant [9 x i8] c", found \00"
-@.str.1592 = private unnamed_addr constant [21 x i8] c"expected `>`, found \00"
-@.str.1593 = private unnamed_addr constant [26 x i8] c"type is nested too deeply\00"
-@.str.1594 = private unnamed_addr constant [4 x i8] c"`)`\00"
-@.str.1595 = private unnamed_addr constant [4 x i8] c"`(`\00"
-@.str.1596 = private unnamed_addr constant [24 x i8] c"expected a type, found \00"
-@.str.1597 = private unnamed_addr constant [22 x i8] c"a type parameter name\00"
-@.str.1598 = private unnamed_addr constant [50 x i8] c" must be a plain string, without an interpolation\00"
-@.str.1599 = private unnamed_addr constant [2 x i8] c"v\00"
-@.str.1600 = private unnamed_addr constant [24 x i8] c"empty `${}` in a string\00"
-@.str.1601 = private unnamed_addr constant [12 x i8] c"unexpected \00"
-@.str.1602 = private unnamed_addr constant [13 x i8] c" in `${...}`\00"
-@.str.1603 = private unnamed_addr constant [17 x i8] c"a parameter name\00"
-@.str.1604 = private unnamed_addr constant [22 x i8] c"` must be written (`(\00"
-@.str.1605 = private unnamed_addr constant [17 x i8] c": Type) => ...`)\00"
-@.str.1606 = private unnamed_addr constant [5 x i8] c"`=>`\00"
-@.str.1607 = private unnamed_addr constant [55 x i8] c"`(` after `if` (conditions are written in parentheses)\00"
-@.str.1608 = private unnamed_addr constant [53 x i8] c"expected `{` (the body of an `if` must be in braces)\00"
-@.str.1609 = private unnamed_addr constant [34 x i8] c"expected `if` or `{` after `else`\00"
-@.str.1610 = private unnamed_addr constant [60 x i8] c"`(` after `match` (the scrutinee is written in parentheses)\00"
-@.str.1611 = private unnamed_addr constant [4 x i8] c"`{`\00"
-@.str.1612 = private unnamed_addr constant [35 x i8] c"unterminated `match`: expected `}`\00"
-@.str.1613 = private unnamed_addr constant [50 x i8] c"`(` (a guard condition is written in parentheses)\00"
-@.str.1614 = private unnamed_addr constant [53 x i8] c"expected `,` or a new line after a match arm, found \00"
-@.str.1615 = private unnamed_addr constant [4 x i8] c"`]`\00"
-@.str.1616 = private unnamed_addr constant [21 x i8] c"`:` in a map literal\00"
-@.str.1617 = private unnamed_addr constant [4 x i8] c"`}`\00"
-@.str.1618 = private unnamed_addr constant [63 x i8] c"expected `{` after `async` (an `async` block: `async { ... }`)\00"
-@.str.1619 = private unnamed_addr constant [66 x i8] c"expected `{` after `unsafe` (an `unsafe` block: `unsafe { ... }`)\00"
-@.str.1620 = private unnamed_addr constant [31 x i8] c"expected an expression, found \00"
-@.str.1621 = private unnamed_addr constant [4 x i8] c"`<`\00"
-@.str.1622 = private unnamed_addr constant [41 x i8] c"expected a member name after `.`, found \00"
-@.str.1623 = private unnamed_addr constant [24 x i8] c"`)` after the arguments\00"
-@.str.1624 = private unnamed_addr constant [13 x i8] c"a field name\00"
-@.str.1625 = private unnamed_addr constant [25 x i8] c"`:` after the field name\00"
-@.str.1626 = private unnamed_addr constant [37 x i8] c"`}` (fields are separated by commas)\00"
-@.str.1627 = private unnamed_addr constant [32 x i8] c"expression is nested too deeply\00"
-@.str.1628 = private unnamed_addr constant [64 x i8] c"comparison operators cannot be chained (write `a < b && b < c`)\00"
-@.str.1629 = private unnamed_addr constant [25 x i8] c"ranges cannot be chained\00"
-@.str.1630 = private unnamed_addr constant [46 x i8] c"`-` in a pattern must be followed by a number\00"
-@.str.1631 = private unnamed_addr constant [38 x i8] c"`:` after the field name in a pattern\00"
-@.str.1632 = private unnamed_addr constant [27 x i8] c"expected a pattern, found \00"
-@.str.1633 = private unnamed_addr constant [8 x i8] c"write `\00"
-@.str.1634 = private unnamed_addr constant [35 x i8] c"@label` without a blank before `@`\00"
-@.str.1635 = private unnamed_addr constant [46 x i8] c"expected a label name right after `@` (like `\00"
-@.str.1636 = private unnamed_addr constant [9 x i8] c"@outer`)\00"
-@.str.1637 = private unnamed_addr constant [75 x i8] c"write the label as `name@ loop` on one line, with `@` right after the name\00"
-@.str.1638 = private unnamed_addr constant [33 x i8] c"a variable needs a type: write `\00"
-@.str.1639 = private unnamed_addr constant [21 x i8] c" name: Type = value`\00"
-@.str.1640 = private unnamed_addr constant [58 x i8] c"`=` and an initial value (a variable must be initialised)\00"
-@.str.1641 = private unnamed_addr constant [58 x i8] c"`(` after `while` (conditions are written in parentheses)\00"
-@.str.1642 = private unnamed_addr constant [52 x i8] c"expected `{` (the body of a loop must be in braces)\00"
-@.str.1643 = private unnamed_addr constant [26 x i8] c"expected `{` after `loop`\00"
-@.str.1644 = private unnamed_addr constant [16 x i8] c"`(` after `for`\00"
-@.str.1645 = private unnamed_addr constant [5 x i8] c"`in`\00"
-@.str.1646 = private unnamed_addr constant [83 x i8] c"declarations are only allowed at the top level (use a lambda for a local function)\00"
-@.str.1647 = private unnamed_addr constant [55 x i8] c"expected a new line or `}` after the statement, found \00"
-@.str.1648 = private unnamed_addr constant [25 x i8] c"this `{` is never closed\00"
-@.str.1649 = private unnamed_addr constant [5 x i8] c"`fn`\00"
-@.str.1650 = private unnamed_addr constant [16 x i8] c"a function name\00"
-@.str.1651 = private unnamed_addr constant [28 x i8] c"`(` after the function name\00"
-@.str.1652 = private unnamed_addr constant [60 x i8] c"`:` and the parameter's type (parameter types are required)\00"
-@.str.1653 = private unnamed_addr constant [25 x i8] c"`)` after the parameters\00"
-@.str.1654 = private unnamed_addr constant [23 x i8] c"the C name as a string\00"
-@.str.1655 = private unnamed_addr constant [40 x i8] c"expected `{` and the body of function `\00"
-@.str.1656 = private unnamed_addr constant [25 x i8] c"`:` and the field's type\00"
-@.str.1657 = private unnamed_addr constant [46 x i8] c"`unsafe` goes before `fn`, not before a field\00"
-@.str.1658 = private unnamed_addr constant [36 x i8] c"only a class or a struct has fields\00"
-@.str.1659 = private unnamed_addr constant [78 x i8] c"the fields of an `extern struct` are written `Name: Type` (no `let` or `mut`)\00"
-@.str.1660 = private unnamed_addr constant [70 x i8] c"a `static` field is a constant: write `static let Name: Type = value`\00"
-@.str.1661 = private unnamed_addr constant [104 x i8] c"a method of an interface cannot be `unsafe` (a value of the interface could be called outside `unsafe`)\00"
-@.str.1662 = private unnamed_addr constant [29 x i8] c"expected `fn` after `unsafe`\00"
-@.str.1663 = private unnamed_addr constant [41 x i8] c"a `static` field is written `static let \00"
-@.str.1664 = private unnamed_addr constant [16 x i8] c": Type = value`\00"
-@.str.1665 = private unnamed_addr constant [22 x i8] c"expected `fn` after `\00"
-@.str.1666 = private unnamed_addr constant [23 x i8] c"a variant name or `fn`\00"
-@.str.1667 = private unnamed_addr constant [38 x i8] c"an interface can only contain methods\00"
-@.str.1668 = private unnamed_addr constant [53 x i8] c"a field is declared with `let` or `mut`: write `mut \00"
-@.str.1669 = private unnamed_addr constant [18 x i8] c": Type` (or `let \00"
-@.str.1670 = private unnamed_addr constant [32 x i8] c": Type` if only `Init` sets it)\00"
-@.str.1671 = private unnamed_addr constant [52 x i8] c"expected a new line or `}` after the member, found \00"
-@.str.1672 = private unnamed_addr constant [12 x i8] c"a type name\00"
-@.str.1673 = private unnamed_addr constant [29 x i8] c"`{` and the body of the type\00"
-@.str.1674 = private unnamed_addr constant [23 x i8] c"the ABI string (`\22C\22`)\00"
-@.str.1675 = private unnamed_addr constant [32 x i8] c"expected `{` after `extern \22C\22`\00"
-@.str.1676 = private unnamed_addr constant [66 x i8] c"an `extern` block can contain only `fn` and `struct` declarations\00"
-@.str.1677 = private unnamed_addr constant [46 x i8] c"expected `fn` after `unsafe` (an `unsafe fn`)\00"
-@.str.1678 = private unnamed_addr constant [16 x i8] c"a constant name\00"
-@.str.1679 = private unnamed_addr constant [28 x i8] c"`:` and the constant's type\00"
-@.str.1680 = private unnamed_addr constant [18 x i8] c"`=` and the value\00"
-@.str.1681 = private unnamed_addr constant [78 x i8] c"`mut` is not allowed at the top level (global mutable state is not supported)\00"
-@.str.1682 = private unnamed_addr constant [5 x i8] c"test\00"
-@.str.1683 = private unnamed_addr constant [101 x i8] c" at the top level (expected `fn`, `struct`, `class`, `enum`, `interface`, `extern`, `let` or `test`)\00"
-@.str.1684 = private unnamed_addr constant [43 x i8] c"a Zevic file must start with `module Name`\00"
-@.str.1685 = private unnamed_addr constant [14 x i8] c"a module name\00"
-@.str.1686 = private unnamed_addr constant [16 x i8] c"the header name\00"
-@.str.1687 = private unnamed_addr constant [45 x i8] c"`as` and a name: import C \22header.h\22 as Name\00"
-@.str.1688 = private unnamed_addr constant [6 x i8] c"strip\00"
-@.str.1689 = private unnamed_addr constant [31 x i8] c"a prefix to strip, as a string\00"
-@.str.1690 = private unnamed_addr constant [9 x i8] c"a prefix\00"
-@.str.1691 = private unnamed_addr constant [14 x i8] c"an alias name\00"
-@.str.1692 = private unnamed_addr constant [10 x i8] c"ptr %this\00"
-@.str.1693 = private unnamed_addr constant [6 x i8] c"%this\00"
-@.str.1694 = private unnamed_addr constant [29 x i8] c"tools/zevicc/src/Program.zev\00"
-@.str.1695 = private unnamed_addr constant [14 x i8] c"` has no body\00"
-@.str.1696 = private unnamed_addr constant [65 x i8] c"the function result (the body must end with a value or `return`)\00"
-@.str.1697 = private unnamed_addr constant [72 x i8] c"no entry point: a program needs `module Main` with a public `fn Main()`\00"
-@.str.1698 = private unnamed_addr constant [28 x i8] c"define void @\22zevic_panic\22(\00"
-@.str.1699 = private unnamed_addr constant [56 x i8] c"declare void @zevic_panic(ptr, i64, ptr, i32) noreturn\0A\00"
-@.str.1700 = private unnamed_addr constant [6 x i8] c" #0 {\00"
-@.str.1701 = private unnamed_addr constant [8 x i8] c"@zevic_\00"
-@.str.1702 = private unnamed_addr constant [266 x i8] c"this function can panic (an overflow check, an array index, a division, ...) and a `--freestanding` program has no runtime to do it: define the handler `export \22C\22 fn zevic_panic(msg: *U8, len: CLongLong, file: *U8, line: CInt)` (it must never return: loop or halt)\00"
-@.str.1703 = private unnamed_addr constant [77 x i8] c"a `--freestanding` program cannot use the runtime, and this function needs `\00"
-@.str.1704 = private unnamed_addr constant [185 x i8] c"` (the garbage collector, `String`, `Array`, `Map`, closures, `class` objects and the standard library modules need it; `struct`, numbers, pointers, `unsafe` and `Zevic.Unsafe` do not)\00"
-@.str.1705 = private unnamed_addr constant [17 x i8] c"call void @free(\00"
-@.str.1706 = private unnamed_addr constant [116 x i8] c"a `--freestanding` program cannot call `Unsafe.Free`: it needs the C library (and `Unsafe.Alloc` needs the runtime)\00"
-@.str.1707 = private unnamed_addr constant [31 x i8] c"attributes #0 = { noredzone }\0A\00"
-@.str.1708 = private unnamed_addr constant [35 x i8] c"`Main` cannot have type parameters\00"
-@.str.1709 = private unnamed_addr constant [56 x i8] c"`Main` takes no parameters or one `args: Array<String>`\00"
-@.str.1710 = private unnamed_addr constant [10 x i8] c"Zevic.Env\00"
-@.str.1711 = private unnamed_addr constant [8 x i8] c"RawArgs\00"
-@.str.1712 = private unnamed_addr constant [54 x i8] c"the parameter of `Main` must be `args: Array<String>`\00"
-@.str.1713 = private unnamed_addr constant [60 x i8] c"cannot find `Zevic.Env.RawArgs` for the arguments of `Main`\00"
-@.str.1714 = private unnamed_addr constant [8 x i8] c"Result<\00"
-@.str.1715 = private unnamed_addr constant [11 x i8] c"FinishMain\00"
-@.str.1716 = private unnamed_addr constant [94 x i8] c"`Main` returns nothing or a `Result<Unit, Error>` (use `Env.Exit(code)` to set the exit code)\00"
-@.str.1717 = private unnamed_addr constant [50 x i8] c"; generated by zevic0\0Asource_filename = \22zevic\22\0A\0A\00"
-@.str.1718 = private unnamed_addr constant [37 x i8] c"declare void @zevic_init(i32, ptr)\0A\0A\00"
-@.str.1719 = private unnamed_addr constant [77 x i8] c"declare void @zevic_test_add(ptr, i64, ptr)\0Adeclare i32 @zevic_test_main()\0A\0A\00"
-@.str.1720 = private unnamed_addr constant [88 x i8] c"define i32 @main(i32 %argc, ptr %argv) {\0A  call void @zevic_init(i32 %argc, ptr %argv)\0A\00"
-@.str.1721 = private unnamed_addr constant [33 x i8] c"  call void @zevic_test_add(ptr \00"
-@.str.1722 = private unnamed_addr constant [9 x i8] c", ptr @\22\00"
-@.str.1723 = private unnamed_addr constant [4 x i8] c"\22)\0A\00"
-@.str.1724 = private unnamed_addr constant [53 x i8] c"  %rc = call i32 @zevic_test_main()\0A  ret i32 %rc\0A}\0A\00"
-@.str.1725 = private unnamed_addr constant [16 x i8] c"  %args = call \00"
-@.str.1726 = private unnamed_addr constant [5 x i8] c"\22()\0A\00"
-@.str.1727 = private unnamed_addr constant [7 x i8] c" %args\00"
-@.str.1728 = private unnamed_addr constant [15 x i8] c"  %res = call \00"
-@.str.1729 = private unnamed_addr constant [17 x i8] c")\0A  call void @\22\00"
-@.str.1730 = private unnamed_addr constant [8 x i8] c" %res)\0A\00"
-@.str.1731 = private unnamed_addr constant [15 x i8] c"  call void @\22\00"
-@.str.1732 = private unnamed_addr constant [3 x i8] c")\0A\00"
-@.str.1733 = private unnamed_addr constant [15 x i8] c"  ret i32 0\0A}\0A\00"
-@.str.1734 = private unnamed_addr constant [4 x i8] c" {\0A\00"
-@.str.1735 = private unnamed_addr constant [3 x i8] c";\0A\00"
-@.str.1736 = private unnamed_addr constant [5 x i8] c"};\0A\0A\00"
-@.str.1737 = private unnamed_addr constant [79 x i8] c"/* generated by zevic0: the `export \22C\22` functions of this program */\0A#ifndef \00"
-@.str.1738 = private unnamed_addr constant [10 x i8] c"\0A#define \00"
-@.str.1739 = private unnamed_addr constant [3 x i8] c"\0A\0A\00"
-@.str.1740 = private unnamed_addr constant [82 x i8] c"#include <stddef.h>\0A#include <stdint.h>\0A\0A#ifdef __cplusplus\0Aextern \22C\22 {\0A#endif\0A\0A\00"
-@.str.1741 = private unnamed_addr constant [105 x i8] c"/* Call this once before any other function of the library. */\0Avoid zevic_init(int argc, char **argv);\0A\0A\00"
-@.str.1742 = private unnamed_addr constant [4 x i8] c");\0A\00"
-@.str.1743 = private unnamed_addr constant [38 x i8] c"\0A#ifdef __cplusplus\0A}\0A#endif\0A\0A#endif\0A\00"
-@.str.1744 = private unnamed_addr constant [3 x i8] c"::\00"
-@.str.1745 = private unnamed_addr constant [4 x i8] c"i16\00"
-@.str.1746 = private unnamed_addr constant [4 x i8] c"f32\00"
-@.str.1747 = private unnamed_addr constant [4 x i8] c"f64\00"
-@.str.1748 = private unnamed_addr constant [25 x i8] c"tools/zevicc/src/Rch.zev\00"
-@.str.1749 = private unnamed_addr constant [2 x i8] c"x\00"
-@.str.1750 = private unnamed_addr constant [11 x i8] c" = iconst.\00"
-@.str.1751 = private unnamed_addr constant [12 x i8] c" = ptradd %\00"
-@.str.1752 = private unnamed_addr constant [8 x i8] c"  slot \00"
-@.str.1753 = private unnamed_addr constant [8 x i8] c": size=\00"
-@.str.1754 = private unnamed_addr constant [13 x i8] c" = slotaddr \00"
-@.str.1755 = private unnamed_addr constant [9 x i8] c"memcpy %\00"
-@.str.1756 = private unnamed_addr constant [7 x i8] c"store.\00"
-@.str.1757 = private unnamed_addr constant [3 x i8] c" %\00"
-@.str.1758 = private unnamed_addr constant [10 x i8] c" volatile\00"
-@.str.1759 = private unnamed_addr constant [9 x i8] c" = load.\00"
-@.str.1760 = private unnamed_addr constant [7 x i8] c"poison\00"
-@.str.1761 = private unnamed_addr constant [18 x i8] c" = inttoptr.ptr %\00"
-@.str.1762 = private unnamed_addr constant [15 x i8] c" = globaladdr \00"
-@.str.1763 = private unnamed_addr constant [11 x i8] c" = fconst.\00"
-@.str.1764 = private unnamed_addr constant [5 x i8] c" 0x0\00"
-@.str.1765 = private unnamed_addr constant [16 x i8] c"float constant \00"
-@.str.1766 = private unnamed_addr constant [15 x i8] c"unknown local \00"
-@.str.1767 = private unnamed_addr constant [4 x i8] c"bad\00"
-@.str.1768 = private unnamed_addr constant [9 x i8] c"memset %\00"
-@.str.1769 = private unnamed_addr constant [9 x i8] c"signext \00"
-@.str.1770 = private unnamed_addr constant [9 x i8] c"zeroext \00"
-@.str.1771 = private unnamed_addr constant [9 x i8] c"noundef \00"
-@.str.1772 = private unnamed_addr constant [18 x i8] c" = ptrtoint.i64 %\00"
-@.str.1773 = private unnamed_addr constant [12 x i8] c" = fcmp.eq.\00"
-@.str.1774 = private unnamed_addr constant [12 x i8] c" = fcmp.lt.\00"
-@.str.1775 = private unnamed_addr constant [12 x i8] c" = fcmp.le.\00"
-@.str.1776 = private unnamed_addr constant [13 x i8] c" = fcmp.uno.\00"
-@.str.1777 = private unnamed_addr constant [4 x i8] c"ord\00"
-@.str.1778 = private unnamed_addr constant [12 x i8] c" = xor.i8 %\00"
-@.str.1779 = private unnamed_addr constant [6 x i8] c"fcmp \00"
-@.str.1780 = private unnamed_addr constant [8 x i8] c"bitcast\00"
-@.str.1781 = private unnamed_addr constant [9 x i8] c" = zext.\00"
-@.str.1782 = private unnamed_addr constant [8 x i8] c" = neg.\00"
-@.str.1783 = private unnamed_addr constant [9 x i8] c" = sext.\00"
-@.str.1784 = private unnamed_addr constant [14 x i8] c" = trunc.i8 %\00"
-@.str.1785 = private unnamed_addr constant [12 x i8] c" = and.i8 %\00"
-@.str.1786 = private unnamed_addr constant [10 x i8] c" = trunc.\00"
-@.str.1787 = private unnamed_addr constant [14 x i8] c" = sext.i64 %\00"
-@.str.1788 = private unnamed_addr constant [13 x i8] c" = mul.i64 %\00"
-@.str.1789 = private unnamed_addr constant [32 x i8] c"a call of the unknown function \00"
-@.str.1790 = private unnamed_addr constant [16 x i8] c"the C function \00"
-@.str.1791 = private unnamed_addr constant [30 x i8] c" returns a structure by value\00"
-@.str.1792 = private unnamed_addr constant [16 x i8] c"call_indirect %\00"
-@.str.1793 = private unnamed_addr constant [7 x i8] c", sig(\00"
-@.str.1794 = private unnamed_addr constant [16 x i8] c") -> void cc=c(\00"
-@.str.1795 = private unnamed_addr constant [19 x i8] c" = call_indirect %\00"
-@.str.1796 = private unnamed_addr constant [7 x i8] c" cc=c(\00"
-@.str.1797 = private unnamed_addr constant [16 x i8] c".with.overflow.\00"
-@.str.1798 = private unnamed_addr constant [6 x i8] c"_ovf.\00"
-@.str.1799 = private unnamed_addr constant [13 x i8] c"llvm.memmove\00"
-@.str.1800 = private unnamed_addr constant [12 x i8] c"llvm.memcpy\00"
-@.str.1801 = private unnamed_addr constant [8 x i8] c"memmove\00"
-@.str.1802 = private unnamed_addr constant [7 x i8] c"memcpy\00"
-@.str.1803 = private unnamed_addr constant [12 x i8] c"llvm.memset\00"
-@.str.1804 = private unnamed_addr constant [11 x i8] c"llvm.fabs.\00"
-@.str.1805 = private unnamed_addr constant [9 x i8] c" = fabs.\00"
-@.str.1806 = private unnamed_addr constant [11 x i8] c"llvm.sqrt.\00"
-@.str.1807 = private unnamed_addr constant [10 x i8] c" = fsqrt.\00"
-@.str.1808 = private unnamed_addr constant [15 x i8] c"the intrinsic \00"
-@.str.1809 = private unnamed_addr constant [31 x i8] c"a branch to the unknown block \00"
-@.str.1810 = private unnamed_addr constant [8 x i8] c"entry()\00"
-@.str.1811 = private unnamed_addr constant [10 x i8] c"a phi of \00"
-@.str.1812 = private unnamed_addr constant [20 x i8] c" has no input from \00"
-@.str.1813 = private unnamed_addr constant [9 x i8] c" = fneg.\00"
-@.str.1814 = private unnamed_addr constant [11 x i8] c" = select.\00"
-@.str.1815 = private unnamed_addr constant [4 x i8] c"br \00"
-@.str.1816 = private unnamed_addr constant [7 x i8] c"brif %\00"
-@.str.1817 = private unnamed_addr constant [9 x i8] c"default \00"
-@.str.1818 = private unnamed_addr constant [8 x i8] c", case \00"
-@.str.1819 = private unnamed_addr constant [8 x i8] c"switch.\00"
-@.str.1820 = private unnamed_addr constant [5 x i8] c"sret\00"
-@.str.1821 = private unnamed_addr constant [6 x i8] c"ret %\00"
-@.str.1822 = private unnamed_addr constant [15 x i8] c"the operation \00"
-@.str.1823 = private unnamed_addr constant [4 x i8] c"  %\00"
-@.str.1824 = private unnamed_addr constant [5 x i8] c", 0\0A\00"
-@.str.1825 = private unnamed_addr constant [11 x i8] c"_n = fneg.\00"
-@.str.1826 = private unnamed_addr constant [4 x i8] c"_n\0A\00"
-@.str.1827 = private unnamed_addr constant [7 x i8] c" = or.\00"
-@.str.1828 = private unnamed_addr constant [14 x i8] c"%in_sret: ptr\00"
-@.str.1829 = private unnamed_addr constant [8 x i8] c"in_sret\00"
-@.str.1830 = private unnamed_addr constant [6 x i8] c"%in_p\00"
-@.str.1831 = private unnamed_addr constant [2 x i8] c"p\00"
-@.str.1832 = private unnamed_addr constant [5 x i8] c"in_p\00"
-@.str.1833 = private unnamed_addr constant [7 x i8] c"%in_ph\00"
-@.str.1834 = private unnamed_addr constant [3 x i8] c"ph\00"
-@.str.1835 = private unnamed_addr constant [6 x i8] c"in_ph\00"
-@.str.1836 = private unnamed_addr constant [4 x i8] c"):\0A\00"
-@.str.1837 = private unnamed_addr constant [6 x i8] c"func \00"
-@.str.1838 = private unnamed_addr constant [9 x i8] c" cc=c {\0A\00"
-@.str.1839 = private unnamed_addr constant [27 x i8] c"declaration without a file\00"
-@.str.1840 = private unnamed_addr constant [29 x i8] c"tools/zevicc/src/Resolve.zev\00"
-@.str.1841 = private unnamed_addr constant [6 x i8] c"test.\00"
-@.str.1842 = private unnamed_addr constant [32 x i8] c"` is already defined in module \00"
-@.str.1843 = private unnamed_addr constant [28 x i8] c"the first definition is at \00"
-@.str.1844 = private unnamed_addr constant [73 x i8] c"module names starting with `Zevic` are reserved for the standard library\00"
-@.str.1845 = private unnamed_addr constant [49 x i8] c"` is a reserved name (it is part of the prelude)\00"
-@.str.1846 = private unnamed_addr constant [6 x i8] c"/src/\00"
-@.str.1847 = private unnamed_addr constant [3 x i8] c"C.\00"
-@.str.1848 = private unnamed_addr constant [51 x i8] c"cannot find clang, which `import C` uses to read `\00"
-@.str.1849 = private unnamed_addr constant [8 x i8] c"zevic-c\00"
-@.str.1850 = private unnamed_addr constant [34 x i8] c"cannot make a temporary directory\00"
-@.str.1851 = private unnamed_addr constant [10 x i8] c"/import.h\00"
-@.str.1852 = private unnamed_addr constant [11 x i8] c"#include <\00"
-@.str.1853 = private unnamed_addr constant [3 x i8] c">\0A\00"
-@.str.1854 = private unnamed_addr constant [30 x i8] c"cannot write a temporary file\00"
-@.str.1855 = private unnamed_addr constant [25 x i8] c"cannot read the header `\00"
-@.str.1856 = private unnamed_addr constant [4 x i8] c"`: \00"
-@.str.1857 = private unnamed_addr constant [11 x i8] c"#include \22\00"
-@.str.1858 = private unnamed_addr constant [12 x i8] c"<import C \22\00"
-@.str.1859 = private unnamed_addr constant [3 x i8] c"\22>\00"
-@.str.1860 = private unnamed_addr constant [62 x i8] c"` is already imported (or the name is used by another import)\00"
-@.str.1861 = private unnamed_addr constant [52 x i8] c"`Zevic.Intrinsics` is only for the standard library\00"
-@.str.1862 = private unnamed_addr constant [21 x i8] c"cannot find module `\00"
-@.str.1863 = private unnamed_addr constant [38 x i8] c"looked for the standard library file \00"
-@.str.1864 = private unnamed_addr constant [30 x i8] c"a module cannot import itself\00"
-@.str.1865 = private unnamed_addr constant [18 x i8] c"` is private to `\00"
-@.str.1866 = private unnamed_addr constant [105 x i8] c"` (a module name that starts with a lowercase letter can be imported only from inside its parent module)\00"
-@.str.1867 = private unnamed_addr constant [17 x i8] c"the short name `\00"
-@.str.1868 = private unnamed_addr constant [57 x i8] c"` clashes with another import; use the full name or `as`\00"
-@.str.1869 = private unnamed_addr constant [18 x i8] c"circular import: \00"
-@.str.1870 = private unnamed_addr constant [29 x i8] c"tools/zevicc/src/Suggest.zev\00"
-@.str.1871 = private unnamed_addr constant [12 x i8] c"end of file\00"
-@.str.1872 = private unnamed_addr constant [8 x i8] c"newline\00"
-@.str.1873 = private unnamed_addr constant [11 x i8] c"identifier\00"
-@.str.1874 = private unnamed_addr constant [8 x i8] c"integer\00"
-@.str.1875 = private unnamed_addr constant [7 x i8] c"number\00"
-@.str.1876 = private unnamed_addr constant [10 x i8] c"character\00"
-@.str.1877 = private unnamed_addr constant [5 x i8] c"byte\00"
-@.str.1878 = private unnamed_addr constant [7 x i8] c"string\00"
-@.str.1879 = private unnamed_addr constant [2 x i8] c"+\00"
-@.str.1880 = private unnamed_addr constant [2 x i8] c"^\00"
-@.str.1881 = private unnamed_addr constant [2 x i8] c"~\00"
-@.str.1882 = private unnamed_addr constant [2 x i8] c"!\00"
-@.str.1883 = private unnamed_addr constant [3 x i8] c"<<\00"
-@.str.1884 = private unnamed_addr constant [3 x i8] c">>\00"
-@.str.1885 = private unnamed_addr constant [4 x i8] c">>>\00"
-@.str.1886 = private unnamed_addr constant [3 x i8] c"&&\00"
-@.str.1887 = private unnamed_addr constant [3 x i8] c"||\00"
-@.str.1888 = private unnamed_addr constant [2 x i8] c"=\00"
-@.str.1889 = private unnamed_addr constant [3 x i8] c"==\00"
-@.str.1890 = private unnamed_addr constant [3 x i8] c"!=\00"
-@.str.1891 = private unnamed_addr constant [3 x i8] c"<=\00"
-@.str.1892 = private unnamed_addr constant [3 x i8] c">=\00"
-@.str.1893 = private unnamed_addr constant [3 x i8] c"+=\00"
-@.str.1894 = private unnamed_addr constant [3 x i8] c"-=\00"
-@.str.1895 = private unnamed_addr constant [3 x i8] c"*=\00"
-@.str.1896 = private unnamed_addr constant [3 x i8] c"/=\00"
-@.str.1897 = private unnamed_addr constant [3 x i8] c"%=\00"
-@.str.1898 = private unnamed_addr constant [3 x i8] c"&=\00"
-@.str.1899 = private unnamed_addr constant [3 x i8] c"|=\00"
-@.str.1900 = private unnamed_addr constant [3 x i8] c"^=\00"
-@.str.1901 = private unnamed_addr constant [4 x i8] c"<<=\00"
-@.str.1902 = private unnamed_addr constant [4 x i8] c">>=\00"
-@.str.1903 = private unnamed_addr constant [5 x i8] c">>>=\00"
-@.str.1904 = private unnamed_addr constant [3 x i8] c"..\00"
-@.str.1905 = private unnamed_addr constant [4 x i8] c"..=\00"
-@.str.1906 = private unnamed_addr constant [3 x i8] c"->\00"
-@.str.1907 = private unnamed_addr constant [3 x i8] c"=>\00"
-@.str.1908 = private unnamed_addr constant [2 x i8] c"}\00"
-@.str.1909 = private unnamed_addr constant [27 x i8] c"tools/zevicc/src/Types.zev\00"
-@.str.1910 = private unnamed_addr constant [2 x i8] c"'\00"
-@.str.1911 = private unnamed_addr constant [4 x i8] c" | \00"
-@.str.1912 = private unnamed_addr constant [3 x i8] c"{}\00"
-@.str.1913 = private unnamed_addr constant [8 x i8] c"{ i32 }\00"
-@.str.1914 = private unnamed_addr constant [9 x i8] c"{ i32, [\00"
-@.str.1915 = private unnamed_addr constant [10 x i8] c" x i64] }\00"
-@.str.1916 = private unnamed_addr constant [7 x i8] c"index \00"
-@.str.1917 = private unnamed_addr constant [26 x i8] c" is out of range (length \00"
-@.str.1918 = private unnamed_addr constant [20 x i8] c"Zevic/Core/Core.zev\00"
-@.str.1919 = private unnamed_addr constant [7 x i8] c"slice \00"
-@.str.1920 = private unnamed_addr constant [20 x i8] c"Zevic/Text/Text.zev\00"
-@.str.1921 = private unnamed_addr constant [20 x i8] c"Zevic/Path/Path.zev\00"
-@.str.1922 = private unnamed_addr constant [35 x i8] c"Text.Split: the separator is empty\00"
-@.str.1923 = private unnamed_addr constant [26 x i8] c"Zevic/Process/Process.zev\00"
-@.str.1924 = private unnamed_addr constant [15 x i8] c"cannot start \22\00"
-@.str.1925 = private unnamed_addr constant [17 x i8] c" after the value\00"
-@.str.1926 = private unnamed_addr constant [6 x i8] c"write\00"
-@.str.1927 = private unnamed_addr constant [21 x i8] c"create the directory\00"
-@.str.1928 = private unnamed_addr constant [5 x i8] c"read\00"
-@.str.1929 = private unnamed_addr constant [20 x i8] c"Zevic/Time/Time.zev\00"
-@.str.1930 = private unnamed_addr constant [7 x i8] c"remove\00"
-@.str.1931 = private unnamed_addr constant [7 x i8] c"rename\00"
-@.str.1932 = private unnamed_addr constant [30 x i8] c"called Unwrap on a None value\00"
-@.str.1933 = private unnamed_addr constant [31 x i8] c" is not a Unicode scalar value\00"
-@.str.1934 = private unnamed_addr constant [35 x i8] c"the format is not a decimal number\00"
-@.str.1935 = private unnamed_addr constant [5 x i8] c"%llx\00"
-@.str.1936 = private unnamed_addr constant [16 x i8] c"Zevic/Fs/Fs.zev\00"
-@.str.1937 = private unnamed_addr constant [39 x i8] c"cannot make a temporary directory in \22\00"
-@.str.1938 = private unnamed_addr constant [19 x i8] c", expected a value\00"
-@.str.1939 = private unnamed_addr constant [20 x i8] c"Zevic/Json/Json.zev\00"
-@.str.1940 = private unnamed_addr constant [12 x i8] c"end of text\00"
-@.str.1941 = private unnamed_addr constant [20 x i8] c"a control character\00"
-@.str.1942 = private unnamed_addr constant [7 x i8] c"JSON: \00"
-@.str.1943 = private unnamed_addr constant [10 x i8] c" at line \00"
-@.str.1944 = private unnamed_addr constant [10 x i8] c", column \00"
-@.str.1945 = private unnamed_addr constant [8 x i8] c"cannot \00"
-@.str.1946 = private unnamed_addr constant [4 x i8] c"\22: \00"
-@.str.1947 = private unnamed_addr constant [9 x i8] c"number \22\00"
-@.str.1948 = private unnamed_addr constant [18 x i8] c"nested more than \00"
-@.str.1949 = private unnamed_addr constant [8 x i8] c" levels\00"
-@.str.1950 = private unnamed_addr constant [31 x i8] c", expected a string as the key\00"
-@.str.1951 = private unnamed_addr constant [15 x i8] c", expected `:`\00"
-@.str.1952 = private unnamed_addr constant [22 x i8] c", expected `,` or `}`\00"
-@.str.1953 = private unnamed_addr constant [22 x i8] c", expected `,` or `]`\00"
-@.str.1954 = private unnamed_addr constant [25 x i8] c"the string is not closed\00"
-@.str.1955 = private unnamed_addr constant [48 x i8] c"a control character in a string must be escaped\00"
-@.str.1956 = private unnamed_addr constant [2 x i8] c"\08\00"
-@.str.1957 = private unnamed_addr constant [2 x i8] c"\0C\00"
-@.str.1958 = private unnamed_addr constant [2 x i8] c"\0D\00"
-@.str.1959 = private unnamed_addr constant [3 x i8] c"\5Cu\00"
-@.str.1960 = private unnamed_addr constant [48 x i8] c"a high surrogate needs a low surrogate after it\00"
-@.str.1961 = private unnamed_addr constant [41 x i8] c"a low surrogate without a high surrogate\00"
-@.str.1962 = private unnamed_addr constant [16 x i8] c"not a character\00"
-@.str.1963 = private unnamed_addr constant [18 x i8] c"unknown escape `\5C\00"
-@.str.1964 = private unnamed_addr constant [22 x i8] c"a number needs digits\00"
-@.str.1965 = private unnamed_addr constant [38 x i8] c"a number needs digits after the point\00"
-@.str.1966 = private unnamed_addr constant [38 x i8] c"a number needs digits in the exponent\00"
-@.str.1967 = private unnamed_addr constant [14 x i8] c" is too large\00"
-@.str.1968 = private unnamed_addr constant [14 x i8] c" is not valid\00"
-@.str.1969 = private unnamed_addr constant [42 x i8] c"a \5Cu escape needs four hexadecimal digits\00"
+@.str.1545 = private unnamed_addr constant [11 x i8] c"--emit-rch\00"
+@.str.1546 = private unnamed_addr constant [10 x i8] c"--keep-ll\00"
+@.str.1547 = private unnamed_addr constant [4 x i8] c"-O1\00"
+@.str.1548 = private unnamed_addr constant [5 x i8] c"--cc\00"
+@.str.1549 = private unnamed_addr constant [6 x i8] c"--cxx\00"
+@.str.1550 = private unnamed_addr constant [3 x i8] c".s\00"
+@.str.1551 = private unnamed_addr constant [3 x i8] c".S\00"
+@.str.1552 = private unnamed_addr constant [24 x i8] c"error: unknown option `\00"
+@.str.1553 = private unnamed_addr constant [36 x i8] c"error: don't know what to do with `\00"
+@.str.1554 = private unnamed_addr constant [25 x i8] c"` (expected a .zev file)\00"
+@.str.1555 = private unnamed_addr constant [47 x i8] c"error: --freestanding cannot be combined with \00"
+@.str.1556 = private unnamed_addr constant [42 x i8] c"--test (a test program needs the runtime)\00"
+@.str.1557 = private unnamed_addr constant [87 x i8] c"--lib (a freestanding program is already a library: give -o name.o for an object file)\00"
+@.str.1558 = private unnamed_addr constant [82 x i8] c"error: --test does not work for WebAssembly yet (the test runner needs a process)\00"
+@.str.1559 = private unnamed_addr constant [138 x i8] c"error: --linker-script and --entry are not used for WebAssembly (the module has no start function; pass options to wasm-ld with --ldflag)\00"
+@.str.1560 = private unnamed_addr constant [67 x i8] c"error: --linker-script and --entry are for --freestanding programs\00"
+@.str.1561 = private unnamed_addr constant [10 x i8] c"_test.zev\00"
+@.str.1562 = private unnamed_addr constant [11 x i8] c"zevic-shim\00"
+@.str.1563 = private unnamed_addr constant [83 x i8] c"zevicc: error: cannot make a temporary directory for the C functions of `import C`\00"
+@.str.1564 = private unnamed_addr constant [12 x i8] c"/import_c.c\00"
+@.str.1565 = private unnamed_addr constant [44 x i8] c"// Written by the compiler for `import C`.\0A\00"
+@.str.1566 = private unnamed_addr constant [29 x i8] c"zevicc: error: cannot write \00"
+@.str.1567 = private unnamed_addr constant [7 x i8] c" error\00"
+@.str.1568 = private unnamed_addr constant [7 x i8] c" found\00"
+@.str.1569 = private unnamed_addr constant [22 x i8] c"error: cannot write `\00"
+@.str.1570 = private unnamed_addr constant [6 x i8] c".rcht\00"
+@.str.1571 = private unnamed_addr constant [4 x i8] c".ll\00"
+@.str.1572 = private unnamed_addr constant [14 x i8] c"ZEVIC_SYSROOT\00"
+@.str.1573 = private unnamed_addr constant [86 x i8] c"error: --test builds a program that runs here, so it cannot be combined with --target\00"
+@.str.1574 = private unnamed_addr constant [9 x i8] c"/zig/zig\00"
+@.str.1575 = private unnamed_addr constant [6 x i8] c".wasm\00"
+@.str.1576 = private unnamed_addr constant [5 x i8] c".elf\00"
+@.str.1577 = private unnamed_addr constant [10 x i8] c".zevic.ll\00"
+@.str.1578 = private unnamed_addr constant [32 x i8] c"error: clang failed (exit code \00"
+@.str.1579 = private unnamed_addr constant [19 x i8] c") while building `\00"
+@.str.1580 = private unnamed_addr constant [21 x i8] c"note: building for `\00"
+@.str.1581 = private unnamed_addr constant [153 x i8] c"` needs that system's C headers and libraries: give `--sysroot <dir>` (or ZEVIC_SYSROOT), or Zig (`install.sh --with-zig`, or ZEVIC_CLANG=<path to zig>)\00"
+@.str.1582 = private unnamed_addr constant [14 x i8] c"StringBuilder\00"
+@.str.1583 = private unnamed_addr constant [5 x i8] c"Same\00"
+@.str.1584 = private unnamed_addr constant [27 x i8] c"tools/zevicc/src/Names.zev\00"
+@.str.1585 = private unnamed_addr constant [28 x i8] c"tools/zevicc/src/Parser.zev\00"
+@.str.1586 = private unnamed_addr constant [13 x i8] c"syntax error\00"
+@.str.1587 = private unnamed_addr constant [9 x i8] c"a number\00"
+@.str.1588 = private unnamed_addr constant [9 x i8] c"a string\00"
+@.str.1589 = private unnamed_addr constant [12 x i8] c"a character\00"
+@.str.1590 = private unnamed_addr constant [20 x i8] c"the end of the line\00"
+@.str.1591 = private unnamed_addr constant [20 x i8] c"the end of the file\00"
+@.str.1592 = private unnamed_addr constant [10 x i8] c"expected \00"
+@.str.1593 = private unnamed_addr constant [9 x i8] c", found \00"
+@.str.1594 = private unnamed_addr constant [21 x i8] c"expected `>`, found \00"
+@.str.1595 = private unnamed_addr constant [26 x i8] c"type is nested too deeply\00"
+@.str.1596 = private unnamed_addr constant [4 x i8] c"`)`\00"
+@.str.1597 = private unnamed_addr constant [4 x i8] c"`(`\00"
+@.str.1598 = private unnamed_addr constant [24 x i8] c"expected a type, found \00"
+@.str.1599 = private unnamed_addr constant [22 x i8] c"a type parameter name\00"
+@.str.1600 = private unnamed_addr constant [50 x i8] c" must be a plain string, without an interpolation\00"
+@.str.1601 = private unnamed_addr constant [2 x i8] c"v\00"
+@.str.1602 = private unnamed_addr constant [24 x i8] c"empty `${}` in a string\00"
+@.str.1603 = private unnamed_addr constant [12 x i8] c"unexpected \00"
+@.str.1604 = private unnamed_addr constant [13 x i8] c" in `${...}`\00"
+@.str.1605 = private unnamed_addr constant [17 x i8] c"a parameter name\00"
+@.str.1606 = private unnamed_addr constant [22 x i8] c"` must be written (`(\00"
+@.str.1607 = private unnamed_addr constant [17 x i8] c": Type) => ...`)\00"
+@.str.1608 = private unnamed_addr constant [5 x i8] c"`=>`\00"
+@.str.1609 = private unnamed_addr constant [55 x i8] c"`(` after `if` (conditions are written in parentheses)\00"
+@.str.1610 = private unnamed_addr constant [53 x i8] c"expected `{` (the body of an `if` must be in braces)\00"
+@.str.1611 = private unnamed_addr constant [34 x i8] c"expected `if` or `{` after `else`\00"
+@.str.1612 = private unnamed_addr constant [60 x i8] c"`(` after `match` (the scrutinee is written in parentheses)\00"
+@.str.1613 = private unnamed_addr constant [4 x i8] c"`{`\00"
+@.str.1614 = private unnamed_addr constant [35 x i8] c"unterminated `match`: expected `}`\00"
+@.str.1615 = private unnamed_addr constant [50 x i8] c"`(` (a guard condition is written in parentheses)\00"
+@.str.1616 = private unnamed_addr constant [53 x i8] c"expected `,` or a new line after a match arm, found \00"
+@.str.1617 = private unnamed_addr constant [4 x i8] c"`]`\00"
+@.str.1618 = private unnamed_addr constant [21 x i8] c"`:` in a map literal\00"
+@.str.1619 = private unnamed_addr constant [4 x i8] c"`}`\00"
+@.str.1620 = private unnamed_addr constant [63 x i8] c"expected `{` after `async` (an `async` block: `async { ... }`)\00"
+@.str.1621 = private unnamed_addr constant [66 x i8] c"expected `{` after `unsafe` (an `unsafe` block: `unsafe { ... }`)\00"
+@.str.1622 = private unnamed_addr constant [31 x i8] c"expected an expression, found \00"
+@.str.1623 = private unnamed_addr constant [4 x i8] c"`<`\00"
+@.str.1624 = private unnamed_addr constant [41 x i8] c"expected a member name after `.`, found \00"
+@.str.1625 = private unnamed_addr constant [24 x i8] c"`)` after the arguments\00"
+@.str.1626 = private unnamed_addr constant [13 x i8] c"a field name\00"
+@.str.1627 = private unnamed_addr constant [25 x i8] c"`:` after the field name\00"
+@.str.1628 = private unnamed_addr constant [37 x i8] c"`}` (fields are separated by commas)\00"
+@.str.1629 = private unnamed_addr constant [32 x i8] c"expression is nested too deeply\00"
+@.str.1630 = private unnamed_addr constant [64 x i8] c"comparison operators cannot be chained (write `a < b && b < c`)\00"
+@.str.1631 = private unnamed_addr constant [25 x i8] c"ranges cannot be chained\00"
+@.str.1632 = private unnamed_addr constant [46 x i8] c"`-` in a pattern must be followed by a number\00"
+@.str.1633 = private unnamed_addr constant [38 x i8] c"`:` after the field name in a pattern\00"
+@.str.1634 = private unnamed_addr constant [27 x i8] c"expected a pattern, found \00"
+@.str.1635 = private unnamed_addr constant [8 x i8] c"write `\00"
+@.str.1636 = private unnamed_addr constant [35 x i8] c"@label` without a blank before `@`\00"
+@.str.1637 = private unnamed_addr constant [46 x i8] c"expected a label name right after `@` (like `\00"
+@.str.1638 = private unnamed_addr constant [9 x i8] c"@outer`)\00"
+@.str.1639 = private unnamed_addr constant [75 x i8] c"write the label as `name@ loop` on one line, with `@` right after the name\00"
+@.str.1640 = private unnamed_addr constant [33 x i8] c"a variable needs a type: write `\00"
+@.str.1641 = private unnamed_addr constant [21 x i8] c" name: Type = value`\00"
+@.str.1642 = private unnamed_addr constant [58 x i8] c"`=` and an initial value (a variable must be initialised)\00"
+@.str.1643 = private unnamed_addr constant [58 x i8] c"`(` after `while` (conditions are written in parentheses)\00"
+@.str.1644 = private unnamed_addr constant [52 x i8] c"expected `{` (the body of a loop must be in braces)\00"
+@.str.1645 = private unnamed_addr constant [26 x i8] c"expected `{` after `loop`\00"
+@.str.1646 = private unnamed_addr constant [16 x i8] c"`(` after `for`\00"
+@.str.1647 = private unnamed_addr constant [5 x i8] c"`in`\00"
+@.str.1648 = private unnamed_addr constant [83 x i8] c"declarations are only allowed at the top level (use a lambda for a local function)\00"
+@.str.1649 = private unnamed_addr constant [55 x i8] c"expected a new line or `}` after the statement, found \00"
+@.str.1650 = private unnamed_addr constant [25 x i8] c"this `{` is never closed\00"
+@.str.1651 = private unnamed_addr constant [5 x i8] c"`fn`\00"
+@.str.1652 = private unnamed_addr constant [16 x i8] c"a function name\00"
+@.str.1653 = private unnamed_addr constant [28 x i8] c"`(` after the function name\00"
+@.str.1654 = private unnamed_addr constant [60 x i8] c"`:` and the parameter's type (parameter types are required)\00"
+@.str.1655 = private unnamed_addr constant [25 x i8] c"`)` after the parameters\00"
+@.str.1656 = private unnamed_addr constant [23 x i8] c"the C name as a string\00"
+@.str.1657 = private unnamed_addr constant [40 x i8] c"expected `{` and the body of function `\00"
+@.str.1658 = private unnamed_addr constant [25 x i8] c"`:` and the field's type\00"
+@.str.1659 = private unnamed_addr constant [46 x i8] c"`unsafe` goes before `fn`, not before a field\00"
+@.str.1660 = private unnamed_addr constant [36 x i8] c"only a class or a struct has fields\00"
+@.str.1661 = private unnamed_addr constant [78 x i8] c"the fields of an `extern struct` are written `Name: Type` (no `let` or `mut`)\00"
+@.str.1662 = private unnamed_addr constant [70 x i8] c"a `static` field is a constant: write `static let Name: Type = value`\00"
+@.str.1663 = private unnamed_addr constant [104 x i8] c"a method of an interface cannot be `unsafe` (a value of the interface could be called outside `unsafe`)\00"
+@.str.1664 = private unnamed_addr constant [29 x i8] c"expected `fn` after `unsafe`\00"
+@.str.1665 = private unnamed_addr constant [41 x i8] c"a `static` field is written `static let \00"
+@.str.1666 = private unnamed_addr constant [16 x i8] c": Type = value`\00"
+@.str.1667 = private unnamed_addr constant [22 x i8] c"expected `fn` after `\00"
+@.str.1668 = private unnamed_addr constant [23 x i8] c"a variant name or `fn`\00"
+@.str.1669 = private unnamed_addr constant [38 x i8] c"an interface can only contain methods\00"
+@.str.1670 = private unnamed_addr constant [53 x i8] c"a field is declared with `let` or `mut`: write `mut \00"
+@.str.1671 = private unnamed_addr constant [18 x i8] c": Type` (or `let \00"
+@.str.1672 = private unnamed_addr constant [32 x i8] c": Type` if only `Init` sets it)\00"
+@.str.1673 = private unnamed_addr constant [52 x i8] c"expected a new line or `}` after the member, found \00"
+@.str.1674 = private unnamed_addr constant [12 x i8] c"a type name\00"
+@.str.1675 = private unnamed_addr constant [29 x i8] c"`{` and the body of the type\00"
+@.str.1676 = private unnamed_addr constant [23 x i8] c"the ABI string (`\22C\22`)\00"
+@.str.1677 = private unnamed_addr constant [32 x i8] c"expected `{` after `extern \22C\22`\00"
+@.str.1678 = private unnamed_addr constant [66 x i8] c"an `extern` block can contain only `fn` and `struct` declarations\00"
+@.str.1679 = private unnamed_addr constant [46 x i8] c"expected `fn` after `unsafe` (an `unsafe fn`)\00"
+@.str.1680 = private unnamed_addr constant [16 x i8] c"a constant name\00"
+@.str.1681 = private unnamed_addr constant [28 x i8] c"`:` and the constant's type\00"
+@.str.1682 = private unnamed_addr constant [18 x i8] c"`=` and the value\00"
+@.str.1683 = private unnamed_addr constant [78 x i8] c"`mut` is not allowed at the top level (global mutable state is not supported)\00"
+@.str.1684 = private unnamed_addr constant [5 x i8] c"test\00"
+@.str.1685 = private unnamed_addr constant [101 x i8] c" at the top level (expected `fn`, `struct`, `class`, `enum`, `interface`, `extern`, `let` or `test`)\00"
+@.str.1686 = private unnamed_addr constant [43 x i8] c"a Zevic file must start with `module Name`\00"
+@.str.1687 = private unnamed_addr constant [14 x i8] c"a module name\00"
+@.str.1688 = private unnamed_addr constant [16 x i8] c"the header name\00"
+@.str.1689 = private unnamed_addr constant [45 x i8] c"`as` and a name: import C \22header.h\22 as Name\00"
+@.str.1690 = private unnamed_addr constant [6 x i8] c"strip\00"
+@.str.1691 = private unnamed_addr constant [31 x i8] c"a prefix to strip, as a string\00"
+@.str.1692 = private unnamed_addr constant [9 x i8] c"a prefix\00"
+@.str.1693 = private unnamed_addr constant [14 x i8] c"an alias name\00"
+@.str.1694 = private unnamed_addr constant [10 x i8] c"ptr %this\00"
+@.str.1695 = private unnamed_addr constant [6 x i8] c"%this\00"
+@.str.1696 = private unnamed_addr constant [29 x i8] c"tools/zevicc/src/Program.zev\00"
+@.str.1697 = private unnamed_addr constant [14 x i8] c"` has no body\00"
+@.str.1698 = private unnamed_addr constant [65 x i8] c"the function result (the body must end with a value or `return`)\00"
+@.str.1699 = private unnamed_addr constant [72 x i8] c"no entry point: a program needs `module Main` with a public `fn Main()`\00"
+@.str.1700 = private unnamed_addr constant [28 x i8] c"define void @\22zevic_panic\22(\00"
+@.str.1701 = private unnamed_addr constant [56 x i8] c"declare void @zevic_panic(ptr, i64, ptr, i32) noreturn\0A\00"
+@.str.1702 = private unnamed_addr constant [6 x i8] c" #0 {\00"
+@.str.1703 = private unnamed_addr constant [8 x i8] c"@zevic_\00"
+@.str.1704 = private unnamed_addr constant [266 x i8] c"this function can panic (an overflow check, an array index, a division, ...) and a `--freestanding` program has no runtime to do it: define the handler `export \22C\22 fn zevic_panic(msg: *U8, len: CLongLong, file: *U8, line: CInt)` (it must never return: loop or halt)\00"
+@.str.1705 = private unnamed_addr constant [77 x i8] c"a `--freestanding` program cannot use the runtime, and this function needs `\00"
+@.str.1706 = private unnamed_addr constant [185 x i8] c"` (the garbage collector, `String`, `Array`, `Map`, closures, `class` objects and the standard library modules need it; `struct`, numbers, pointers, `unsafe` and `Zevic.Unsafe` do not)\00"
+@.str.1707 = private unnamed_addr constant [17 x i8] c"call void @free(\00"
+@.str.1708 = private unnamed_addr constant [116 x i8] c"a `--freestanding` program cannot call `Unsafe.Free`: it needs the C library (and `Unsafe.Alloc` needs the runtime)\00"
+@.str.1709 = private unnamed_addr constant [31 x i8] c"attributes #0 = { noredzone }\0A\00"
+@.str.1710 = private unnamed_addr constant [35 x i8] c"`Main` cannot have type parameters\00"
+@.str.1711 = private unnamed_addr constant [56 x i8] c"`Main` takes no parameters or one `args: Array<String>`\00"
+@.str.1712 = private unnamed_addr constant [10 x i8] c"Zevic.Env\00"
+@.str.1713 = private unnamed_addr constant [8 x i8] c"RawArgs\00"
+@.str.1714 = private unnamed_addr constant [54 x i8] c"the parameter of `Main` must be `args: Array<String>`\00"
+@.str.1715 = private unnamed_addr constant [60 x i8] c"cannot find `Zevic.Env.RawArgs` for the arguments of `Main`\00"
+@.str.1716 = private unnamed_addr constant [8 x i8] c"Result<\00"
+@.str.1717 = private unnamed_addr constant [11 x i8] c"FinishMain\00"
+@.str.1718 = private unnamed_addr constant [94 x i8] c"`Main` returns nothing or a `Result<Unit, Error>` (use `Env.Exit(code)` to set the exit code)\00"
+@.str.1719 = private unnamed_addr constant [50 x i8] c"; generated by zevic0\0Asource_filename = \22zevic\22\0A\0A\00"
+@.str.1720 = private unnamed_addr constant [37 x i8] c"declare void @zevic_init(i32, ptr)\0A\0A\00"
+@.str.1721 = private unnamed_addr constant [77 x i8] c"declare void @zevic_test_add(ptr, i64, ptr)\0Adeclare i32 @zevic_test_main()\0A\0A\00"
+@.str.1722 = private unnamed_addr constant [88 x i8] c"define i32 @main(i32 %argc, ptr %argv) {\0A  call void @zevic_init(i32 %argc, ptr %argv)\0A\00"
+@.str.1723 = private unnamed_addr constant [33 x i8] c"  call void @zevic_test_add(ptr \00"
+@.str.1724 = private unnamed_addr constant [9 x i8] c", ptr @\22\00"
+@.str.1725 = private unnamed_addr constant [4 x i8] c"\22)\0A\00"
+@.str.1726 = private unnamed_addr constant [53 x i8] c"  %rc = call i32 @zevic_test_main()\0A  ret i32 %rc\0A}\0A\00"
+@.str.1727 = private unnamed_addr constant [16 x i8] c"  %args = call \00"
+@.str.1728 = private unnamed_addr constant [5 x i8] c"\22()\0A\00"
+@.str.1729 = private unnamed_addr constant [7 x i8] c" %args\00"
+@.str.1730 = private unnamed_addr constant [15 x i8] c"  %res = call \00"
+@.str.1731 = private unnamed_addr constant [17 x i8] c")\0A  call void @\22\00"
+@.str.1732 = private unnamed_addr constant [8 x i8] c" %res)\0A\00"
+@.str.1733 = private unnamed_addr constant [15 x i8] c"  call void @\22\00"
+@.str.1734 = private unnamed_addr constant [3 x i8] c")\0A\00"
+@.str.1735 = private unnamed_addr constant [15 x i8] c"  ret i32 0\0A}\0A\00"
+@.str.1736 = private unnamed_addr constant [5 x i8] c"main\00"
+@.str.1737 = private unnamed_addr constant [6 x i8] c"%argc\00"
+@.str.1738 = private unnamed_addr constant [6 x i8] c"%argv\00"
+@.str.1739 = private unnamed_addr constant [12 x i8] c"@zevic_init\00"
+@.str.1740 = private unnamed_addr constant [16 x i8] c"@zevic_test_add\00"
+@.str.1741 = private unnamed_addr constant [4 x i8] c"%rc\00"
+@.str.1742 = private unnamed_addr constant [17 x i8] c"@zevic_test_main\00"
+@.str.1743 = private unnamed_addr constant [6 x i8] c"%args\00"
+@.str.1744 = private unnamed_addr constant [5 x i8] c"%res\00"
+@.str.1745 = private unnamed_addr constant [59 x i8] c"zevicc: the Raicho backend cannot lower this program yet:\0A\00"
+@.str.1746 = private unnamed_addr constant [4 x i8] c" {\0A\00"
+@.str.1747 = private unnamed_addr constant [3 x i8] c";\0A\00"
+@.str.1748 = private unnamed_addr constant [5 x i8] c"};\0A\0A\00"
+@.str.1749 = private unnamed_addr constant [79 x i8] c"/* generated by zevic0: the `export \22C\22` functions of this program */\0A#ifndef \00"
+@.str.1750 = private unnamed_addr constant [10 x i8] c"\0A#define \00"
+@.str.1751 = private unnamed_addr constant [3 x i8] c"\0A\0A\00"
+@.str.1752 = private unnamed_addr constant [82 x i8] c"#include <stddef.h>\0A#include <stdint.h>\0A\0A#ifdef __cplusplus\0Aextern \22C\22 {\0A#endif\0A\0A\00"
+@.str.1753 = private unnamed_addr constant [105 x i8] c"/* Call this once before any other function of the library. */\0Avoid zevic_init(int argc, char **argv);\0A\0A\00"
+@.str.1754 = private unnamed_addr constant [4 x i8] c");\0A\00"
+@.str.1755 = private unnamed_addr constant [38 x i8] c"\0A#ifdef __cplusplus\0A}\0A#endif\0A\0A#endif\0A\00"
+@.str.1756 = private unnamed_addr constant [3 x i8] c"::\00"
+@.str.1757 = private unnamed_addr constant [4 x i8] c"i16\00"
+@.str.1758 = private unnamed_addr constant [4 x i8] c"f32\00"
+@.str.1759 = private unnamed_addr constant [4 x i8] c"f64\00"
+@.str.1760 = private unnamed_addr constant [25 x i8] c"tools/zevicc/src/Rch.zev\00"
+@.str.1761 = private unnamed_addr constant [2 x i8] c"x\00"
+@.str.1762 = private unnamed_addr constant [11 x i8] c" = iconst.\00"
+@.str.1763 = private unnamed_addr constant [12 x i8] c" = ptradd %\00"
+@.str.1764 = private unnamed_addr constant [8 x i8] c"  slot \00"
+@.str.1765 = private unnamed_addr constant [8 x i8] c": size=\00"
+@.str.1766 = private unnamed_addr constant [13 x i8] c" = slotaddr \00"
+@.str.1767 = private unnamed_addr constant [9 x i8] c"memcpy %\00"
+@.str.1768 = private unnamed_addr constant [7 x i8] c"store.\00"
+@.str.1769 = private unnamed_addr constant [3 x i8] c" %\00"
+@.str.1770 = private unnamed_addr constant [10 x i8] c" volatile\00"
+@.str.1771 = private unnamed_addr constant [9 x i8] c" = load.\00"
+@.str.1772 = private unnamed_addr constant [7 x i8] c"poison\00"
+@.str.1773 = private unnamed_addr constant [18 x i8] c" = inttoptr.ptr %\00"
+@.str.1774 = private unnamed_addr constant [15 x i8] c" = globaladdr \00"
+@.str.1775 = private unnamed_addr constant [11 x i8] c" = fconst.\00"
+@.str.1776 = private unnamed_addr constant [5 x i8] c" 0x0\00"
+@.str.1777 = private unnamed_addr constant [16 x i8] c"float constant \00"
+@.str.1778 = private unnamed_addr constant [15 x i8] c"unknown local \00"
+@.str.1779 = private unnamed_addr constant [4 x i8] c"bad\00"
+@.str.1780 = private unnamed_addr constant [9 x i8] c"memset %\00"
+@.str.1781 = private unnamed_addr constant [9 x i8] c"signext \00"
+@.str.1782 = private unnamed_addr constant [9 x i8] c"zeroext \00"
+@.str.1783 = private unnamed_addr constant [9 x i8] c"noundef \00"
+@.str.1784 = private unnamed_addr constant [18 x i8] c" = ptrtoint.i64 %\00"
+@.str.1785 = private unnamed_addr constant [12 x i8] c" = fcmp.eq.\00"
+@.str.1786 = private unnamed_addr constant [12 x i8] c" = fcmp.lt.\00"
+@.str.1787 = private unnamed_addr constant [12 x i8] c" = fcmp.le.\00"
+@.str.1788 = private unnamed_addr constant [13 x i8] c" = fcmp.uno.\00"
+@.str.1789 = private unnamed_addr constant [4 x i8] c"ord\00"
+@.str.1790 = private unnamed_addr constant [12 x i8] c" = xor.i8 %\00"
+@.str.1791 = private unnamed_addr constant [6 x i8] c"fcmp \00"
+@.str.1792 = private unnamed_addr constant [8 x i8] c"bitcast\00"
+@.str.1793 = private unnamed_addr constant [9 x i8] c" = zext.\00"
+@.str.1794 = private unnamed_addr constant [8 x i8] c" = neg.\00"
+@.str.1795 = private unnamed_addr constant [9 x i8] c" = sext.\00"
+@.str.1796 = private unnamed_addr constant [14 x i8] c" = trunc.i8 %\00"
+@.str.1797 = private unnamed_addr constant [12 x i8] c" = and.i8 %\00"
+@.str.1798 = private unnamed_addr constant [10 x i8] c" = trunc.\00"
+@.str.1799 = private unnamed_addr constant [14 x i8] c" = sext.i64 %\00"
+@.str.1800 = private unnamed_addr constant [13 x i8] c" = mul.i64 %\00"
+@.str.1801 = private unnamed_addr constant [32 x i8] c"a call of the unknown function \00"
+@.str.1802 = private unnamed_addr constant [16 x i8] c"the C function \00"
+@.str.1803 = private unnamed_addr constant [30 x i8] c" returns a structure by value\00"
+@.str.1804 = private unnamed_addr constant [16 x i8] c"call_indirect %\00"
+@.str.1805 = private unnamed_addr constant [7 x i8] c", sig(\00"
+@.str.1806 = private unnamed_addr constant [16 x i8] c") -> void cc=c(\00"
+@.str.1807 = private unnamed_addr constant [19 x i8] c" = call_indirect %\00"
+@.str.1808 = private unnamed_addr constant [7 x i8] c" cc=c(\00"
+@.str.1809 = private unnamed_addr constant [16 x i8] c".with.overflow.\00"
+@.str.1810 = private unnamed_addr constant [6 x i8] c"_ovf.\00"
+@.str.1811 = private unnamed_addr constant [13 x i8] c"llvm.memmove\00"
+@.str.1812 = private unnamed_addr constant [12 x i8] c"llvm.memcpy\00"
+@.str.1813 = private unnamed_addr constant [8 x i8] c"memmove\00"
+@.str.1814 = private unnamed_addr constant [7 x i8] c"memcpy\00"
+@.str.1815 = private unnamed_addr constant [12 x i8] c"llvm.memset\00"
+@.str.1816 = private unnamed_addr constant [11 x i8] c"llvm.fabs.\00"
+@.str.1817 = private unnamed_addr constant [9 x i8] c" = fabs.\00"
+@.str.1818 = private unnamed_addr constant [11 x i8] c"llvm.sqrt.\00"
+@.str.1819 = private unnamed_addr constant [10 x i8] c" = fsqrt.\00"
+@.str.1820 = private unnamed_addr constant [15 x i8] c"the intrinsic \00"
+@.str.1821 = private unnamed_addr constant [31 x i8] c"a branch to the unknown block \00"
+@.str.1822 = private unnamed_addr constant [8 x i8] c"entry()\00"
+@.str.1823 = private unnamed_addr constant [10 x i8] c"a phi of \00"
+@.str.1824 = private unnamed_addr constant [20 x i8] c" has no input from \00"
+@.str.1825 = private unnamed_addr constant [9 x i8] c" = fneg.\00"
+@.str.1826 = private unnamed_addr constant [11 x i8] c" = select.\00"
+@.str.1827 = private unnamed_addr constant [4 x i8] c"br \00"
+@.str.1828 = private unnamed_addr constant [7 x i8] c"brif %\00"
+@.str.1829 = private unnamed_addr constant [9 x i8] c"default \00"
+@.str.1830 = private unnamed_addr constant [8 x i8] c", case \00"
+@.str.1831 = private unnamed_addr constant [8 x i8] c"switch.\00"
+@.str.1832 = private unnamed_addr constant [5 x i8] c"sret\00"
+@.str.1833 = private unnamed_addr constant [6 x i8] c"ret %\00"
+@.str.1834 = private unnamed_addr constant [15 x i8] c"the operation \00"
+@.str.1835 = private unnamed_addr constant [4 x i8] c"  %\00"
+@.str.1836 = private unnamed_addr constant [5 x i8] c", 0\0A\00"
+@.str.1837 = private unnamed_addr constant [11 x i8] c"_n = fneg.\00"
+@.str.1838 = private unnamed_addr constant [4 x i8] c"_n\0A\00"
+@.str.1839 = private unnamed_addr constant [7 x i8] c" = or.\00"
+@.str.1840 = private unnamed_addr constant [14 x i8] c"%in_sret: ptr\00"
+@.str.1841 = private unnamed_addr constant [8 x i8] c"in_sret\00"
+@.str.1842 = private unnamed_addr constant [6 x i8] c"%in_p\00"
+@.str.1843 = private unnamed_addr constant [2 x i8] c"p\00"
+@.str.1844 = private unnamed_addr constant [5 x i8] c"in_p\00"
+@.str.1845 = private unnamed_addr constant [7 x i8] c"%in_ph\00"
+@.str.1846 = private unnamed_addr constant [3 x i8] c"ph\00"
+@.str.1847 = private unnamed_addr constant [6 x i8] c"in_ph\00"
+@.str.1848 = private unnamed_addr constant [4 x i8] c"):\0A\00"
+@.str.1849 = private unnamed_addr constant [6 x i8] c"func \00"
+@.str.1850 = private unnamed_addr constant [9 x i8] c" cc=c {\0A\00"
+@.str.1851 = private unnamed_addr constant [8 x i8] c"global \00"
+@.str.1852 = private unnamed_addr constant [4 x i8] c": [\00"
+@.str.1853 = private unnamed_addr constant [31 x i8] c" x i8] const align=8 = bytes(\22\00"
+@.str.1854 = private unnamed_addr constant [3 x i8] c"\22)\00"
+@.str.1855 = private unnamed_addr constant [8 x i8] c" reloc(\00"
+@.str.1856 = private unnamed_addr constant [5 x i8] c", 0)\00"
+@.str.1857 = private unnamed_addr constant [35 x i8] c"declare void @zevic_init(i32, ptr)\00"
+@.str.1858 = private unnamed_addr constant [44 x i8] c"declare void @zevic_test_add(ptr, i64, ptr)\00"
+@.str.1859 = private unnamed_addr constant [31 x i8] c"declare i32 @zevic_test_main()\00"
+@.str.1860 = private unnamed_addr constant [24 x i8] c" cc=c link=extern_decl\0A\00"
+@.str.1861 = private unnamed_addr constant [27 x i8] c"declaration without a file\00"
+@.str.1862 = private unnamed_addr constant [29 x i8] c"tools/zevicc/src/Resolve.zev\00"
+@.str.1863 = private unnamed_addr constant [6 x i8] c"test.\00"
+@.str.1864 = private unnamed_addr constant [32 x i8] c"` is already defined in module \00"
+@.str.1865 = private unnamed_addr constant [28 x i8] c"the first definition is at \00"
+@.str.1866 = private unnamed_addr constant [73 x i8] c"module names starting with `Zevic` are reserved for the standard library\00"
+@.str.1867 = private unnamed_addr constant [49 x i8] c"` is a reserved name (it is part of the prelude)\00"
+@.str.1868 = private unnamed_addr constant [6 x i8] c"/src/\00"
+@.str.1869 = private unnamed_addr constant [3 x i8] c"C.\00"
+@.str.1870 = private unnamed_addr constant [51 x i8] c"cannot find clang, which `import C` uses to read `\00"
+@.str.1871 = private unnamed_addr constant [8 x i8] c"zevic-c\00"
+@.str.1872 = private unnamed_addr constant [34 x i8] c"cannot make a temporary directory\00"
+@.str.1873 = private unnamed_addr constant [10 x i8] c"/import.h\00"
+@.str.1874 = private unnamed_addr constant [11 x i8] c"#include <\00"
+@.str.1875 = private unnamed_addr constant [3 x i8] c">\0A\00"
+@.str.1876 = private unnamed_addr constant [30 x i8] c"cannot write a temporary file\00"
+@.str.1877 = private unnamed_addr constant [25 x i8] c"cannot read the header `\00"
+@.str.1878 = private unnamed_addr constant [4 x i8] c"`: \00"
+@.str.1879 = private unnamed_addr constant [11 x i8] c"#include \22\00"
+@.str.1880 = private unnamed_addr constant [12 x i8] c"<import C \22\00"
+@.str.1881 = private unnamed_addr constant [3 x i8] c"\22>\00"
+@.str.1882 = private unnamed_addr constant [62 x i8] c"` is already imported (or the name is used by another import)\00"
+@.str.1883 = private unnamed_addr constant [52 x i8] c"`Zevic.Intrinsics` is only for the standard library\00"
+@.str.1884 = private unnamed_addr constant [21 x i8] c"cannot find module `\00"
+@.str.1885 = private unnamed_addr constant [38 x i8] c"looked for the standard library file \00"
+@.str.1886 = private unnamed_addr constant [30 x i8] c"a module cannot import itself\00"
+@.str.1887 = private unnamed_addr constant [18 x i8] c"` is private to `\00"
+@.str.1888 = private unnamed_addr constant [105 x i8] c"` (a module name that starts with a lowercase letter can be imported only from inside its parent module)\00"
+@.str.1889 = private unnamed_addr constant [17 x i8] c"the short name `\00"
+@.str.1890 = private unnamed_addr constant [57 x i8] c"` clashes with another import; use the full name or `as`\00"
+@.str.1891 = private unnamed_addr constant [18 x i8] c"circular import: \00"
+@.str.1892 = private unnamed_addr constant [29 x i8] c"tools/zevicc/src/Suggest.zev\00"
+@.str.1893 = private unnamed_addr constant [12 x i8] c"end of file\00"
+@.str.1894 = private unnamed_addr constant [8 x i8] c"newline\00"
+@.str.1895 = private unnamed_addr constant [11 x i8] c"identifier\00"
+@.str.1896 = private unnamed_addr constant [8 x i8] c"integer\00"
+@.str.1897 = private unnamed_addr constant [7 x i8] c"number\00"
+@.str.1898 = private unnamed_addr constant [10 x i8] c"character\00"
+@.str.1899 = private unnamed_addr constant [5 x i8] c"byte\00"
+@.str.1900 = private unnamed_addr constant [7 x i8] c"string\00"
+@.str.1901 = private unnamed_addr constant [2 x i8] c"+\00"
+@.str.1902 = private unnamed_addr constant [2 x i8] c"^\00"
+@.str.1903 = private unnamed_addr constant [2 x i8] c"~\00"
+@.str.1904 = private unnamed_addr constant [2 x i8] c"!\00"
+@.str.1905 = private unnamed_addr constant [3 x i8] c"<<\00"
+@.str.1906 = private unnamed_addr constant [3 x i8] c">>\00"
+@.str.1907 = private unnamed_addr constant [4 x i8] c">>>\00"
+@.str.1908 = private unnamed_addr constant [3 x i8] c"&&\00"
+@.str.1909 = private unnamed_addr constant [3 x i8] c"||\00"
+@.str.1910 = private unnamed_addr constant [2 x i8] c"=\00"
+@.str.1911 = private unnamed_addr constant [3 x i8] c"==\00"
+@.str.1912 = private unnamed_addr constant [3 x i8] c"!=\00"
+@.str.1913 = private unnamed_addr constant [3 x i8] c"<=\00"
+@.str.1914 = private unnamed_addr constant [3 x i8] c">=\00"
+@.str.1915 = private unnamed_addr constant [3 x i8] c"+=\00"
+@.str.1916 = private unnamed_addr constant [3 x i8] c"-=\00"
+@.str.1917 = private unnamed_addr constant [3 x i8] c"*=\00"
+@.str.1918 = private unnamed_addr constant [3 x i8] c"/=\00"
+@.str.1919 = private unnamed_addr constant [3 x i8] c"%=\00"
+@.str.1920 = private unnamed_addr constant [3 x i8] c"&=\00"
+@.str.1921 = private unnamed_addr constant [3 x i8] c"|=\00"
+@.str.1922 = private unnamed_addr constant [3 x i8] c"^=\00"
+@.str.1923 = private unnamed_addr constant [4 x i8] c"<<=\00"
+@.str.1924 = private unnamed_addr constant [4 x i8] c">>=\00"
+@.str.1925 = private unnamed_addr constant [5 x i8] c">>>=\00"
+@.str.1926 = private unnamed_addr constant [3 x i8] c"..\00"
+@.str.1927 = private unnamed_addr constant [4 x i8] c"..=\00"
+@.str.1928 = private unnamed_addr constant [3 x i8] c"->\00"
+@.str.1929 = private unnamed_addr constant [3 x i8] c"=>\00"
+@.str.1930 = private unnamed_addr constant [2 x i8] c"}\00"
+@.str.1931 = private unnamed_addr constant [27 x i8] c"tools/zevicc/src/Types.zev\00"
+@.str.1932 = private unnamed_addr constant [2 x i8] c"'\00"
+@.str.1933 = private unnamed_addr constant [4 x i8] c" | \00"
+@.str.1934 = private unnamed_addr constant [3 x i8] c"{}\00"
+@.str.1935 = private unnamed_addr constant [8 x i8] c"{ i32 }\00"
+@.str.1936 = private unnamed_addr constant [9 x i8] c"{ i32, [\00"
+@.str.1937 = private unnamed_addr constant [10 x i8] c" x i64] }\00"
+@.str.1938 = private unnamed_addr constant [7 x i8] c"index \00"
+@.str.1939 = private unnamed_addr constant [26 x i8] c" is out of range (length \00"
+@.str.1940 = private unnamed_addr constant [20 x i8] c"Zevic/Core/Core.zev\00"
+@.str.1941 = private unnamed_addr constant [7 x i8] c"slice \00"
+@.str.1942 = private unnamed_addr constant [20 x i8] c"Zevic/Text/Text.zev\00"
+@.str.1943 = private unnamed_addr constant [20 x i8] c"Zevic/Path/Path.zev\00"
+@.str.1944 = private unnamed_addr constant [35 x i8] c"Text.Split: the separator is empty\00"
+@.str.1945 = private unnamed_addr constant [26 x i8] c"Zevic/Process/Process.zev\00"
+@.str.1946 = private unnamed_addr constant [15 x i8] c"cannot start \22\00"
+@.str.1947 = private unnamed_addr constant [17 x i8] c" after the value\00"
+@.str.1948 = private unnamed_addr constant [6 x i8] c"write\00"
+@.str.1949 = private unnamed_addr constant [21 x i8] c"create the directory\00"
+@.str.1950 = private unnamed_addr constant [5 x i8] c"read\00"
+@.str.1951 = private unnamed_addr constant [20 x i8] c"Zevic/Time/Time.zev\00"
+@.str.1952 = private unnamed_addr constant [7 x i8] c"remove\00"
+@.str.1953 = private unnamed_addr constant [7 x i8] c"rename\00"
+@.str.1954 = private unnamed_addr constant [30 x i8] c"called Unwrap on a None value\00"
+@.str.1955 = private unnamed_addr constant [31 x i8] c" is not a Unicode scalar value\00"
+@.str.1956 = private unnamed_addr constant [35 x i8] c"the format is not a decimal number\00"
+@.str.1957 = private unnamed_addr constant [5 x i8] c"%llx\00"
+@.str.1958 = private unnamed_addr constant [16 x i8] c"Zevic/Fs/Fs.zev\00"
+@.str.1959 = private unnamed_addr constant [39 x i8] c"cannot make a temporary directory in \22\00"
+@.str.1960 = private unnamed_addr constant [19 x i8] c", expected a value\00"
+@.str.1961 = private unnamed_addr constant [20 x i8] c"Zevic/Json/Json.zev\00"
+@.str.1962 = private unnamed_addr constant [12 x i8] c"end of text\00"
+@.str.1963 = private unnamed_addr constant [20 x i8] c"a control character\00"
+@.str.1964 = private unnamed_addr constant [7 x i8] c"JSON: \00"
+@.str.1965 = private unnamed_addr constant [10 x i8] c" at line \00"
+@.str.1966 = private unnamed_addr constant [10 x i8] c", column \00"
+@.str.1967 = private unnamed_addr constant [8 x i8] c"cannot \00"
+@.str.1968 = private unnamed_addr constant [4 x i8] c"\22: \00"
+@.str.1969 = private unnamed_addr constant [9 x i8] c"number \22\00"
+@.str.1970 = private unnamed_addr constant [18 x i8] c"nested more than \00"
+@.str.1971 = private unnamed_addr constant [8 x i8] c" levels\00"
+@.str.1972 = private unnamed_addr constant [31 x i8] c", expected a string as the key\00"
+@.str.1973 = private unnamed_addr constant [15 x i8] c", expected `:`\00"
+@.str.1974 = private unnamed_addr constant [22 x i8] c", expected `,` or `}`\00"
+@.str.1975 = private unnamed_addr constant [22 x i8] c", expected `,` or `]`\00"
+@.str.1976 = private unnamed_addr constant [25 x i8] c"the string is not closed\00"
+@.str.1977 = private unnamed_addr constant [48 x i8] c"a control character in a string must be escaped\00"
+@.str.1978 = private unnamed_addr constant [2 x i8] c"\08\00"
+@.str.1979 = private unnamed_addr constant [2 x i8] c"\0C\00"
+@.str.1980 = private unnamed_addr constant [2 x i8] c"\0D\00"
+@.str.1981 = private unnamed_addr constant [3 x i8] c"\5Cu\00"
+@.str.1982 = private unnamed_addr constant [48 x i8] c"a high surrogate needs a low surrogate after it\00"
+@.str.1983 = private unnamed_addr constant [41 x i8] c"a low surrogate without a high surrogate\00"
+@.str.1984 = private unnamed_addr constant [16 x i8] c"not a character\00"
+@.str.1985 = private unnamed_addr constant [18 x i8] c"unknown escape `\5C\00"
+@.str.1986 = private unnamed_addr constant [22 x i8] c"a number needs digits\00"
+@.str.1987 = private unnamed_addr constant [38 x i8] c"a number needs digits after the point\00"
+@.str.1988 = private unnamed_addr constant [38 x i8] c"a number needs digits in the exponent\00"
+@.str.1989 = private unnamed_addr constant [14 x i8] c" is too large\00"
+@.str.1990 = private unnamed_addr constant [14 x i8] c" is not valid\00"
+@.str.1991 = private unnamed_addr constant [42 x i8] c"a \5Cu escape needs four hexadecimal digits\00"
 
 declare i32 @zevic_str_eq(ptr, i64, ptr, i64)
 declare ptr @zevic_sb_new()
@@ -16368,7 +16390,6 @@ entry:
   %s0 = alloca ptr, align 8
   %s1 = alloca ptr, align 8
   %s2 = alloca { ptr, i64 }, align 8
-  %s3 = alloca { ptr, i64 }, align 8
   store ptr %this, ptr %s0
   store ptr %p0, ptr %s1
   %t0 = load ptr, ptr %s1
@@ -16396,37 +16417,23 @@ endif.2:
   %t18 = call { ptr, i64 } @"zevic_Zevicc_Ctx_FnCtx_Tmp"(ptr %t17)
   store { ptr, i64 } %t18, ptr %s2
   %t19 = load ptr, ptr %s0
-  %t20 = call ptr @zevic_sb_new()
-  %t21 = load { ptr, i64 }, ptr %s2
-  %t22 = extractvalue { ptr, i64 } %t21, 0
-  %t23 = extractvalue { ptr, i64 } %t21, 1
-  call void @zevic_sb_add(ptr %t20, ptr %t22, i64 %t23)
-  call void @zevic_sb_add(ptr %t20, ptr @.str.403, i64 8)
-  %t24 = load ptr, ptr %s0
-  %t25 = load ptr, ptr %s1
-  %t26 = getelementptr inbounds { { ptr, i64 }, ptr, i1, { ptr, i64 }, { i32, i32, i32 } }, ptr %t25, i32 0, i32 1
-  %t27 = load ptr, ptr %t26
-  %t28 = call { ptr, i64 } @"zevic_Zevicc_Ctx_FnCtx_LlOf"(ptr %t24, ptr %t27)
-  %t29 = extractvalue { ptr, i64 } %t28, 0
-  %t30 = extractvalue { ptr, i64 } %t28, 1
-  call void @zevic_sb_add(ptr %t20, ptr %t29, i64 %t30)
-  call void @zevic_sb_add(ptr %t20, ptr @.str.388, i64 6)
-  %t31 = load ptr, ptr %s1
-  %t32 = getelementptr inbounds { { ptr, i64 }, ptr, i1, { ptr, i64 }, { i32, i32, i32 } }, ptr %t31, i32 0, i32 3
-  %t33 = load { ptr, i64 }, ptr %t32
-  %t34 = extractvalue { ptr, i64 } %t33, 0
-  %t35 = extractvalue { ptr, i64 } %t33, 1
-  call void @zevic_sb_add(ptr %t20, ptr %t34, i64 %t35)
-  call void @zevic_sb_finish(ptr %s3, ptr %t20)
-  %t36 = load { ptr, i64 }, ptr %s3
-  call void @"zevic_Zevicc_Ctx_FnCtx_Emit"(ptr %t19, { ptr, i64 } %t36)
-  %t37 = call ptr @zevic_alloc(i64 24)
-  %t38 = load ptr, ptr %s1
-  %t39 = getelementptr inbounds { { ptr, i64 }, ptr, i1, { ptr, i64 }, { i32, i32, i32 } }, ptr %t38, i32 0, i32 1
-  %t40 = load ptr, ptr %t39
-  %t41 = load { ptr, i64 }, ptr %s2
-  call void @"zevic_Zevicc_Ctx_Val_Init"(ptr %t37, ptr %t40, { ptr, i64 } %t41)
-  ret ptr %t37
+  %t20 = load { ptr, i64 }, ptr %s2
+  %t21 = load ptr, ptr %s0
+  %t22 = load ptr, ptr %s1
+  %t23 = getelementptr inbounds { { ptr, i64 }, ptr, i1, { ptr, i64 }, { i32, i32, i32 } }, ptr %t22, i32 0, i32 1
+  %t24 = load ptr, ptr %t23
+  %t25 = call { ptr, i64 } @"zevic_Zevicc_Ctx_FnCtx_LlOf"(ptr %t21, ptr %t24)
+  %t26 = load ptr, ptr %s1
+  %t27 = getelementptr inbounds { { ptr, i64 }, ptr, i1, { ptr, i64 }, { i32, i32, i32 } }, ptr %t26, i32 0, i32 3
+  %t28 = load { ptr, i64 }, ptr %t27
+  call void @"zevic_Zevicc_Ctx_FnCtx_Load"(ptr %t19, { ptr, i64 } %t20, { ptr, i64 } %t25, { ptr, i64 } %t28)
+  %t29 = call ptr @zevic_alloc(i64 24)
+  %t30 = load ptr, ptr %s1
+  %t31 = getelementptr inbounds { { ptr, i64 }, ptr, i1, { ptr, i64 }, { i32, i32, i32 } }, ptr %t30, i32 0, i32 1
+  %t32 = load ptr, ptr %t31
+  %t33 = load { ptr, i64 }, ptr %s2
+  call void @"zevic_Zevicc_Ctx_Val_Init"(ptr %t29, ptr %t32, { ptr, i64 } %t33)
+  ret ptr %t29
 }
 
 define void @"zevic_Zevicc_Ctx_FnCtx_StoreTo"(ptr %this, ptr %p0, ptr %p1, { ptr, i64 } %p2) {
@@ -16435,35 +16442,19 @@ entry:
   %s1 = alloca ptr, align 8
   %s2 = alloca ptr, align 8
   %s3 = alloca { ptr, i64 }, align 8
-  %s4 = alloca { ptr, i64 }, align 8
   store ptr %this, ptr %s0
   store ptr %p0, ptr %s1
   store ptr %p1, ptr %s2
   store { ptr, i64 } %p2, ptr %s3
   %t0 = load ptr, ptr %s0
-  %t1 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t1, ptr @.str.440, i64 6)
-  %t2 = load ptr, ptr %s0
-  %t3 = load ptr, ptr %s1
-  %t4 = call { ptr, i64 } @"zevic_Zevicc_Ctx_FnCtx_LlOf"(ptr %t2, ptr %t3)
-  %t5 = extractvalue { ptr, i64 } %t4, 0
-  %t6 = extractvalue { ptr, i64 } %t4, 1
-  call void @zevic_sb_add(ptr %t1, ptr %t5, i64 %t6)
-  call void @zevic_sb_add(ptr %t1, ptr @.str.96, i64 1)
-  %t7 = load ptr, ptr %s2
-  %t8 = getelementptr inbounds { ptr, { ptr, i64 } }, ptr %t7, i32 0, i32 1
-  %t9 = load { ptr, i64 }, ptr %t8
-  %t10 = extractvalue { ptr, i64 } %t9, 0
-  %t11 = extractvalue { ptr, i64 } %t9, 1
-  call void @zevic_sb_add(ptr %t1, ptr %t10, i64 %t11)
-  call void @zevic_sb_add(ptr %t1, ptr @.str.388, i64 6)
-  %t12 = load { ptr, i64 }, ptr %s3
-  %t13 = extractvalue { ptr, i64 } %t12, 0
-  %t14 = extractvalue { ptr, i64 } %t12, 1
-  call void @zevic_sb_add(ptr %t1, ptr %t13, i64 %t14)
-  call void @zevic_sb_finish(ptr %s4, ptr %t1)
-  %t15 = load { ptr, i64 }, ptr %s4
-  call void @"zevic_Zevicc_Ctx_FnCtx_Emit"(ptr %t0, { ptr, i64 } %t15)
+  %t1 = load ptr, ptr %s0
+  %t2 = load ptr, ptr %s1
+  %t3 = call { ptr, i64 } @"zevic_Zevicc_Ctx_FnCtx_LlOf"(ptr %t1, ptr %t2)
+  %t4 = load ptr, ptr %s2
+  %t5 = getelementptr inbounds { ptr, { ptr, i64 } }, ptr %t4, i32 0, i32 1
+  %t6 = load { ptr, i64 }, ptr %t5
+  %t7 = load { ptr, i64 }, ptr %s3
+  call void @"zevic_Zevicc_Ctx_FnCtx_Store"(ptr %t0, { ptr, i64 } %t3, { ptr, i64 } %t6, { ptr, i64 } %t7)
   ret void
 }
 
@@ -107890,81 +107881,81 @@ entry:
   %s6 = alloca i1, align 1
   %s7 = alloca i1, align 1
   %s8 = alloca i1, align 1
-  %s9 = alloca { i32, [2 x i64] }, align 8
+  %s9 = alloca i1, align 1
   %s10 = alloca { i32, [2 x i64] }, align 8
   %s11 = alloca { i32, [2 x i64] }, align 8
-  %s12 = alloca ptr, align 8
-  %s13 = alloca i64, align 8
-  %s14 = alloca { ptr, i64 }, align 8
-  %s15 = alloca { i32, [2 x i64] }, align 8
+  %s12 = alloca { i32, [2 x i64] }, align 8
+  %s13 = alloca ptr, align 8
+  %s14 = alloca i64, align 8
+  %s15 = alloca { ptr, i64 }, align 8
   %s16 = alloca { i32, [2 x i64] }, align 8
   %s17 = alloca { i32, [2 x i64] }, align 8
-  %s18 = alloca { ptr, i64 }, align 8
+  %s18 = alloca { i32, [2 x i64] }, align 8
   %s19 = alloca { ptr, i64 }, align 8
-  %s20 = alloca { i32, [2 x i64] }, align 8
+  %s20 = alloca { ptr, i64 }, align 8
   %s21 = alloca { i32, [2 x i64] }, align 8
   %s22 = alloca { i32, [2 x i64] }, align 8
-  %s23 = alloca { ptr, i64 }, align 8
+  %s23 = alloca { i32, [2 x i64] }, align 8
   %s24 = alloca { ptr, i64 }, align 8
   %s25 = alloca { ptr, i64 }, align 8
   %s26 = alloca { ptr, i64 }, align 8
   %s27 = alloca { ptr, i64 }, align 8
   %s28 = alloca { ptr, i64 }, align 8
   %s29 = alloca { ptr, i64 }, align 8
-  %s30 = alloca ptr, align 8
+  %s30 = alloca { ptr, i64 }, align 8
   %s31 = alloca ptr, align 8
-  %s32 = alloca i64, align 8
-  %s33 = alloca { ptr, i64 }, align 8
-  %s34 = alloca ptr, align 8
+  %s32 = alloca ptr, align 8
+  %s33 = alloca i64, align 8
+  %s34 = alloca { ptr, i64 }, align 8
   %s35 = alloca ptr, align 8
   %s36 = alloca ptr, align 8
-  %s37 = alloca i64, align 8
-  %s38 = alloca { ptr, i64 }, align 8
-  %s39 = alloca ptr, align 8
-  %s40 = alloca i64, align 8
-  %s41 = alloca { ptr, i64 }, align 8
-  %s42 = alloca { i32, [1 x i64] }, align 8
-  %s43 = alloca ptr, align 8
-  %s44 = alloca i32, align 4
-  %s45 = alloca ptr, align 8
-  %s46 = alloca { i32, [2 x i64] }, align 8
-  %s47 = alloca { ptr, i64 }, align 8
+  %s37 = alloca ptr, align 8
+  %s38 = alloca i64, align 8
+  %s39 = alloca { ptr, i64 }, align 8
+  %s40 = alloca ptr, align 8
+  %s41 = alloca i64, align 8
+  %s42 = alloca { ptr, i64 }, align 8
+  %s43 = alloca { i32, [1 x i64] }, align 8
+  %s44 = alloca ptr, align 8
+  %s45 = alloca i32, align 4
+  %s46 = alloca ptr, align 8
+  %s47 = alloca { i32, [2 x i64] }, align 8
   %s48 = alloca { ptr, i64 }, align 8
   %s49 = alloca { ptr, i64 }, align 8
   %s50 = alloca { ptr, i64 }, align 8
   %s51 = alloca { ptr, i64 }, align 8
-  %s52 = alloca { i32, [1 x i64] }, align 8
-  %s53 = alloca { ptr, i64 }, align 8
-  %s54 = alloca { i32, i32, i32 }, align 4
-  %s55 = alloca ptr, align 8
-  %s56 = alloca { i32, [1 x i64] }, align 8
-  %s57 = alloca { i32, [2 x i64] }, align 8
-  %s58 = alloca { ptr, i64 }, align 8
+  %s52 = alloca { ptr, i64 }, align 8
+  %s53 = alloca { i32, [1 x i64] }, align 8
+  %s54 = alloca { ptr, i64 }, align 8
+  %s55 = alloca { i32, i32, i32 }, align 4
+  %s56 = alloca ptr, align 8
+  %s57 = alloca { i32, [1 x i64] }, align 8
+  %s58 = alloca { i32, [2 x i64] }, align 8
   %s59 = alloca { ptr, i64 }, align 8
   %s60 = alloca { ptr, i64 }, align 8
   %s61 = alloca { ptr, i64 }, align 8
   %s62 = alloca { ptr, i64 }, align 8
   %s63 = alloca { ptr, i64 }, align 8
-  %s64 = alloca { i32, [1 x i64] }, align 8
-  %s65 = alloca { ptr, i64 }, align 8
+  %s64 = alloca { ptr, i64 }, align 8
+  %s65 = alloca { i32, [1 x i64] }, align 8
   %s66 = alloca { ptr, i64 }, align 8
   %s67 = alloca { ptr, i64 }, align 8
   %s68 = alloca { ptr, i64 }, align 8
-  %s69 = alloca { i32, [1 x i64] }, align 8
+  %s69 = alloca { ptr, i64 }, align 8
   %s70 = alloca { ptr, i64 }, align 8
-  %s71 = alloca { i32, [2 x i64] }, align 8
+  %s71 = alloca { i32, [1 x i64] }, align 8
   %s72 = alloca { ptr, i64 }, align 8
   %s73 = alloca { i32, [2 x i64] }, align 8
   %s74 = alloca { ptr, i64 }, align 8
-  %s75 = alloca { ptr, i64 }, align 8
-  %s76 = alloca { i32, [2 x i64] }, align 8
-  %s77 = alloca { i32, [2 x i64] }, align 8
-  %s78 = alloca { ptr, i64 }, align 8
-  %s79 = alloca { ptr, i64 }, align 8
-  %s80 = alloca { i32, [2 x i64] }, align 8
-  %s81 = alloca { i32, [2 x i64] }, align 8
-  %s82 = alloca { ptr, i64 }, align 8
-  %s83 = alloca { ptr, i64 }, align 8
+  %s75 = alloca { i32, [2 x i64] }, align 8
+  %s76 = alloca { ptr, i64 }, align 8
+  %s77 = alloca { ptr, i64 }, align 8
+  %s78 = alloca { i32, [2 x i64] }, align 8
+  %s79 = alloca { i32, [2 x i64] }, align 8
+  %s80 = alloca { ptr, i64 }, align 8
+  %s81 = alloca { ptr, i64 }, align 8
+  %s82 = alloca { i32, [2 x i64] }, align 8
+  %s83 = alloca { i32, [2 x i64] }, align 8
   %s84 = alloca { ptr, i64 }, align 8
   %s85 = alloca { ptr, i64 }, align 8
   %s86 = alloca { ptr, i64 }, align 8
@@ -107972,13 +107963,15 @@ entry:
   %s88 = alloca { ptr, i64 }, align 8
   %s89 = alloca { ptr, i64 }, align 8
   %s90 = alloca { ptr, i64 }, align 8
-  %s91 = alloca { i32, [1 x i64] }, align 8
+  %s91 = alloca { ptr, i64 }, align 8
   %s92 = alloca { ptr, i64 }, align 8
-  %s93 = alloca i32, align 4
-  %s94 = alloca { i32, [1 x i64] }, align 8
-  %s95 = alloca { ptr, i64 }, align 8
-  %s96 = alloca { ptr, i64 }, align 8
+  %s93 = alloca { i32, [1 x i64] }, align 8
+  %s94 = alloca { ptr, i64 }, align 8
+  %s95 = alloca i32, align 4
+  %s96 = alloca { i32, [1 x i64] }, align 8
   %s97 = alloca { ptr, i64 }, align 8
+  %s98 = alloca { ptr, i64 }, align 8
+  %s99 = alloca { ptr, i64 }, align 8
   store ptr %p0, ptr %s0
   %t2 = getelementptr { ptr, i64 }, ptr null, i32 1
   %t3 = ptrtoint ptr %t2 to i64
@@ -108003,10 +107996,11 @@ entry:
   store i1 false, ptr %s6
   store i1 false, ptr %s7
   store i1 false, ptr %s8
+  store i1 false, ptr %s9
   %t12 = call ptr @zevic_alloc(i64 224)
-  %t13 = getelementptr inbounds { i32, [2 x i64] }, ptr %s9, i32 0, i32 0
+  %t13 = getelementptr inbounds { i32, [2 x i64] }, ptr %s10, i32 0, i32 0
   store i32 1, ptr %t13
-  %t14 = load { i32, [2 x i64] }, ptr %s9
+  %t14 = load { i32, [2 x i64] }, ptr %s10
   %t15 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t12, i32 0, i32 0
   store { i32, [2 x i64] } %t14, ptr %t15
   %t16 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t12, i32 0, i32 1
@@ -108015,14 +108009,14 @@ entry:
   store i1 false, ptr %t17
   %t18 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t12, i32 0, i32 3
   store i1 false, ptr %t18
-  %t19 = getelementptr inbounds { i32, [2 x i64] }, ptr %s10, i32 0, i32 0
+  %t19 = getelementptr inbounds { i32, [2 x i64] }, ptr %s11, i32 0, i32 0
   store i32 1, ptr %t19
-  %t20 = load { i32, [2 x i64] }, ptr %s10
+  %t20 = load { i32, [2 x i64] }, ptr %s11
   %t21 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t12, i32 0, i32 4
   store { i32, [2 x i64] } %t20, ptr %t21
-  %t22 = getelementptr inbounds { i32, [2 x i64] }, ptr %s11, i32 0, i32 0
+  %t22 = getelementptr inbounds { i32, [2 x i64] }, ptr %s12, i32 0, i32 0
   store i32 1, ptr %t22
-  %t23 = load { i32, [2 x i64] }, ptr %s11
+  %t23 = load { i32, [2 x i64] }, ptr %s12
   %t24 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t12, i32 0, i32 5
   store { i32, [2 x i64] } %t23, ptr %t24
   %t27 = getelementptr { ptr, i64 }, ptr null, i32 1
@@ -108128,28 +108122,28 @@ entry:
   store i64 0, ptr %t92
   %t93 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t12, i32 0, i32 18
   store ptr %t89, ptr %t93
-  store ptr %t12, ptr %s12
-  store i64 0, ptr %s13
+  store ptr %t12, ptr %s13
+  store i64 0, ptr %s14
   br label %while.cond.0
 while.cond.0:
-  %t94 = load i64, ptr %s13
+  %t94 = load i64, ptr %s14
   %t95 = load ptr, ptr %s0
   %t96 = call i64 @"zevic_Array<String>_Len"(ptr %t95)
   %t97 = icmp slt i64 %t94, %t96
   br i1 %t97, label %while.body.1, label %while.end.2
 while.body.1:
   %t98 = load ptr, ptr %s0
-  %t99 = load i64, ptr %s13
+  %t99 = load i64, ptr %s14
   %t100 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t98, i64 %t99)
-  store { ptr, i64 } %t100, ptr %s14
-  %t101 = load { ptr, i64 }, ptr %s14
+  store { ptr, i64 } %t100, ptr %s15
+  %t101 = load { ptr, i64 }, ptr %s15
   %t103 = extractvalue { ptr, i64 } %t101, 0
   %t104 = extractvalue { ptr, i64 } %t101, 1
   %t105 = call i32 @zevic_str_eq(ptr %t103, i64 %t104, ptr @.str.362, i64 2)
   %t102 = icmp ne i32 %t105, 0
   br i1 %t102, label %and.rhs.3, label %and.end.4
 and.rhs.3:
-  %t106 = load i64, ptr %s13
+  %t106 = load i64, ptr %s14
   %t107 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t106, i64 1)
   %t108 = extractvalue { i64, i1 } %t107, 0
   %t109 = extractvalue { i64, i1 } %t107, 1
@@ -108163,33 +108157,33 @@ and.end.4:
   %t113 = phi i1 [ false, %while.body.1 ], [ %t112, %ok.5 ]
   br i1 %t113, label %then.7, label %else.8
 then.7:
-  %t114 = load i64, ptr %s13
+  %t114 = load i64, ptr %s14
   %t115 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t114, i64 1)
   %t116 = extractvalue { i64, i1 } %t115, 0
   %t117 = extractvalue { i64, i1 } %t115, 1
   br i1 %t117, label %panic.11, label %ok.10
 ok.10:
-  store i64 %t116, ptr %s13
+  store i64 %t116, ptr %s14
   %t118 = load ptr, ptr %s0
-  %t119 = load i64, ptr %s13
+  %t119 = load i64, ptr %s14
   %t120 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t118, i64 %t119)
-  %t121 = getelementptr inbounds { i32, [2 x i64] }, ptr %s15, i32 0, i32 0
+  %t121 = getelementptr inbounds { i32, [2 x i64] }, ptr %s16, i32 0, i32 0
   store i32 0, ptr %t121
   %t122 = insertvalue { { ptr, i64 } } undef, { ptr, i64 } %t120, 0
-  %t123 = getelementptr inbounds { i32, [2 x i64] }, ptr %s15, i32 0, i32 1
+  %t123 = getelementptr inbounds { i32, [2 x i64] }, ptr %s16, i32 0, i32 1
   store { { ptr, i64 } } %t122, ptr %t123
-  %t124 = load { i32, [2 x i64] }, ptr %s15
+  %t124 = load { i32, [2 x i64] }, ptr %s16
   store { i32, [2 x i64] } %t124, ptr %s3
   br label %endif.9
 else.8:
-  %t125 = load { ptr, i64 }, ptr %s14
+  %t125 = load { ptr, i64 }, ptr %s15
   %t127 = extractvalue { ptr, i64 } %t125, 0
   %t128 = extractvalue { ptr, i64 } %t125, 1
   %t129 = call i32 @zevic_str_eq(ptr %t127, i64 %t128, ptr @.str.1528, i64 13)
   %t126 = icmp ne i32 %t129, 0
   br i1 %t126, label %and.rhs.12, label %and.end.13
 and.rhs.12:
-  %t130 = load i64, ptr %s13
+  %t130 = load i64, ptr %s14
   %t131 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t130, i64 1)
   %t132 = extractvalue { i64, i1 } %t131, 0
   %t133 = extractvalue { i64, i1 } %t131, 1
@@ -108203,26 +108197,26 @@ and.end.13:
   %t137 = phi i1 [ false, %else.8 ], [ %t136, %ok.14 ]
   br i1 %t137, label %then.16, label %else.17
 then.16:
-  %t138 = load i64, ptr %s13
+  %t138 = load i64, ptr %s14
   %t139 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t138, i64 1)
   %t140 = extractvalue { i64, i1 } %t139, 0
   %t141 = extractvalue { i64, i1 } %t139, 1
   br i1 %t141, label %panic.20, label %ok.19
 ok.19:
-  store i64 %t140, ptr %s13
+  store i64 %t140, ptr %s14
   %t142 = load ptr, ptr %s0
-  %t143 = load i64, ptr %s13
+  %t143 = load i64, ptr %s14
   %t144 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t142, i64 %t143)
-  %t145 = getelementptr inbounds { i32, [2 x i64] }, ptr %s16, i32 0, i32 0
+  %t145 = getelementptr inbounds { i32, [2 x i64] }, ptr %s17, i32 0, i32 0
   store i32 0, ptr %t145
   %t146 = insertvalue { { ptr, i64 } } undef, { ptr, i64 } %t144, 0
-  %t147 = getelementptr inbounds { i32, [2 x i64] }, ptr %s16, i32 0, i32 1
+  %t147 = getelementptr inbounds { i32, [2 x i64] }, ptr %s17, i32 0, i32 1
   store { { ptr, i64 } } %t146, ptr %t147
-  %t148 = load { i32, [2 x i64] }, ptr %s16
+  %t148 = load { i32, [2 x i64] }, ptr %s17
   store { i32, [2 x i64] } %t148, ptr %s5
   br label %endif.18
 else.17:
-  %t149 = load { ptr, i64 }, ptr %s14
+  %t149 = load { ptr, i64 }, ptr %s15
   %t151 = extractvalue { ptr, i64 } %t149, 0
   %t152 = extractvalue { ptr, i64 } %t149, 1
   %t153 = call i32 @zevic_str_eq(ptr %t151, i64 %t152, ptr @.str.1529, i64 5)
@@ -108232,38 +108226,38 @@ then.21:
   store i1 true, ptr %s7
   br label %endif.23
 else.22:
-  %t154 = load { ptr, i64 }, ptr %s14
+  %t154 = load { ptr, i64 }, ptr %s15
   %t156 = extractvalue { ptr, i64 } %t154, 0
   %t157 = extractvalue { ptr, i64 } %t154, 1
   %t158 = call i32 @zevic_str_eq(ptr %t156, i64 %t157, ptr @.str.1530, i64 5)
   %t155 = icmp ne i32 %t158, 0
   br i1 %t155, label %then.24, label %else.25
 then.24:
-  %t159 = load ptr, ptr %s12
+  %t159 = load ptr, ptr %s13
   %t160 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t159, i32 0, i32 3
   store i1 true, ptr %t160
   br label %endif.26
 else.25:
-  %t161 = load { ptr, i64 }, ptr %s14
+  %t161 = load { ptr, i64 }, ptr %s15
   %t163 = extractvalue { ptr, i64 } %t161, 0
   %t164 = extractvalue { ptr, i64 } %t161, 1
   %t165 = call i32 @zevic_str_eq(ptr %t163, i64 %t164, ptr @.str.1531, i64 14)
   %t162 = icmp ne i32 %t165, 0
   br i1 %t162, label %then.27, label %else.28
 then.27:
-  %t166 = load ptr, ptr %s12
+  %t166 = load ptr, ptr %s13
   %t167 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t166, i32 0, i32 13
   store i1 true, ptr %t167
   br label %endif.29
 else.28:
-  %t168 = load { ptr, i64 }, ptr %s14
+  %t168 = load { ptr, i64 }, ptr %s15
   %t170 = extractvalue { ptr, i64 } %t168, 0
   %t171 = extractvalue { ptr, i64 } %t168, 1
   %t172 = call i32 @zevic_str_eq(ptr %t170, i64 %t171, ptr @.str.1532, i64 4)
   %t169 = icmp ne i32 %t172, 0
   br i1 %t169, label %and.rhs.30, label %and.end.31
 and.rhs.30:
-  %t173 = load i64, ptr %s13
+  %t173 = load i64, ptr %s14
   %t174 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t173, i64 1)
   %t175 = extractvalue { i64, i1 } %t174, 0
   %t176 = extractvalue { i64, i1 } %t174, 1
@@ -108277,20 +108271,20 @@ and.end.31:
   %t180 = phi i1 [ false, %else.28 ], [ %t179, %ok.32 ]
   br i1 %t180, label %then.34, label %else.35
 then.34:
-  %t181 = load i64, ptr %s13
+  %t181 = load i64, ptr %s14
   %t182 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t181, i64 1)
   %t183 = extractvalue { i64, i1 } %t182, 0
   %t184 = extractvalue { i64, i1 } %t182, 1
   br i1 %t184, label %panic.38, label %ok.37
 ok.37:
-  store i64 %t183, ptr %s13
-  %t185 = load ptr, ptr %s12
+  store i64 %t183, ptr %s14
+  %t185 = load ptr, ptr %s13
   %t186 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t185, i32 0, i32 16
   %t187 = load ptr, ptr %s0
-  %t188 = load i64, ptr %s13
+  %t188 = load i64, ptr %s14
   %t189 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t187, i64 %t188)
   store { ptr, i64 } %t189, ptr %t186
-  %t190 = load ptr, ptr %s12
+  %t190 = load ptr, ptr %s13
   %t191 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t190, i32 0, i32 16
   %t192 = load { ptr, i64 }, ptr %t191
   %t194 = extractvalue { ptr, i64 } %t192, 0
@@ -108299,7 +108293,7 @@ ok.37:
   %t193 = icmp eq i32 %t196, 0
   br i1 %t193, label %and.rhs.39, label %and.end.40
 and.rhs.39:
-  %t197 = load ptr, ptr %s12
+  %t197 = load ptr, ptr %s13
   %t198 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t197, i32 0, i32 16
   %t199 = load { ptr, i64 }, ptr %t198
   %t201 = extractvalue { ptr, i64 } %t199, 0
@@ -108316,14 +108310,14 @@ then.41:
 endif.43:
   br label %endif.36
 else.35:
-  %t205 = load { ptr, i64 }, ptr %s14
+  %t205 = load { ptr, i64 }, ptr %s15
   %t207 = extractvalue { ptr, i64 } %t205, 0
   %t208 = extractvalue { ptr, i64 } %t205, 1
   %t209 = call i32 @zevic_str_eq(ptr %t207, i64 %t208, ptr @.str.1534, i64 15)
   %t206 = icmp ne i32 %t209, 0
   br i1 %t206, label %or.end.45, label %or.rhs.44
 or.rhs.44:
-  %t210 = load { ptr, i64 }, ptr %s14
+  %t210 = load { ptr, i64 }, ptr %s15
   %t212 = extractvalue { ptr, i64 } %t210, 0
   %t213 = extractvalue { ptr, i64 } %t210, 1
   %t214 = call i32 @zevic_str_eq(ptr %t212, i64 %t213, ptr @.str.1535, i64 2)
@@ -108333,7 +108327,7 @@ or.end.45:
   %t215 = phi i1 [ true, %else.35 ], [ %t211, %or.rhs.44 ]
   br i1 %t215, label %and.rhs.46, label %and.end.47
 and.rhs.46:
-  %t216 = load i64, ptr %s13
+  %t216 = load i64, ptr %s14
   %t217 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t216, i64 1)
   %t218 = extractvalue { i64, i1 } %t217, 0
   %t219 = extractvalue { i64, i1 } %t217, 1
@@ -108347,29 +108341,29 @@ and.end.47:
   %t223 = phi i1 [ false, %or.end.45 ], [ %t222, %ok.48 ]
   br i1 %t223, label %then.50, label %else.51
 then.50:
-  %t224 = load i64, ptr %s13
+  %t224 = load i64, ptr %s14
   %t225 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t224, i64 1)
   %t226 = extractvalue { i64, i1 } %t225, 0
   %t227 = extractvalue { i64, i1 } %t225, 1
   br i1 %t227, label %panic.54, label %ok.53
 ok.53:
-  store i64 %t226, ptr %s13
-  %t228 = load ptr, ptr %s12
+  store i64 %t226, ptr %s14
+  %t228 = load ptr, ptr %s13
   %t229 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t228, i32 0, i32 14
   %t230 = load ptr, ptr %s0
-  %t231 = load i64, ptr %s13
+  %t231 = load i64, ptr %s14
   %t232 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t230, i64 %t231)
   store { ptr, i64 } %t232, ptr %t229
   br label %endif.52
 else.51:
-  %t233 = load { ptr, i64 }, ptr %s14
+  %t233 = load { ptr, i64 }, ptr %s15
   %t235 = extractvalue { ptr, i64 } %t233, 0
   %t236 = extractvalue { ptr, i64 } %t233, 1
   %t237 = call i32 @zevic_str_eq(ptr %t235, i64 %t236, ptr @.str.1536, i64 7)
   %t234 = icmp ne i32 %t237, 0
   br i1 %t234, label %and.rhs.55, label %and.end.56
 and.rhs.55:
-  %t238 = load i64, ptr %s13
+  %t238 = load i64, ptr %s14
   %t239 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t238, i64 1)
   %t240 = extractvalue { i64, i1 } %t239, 0
   %t241 = extractvalue { i64, i1 } %t239, 1
@@ -108383,29 +108377,29 @@ and.end.56:
   %t245 = phi i1 [ false, %else.51 ], [ %t244, %ok.57 ]
   br i1 %t245, label %then.59, label %else.60
 then.59:
-  %t246 = load i64, ptr %s13
+  %t246 = load i64, ptr %s14
   %t247 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t246, i64 1)
   %t248 = extractvalue { i64, i1 } %t247, 0
   %t249 = extractvalue { i64, i1 } %t247, 1
   br i1 %t249, label %panic.63, label %ok.62
 ok.62:
-  store i64 %t248, ptr %s13
-  %t250 = load ptr, ptr %s12
+  store i64 %t248, ptr %s14
+  %t250 = load ptr, ptr %s13
   %t251 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t250, i32 0, i32 15
   %t252 = load ptr, ptr %s0
-  %t253 = load i64, ptr %s13
+  %t253 = load i64, ptr %s14
   %t254 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t252, i64 %t253)
   store { ptr, i64 } %t254, ptr %t251
   br label %endif.61
 else.60:
-  %t255 = load { ptr, i64 }, ptr %s14
+  %t255 = load { ptr, i64 }, ptr %s15
   %t257 = extractvalue { ptr, i64 } %t255, 0
   %t258 = extractvalue { ptr, i64 } %t255, 1
   %t259 = call i32 @zevic_str_eq(ptr %t257, i64 %t258, ptr @.str.1537, i64 7)
   %t256 = icmp ne i32 %t259, 0
   br i1 %t256, label %and.rhs.64, label %and.end.65
 and.rhs.64:
-  %t260 = load i64, ptr %s13
+  %t260 = load i64, ptr %s14
   %t261 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t260, i64 1)
   %t262 = extractvalue { i64, i1 } %t261, 0
   %t263 = extractvalue { i64, i1 } %t261, 1
@@ -108419,30 +108413,30 @@ and.end.65:
   %t267 = phi i1 [ false, %else.60 ], [ %t266, %ok.66 ]
   br i1 %t267, label %then.68, label %else.69
 then.68:
-  %t268 = load i64, ptr %s13
+  %t268 = load i64, ptr %s14
   %t269 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t268, i64 1)
   %t270 = extractvalue { i64, i1 } %t269, 0
   %t271 = extractvalue { i64, i1 } %t269, 1
   br i1 %t271, label %panic.72, label %ok.71
 ok.71:
-  store i64 %t270, ptr %s13
-  %t272 = load ptr, ptr %s12
+  store i64 %t270, ptr %s14
+  %t272 = load ptr, ptr %s13
   %t273 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t272, i32 0, i32 17
   %t274 = load ptr, ptr %t273
   %t275 = load ptr, ptr %s0
-  %t276 = load i64, ptr %s13
+  %t276 = load i64, ptr %s14
   %t277 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t275, i64 %t276)
   call void @"zevic_Array<String>_Push"(ptr %t274, { ptr, i64 } %t277)
   br label %endif.70
 else.69:
-  %t278 = load { ptr, i64 }, ptr %s14
+  %t278 = load { ptr, i64 }, ptr %s15
   %t280 = extractvalue { ptr, i64 } %t278, 0
   %t281 = extractvalue { ptr, i64 } %t278, 1
   %t282 = call i32 @zevic_str_eq(ptr %t280, i64 %t281, ptr @.str.1538, i64 8)
   %t279 = icmp ne i32 %t282, 0
   br i1 %t279, label %and.rhs.73, label %and.end.74
 and.rhs.73:
-  %t283 = load i64, ptr %s13
+  %t283 = load i64, ptr %s14
   %t284 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t283, i64 1)
   %t285 = extractvalue { i64, i1 } %t284, 0
   %t286 = extractvalue { i64, i1 } %t284, 1
@@ -108456,30 +108450,30 @@ and.end.74:
   %t290 = phi i1 [ false, %else.69 ], [ %t289, %ok.75 ]
   br i1 %t290, label %then.77, label %else.78
 then.77:
-  %t291 = load i64, ptr %s13
+  %t291 = load i64, ptr %s14
   %t292 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t291, i64 1)
   %t293 = extractvalue { i64, i1 } %t292, 0
   %t294 = extractvalue { i64, i1 } %t292, 1
   br i1 %t294, label %panic.81, label %ok.80
 ok.80:
-  store i64 %t293, ptr %s13
-  %t295 = load ptr, ptr %s12
+  store i64 %t293, ptr %s14
+  %t295 = load ptr, ptr %s13
   %t296 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t295, i32 0, i32 18
   %t297 = load ptr, ptr %t296
   %t298 = load ptr, ptr %s0
-  %t299 = load i64, ptr %s13
+  %t299 = load i64, ptr %s14
   %t300 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t298, i64 %t299)
   call void @"zevic_Array<String>_Push"(ptr %t297, { ptr, i64 } %t300)
   br label %endif.79
 else.78:
-  %t301 = load { ptr, i64 }, ptr %s14
+  %t301 = load { ptr, i64 }, ptr %s15
   %t303 = extractvalue { ptr, i64 } %t301, 0
   %t304 = extractvalue { ptr, i64 } %t301, 1
   %t305 = call i32 @zevic_str_eq(ptr %t303, i64 %t304, ptr @.str.1539, i64 8)
   %t302 = icmp ne i32 %t305, 0
   br i1 %t302, label %and.rhs.82, label %and.end.83
 and.rhs.82:
-  %t306 = load i64, ptr %s13
+  %t306 = load i64, ptr %s14
   %t307 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t306, i64 1)
   %t308 = extractvalue { i64, i1 } %t307, 0
   %t309 = extractvalue { i64, i1 } %t307, 1
@@ -108493,36 +108487,36 @@ and.end.83:
   %t313 = phi i1 [ false, %else.78 ], [ %t312, %ok.84 ]
   br i1 %t313, label %then.86, label %else.87
 then.86:
-  %t314 = load i64, ptr %s13
+  %t314 = load i64, ptr %s14
   %t315 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t314, i64 1)
   %t316 = extractvalue { i64, i1 } %t315, 0
   %t317 = extractvalue { i64, i1 } %t315, 1
   br i1 %t317, label %panic.90, label %ok.89
 ok.89:
-  store i64 %t316, ptr %s13
+  store i64 %t316, ptr %s14
   %t318 = load ptr, ptr %s0
-  %t319 = load i64, ptr %s13
+  %t319 = load i64, ptr %s14
   %t320 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t318, i64 %t319)
   %t321 = call { i32, [2 x i64] } @"zevic_Zevicc_Driver_TargetTriple"({ ptr, i64 } %t320)
-  store { i32, [2 x i64] } %t321, ptr %s17
-  %t324 = getelementptr inbounds { i32, [2 x i64] }, ptr %s17, i32 0, i32 0
+  store { i32, [2 x i64] } %t321, ptr %s18
+  %t324 = getelementptr inbounds { i32, [2 x i64] }, ptr %s18, i32 0, i32 0
   %t322 = load i32, ptr %t324
   %t323 = icmp eq i32 %t322, 0
   br i1 %t323, label %pat.tag.93, label %arm.next.92
 pat.tag.93:
-  %t325 = getelementptr inbounds { i32, [2 x i64] }, ptr %s17, i32 0, i32 1
+  %t325 = getelementptr inbounds { i32, [2 x i64] }, ptr %s18, i32 0, i32 1
   %t326 = getelementptr inbounds { { ptr, i64 } }, ptr %t325, i32 0, i32 0
-  %t327 = getelementptr inbounds { i32, [2 x i64] }, ptr %s17, i32 0, i32 1
+  %t327 = getelementptr inbounds { i32, [2 x i64] }, ptr %s18, i32 0, i32 1
   %t328 = getelementptr inbounds { { ptr, i64 } }, ptr %t327, i32 0, i32 0
   %t329 = load { ptr, i64 }, ptr %t328
-  store { ptr, i64 } %t329, ptr %s18
-  %t330 = load ptr, ptr %s12
+  store { ptr, i64 } %t329, ptr %s19
+  %t330 = load ptr, ptr %s13
   %t331 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t330, i32 0, i32 11
-  %t332 = load { ptr, i64 }, ptr %s18
+  %t332 = load { ptr, i64 }, ptr %s19
   store { ptr, i64 } %t332, ptr %t331
   br label %match.end.91
 arm.next.92:
-  %t335 = getelementptr inbounds { i32, [2 x i64] }, ptr %s17, i32 0, i32 0
+  %t335 = getelementptr inbounds { i32, [2 x i64] }, ptr %s18, i32 0, i32 0
   %t333 = load i32, ptr %t335
   %t334 = icmp eq i32 %t333, 1
   br i1 %t334, label %pat.tag.95, label %arm.next.94
@@ -108530,14 +108524,14 @@ pat.tag.95:
   %t336 = call ptr @zevic_sb_new()
   call void @zevic_sb_add(ptr %t336, ptr @.str.1540, i64 23)
   %t337 = load ptr, ptr %s0
-  %t338 = load i64, ptr %s13
+  %t338 = load i64, ptr %s14
   %t339 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t337, i64 %t338)
   %t340 = extractvalue { ptr, i64 } %t339, 0
   %t341 = extractvalue { ptr, i64 } %t339, 1
   call void @zevic_sb_add(ptr %t336, ptr %t340, i64 %t341)
   call void @zevic_sb_add(ptr %t336, ptr @.str.1541, i64 112)
-  call void @zevic_sb_finish(ptr %s19, ptr %t336)
-  %t342 = load { ptr, i64 }, ptr %s19
+  call void @zevic_sb_finish(ptr %s20, ptr %t336)
+  %t342 = load { ptr, i64 }, ptr %s20
   call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t342)
   ret i32 1
 arm.next.94:
@@ -108545,14 +108539,14 @@ arm.next.94:
 match.end.91:
   br label %endif.88
 else.87:
-  %t343 = load { ptr, i64 }, ptr %s14
+  %t343 = load { ptr, i64 }, ptr %s15
   %t345 = extractvalue { ptr, i64 } %t343, 0
   %t346 = extractvalue { ptr, i64 } %t343, 1
   %t347 = call i32 @zevic_str_eq(ptr %t345, i64 %t346, ptr @.str.1542, i64 9)
   %t344 = icmp ne i32 %t347, 0
   br i1 %t344, label %and.rhs.96, label %and.end.97
 and.rhs.96:
-  %t348 = load i64, ptr %s13
+  %t348 = load i64, ptr %s14
   %t349 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t348, i64 1)
   %t350 = extractvalue { i64, i1 } %t349, 0
   %t351 = extractvalue { i64, i1 } %t349, 1
@@ -108566,22 +108560,22 @@ and.end.97:
   %t355 = phi i1 [ false, %else.87 ], [ %t354, %ok.98 ]
   br i1 %t355, label %then.100, label %else.101
 then.100:
-  %t356 = load i64, ptr %s13
+  %t356 = load i64, ptr %s14
   %t357 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t356, i64 1)
   %t358 = extractvalue { i64, i1 } %t357, 0
   %t359 = extractvalue { i64, i1 } %t357, 1
   br i1 %t359, label %panic.104, label %ok.103
 ok.103:
-  store i64 %t358, ptr %s13
-  %t360 = load ptr, ptr %s12
+  store i64 %t358, ptr %s14
+  %t360 = load ptr, ptr %s13
   %t361 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t360, i32 0, i32 12
   %t362 = load ptr, ptr %s0
-  %t363 = load i64, ptr %s13
+  %t363 = load i64, ptr %s14
   %t364 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t362, i64 %t363)
   store { ptr, i64 } %t364, ptr %t361
   br label %endif.102
 else.101:
-  %t365 = load { ptr, i64 }, ptr %s14
+  %t365 = load { ptr, i64 }, ptr %s15
   %t367 = extractvalue { ptr, i64 } %t365, 0
   %t368 = extractvalue { ptr, i64 } %t365, 1
   %t369 = call i32 @zevic_str_eq(ptr %t367, i64 %t368, ptr @.str.1543, i64 6)
@@ -108591,7 +108585,7 @@ then.105:
   store i1 true, ptr %s6
   br label %endif.107
 else.106:
-  %t370 = load { ptr, i64 }, ptr %s14
+  %t370 = load { ptr, i64 }, ptr %s15
   %t372 = extractvalue { ptr, i64 } %t370, 0
   %t373 = extractvalue { ptr, i64 } %t370, 1
   %t374 = call i32 @zevic_str_eq(ptr %t372, i64 %t373, ptr @.str.1544, i64 9)
@@ -108601,402 +108595,415 @@ then.108:
   store i1 true, ptr %s8
   br label %endif.110
 else.109:
-  %t375 = load { ptr, i64 }, ptr %s14
+  %t375 = load { ptr, i64 }, ptr %s15
   %t377 = extractvalue { ptr, i64 } %t375, 0
   %t378 = extractvalue { ptr, i64 } %t375, 1
-  %t379 = call i32 @zevic_str_eq(ptr %t377, i64 %t378, ptr @.str.1545, i64 9)
+  %t379 = call i32 @zevic_str_eq(ptr %t377, i64 %t378, ptr @.str.1545, i64 10)
   %t376 = icmp ne i32 %t379, 0
   br i1 %t376, label %then.111, label %else.112
 then.111:
-  %t380 = load ptr, ptr %s12
-  %t381 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t380, i32 0, i32 2
-  store i1 true, ptr %t381
+  store i1 true, ptr %s8
+  store i1 true, ptr %s9
   br label %endif.113
 else.112:
-  %t382 = load { ptr, i64 }, ptr %s14
-  %t384 = extractvalue { ptr, i64 } %t382, 0
-  %t385 = extractvalue { ptr, i64 } %t382, 1
-  %t386 = call i32 @zevic_str_eq(ptr %t384, i64 %t385, ptr @.str.571, i64 3)
-  %t383 = icmp ne i32 %t386, 0
-  br i1 %t383, label %or.end.115, label %or.rhs.114
-or.rhs.114:
-  %t387 = load { ptr, i64 }, ptr %s14
+  %t380 = load { ptr, i64 }, ptr %s15
+  %t382 = extractvalue { ptr, i64 } %t380, 0
+  %t383 = extractvalue { ptr, i64 } %t380, 1
+  %t384 = call i32 @zevic_str_eq(ptr %t382, i64 %t383, ptr @.str.1546, i64 9)
+  %t381 = icmp ne i32 %t384, 0
+  br i1 %t381, label %then.114, label %else.115
+then.114:
+  %t385 = load ptr, ptr %s13
+  %t386 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t385, i32 0, i32 2
+  store i1 true, ptr %t386
+  br label %endif.116
+else.115:
+  %t387 = load { ptr, i64 }, ptr %s15
   %t389 = extractvalue { ptr, i64 } %t387, 0
   %t390 = extractvalue { ptr, i64 } %t387, 1
-  %t391 = call i32 @zevic_str_eq(ptr %t389, i64 %t390, ptr @.str.1546, i64 3)
+  %t391 = call i32 @zevic_str_eq(ptr %t389, i64 %t390, ptr @.str.571, i64 3)
   %t388 = icmp ne i32 %t391, 0
-  br label %or.end.115
-or.end.115:
-  %t392 = phi i1 [ true, %else.112 ], [ %t388, %or.rhs.114 ]
-  br i1 %t392, label %or.end.117, label %or.rhs.116
-or.rhs.116:
-  %t393 = load { ptr, i64 }, ptr %s14
-  %t395 = extractvalue { ptr, i64 } %t393, 0
-  %t396 = extractvalue { ptr, i64 } %t393, 1
-  %t397 = call i32 @zevic_str_eq(ptr %t395, i64 %t396, ptr @.str.560, i64 3)
-  %t394 = icmp ne i32 %t397, 0
-  br label %or.end.117
-or.end.117:
-  %t398 = phi i1 [ true, %or.end.115 ], [ %t394, %or.rhs.116 ]
-  br i1 %t398, label %then.118, label %else.119
-then.118:
-  %t399 = load ptr, ptr %s12
-  %t400 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t399, i32 0, i32 0
-  %t401 = load { ptr, i64 }, ptr %s14
-  %t402 = getelementptr inbounds { i32, [2 x i64] }, ptr %s20, i32 0, i32 0
-  store i32 0, ptr %t402
-  %t403 = insertvalue { { ptr, i64 } } undef, { ptr, i64 } %t401, 0
-  %t404 = getelementptr inbounds { i32, [2 x i64] }, ptr %s20, i32 0, i32 1
-  store { { ptr, i64 } } %t403, ptr %t404
-  %t405 = load { i32, [2 x i64] }, ptr %s20
-  store { i32, [2 x i64] } %t405, ptr %t400
-  br label %endif.120
-else.119:
-  %t406 = load { ptr, i64 }, ptr %s14
-  %t408 = extractvalue { ptr, i64 } %t406, 0
-  %t409 = extractvalue { ptr, i64 } %t406, 1
-  %t410 = call i32 @zevic_str_eq(ptr %t408, i64 %t409, ptr @.str.575, i64 2)
-  %t407 = icmp ne i32 %t410, 0
-  br i1 %t407, label %then.121, label %else.122
+  br i1 %t388, label %or.end.118, label %or.rhs.117
+or.rhs.117:
+  %t392 = load { ptr, i64 }, ptr %s15
+  %t394 = extractvalue { ptr, i64 } %t392, 0
+  %t395 = extractvalue { ptr, i64 } %t392, 1
+  %t396 = call i32 @zevic_str_eq(ptr %t394, i64 %t395, ptr @.str.1547, i64 3)
+  %t393 = icmp ne i32 %t396, 0
+  br label %or.end.118
+or.end.118:
+  %t397 = phi i1 [ true, %else.115 ], [ %t393, %or.rhs.117 ]
+  br i1 %t397, label %or.end.120, label %or.rhs.119
+or.rhs.119:
+  %t398 = load { ptr, i64 }, ptr %s15
+  %t400 = extractvalue { ptr, i64 } %t398, 0
+  %t401 = extractvalue { ptr, i64 } %t398, 1
+  %t402 = call i32 @zevic_str_eq(ptr %t400, i64 %t401, ptr @.str.560, i64 3)
+  %t399 = icmp ne i32 %t402, 0
+  br label %or.end.120
+or.end.120:
+  %t403 = phi i1 [ true, %or.end.118 ], [ %t399, %or.rhs.119 ]
+  br i1 %t403, label %then.121, label %else.122
 then.121:
-  %t411 = load ptr, ptr %s12
-  %t412 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t411, i32 0, i32 1
-  store i1 true, ptr %t412
+  %t404 = load ptr, ptr %s13
+  %t405 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t404, i32 0, i32 0
+  %t406 = load { ptr, i64 }, ptr %s15
+  %t407 = getelementptr inbounds { i32, [2 x i64] }, ptr %s21, i32 0, i32 0
+  store i32 0, ptr %t407
+  %t408 = insertvalue { { ptr, i64 } } undef, { ptr, i64 } %t406, 0
+  %t409 = getelementptr inbounds { i32, [2 x i64] }, ptr %s21, i32 0, i32 1
+  store { { ptr, i64 } } %t408, ptr %t409
+  %t410 = load { i32, [2 x i64] }, ptr %s21
+  store { i32, [2 x i64] } %t410, ptr %t405
   br label %endif.123
 else.122:
-  %t413 = load { ptr, i64 }, ptr %s14
-  %t415 = extractvalue { ptr, i64 } %t413, 0
-  %t416 = extractvalue { ptr, i64 } %t413, 1
-  %t417 = call i32 @zevic_str_eq(ptr %t415, i64 %t416, ptr @.str.1547, i64 4)
-  %t414 = icmp ne i32 %t417, 0
-  br i1 %t414, label %and.rhs.124, label %and.end.125
-and.rhs.124:
-  %t418 = load i64, ptr %s13
-  %t419 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t418, i64 1)
-  %t420 = extractvalue { i64, i1 } %t419, 0
-  %t421 = extractvalue { i64, i1 } %t419, 1
-  br i1 %t421, label %panic.127, label %ok.126
-ok.126:
-  %t422 = load ptr, ptr %s0
-  %t423 = call i64 @"zevic_Array<String>_Len"(ptr %t422)
-  %t424 = icmp slt i64 %t420, %t423
-  br label %and.end.125
-and.end.125:
-  %t425 = phi i1 [ false, %else.122 ], [ %t424, %ok.126 ]
-  br i1 %t425, label %then.128, label %else.129
-then.128:
-  %t426 = load i64, ptr %s13
-  %t427 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t426, i64 1)
-  %t428 = extractvalue { i64, i1 } %t427, 0
-  %t429 = extractvalue { i64, i1 } %t427, 1
-  br i1 %t429, label %panic.132, label %ok.131
-ok.131:
-  store i64 %t428, ptr %s13
-  %t430 = load ptr, ptr %s12
-  %t431 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t430, i32 0, i32 4
-  %t432 = load ptr, ptr %s0
-  %t433 = load i64, ptr %s13
-  %t434 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t432, i64 %t433)
-  %t435 = getelementptr inbounds { i32, [2 x i64] }, ptr %s21, i32 0, i32 0
-  store i32 0, ptr %t435
-  %t436 = insertvalue { { ptr, i64 } } undef, { ptr, i64 } %t434, 0
-  %t437 = getelementptr inbounds { i32, [2 x i64] }, ptr %s21, i32 0, i32 1
-  store { { ptr, i64 } } %t436, ptr %t437
-  %t438 = load { i32, [2 x i64] }, ptr %s21
-  store { i32, [2 x i64] } %t438, ptr %t431
-  br label %endif.130
-else.129:
-  %t439 = load { ptr, i64 }, ptr %s14
-  %t441 = extractvalue { ptr, i64 } %t439, 0
-  %t442 = extractvalue { ptr, i64 } %t439, 1
-  %t443 = call i32 @zevic_str_eq(ptr %t441, i64 %t442, ptr @.str.1548, i64 5)
-  %t440 = icmp ne i32 %t443, 0
-  br i1 %t440, label %and.rhs.133, label %and.end.134
-and.rhs.133:
-  %t444 = load i64, ptr %s13
-  %t445 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t444, i64 1)
-  %t446 = extractvalue { i64, i1 } %t445, 0
-  %t447 = extractvalue { i64, i1 } %t445, 1
-  br i1 %t447, label %panic.136, label %ok.135
-ok.135:
-  %t448 = load ptr, ptr %s0
-  %t449 = call i64 @"zevic_Array<String>_Len"(ptr %t448)
-  %t450 = icmp slt i64 %t446, %t449
-  br label %and.end.134
-and.end.134:
-  %t451 = phi i1 [ false, %else.129 ], [ %t450, %ok.135 ]
-  br i1 %t451, label %then.137, label %else.138
-then.137:
-  %t452 = load i64, ptr %s13
-  %t453 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t452, i64 1)
-  %t454 = extractvalue { i64, i1 } %t453, 0
-  %t455 = extractvalue { i64, i1 } %t453, 1
-  br i1 %t455, label %panic.141, label %ok.140
-ok.140:
-  store i64 %t454, ptr %s13
-  %t456 = load ptr, ptr %s12
-  %t457 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t456, i32 0, i32 5
-  %t458 = load ptr, ptr %s0
-  %t459 = load i64, ptr %s13
-  %t460 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t458, i64 %t459)
-  %t461 = getelementptr inbounds { i32, [2 x i64] }, ptr %s22, i32 0, i32 0
-  store i32 0, ptr %t461
-  %t462 = insertvalue { { ptr, i64 } } undef, { ptr, i64 } %t460, 0
-  %t463 = getelementptr inbounds { i32, [2 x i64] }, ptr %s22, i32 0, i32 1
-  store { { ptr, i64 } } %t462, ptr %t463
-  %t464 = load { i32, [2 x i64] }, ptr %s22
-  store { i32, [2 x i64] } %t464, ptr %t457
-  br label %endif.139
-else.138:
-  %t465 = load { ptr, i64 }, ptr %s14
-  %t466 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t465, { ptr, i64 } { ptr @.str.602, i64 2 })
-  br i1 %t466, label %and.rhs.142, label %and.end.143
-and.rhs.142:
-  %t467 = load { ptr, i64 }, ptr %s14
-  %t468 = extractvalue { ptr, i64 } %t467, 0
-  %t469 = extractvalue { ptr, i64 } %t467, 1
-  %t470 = icmp sgt i64 %t469, 2
-  br label %and.end.143
-and.end.143:
-  %t471 = phi i1 [ false, %else.138 ], [ %t470, %and.rhs.142 ]
-  br i1 %t471, label %then.144, label %else.145
-then.144:
-  %t472 = load ptr, ptr %s12
-  %t473 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t472, i32 0, i32 6
-  %t474 = load ptr, ptr %t473
-  %t475 = load { ptr, i64 }, ptr %s14
-  %t476 = load { ptr, i64 }, ptr %s14
-  %t477 = extractvalue { ptr, i64 } %t476, 0
-  %t478 = extractvalue { ptr, i64 } %t476, 1
-  %t479 = extractvalue { ptr, i64 } %t475, 0
-  %t480 = extractvalue { ptr, i64 } %t475, 1
-  %t481 = call i32 @zevic_str_slice_ok(ptr %t479, i64 %t480, i64 2, i64 %t478)
-  %t482 = icmp eq i32 %t481, 0
-  br i1 %t482, label %panic.148, label %ok.147
-ok.147:
-  call void @zevic_str_slice(ptr %s23, ptr %t479, i64 %t480, i64 2, i64 %t478)
-  %t483 = load { ptr, i64 }, ptr %s23
-  call void @"zevic_Array<String>_Push"(ptr %t474, { ptr, i64 } %t483)
-  br label %endif.146
-else.145:
-  %t484 = load { ptr, i64 }, ptr %s14
-  %t485 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t484, { ptr, i64 } { ptr @.str.601, i64 2 })
-  br i1 %t485, label %and.rhs.149, label %and.end.150
-and.rhs.149:
-  %t486 = load { ptr, i64 }, ptr %s14
-  %t487 = extractvalue { ptr, i64 } %t486, 0
-  %t488 = extractvalue { ptr, i64 } %t486, 1
-  %t489 = icmp sgt i64 %t488, 2
-  br label %and.end.150
-and.end.150:
-  %t490 = phi i1 [ false, %else.145 ], [ %t489, %and.rhs.149 ]
-  br i1 %t490, label %then.151, label %else.152
-then.151:
-  %t491 = load ptr, ptr %s12
-  %t492 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t491, i32 0, i32 7
-  %t493 = load ptr, ptr %t492
-  %t494 = load { ptr, i64 }, ptr %s14
-  %t495 = load { ptr, i64 }, ptr %s14
-  %t496 = extractvalue { ptr, i64 } %t495, 0
-  %t497 = extractvalue { ptr, i64 } %t495, 1
-  %t498 = extractvalue { ptr, i64 } %t494, 0
-  %t499 = extractvalue { ptr, i64 } %t494, 1
-  %t500 = call i32 @zevic_str_slice_ok(ptr %t498, i64 %t499, i64 2, i64 %t497)
-  %t501 = icmp eq i32 %t500, 0
-  br i1 %t501, label %panic.155, label %ok.154
-ok.154:
-  call void @zevic_str_slice(ptr %s24, ptr %t498, i64 %t499, i64 2, i64 %t497)
-  %t502 = load { ptr, i64 }, ptr %s24
-  call void @"zevic_Array<String>_Push"(ptr %t493, { ptr, i64 } %t502)
-  br label %endif.153
-else.152:
-  %t503 = load { ptr, i64 }, ptr %s14
-  %t504 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t503, { ptr, i64 } { ptr @.str.366, i64 2 })
-  br i1 %t504, label %and.rhs.156, label %and.end.157
-and.rhs.156:
-  %t505 = load { ptr, i64 }, ptr %s14
-  %t506 = extractvalue { ptr, i64 } %t505, 0
-  %t507 = extractvalue { ptr, i64 } %t505, 1
-  %t508 = icmp sgt i64 %t507, 2
-  br label %and.end.157
-and.end.157:
-  %t509 = phi i1 [ false, %else.152 ], [ %t508, %and.rhs.156 ]
-  br i1 %t509, label %then.158, label %else.159
-then.158:
-  %t510 = load ptr, ptr %s12
-  %t511 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t510, i32 0, i32 8
-  %t512 = load ptr, ptr %t511
-  %t513 = load { ptr, i64 }, ptr %s14
-  %t514 = load { ptr, i64 }, ptr %s14
-  %t515 = extractvalue { ptr, i64 } %t514, 0
-  %t516 = extractvalue { ptr, i64 } %t514, 1
-  %t517 = extractvalue { ptr, i64 } %t513, 0
-  %t518 = extractvalue { ptr, i64 } %t513, 1
-  %t519 = call i32 @zevic_str_slice_ok(ptr %t517, i64 %t518, i64 2, i64 %t516)
-  %t520 = icmp eq i32 %t519, 0
-  br i1 %t520, label %panic.162, label %ok.161
-ok.161:
-  call void @zevic_str_slice(ptr %s25, ptr %t517, i64 %t518, i64 2, i64 %t516)
-  %t521 = load { ptr, i64 }, ptr %s25
-  call void @"zevic_Array<String>_Push"(ptr %t512, { ptr, i64 } %t521)
-  br label %endif.160
-else.159:
-  %t522 = load { ptr, i64 }, ptr %s14
-  %t523 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t522, { ptr, i64 } { ptr @.str.367, i64 2 })
-  br i1 %t523, label %and.rhs.163, label %and.end.164
-and.rhs.163:
-  %t524 = load { ptr, i64 }, ptr %s14
-  %t525 = extractvalue { ptr, i64 } %t524, 0
-  %t526 = extractvalue { ptr, i64 } %t524, 1
-  %t527 = icmp sgt i64 %t526, 2
-  br label %and.end.164
-and.end.164:
-  %t528 = phi i1 [ false, %else.159 ], [ %t527, %and.rhs.163 ]
-  br i1 %t528, label %then.165, label %else.166
-then.165:
-  %t529 = load ptr, ptr %s12
-  %t530 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t529, i32 0, i32 9
-  %t531 = load ptr, ptr %t530
-  %t532 = load { ptr, i64 }, ptr %s14
-  %t533 = load { ptr, i64 }, ptr %s14
-  %t534 = extractvalue { ptr, i64 } %t533, 0
-  %t535 = extractvalue { ptr, i64 } %t533, 1
-  %t536 = extractvalue { ptr, i64 } %t532, 0
-  %t537 = extractvalue { ptr, i64 } %t532, 1
-  %t538 = call i32 @zevic_str_slice_ok(ptr %t536, i64 %t537, i64 2, i64 %t535)
-  %t539 = icmp eq i32 %t538, 0
-  br i1 %t539, label %panic.169, label %ok.168
-ok.168:
-  call void @zevic_str_slice(ptr %s26, ptr %t536, i64 %t537, i64 2, i64 %t535)
-  %t540 = load { ptr, i64 }, ptr %s26
-  call void @"zevic_Array<String>_Push"(ptr %t531, { ptr, i64 } %t540)
-  br label %endif.167
-else.166:
-  %t541 = load { ptr, i64 }, ptr %s14
-  %t542 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t541, { ptr, i64 } { ptr @.str.1523, i64 4 })
-  br i1 %t542, label %then.170, label %else.171
-then.170:
-  %t543 = load ptr, ptr %s1
-  %t544 = load { ptr, i64 }, ptr %s14
-  call void @"zevic_Array<String>_Push"(ptr %t543, { ptr, i64 } %t544)
-  br label %endif.172
-else.171:
-  %t545 = load { ptr, i64 }, ptr %s14
-  %t546 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t545, { ptr, i64 } { ptr @.str.595, i64 2 })
-  br i1 %t546, label %or.end.174, label %or.rhs.173
-or.rhs.173:
-  %t547 = load { ptr, i64 }, ptr %s14
-  %t548 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t547, { ptr, i64 } { ptr @.str.550, i64 4 })
-  br label %or.end.174
-or.end.174:
-  %t549 = phi i1 [ true, %else.171 ], [ %t548, %or.rhs.173 ]
-  br i1 %t549, label %or.end.176, label %or.rhs.175
-or.rhs.175:
-  %t550 = load { ptr, i64 }, ptr %s14
-  %t551 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t550, { ptr, i64 } { ptr @.str.551, i64 3 })
-  br label %or.end.176
-or.end.176:
-  %t552 = phi i1 [ true, %or.end.174 ], [ %t551, %or.rhs.175 ]
-  br i1 %t552, label %or.end.178, label %or.rhs.177
-or.rhs.177:
-  %t553 = load { ptr, i64 }, ptr %s14
-  %t554 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t553, { ptr, i64 } { ptr @.str.547, i64 2 })
-  br label %or.end.178
-or.end.178:
-  %t555 = phi i1 [ true, %or.end.176 ], [ %t554, %or.rhs.177 ]
-  br i1 %t555, label %or.end.180, label %or.rhs.179
-or.rhs.179:
-  %t556 = load { ptr, i64 }, ptr %s14
-  %t557 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t556, { ptr, i64 } { ptr @.str.612, i64 2 })
-  br label %or.end.180
-or.end.180:
-  %t558 = phi i1 [ true, %or.end.178 ], [ %t557, %or.rhs.179 ]
-  br i1 %t558, label %or.end.182, label %or.rhs.181
-or.rhs.181:
-  %t559 = load { ptr, i64 }, ptr %s14
-  %t560 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t559, { ptr, i64 } { ptr @.str.578, i64 4 })
-  br label %or.end.182
-or.end.182:
-  %t561 = phi i1 [ true, %or.end.180 ], [ %t560, %or.rhs.181 ]
-  br i1 %t561, label %or.end.184, label %or.rhs.183
-or.rhs.183:
-  %t562 = load { ptr, i64 }, ptr %s14
-  %t563 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t562, { ptr, i64 } { ptr @.str.613, i64 4 })
-  br label %or.end.184
-or.end.184:
-  %t564 = phi i1 [ true, %or.end.182 ], [ %t563, %or.rhs.183 ]
-  br i1 %t564, label %or.end.186, label %or.rhs.185
-or.rhs.185:
-  %t565 = load { ptr, i64 }, ptr %s14
-  %t566 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t565, { ptr, i64 } { ptr @.str.1549, i64 2 })
-  br label %or.end.186
-or.end.186:
-  %t567 = phi i1 [ true, %or.end.184 ], [ %t566, %or.rhs.185 ]
-  br i1 %t567, label %or.end.188, label %or.rhs.187
-or.rhs.187:
-  %t568 = load { ptr, i64 }, ptr %s14
-  %t569 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t568, { ptr, i64 } { ptr @.str.1550, i64 2 })
-  br label %or.end.188
-or.end.188:
-  %t570 = phi i1 [ true, %or.end.186 ], [ %t569, %or.rhs.187 ]
-  br i1 %t570, label %then.189, label %else.190
-then.189:
-  %t571 = load ptr, ptr %s12
-  %t572 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t571, i32 0, i32 10
-  %t573 = load ptr, ptr %t572
-  %t574 = load { ptr, i64 }, ptr %s14
-  call void @"zevic_Array<String>_Push"(ptr %t573, { ptr, i64 } %t574)
-  br label %endif.191
-else.190:
-  %t575 = load { ptr, i64 }, ptr %s14
-  %t576 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t575, { ptr, i64 } { ptr @.str.275, i64 1 })
-  br i1 %t576, label %then.192, label %else.193
+  %t411 = load { ptr, i64 }, ptr %s15
+  %t413 = extractvalue { ptr, i64 } %t411, 0
+  %t414 = extractvalue { ptr, i64 } %t411, 1
+  %t415 = call i32 @zevic_str_eq(ptr %t413, i64 %t414, ptr @.str.575, i64 2)
+  %t412 = icmp ne i32 %t415, 0
+  br i1 %t412, label %then.124, label %else.125
+then.124:
+  %t416 = load ptr, ptr %s13
+  %t417 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t416, i32 0, i32 1
+  store i1 true, ptr %t417
+  br label %endif.126
+else.125:
+  %t418 = load { ptr, i64 }, ptr %s15
+  %t420 = extractvalue { ptr, i64 } %t418, 0
+  %t421 = extractvalue { ptr, i64 } %t418, 1
+  %t422 = call i32 @zevic_str_eq(ptr %t420, i64 %t421, ptr @.str.1548, i64 4)
+  %t419 = icmp ne i32 %t422, 0
+  br i1 %t419, label %and.rhs.127, label %and.end.128
+and.rhs.127:
+  %t423 = load i64, ptr %s14
+  %t424 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t423, i64 1)
+  %t425 = extractvalue { i64, i1 } %t424, 0
+  %t426 = extractvalue { i64, i1 } %t424, 1
+  br i1 %t426, label %panic.130, label %ok.129
+ok.129:
+  %t427 = load ptr, ptr %s0
+  %t428 = call i64 @"zevic_Array<String>_Len"(ptr %t427)
+  %t429 = icmp slt i64 %t425, %t428
+  br label %and.end.128
+and.end.128:
+  %t430 = phi i1 [ false, %else.125 ], [ %t429, %ok.129 ]
+  br i1 %t430, label %then.131, label %else.132
+then.131:
+  %t431 = load i64, ptr %s14
+  %t432 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t431, i64 1)
+  %t433 = extractvalue { i64, i1 } %t432, 0
+  %t434 = extractvalue { i64, i1 } %t432, 1
+  br i1 %t434, label %panic.135, label %ok.134
+ok.134:
+  store i64 %t433, ptr %s14
+  %t435 = load ptr, ptr %s13
+  %t436 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t435, i32 0, i32 4
+  %t437 = load ptr, ptr %s0
+  %t438 = load i64, ptr %s14
+  %t439 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t437, i64 %t438)
+  %t440 = getelementptr inbounds { i32, [2 x i64] }, ptr %s22, i32 0, i32 0
+  store i32 0, ptr %t440
+  %t441 = insertvalue { { ptr, i64 } } undef, { ptr, i64 } %t439, 0
+  %t442 = getelementptr inbounds { i32, [2 x i64] }, ptr %s22, i32 0, i32 1
+  store { { ptr, i64 } } %t441, ptr %t442
+  %t443 = load { i32, [2 x i64] }, ptr %s22
+  store { i32, [2 x i64] } %t443, ptr %t436
+  br label %endif.133
+else.132:
+  %t444 = load { ptr, i64 }, ptr %s15
+  %t446 = extractvalue { ptr, i64 } %t444, 0
+  %t447 = extractvalue { ptr, i64 } %t444, 1
+  %t448 = call i32 @zevic_str_eq(ptr %t446, i64 %t447, ptr @.str.1549, i64 5)
+  %t445 = icmp ne i32 %t448, 0
+  br i1 %t445, label %and.rhs.136, label %and.end.137
+and.rhs.136:
+  %t449 = load i64, ptr %s14
+  %t450 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t449, i64 1)
+  %t451 = extractvalue { i64, i1 } %t450, 0
+  %t452 = extractvalue { i64, i1 } %t450, 1
+  br i1 %t452, label %panic.139, label %ok.138
+ok.138:
+  %t453 = load ptr, ptr %s0
+  %t454 = call i64 @"zevic_Array<String>_Len"(ptr %t453)
+  %t455 = icmp slt i64 %t451, %t454
+  br label %and.end.137
+and.end.137:
+  %t456 = phi i1 [ false, %else.132 ], [ %t455, %ok.138 ]
+  br i1 %t456, label %then.140, label %else.141
+then.140:
+  %t457 = load i64, ptr %s14
+  %t458 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t457, i64 1)
+  %t459 = extractvalue { i64, i1 } %t458, 0
+  %t460 = extractvalue { i64, i1 } %t458, 1
+  br i1 %t460, label %panic.144, label %ok.143
+ok.143:
+  store i64 %t459, ptr %s14
+  %t461 = load ptr, ptr %s13
+  %t462 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t461, i32 0, i32 5
+  %t463 = load ptr, ptr %s0
+  %t464 = load i64, ptr %s14
+  %t465 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t463, i64 %t464)
+  %t466 = getelementptr inbounds { i32, [2 x i64] }, ptr %s23, i32 0, i32 0
+  store i32 0, ptr %t466
+  %t467 = insertvalue { { ptr, i64 } } undef, { ptr, i64 } %t465, 0
+  %t468 = getelementptr inbounds { i32, [2 x i64] }, ptr %s23, i32 0, i32 1
+  store { { ptr, i64 } } %t467, ptr %t468
+  %t469 = load { i32, [2 x i64] }, ptr %s23
+  store { i32, [2 x i64] } %t469, ptr %t462
+  br label %endif.142
+else.141:
+  %t470 = load { ptr, i64 }, ptr %s15
+  %t471 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t470, { ptr, i64 } { ptr @.str.602, i64 2 })
+  br i1 %t471, label %and.rhs.145, label %and.end.146
+and.rhs.145:
+  %t472 = load { ptr, i64 }, ptr %s15
+  %t473 = extractvalue { ptr, i64 } %t472, 0
+  %t474 = extractvalue { ptr, i64 } %t472, 1
+  %t475 = icmp sgt i64 %t474, 2
+  br label %and.end.146
+and.end.146:
+  %t476 = phi i1 [ false, %else.141 ], [ %t475, %and.rhs.145 ]
+  br i1 %t476, label %then.147, label %else.148
+then.147:
+  %t477 = load ptr, ptr %s13
+  %t478 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t477, i32 0, i32 6
+  %t479 = load ptr, ptr %t478
+  %t480 = load { ptr, i64 }, ptr %s15
+  %t481 = load { ptr, i64 }, ptr %s15
+  %t482 = extractvalue { ptr, i64 } %t481, 0
+  %t483 = extractvalue { ptr, i64 } %t481, 1
+  %t484 = extractvalue { ptr, i64 } %t480, 0
+  %t485 = extractvalue { ptr, i64 } %t480, 1
+  %t486 = call i32 @zevic_str_slice_ok(ptr %t484, i64 %t485, i64 2, i64 %t483)
+  %t487 = icmp eq i32 %t486, 0
+  br i1 %t487, label %panic.151, label %ok.150
+ok.150:
+  call void @zevic_str_slice(ptr %s24, ptr %t484, i64 %t485, i64 2, i64 %t483)
+  %t488 = load { ptr, i64 }, ptr %s24
+  call void @"zevic_Array<String>_Push"(ptr %t479, { ptr, i64 } %t488)
+  br label %endif.149
+else.148:
+  %t489 = load { ptr, i64 }, ptr %s15
+  %t490 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t489, { ptr, i64 } { ptr @.str.601, i64 2 })
+  br i1 %t490, label %and.rhs.152, label %and.end.153
+and.rhs.152:
+  %t491 = load { ptr, i64 }, ptr %s15
+  %t492 = extractvalue { ptr, i64 } %t491, 0
+  %t493 = extractvalue { ptr, i64 } %t491, 1
+  %t494 = icmp sgt i64 %t493, 2
+  br label %and.end.153
+and.end.153:
+  %t495 = phi i1 [ false, %else.148 ], [ %t494, %and.rhs.152 ]
+  br i1 %t495, label %then.154, label %else.155
+then.154:
+  %t496 = load ptr, ptr %s13
+  %t497 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t496, i32 0, i32 7
+  %t498 = load ptr, ptr %t497
+  %t499 = load { ptr, i64 }, ptr %s15
+  %t500 = load { ptr, i64 }, ptr %s15
+  %t501 = extractvalue { ptr, i64 } %t500, 0
+  %t502 = extractvalue { ptr, i64 } %t500, 1
+  %t503 = extractvalue { ptr, i64 } %t499, 0
+  %t504 = extractvalue { ptr, i64 } %t499, 1
+  %t505 = call i32 @zevic_str_slice_ok(ptr %t503, i64 %t504, i64 2, i64 %t502)
+  %t506 = icmp eq i32 %t505, 0
+  br i1 %t506, label %panic.158, label %ok.157
+ok.157:
+  call void @zevic_str_slice(ptr %s25, ptr %t503, i64 %t504, i64 2, i64 %t502)
+  %t507 = load { ptr, i64 }, ptr %s25
+  call void @"zevic_Array<String>_Push"(ptr %t498, { ptr, i64 } %t507)
+  br label %endif.156
+else.155:
+  %t508 = load { ptr, i64 }, ptr %s15
+  %t509 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t508, { ptr, i64 } { ptr @.str.366, i64 2 })
+  br i1 %t509, label %and.rhs.159, label %and.end.160
+and.rhs.159:
+  %t510 = load { ptr, i64 }, ptr %s15
+  %t511 = extractvalue { ptr, i64 } %t510, 0
+  %t512 = extractvalue { ptr, i64 } %t510, 1
+  %t513 = icmp sgt i64 %t512, 2
+  br label %and.end.160
+and.end.160:
+  %t514 = phi i1 [ false, %else.155 ], [ %t513, %and.rhs.159 ]
+  br i1 %t514, label %then.161, label %else.162
+then.161:
+  %t515 = load ptr, ptr %s13
+  %t516 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t515, i32 0, i32 8
+  %t517 = load ptr, ptr %t516
+  %t518 = load { ptr, i64 }, ptr %s15
+  %t519 = load { ptr, i64 }, ptr %s15
+  %t520 = extractvalue { ptr, i64 } %t519, 0
+  %t521 = extractvalue { ptr, i64 } %t519, 1
+  %t522 = extractvalue { ptr, i64 } %t518, 0
+  %t523 = extractvalue { ptr, i64 } %t518, 1
+  %t524 = call i32 @zevic_str_slice_ok(ptr %t522, i64 %t523, i64 2, i64 %t521)
+  %t525 = icmp eq i32 %t524, 0
+  br i1 %t525, label %panic.165, label %ok.164
+ok.164:
+  call void @zevic_str_slice(ptr %s26, ptr %t522, i64 %t523, i64 2, i64 %t521)
+  %t526 = load { ptr, i64 }, ptr %s26
+  call void @"zevic_Array<String>_Push"(ptr %t517, { ptr, i64 } %t526)
+  br label %endif.163
+else.162:
+  %t527 = load { ptr, i64 }, ptr %s15
+  %t528 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t527, { ptr, i64 } { ptr @.str.367, i64 2 })
+  br i1 %t528, label %and.rhs.166, label %and.end.167
+and.rhs.166:
+  %t529 = load { ptr, i64 }, ptr %s15
+  %t530 = extractvalue { ptr, i64 } %t529, 0
+  %t531 = extractvalue { ptr, i64 } %t529, 1
+  %t532 = icmp sgt i64 %t531, 2
+  br label %and.end.167
+and.end.167:
+  %t533 = phi i1 [ false, %else.162 ], [ %t532, %and.rhs.166 ]
+  br i1 %t533, label %then.168, label %else.169
+then.168:
+  %t534 = load ptr, ptr %s13
+  %t535 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t534, i32 0, i32 9
+  %t536 = load ptr, ptr %t535
+  %t537 = load { ptr, i64 }, ptr %s15
+  %t538 = load { ptr, i64 }, ptr %s15
+  %t539 = extractvalue { ptr, i64 } %t538, 0
+  %t540 = extractvalue { ptr, i64 } %t538, 1
+  %t541 = extractvalue { ptr, i64 } %t537, 0
+  %t542 = extractvalue { ptr, i64 } %t537, 1
+  %t543 = call i32 @zevic_str_slice_ok(ptr %t541, i64 %t542, i64 2, i64 %t540)
+  %t544 = icmp eq i32 %t543, 0
+  br i1 %t544, label %panic.172, label %ok.171
+ok.171:
+  call void @zevic_str_slice(ptr %s27, ptr %t541, i64 %t542, i64 2, i64 %t540)
+  %t545 = load { ptr, i64 }, ptr %s27
+  call void @"zevic_Array<String>_Push"(ptr %t536, { ptr, i64 } %t545)
+  br label %endif.170
+else.169:
+  %t546 = load { ptr, i64 }, ptr %s15
+  %t547 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t546, { ptr, i64 } { ptr @.str.1523, i64 4 })
+  br i1 %t547, label %then.173, label %else.174
+then.173:
+  %t548 = load ptr, ptr %s1
+  %t549 = load { ptr, i64 }, ptr %s15
+  call void @"zevic_Array<String>_Push"(ptr %t548, { ptr, i64 } %t549)
+  br label %endif.175
+else.174:
+  %t550 = load { ptr, i64 }, ptr %s15
+  %t551 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t550, { ptr, i64 } { ptr @.str.595, i64 2 })
+  br i1 %t551, label %or.end.177, label %or.rhs.176
+or.rhs.176:
+  %t552 = load { ptr, i64 }, ptr %s15
+  %t553 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t552, { ptr, i64 } { ptr @.str.550, i64 4 })
+  br label %or.end.177
+or.end.177:
+  %t554 = phi i1 [ true, %else.174 ], [ %t553, %or.rhs.176 ]
+  br i1 %t554, label %or.end.179, label %or.rhs.178
+or.rhs.178:
+  %t555 = load { ptr, i64 }, ptr %s15
+  %t556 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t555, { ptr, i64 } { ptr @.str.551, i64 3 })
+  br label %or.end.179
+or.end.179:
+  %t557 = phi i1 [ true, %or.end.177 ], [ %t556, %or.rhs.178 ]
+  br i1 %t557, label %or.end.181, label %or.rhs.180
+or.rhs.180:
+  %t558 = load { ptr, i64 }, ptr %s15
+  %t559 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t558, { ptr, i64 } { ptr @.str.547, i64 2 })
+  br label %or.end.181
+or.end.181:
+  %t560 = phi i1 [ true, %or.end.179 ], [ %t559, %or.rhs.180 ]
+  br i1 %t560, label %or.end.183, label %or.rhs.182
+or.rhs.182:
+  %t561 = load { ptr, i64 }, ptr %s15
+  %t562 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t561, { ptr, i64 } { ptr @.str.612, i64 2 })
+  br label %or.end.183
+or.end.183:
+  %t563 = phi i1 [ true, %or.end.181 ], [ %t562, %or.rhs.182 ]
+  br i1 %t563, label %or.end.185, label %or.rhs.184
+or.rhs.184:
+  %t564 = load { ptr, i64 }, ptr %s15
+  %t565 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t564, { ptr, i64 } { ptr @.str.578, i64 4 })
+  br label %or.end.185
+or.end.185:
+  %t566 = phi i1 [ true, %or.end.183 ], [ %t565, %or.rhs.184 ]
+  br i1 %t566, label %or.end.187, label %or.rhs.186
+or.rhs.186:
+  %t567 = load { ptr, i64 }, ptr %s15
+  %t568 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t567, { ptr, i64 } { ptr @.str.613, i64 4 })
+  br label %or.end.187
+or.end.187:
+  %t569 = phi i1 [ true, %or.end.185 ], [ %t568, %or.rhs.186 ]
+  br i1 %t569, label %or.end.189, label %or.rhs.188
+or.rhs.188:
+  %t570 = load { ptr, i64 }, ptr %s15
+  %t571 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t570, { ptr, i64 } { ptr @.str.1550, i64 2 })
+  br label %or.end.189
+or.end.189:
+  %t572 = phi i1 [ true, %or.end.187 ], [ %t571, %or.rhs.188 ]
+  br i1 %t572, label %or.end.191, label %or.rhs.190
+or.rhs.190:
+  %t573 = load { ptr, i64 }, ptr %s15
+  %t574 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t573, { ptr, i64 } { ptr @.str.1551, i64 2 })
+  br label %or.end.191
+or.end.191:
+  %t575 = phi i1 [ true, %or.end.189 ], [ %t574, %or.rhs.190 ]
+  br i1 %t575, label %then.192, label %else.193
 then.192:
-  %t577 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t577, ptr @.str.1551, i64 23)
-  %t578 = load { ptr, i64 }, ptr %s14
-  %t579 = extractvalue { ptr, i64 } %t578, 0
-  %t580 = extractvalue { ptr, i64 } %t578, 1
-  call void @zevic_sb_add(ptr %t577, ptr %t579, i64 %t580)
-  call void @zevic_sb_add(ptr %t577, ptr @.str.369, i64 1)
-  call void @zevic_sb_finish(ptr %s27, ptr %t577)
-  %t581 = load { ptr, i64 }, ptr %s27
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t581)
-  call void @"zevic_Main_usage"()
-  ret i32 1
+  %t576 = load ptr, ptr %s13
+  %t577 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t576, i32 0, i32 10
+  %t578 = load ptr, ptr %t577
+  %t579 = load { ptr, i64 }, ptr %s15
+  call void @"zevic_Array<String>_Push"(ptr %t578, { ptr, i64 } %t579)
+  br label %endif.194
 else.193:
+  %t580 = load { ptr, i64 }, ptr %s15
+  %t581 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t580, { ptr, i64 } { ptr @.str.275, i64 1 })
+  br i1 %t581, label %then.195, label %else.196
+then.195:
   %t582 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t582, ptr @.str.1552, i64 35)
-  %t583 = load { ptr, i64 }, ptr %s14
+  call void @zevic_sb_add(ptr %t582, ptr @.str.1552, i64 23)
+  %t583 = load { ptr, i64 }, ptr %s15
   %t584 = extractvalue { ptr, i64 } %t583, 0
   %t585 = extractvalue { ptr, i64 } %t583, 1
   call void @zevic_sb_add(ptr %t582, ptr %t584, i64 %t585)
-  call void @zevic_sb_add(ptr %t582, ptr @.str.1553, i64 24)
+  call void @zevic_sb_add(ptr %t582, ptr @.str.369, i64 1)
   call void @zevic_sb_finish(ptr %s28, ptr %t582)
   %t586 = load { ptr, i64 }, ptr %s28
   call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t586)
+  call void @"zevic_Main_usage"()
   ret i32 1
-endif.194:
+else.196:
+  %t587 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t587, ptr @.str.1553, i64 35)
+  %t588 = load { ptr, i64 }, ptr %s15
+  %t589 = extractvalue { ptr, i64 } %t588, 0
+  %t590 = extractvalue { ptr, i64 } %t588, 1
+  call void @zevic_sb_add(ptr %t587, ptr %t589, i64 %t590)
+  call void @zevic_sb_add(ptr %t587, ptr @.str.1554, i64 24)
+  call void @zevic_sb_finish(ptr %s29, ptr %t587)
+  %t591 = load { ptr, i64 }, ptr %s29
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t591)
+  ret i32 1
+endif.197:
   unreachable
-endif.191:
-  br label %endif.172
-endif.172:
-  br label %endif.167
-endif.167:
-  br label %endif.160
-endif.160:
-  br label %endif.153
-endif.153:
-  br label %endif.146
-endif.146:
-  br label %endif.139
-endif.139:
-  br label %endif.130
-endif.130:
+endif.194:
+  br label %endif.175
+endif.175:
+  br label %endif.170
+endif.170:
+  br label %endif.163
+endif.163:
+  br label %endif.156
+endif.156:
+  br label %endif.149
+endif.149:
+  br label %endif.142
+endif.142:
+  br label %endif.133
+endif.133:
+  br label %endif.126
+endif.126:
   br label %endif.123
 endif.123:
-  br label %endif.120
-endif.120:
+  br label %endif.116
+endif.116:
   br label %endif.113
 endif.113:
   br label %endif.110
@@ -109027,1846 +109034,1866 @@ endif.23:
 endif.18:
   br label %endif.9
 endif.9:
-  %t587 = load i64, ptr %s13
-  %t588 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t587, i64 1)
-  %t589 = extractvalue { i64, i1 } %t588, 0
-  %t590 = extractvalue { i64, i1 } %t588, 1
-  br i1 %t590, label %panic.196, label %ok.195
-ok.195:
-  store i64 %t589, ptr %s13
+  %t592 = load i64, ptr %s14
+  %t593 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t592, i64 1)
+  %t594 = extractvalue { i64, i1 } %t593, 0
+  %t595 = extractvalue { i64, i1 } %t593, 1
+  br i1 %t595, label %panic.199, label %ok.198
+ok.198:
+  store i64 %t594, ptr %s14
   br label %while.cond.0
 while.end.2:
-  %t591 = load ptr, ptr %s12
-  %t592 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t591, i32 0, i32 13
-  %t593 = load i1, ptr %t592
-  br i1 %t593, label %and.rhs.197, label %and.end.198
-and.rhs.197:
-  %t594 = load i1, ptr %s6
-  br i1 %t594, label %or.end.200, label %or.rhs.199
-or.rhs.199:
-  %t595 = load i1, ptr %s7
-  br label %or.end.200
-or.end.200:
-  %t596 = phi i1 [ true, %and.rhs.197 ], [ %t595, %or.rhs.199 ]
-  br label %and.end.198
-and.end.198:
-  %t597 = phi i1 [ false, %while.end.2 ], [ %t596, %or.end.200 ]
-  br i1 %t597, label %then.201, label %endif.203
-then.201:
-  %t598 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t598, ptr @.str.1554, i64 46)
+  %t596 = load ptr, ptr %s13
+  %t597 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t596, i32 0, i32 13
+  %t598 = load i1, ptr %t597
+  br i1 %t598, label %and.rhs.200, label %and.end.201
+and.rhs.200:
   %t599 = load i1, ptr %s6
-  br i1 %t599, label %then.204, label %else.205
+  br i1 %t599, label %or.end.203, label %or.rhs.202
+or.rhs.202:
+  %t600 = load i1, ptr %s7
+  br label %or.end.203
+or.end.203:
+  %t601 = phi i1 [ true, %and.rhs.200 ], [ %t600, %or.rhs.202 ]
+  br label %and.end.201
+and.end.201:
+  %t602 = phi i1 [ false, %while.end.2 ], [ %t601, %or.end.203 ]
+  br i1 %t602, label %then.204, label %endif.206
 then.204:
-  br label %endif.206
-else.205:
-  br label %endif.206
+  %t603 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t603, ptr @.str.1555, i64 46)
+  %t604 = load i1, ptr %s6
+  br i1 %t604, label %then.207, label %else.208
+then.207:
+  br label %endif.209
+else.208:
+  br label %endif.209
+endif.209:
+  %t605 = phi { ptr, i64 } [ { ptr @.str.1556, i64 41 }, %then.207 ], [ { ptr @.str.1557, i64 86 }, %else.208 ]
+  %t606 = extractvalue { ptr, i64 } %t605, 0
+  %t607 = extractvalue { ptr, i64 } %t605, 1
+  call void @zevic_sb_add(ptr %t603, ptr %t606, i64 %t607)
+  call void @zevic_sb_finish(ptr %s30, ptr %t603)
+  %t608 = load { ptr, i64 }, ptr %s30
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t608)
+  ret i32 1
 endif.206:
-  %t600 = phi { ptr, i64 } [ { ptr @.str.1555, i64 41 }, %then.204 ], [ { ptr @.str.1556, i64 86 }, %else.205 ]
-  %t601 = extractvalue { ptr, i64 } %t600, 0
-  %t602 = extractvalue { ptr, i64 } %t600, 1
-  call void @zevic_sb_add(ptr %t598, ptr %t601, i64 %t602)
-  call void @zevic_sb_finish(ptr %s29, ptr %t598)
-  %t603 = load { ptr, i64 }, ptr %s29
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t603)
+  %t609 = load ptr, ptr %s13
+  %t610 = call i1 @"zevic_Zevicc_Driver_TargetWasm"(ptr %t609)
+  br i1 %t610, label %and.rhs.210, label %and.end.211
+and.rhs.210:
+  %t611 = load i1, ptr %s6
+  br label %and.end.211
+and.end.211:
+  %t612 = phi i1 [ false, %endif.206 ], [ %t611, %and.rhs.210 ]
+  br i1 %t612, label %then.212, label %endif.214
+then.212:
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.1558, i64 81 })
   ret i32 1
-endif.203:
-  %t604 = load ptr, ptr %s12
-  %t605 = call i1 @"zevic_Zevicc_Driver_TargetWasm"(ptr %t604)
-  br i1 %t605, label %and.rhs.207, label %and.end.208
-and.rhs.207:
-  %t606 = load i1, ptr %s6
-  br label %and.end.208
-and.end.208:
-  %t607 = phi i1 [ false, %endif.203 ], [ %t606, %and.rhs.207 ]
-  br i1 %t607, label %then.209, label %endif.211
-then.209:
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.1557, i64 81 })
+endif.214:
+  %t613 = load ptr, ptr %s13
+  %t614 = call i1 @"zevic_Zevicc_Driver_TargetWasm"(ptr %t613)
+  br i1 %t614, label %and.rhs.215, label %and.end.216
+and.rhs.215:
+  %t615 = load ptr, ptr %s13
+  %t616 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t615, i32 0, i32 14
+  %t617 = load { ptr, i64 }, ptr %t616
+  %t619 = extractvalue { ptr, i64 } %t617, 0
+  %t620 = extractvalue { ptr, i64 } %t617, 1
+  %t621 = call i32 @zevic_str_eq(ptr %t619, i64 %t620, ptr @.str.84, i64 0)
+  %t618 = icmp eq i32 %t621, 0
+  br i1 %t618, label %or.end.218, label %or.rhs.217
+or.rhs.217:
+  %t622 = load ptr, ptr %s13
+  %t623 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t622, i32 0, i32 15
+  %t624 = load { ptr, i64 }, ptr %t623
+  %t626 = extractvalue { ptr, i64 } %t624, 0
+  %t627 = extractvalue { ptr, i64 } %t624, 1
+  %t628 = call i32 @zevic_str_eq(ptr %t626, i64 %t627, ptr @.str.84, i64 0)
+  %t625 = icmp eq i32 %t628, 0
+  br label %or.end.218
+or.end.218:
+  %t629 = phi i1 [ true, %and.rhs.215 ], [ %t625, %or.rhs.217 ]
+  br label %and.end.216
+and.end.216:
+  %t630 = phi i1 [ false, %endif.214 ], [ %t629, %or.end.218 ]
+  br i1 %t630, label %then.219, label %endif.221
+then.219:
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.1559, i64 137 })
   ret i32 1
-endif.211:
-  %t608 = load ptr, ptr %s12
-  %t609 = call i1 @"zevic_Zevicc_Driver_TargetWasm"(ptr %t608)
-  br i1 %t609, label %and.rhs.212, label %and.end.213
-and.rhs.212:
-  %t610 = load ptr, ptr %s12
-  %t611 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t610, i32 0, i32 14
-  %t612 = load { ptr, i64 }, ptr %t611
-  %t614 = extractvalue { ptr, i64 } %t612, 0
-  %t615 = extractvalue { ptr, i64 } %t612, 1
-  %t616 = call i32 @zevic_str_eq(ptr %t614, i64 %t615, ptr @.str.84, i64 0)
-  %t613 = icmp eq i32 %t616, 0
-  br i1 %t613, label %or.end.215, label %or.rhs.214
-or.rhs.214:
-  %t617 = load ptr, ptr %s12
-  %t618 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t617, i32 0, i32 15
-  %t619 = load { ptr, i64 }, ptr %t618
-  %t621 = extractvalue { ptr, i64 } %t619, 0
-  %t622 = extractvalue { ptr, i64 } %t619, 1
-  %t623 = call i32 @zevic_str_eq(ptr %t621, i64 %t622, ptr @.str.84, i64 0)
-  %t620 = icmp eq i32 %t623, 0
-  br label %or.end.215
-or.end.215:
-  %t624 = phi i1 [ true, %and.rhs.212 ], [ %t620, %or.rhs.214 ]
-  br label %and.end.213
-and.end.213:
-  %t625 = phi i1 [ false, %endif.211 ], [ %t624, %or.end.215 ]
-  br i1 %t625, label %then.216, label %endif.218
-then.216:
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.1558, i64 137 })
-  ret i32 1
-endif.218:
-  %t626 = load ptr, ptr %s12
-  %t627 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t626, i32 0, i32 13
-  %t628 = load i1, ptr %t627
-  %t629 = xor i1 %t628, true
-  br i1 %t629, label %and.rhs.219, label %and.end.220
-and.rhs.219:
-  %t630 = load ptr, ptr %s12
-  %t631 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t630, i32 0, i32 14
-  %t632 = load { ptr, i64 }, ptr %t631
-  %t634 = extractvalue { ptr, i64 } %t632, 0
-  %t635 = extractvalue { ptr, i64 } %t632, 1
-  %t636 = call i32 @zevic_str_eq(ptr %t634, i64 %t635, ptr @.str.84, i64 0)
-  %t633 = icmp eq i32 %t636, 0
-  br i1 %t633, label %or.end.222, label %or.rhs.221
-or.rhs.221:
-  %t637 = load ptr, ptr %s12
-  %t638 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t637, i32 0, i32 15
-  %t639 = load { ptr, i64 }, ptr %t638
-  %t641 = extractvalue { ptr, i64 } %t639, 0
-  %t642 = extractvalue { ptr, i64 } %t639, 1
-  %t643 = call i32 @zevic_str_eq(ptr %t641, i64 %t642, ptr @.str.84, i64 0)
-  %t640 = icmp eq i32 %t643, 0
-  br label %or.end.222
-or.end.222:
-  %t644 = phi i1 [ true, %and.rhs.219 ], [ %t640, %or.rhs.221 ]
-  br label %and.end.220
-and.end.220:
-  %t645 = phi i1 [ false, %endif.218 ], [ %t644, %or.end.222 ]
-  br i1 %t645, label %then.223, label %endif.225
-then.223:
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.1559, i64 66 })
-  ret i32 1
-endif.225:
-  %t646 = load i1, ptr %s6
-  %t647 = xor i1 %t646, true
-  br i1 %t647, label %then.226, label %endif.228
+endif.221:
+  %t631 = load ptr, ptr %s13
+  %t632 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t631, i32 0, i32 13
+  %t633 = load i1, ptr %t632
+  %t634 = xor i1 %t633, true
+  br i1 %t634, label %and.rhs.222, label %and.end.223
+and.rhs.222:
+  %t635 = load ptr, ptr %s13
+  %t636 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t635, i32 0, i32 14
+  %t637 = load { ptr, i64 }, ptr %t636
+  %t639 = extractvalue { ptr, i64 } %t637, 0
+  %t640 = extractvalue { ptr, i64 } %t637, 1
+  %t641 = call i32 @zevic_str_eq(ptr %t639, i64 %t640, ptr @.str.84, i64 0)
+  %t638 = icmp eq i32 %t641, 0
+  br i1 %t638, label %or.end.225, label %or.rhs.224
+or.rhs.224:
+  %t642 = load ptr, ptr %s13
+  %t643 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t642, i32 0, i32 15
+  %t644 = load { ptr, i64 }, ptr %t643
+  %t646 = extractvalue { ptr, i64 } %t644, 0
+  %t647 = extractvalue { ptr, i64 } %t644, 1
+  %t648 = call i32 @zevic_str_eq(ptr %t646, i64 %t647, ptr @.str.84, i64 0)
+  %t645 = icmp eq i32 %t648, 0
+  br label %or.end.225
+or.end.225:
+  %t649 = phi i1 [ true, %and.rhs.222 ], [ %t645, %or.rhs.224 ]
+  br label %and.end.223
+and.end.223:
+  %t650 = phi i1 [ false, %endif.221 ], [ %t649, %or.end.225 ]
+  br i1 %t650, label %then.226, label %endif.228
 then.226:
-  %t650 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t651 = ptrtoint ptr %t650 to i64
-  %t648 = mul i64 0, %t651
-  %t649 = call ptr @zevic_alloc(i64 %t648)
-  %t652 = call ptr @zevic_alloc(i64 24)
-  %t653 = getelementptr inbounds { ptr, i64, i64 }, ptr %t652, i32 0, i32 0
-  store ptr %t649, ptr %t653
-  %t654 = getelementptr inbounds { ptr, i64, i64 }, ptr %t652, i32 0, i32 1
-  store i64 0, ptr %t654
-  %t655 = getelementptr inbounds { ptr, i64, i64 }, ptr %t652, i32 0, i32 2
-  store i64 0, ptr %t655
-  store ptr %t652, ptr %s30
-  %t656 = load ptr, ptr %s1
-  store ptr %t656, ptr %s31
-  store i64 0, ptr %s32
-  br label %for.cond.229
-for.cond.229:
-  %t657 = load i64, ptr %s32
-  %t658 = load ptr, ptr %s31
-  %t659 = call i64 @"zevic_Array<String>_Len"(ptr %t658)
-  %t660 = icmp slt i64 %t657, %t659
-  br i1 %t660, label %for.body.230, label %for.end.231
-for.body.230:
-  %t661 = load ptr, ptr %s31
-  %t662 = load i64, ptr %s32
-  %t663 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t661, i64 %t662)
-  store { ptr, i64 } %t663, ptr %s33
-  %t664 = load i64, ptr %s32
-  %t665 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t664, i64 1)
-  %t666 = extractvalue { i64, i1 } %t665, 0
-  %t667 = extractvalue { i64, i1 } %t665, 1
-  br i1 %t667, label %panic.233, label %ok.232
-ok.232:
-  store i64 %t666, ptr %s32
-  %t668 = load { ptr, i64 }, ptr %s33
-  %t669 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t668, { ptr, i64 } { ptr @.str.1560, i64 9 })
-  %t670 = xor i1 %t669, true
-  br i1 %t670, label %then.234, label %endif.236
-then.234:
-  %t671 = load ptr, ptr %s30
-  %t672 = load { ptr, i64 }, ptr %s33
-  call void @"zevic_Array<String>_Push"(ptr %t671, { ptr, i64 } %t672)
-  br label %endif.236
-endif.236:
-  br label %for.cond.229
-for.end.231:
-  %t673 = load ptr, ptr %s30
-  store ptr %t673, ptr %s1
-  br label %endif.228
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.1560, i64 66 })
+  ret i32 1
 endif.228:
-  %t674 = load ptr, ptr %s1
-  %t675 = call i64 @"zevic_Array<String>_Len"(ptr %t674)
-  %t676 = icmp eq i64 %t675, 0
-  br i1 %t676, label %then.237, label %endif.239
+  %t651 = load i1, ptr %s6
+  %t652 = xor i1 %t651, true
+  br i1 %t652, label %then.229, label %endif.231
+then.229:
+  %t655 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t656 = ptrtoint ptr %t655 to i64
+  %t653 = mul i64 0, %t656
+  %t654 = call ptr @zevic_alloc(i64 %t653)
+  %t657 = call ptr @zevic_alloc(i64 24)
+  %t658 = getelementptr inbounds { ptr, i64, i64 }, ptr %t657, i32 0, i32 0
+  store ptr %t654, ptr %t658
+  %t659 = getelementptr inbounds { ptr, i64, i64 }, ptr %t657, i32 0, i32 1
+  store i64 0, ptr %t659
+  %t660 = getelementptr inbounds { ptr, i64, i64 }, ptr %t657, i32 0, i32 2
+  store i64 0, ptr %t660
+  store ptr %t657, ptr %s31
+  %t661 = load ptr, ptr %s1
+  store ptr %t661, ptr %s32
+  store i64 0, ptr %s33
+  br label %for.cond.232
+for.cond.232:
+  %t662 = load i64, ptr %s33
+  %t663 = load ptr, ptr %s32
+  %t664 = call i64 @"zevic_Array<String>_Len"(ptr %t663)
+  %t665 = icmp slt i64 %t662, %t664
+  br i1 %t665, label %for.body.233, label %for.end.234
+for.body.233:
+  %t666 = load ptr, ptr %s32
+  %t667 = load i64, ptr %s33
+  %t668 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t666, i64 %t667)
+  store { ptr, i64 } %t668, ptr %s34
+  %t669 = load i64, ptr %s33
+  %t670 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t669, i64 1)
+  %t671 = extractvalue { i64, i1 } %t670, 0
+  %t672 = extractvalue { i64, i1 } %t670, 1
+  br i1 %t672, label %panic.236, label %ok.235
+ok.235:
+  store i64 %t671, ptr %s33
+  %t673 = load { ptr, i64 }, ptr %s34
+  %t674 = call i1 @"zevic_Main_endsWith"({ ptr, i64 } %t673, { ptr, i64 } { ptr @.str.1561, i64 9 })
+  %t675 = xor i1 %t674, true
+  br i1 %t675, label %then.237, label %endif.239
 then.237:
+  %t676 = load ptr, ptr %s31
+  %t677 = load { ptr, i64 }, ptr %s34
+  call void @"zevic_Array<String>_Push"(ptr %t676, { ptr, i64 } %t677)
+  br label %endif.239
+endif.239:
+  br label %for.cond.232
+for.end.234:
+  %t678 = load ptr, ptr %s31
+  store ptr %t678, ptr %s1
+  br label %endif.231
+endif.231:
+  %t679 = load ptr, ptr %s1
+  %t680 = call i64 @"zevic_Array<String>_Len"(ptr %t679)
+  %t681 = icmp eq i64 %t680, 0
+  br i1 %t681, label %then.240, label %endif.242
+then.240:
   call void @"zevic_Main_usage"()
   ret i32 1
-endif.239:
-  %t677 = call ptr @zevic_alloc(i64 32)
-  %t680 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t681 = ptrtoint ptr %t680 to i64
-  %t678 = mul i64 0, %t681
-  %t679 = call ptr @zevic_alloc(i64 %t678)
-  %t682 = call ptr @zevic_alloc(i64 24)
-  %t683 = getelementptr inbounds { ptr, i64, i64 }, ptr %t682, i32 0, i32 0
-  store ptr %t679, ptr %t683
-  %t684 = getelementptr inbounds { ptr, i64, i64 }, ptr %t682, i32 0, i32 1
-  store i64 0, ptr %t684
-  %t685 = getelementptr inbounds { ptr, i64, i64 }, ptr %t682, i32 0, i32 2
-  store i64 0, ptr %t685
-  %t686 = getelementptr inbounds { ptr, ptr, i64, i1 }, ptr %t677, i32 0, i32 0
-  store ptr %t682, ptr %t686
-  %t689 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t690 = ptrtoint ptr %t689 to i64
-  %t687 = mul i64 0, %t690
-  %t688 = call ptr @zevic_alloc(i64 %t687)
-  %t691 = call ptr @zevic_alloc(i64 24)
-  %t692 = getelementptr inbounds { ptr, i64, i64 }, ptr %t691, i32 0, i32 0
-  store ptr %t688, ptr %t692
-  %t693 = getelementptr inbounds { ptr, i64, i64 }, ptr %t691, i32 0, i32 1
-  store i64 0, ptr %t693
-  %t694 = getelementptr inbounds { ptr, i64, i64 }, ptr %t691, i32 0, i32 2
-  store i64 0, ptr %t694
-  %t695 = getelementptr inbounds { ptr, ptr, i64, i1 }, ptr %t677, i32 0, i32 1
-  store ptr %t691, ptr %t695
-  %t696 = getelementptr inbounds { ptr, ptr, i64, i1 }, ptr %t677, i32 0, i32 2
-  store i64 0, ptr %t696
-  %t697 = getelementptr inbounds { ptr, ptr, i64, i1 }, ptr %t677, i32 0, i32 3
-  store i1 false, ptr %t697
-  store ptr %t677, ptr %s34
-  %t700 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t701 = ptrtoint ptr %t700 to i64
-  %t698 = mul i64 0, %t701
-  %t699 = call ptr @zevic_alloc(i64 %t698)
-  %t702 = call ptr @zevic_alloc(i64 24)
-  %t703 = getelementptr inbounds { ptr, i64, i64 }, ptr %t702, i32 0, i32 0
-  store ptr %t699, ptr %t703
-  %t704 = getelementptr inbounds { ptr, i64, i64 }, ptr %t702, i32 0, i32 1
-  store i64 0, ptr %t704
-  %t705 = getelementptr inbounds { ptr, i64, i64 }, ptr %t702, i32 0, i32 2
-  store i64 0, ptr %t705
-  store ptr %t702, ptr %s35
-  %t706 = load ptr, ptr %s12
-  %t707 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t706, i32 0, i32 8
-  %t708 = load ptr, ptr %t707
-  store ptr %t708, ptr %s36
-  store i64 0, ptr %s37
-  br label %for.cond.240
-for.cond.240:
-  %t709 = load i64, ptr %s37
-  %t710 = load ptr, ptr %s36
-  %t711 = call i64 @"zevic_Array<String>_Len"(ptr %t710)
-  %t712 = icmp slt i64 %t709, %t711
-  br i1 %t712, label %for.body.241, label %for.end.242
-for.body.241:
-  %t713 = load ptr, ptr %s36
-  %t714 = load i64, ptr %s37
-  %t715 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t713, i64 %t714)
-  store { ptr, i64 } %t715, ptr %s38
-  %t716 = load i64, ptr %s37
-  %t717 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t716, i64 1)
-  %t718 = extractvalue { i64, i1 } %t717, 0
-  %t719 = extractvalue { i64, i1 } %t717, 1
-  br i1 %t719, label %panic.244, label %ok.243
-ok.243:
-  store i64 %t718, ptr %s37
-  %t720 = load ptr, ptr %s35
-  call void @"zevic_Array<String>_Push"(ptr %t720, { ptr, i64 } { ptr @.str.366, i64 2 })
-  %t721 = load ptr, ptr %s35
-  %t722 = load { ptr, i64 }, ptr %s38
-  call void @"zevic_Array<String>_Push"(ptr %t721, { ptr, i64 } %t722)
-  br label %for.cond.240
-for.end.242:
-  %t723 = load ptr, ptr %s12
-  %t724 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t723, i32 0, i32 9
-  %t725 = load ptr, ptr %t724
-  store ptr %t725, ptr %s39
-  store i64 0, ptr %s40
-  br label %for.cond.245
-for.cond.245:
-  %t726 = load i64, ptr %s40
-  %t727 = load ptr, ptr %s39
-  %t728 = call i64 @"zevic_Array<String>_Len"(ptr %t727)
-  %t729 = icmp slt i64 %t726, %t728
-  br i1 %t729, label %for.body.246, label %for.end.247
-for.body.246:
-  %t730 = load ptr, ptr %s39
-  %t731 = load i64, ptr %s40
-  %t732 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t730, i64 %t731)
-  store { ptr, i64 } %t732, ptr %s41
-  %t733 = load i64, ptr %s40
-  %t734 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t733, i64 1)
-  %t735 = extractvalue { i64, i1 } %t734, 0
-  %t736 = extractvalue { i64, i1 } %t734, 1
-  br i1 %t736, label %panic.249, label %ok.248
-ok.248:
-  store i64 %t735, ptr %s40
-  %t737 = load ptr, ptr %s35
-  call void @"zevic_Array<String>_Push"(ptr %t737, { ptr, i64 } { ptr @.str.367, i64 2 })
-  %t738 = load ptr, ptr %s35
-  %t739 = load { ptr, i64 }, ptr %s41
-  call void @"zevic_Array<String>_Push"(ptr %t738, { ptr, i64 } %t739)
-  br label %for.cond.245
-for.end.247:
-  %t740 = load ptr, ptr %s1
-  %t741 = load ptr, ptr %s35
-  %t742 = load ptr, ptr %s34
-  %t743 = call { i32, [1 x i64] } @"zevic_Main_loadProgram"(ptr %t740, ptr %t741, ptr %t742)
-  store { i32, [1 x i64] } %t743, ptr %s42
-  %t746 = getelementptr inbounds { i32, [1 x i64] }, ptr %s42, i32 0, i32 0
-  %t744 = load i32, ptr %t746
-  %t745 = icmp eq i32 %t744, 0
-  br i1 %t745, label %pat.tag.252, label %arm.next.251
-pat.tag.252:
-  %t747 = getelementptr inbounds { i32, [1 x i64] }, ptr %s42, i32 0, i32 1
-  %t748 = getelementptr inbounds { ptr }, ptr %t747, i32 0, i32 0
-  %t749 = getelementptr inbounds { i32, [1 x i64] }, ptr %s42, i32 0, i32 1
-  %t750 = getelementptr inbounds { ptr }, ptr %t749, i32 0, i32 0
-  %t751 = load ptr, ptr %t750
-  store ptr %t751, ptr %s43
-  %t752 = load ptr, ptr %s43
-  br label %match.end.250
-arm.next.251:
-  %t755 = getelementptr inbounds { i32, [1 x i64] }, ptr %s42, i32 0, i32 0
-  %t753 = load i32, ptr %t755
-  %t754 = icmp eq i32 %t753, 1
-  br i1 %t754, label %pat.tag.254, label %arm.next.253
-pat.tag.254:
-  %t756 = getelementptr inbounds { i32, [1 x i64] }, ptr %s42, i32 0, i32 1
-  %t757 = getelementptr inbounds { i32 }, ptr %t756, i32 0, i32 0
-  %t758 = getelementptr inbounds { i32, [1 x i64] }, ptr %s42, i32 0, i32 1
-  %t759 = getelementptr inbounds { i32 }, ptr %t758, i32 0, i32 0
-  %t760 = load i32, ptr %t759
-  store i32 %t760, ptr %s44
-  %t761 = load i32, ptr %s44
-  ret i32 %t761
-arm.next.253:
+endif.242:
+  %t682 = call ptr @zevic_alloc(i64 32)
+  %t685 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t686 = ptrtoint ptr %t685 to i64
+  %t683 = mul i64 0, %t686
+  %t684 = call ptr @zevic_alloc(i64 %t683)
+  %t687 = call ptr @zevic_alloc(i64 24)
+  %t688 = getelementptr inbounds { ptr, i64, i64 }, ptr %t687, i32 0, i32 0
+  store ptr %t684, ptr %t688
+  %t689 = getelementptr inbounds { ptr, i64, i64 }, ptr %t687, i32 0, i32 1
+  store i64 0, ptr %t689
+  %t690 = getelementptr inbounds { ptr, i64, i64 }, ptr %t687, i32 0, i32 2
+  store i64 0, ptr %t690
+  %t691 = getelementptr inbounds { ptr, ptr, i64, i1 }, ptr %t682, i32 0, i32 0
+  store ptr %t687, ptr %t691
+  %t694 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t695 = ptrtoint ptr %t694 to i64
+  %t692 = mul i64 0, %t695
+  %t693 = call ptr @zevic_alloc(i64 %t692)
+  %t696 = call ptr @zevic_alloc(i64 24)
+  %t697 = getelementptr inbounds { ptr, i64, i64 }, ptr %t696, i32 0, i32 0
+  store ptr %t693, ptr %t697
+  %t698 = getelementptr inbounds { ptr, i64, i64 }, ptr %t696, i32 0, i32 1
+  store i64 0, ptr %t698
+  %t699 = getelementptr inbounds { ptr, i64, i64 }, ptr %t696, i32 0, i32 2
+  store i64 0, ptr %t699
+  %t700 = getelementptr inbounds { ptr, ptr, i64, i1 }, ptr %t682, i32 0, i32 1
+  store ptr %t696, ptr %t700
+  %t701 = getelementptr inbounds { ptr, ptr, i64, i1 }, ptr %t682, i32 0, i32 2
+  store i64 0, ptr %t701
+  %t702 = getelementptr inbounds { ptr, ptr, i64, i1 }, ptr %t682, i32 0, i32 3
+  store i1 false, ptr %t702
+  store ptr %t682, ptr %s35
+  %t705 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t706 = ptrtoint ptr %t705 to i64
+  %t703 = mul i64 0, %t706
+  %t704 = call ptr @zevic_alloc(i64 %t703)
+  %t707 = call ptr @zevic_alloc(i64 24)
+  %t708 = getelementptr inbounds { ptr, i64, i64 }, ptr %t707, i32 0, i32 0
+  store ptr %t704, ptr %t708
+  %t709 = getelementptr inbounds { ptr, i64, i64 }, ptr %t707, i32 0, i32 1
+  store i64 0, ptr %t709
+  %t710 = getelementptr inbounds { ptr, i64, i64 }, ptr %t707, i32 0, i32 2
+  store i64 0, ptr %t710
+  store ptr %t707, ptr %s36
+  %t711 = load ptr, ptr %s13
+  %t712 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t711, i32 0, i32 8
+  %t713 = load ptr, ptr %t712
+  store ptr %t713, ptr %s37
+  store i64 0, ptr %s38
+  br label %for.cond.243
+for.cond.243:
+  %t714 = load i64, ptr %s38
+  %t715 = load ptr, ptr %s37
+  %t716 = call i64 @"zevic_Array<String>_Len"(ptr %t715)
+  %t717 = icmp slt i64 %t714, %t716
+  br i1 %t717, label %for.body.244, label %for.end.245
+for.body.244:
+  %t718 = load ptr, ptr %s37
+  %t719 = load i64, ptr %s38
+  %t720 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t718, i64 %t719)
+  store { ptr, i64 } %t720, ptr %s39
+  %t721 = load i64, ptr %s38
+  %t722 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t721, i64 1)
+  %t723 = extractvalue { i64, i1 } %t722, 0
+  %t724 = extractvalue { i64, i1 } %t722, 1
+  br i1 %t724, label %panic.247, label %ok.246
+ok.246:
+  store i64 %t723, ptr %s38
+  %t725 = load ptr, ptr %s36
+  call void @"zevic_Array<String>_Push"(ptr %t725, { ptr, i64 } { ptr @.str.366, i64 2 })
+  %t726 = load ptr, ptr %s36
+  %t727 = load { ptr, i64 }, ptr %s39
+  call void @"zevic_Array<String>_Push"(ptr %t726, { ptr, i64 } %t727)
+  br label %for.cond.243
+for.end.245:
+  %t728 = load ptr, ptr %s13
+  %t729 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t728, i32 0, i32 9
+  %t730 = load ptr, ptr %t729
+  store ptr %t730, ptr %s40
+  store i64 0, ptr %s41
+  br label %for.cond.248
+for.cond.248:
+  %t731 = load i64, ptr %s41
+  %t732 = load ptr, ptr %s40
+  %t733 = call i64 @"zevic_Array<String>_Len"(ptr %t732)
+  %t734 = icmp slt i64 %t731, %t733
+  br i1 %t734, label %for.body.249, label %for.end.250
+for.body.249:
+  %t735 = load ptr, ptr %s40
+  %t736 = load i64, ptr %s41
+  %t737 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t735, i64 %t736)
+  store { ptr, i64 } %t737, ptr %s42
+  %t738 = load i64, ptr %s41
+  %t739 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t738, i64 1)
+  %t740 = extractvalue { i64, i1 } %t739, 0
+  %t741 = extractvalue { i64, i1 } %t739, 1
+  br i1 %t741, label %panic.252, label %ok.251
+ok.251:
+  store i64 %t740, ptr %s41
+  %t742 = load ptr, ptr %s36
+  call void @"zevic_Array<String>_Push"(ptr %t742, { ptr, i64 } { ptr @.str.367, i64 2 })
+  %t743 = load ptr, ptr %s36
+  %t744 = load { ptr, i64 }, ptr %s42
+  call void @"zevic_Array<String>_Push"(ptr %t743, { ptr, i64 } %t744)
+  br label %for.cond.248
+for.end.250:
+  %t745 = load ptr, ptr %s1
+  %t746 = load ptr, ptr %s36
+  %t747 = load ptr, ptr %s35
+  %t748 = call { i32, [1 x i64] } @"zevic_Main_loadProgram"(ptr %t745, ptr %t746, ptr %t747)
+  store { i32, [1 x i64] } %t748, ptr %s43
+  %t751 = getelementptr inbounds { i32, [1 x i64] }, ptr %s43, i32 0, i32 0
+  %t749 = load i32, ptr %t751
+  %t750 = icmp eq i32 %t749, 0
+  br i1 %t750, label %pat.tag.255, label %arm.next.254
+pat.tag.255:
+  %t752 = getelementptr inbounds { i32, [1 x i64] }, ptr %s43, i32 0, i32 1
+  %t753 = getelementptr inbounds { ptr }, ptr %t752, i32 0, i32 0
+  %t754 = getelementptr inbounds { i32, [1 x i64] }, ptr %s43, i32 0, i32 1
+  %t755 = getelementptr inbounds { ptr }, ptr %t754, i32 0, i32 0
+  %t756 = load ptr, ptr %t755
+  store ptr %t756, ptr %s44
+  %t757 = load ptr, ptr %s44
+  br label %match.end.253
+arm.next.254:
+  %t760 = getelementptr inbounds { i32, [1 x i64] }, ptr %s43, i32 0, i32 0
+  %t758 = load i32, ptr %t760
+  %t759 = icmp eq i32 %t758, 1
+  br i1 %t759, label %pat.tag.257, label %arm.next.256
+pat.tag.257:
+  %t761 = getelementptr inbounds { i32, [1 x i64] }, ptr %s43, i32 0, i32 1
+  %t762 = getelementptr inbounds { i32 }, ptr %t761, i32 0, i32 0
+  %t763 = getelementptr inbounds { i32, [1 x i64] }, ptr %s43, i32 0, i32 1
+  %t764 = getelementptr inbounds { i32 }, ptr %t763, i32 0, i32 0
+  %t765 = load i32, ptr %t764
+  store i32 %t765, ptr %s45
+  %t766 = load i32, ptr %s45
+  ret i32 %t766
+arm.next.256:
   unreachable
-match.end.250:
-  %t762 = phi ptr [ %t752, %pat.tag.252 ]
-  store ptr %t762, ptr %s45
-  %t763 = load ptr, ptr %s45
-  %t764 = getelementptr inbounds { ptr, ptr, ptr, { ptr, i64 }, ptr, { ptr, i64 }, ptr, ptr }, ptr %t763, i32 0, i32 7
-  %t765 = load ptr, ptr %t764
-  %t766 = call i1 @"zevic_Array<String>_IsEmpty"(ptr %t765)
-  %t767 = xor i1 %t766, true
-  br i1 %t767, label %then.255, label %endif.257
-then.255:
-  %t768 = call { i32, [2 x i64] } @"zevic_Zevic_Fs_MakeTempDir"({ ptr, i64 } { ptr @.str.1561, i64 10 })
-  store { i32, [2 x i64] } %t768, ptr %s46
-  %t771 = getelementptr inbounds { i32, [2 x i64] }, ptr %s46, i32 0, i32 0
-  %t769 = load i32, ptr %t771
-  %t770 = icmp eq i32 %t769, 0
-  br i1 %t770, label %pat.tag.260, label %arm.next.259
-pat.tag.260:
-  %t772 = getelementptr inbounds { i32, [2 x i64] }, ptr %s46, i32 0, i32 1
-  %t773 = getelementptr inbounds { { ptr, i64 } }, ptr %t772, i32 0, i32 0
-  %t774 = getelementptr inbounds { i32, [2 x i64] }, ptr %s46, i32 0, i32 1
-  %t775 = getelementptr inbounds { { ptr, i64 } }, ptr %t774, i32 0, i32 0
-  %t776 = load { ptr, i64 }, ptr %t775
-  store { ptr, i64 } %t776, ptr %s47
-  %t777 = load { ptr, i64 }, ptr %s47
-  br label %match.end.258
-arm.next.259:
-  %t780 = getelementptr inbounds { i32, [2 x i64] }, ptr %s46, i32 0, i32 0
-  %t778 = load i32, ptr %t780
-  %t779 = icmp eq i32 %t778, 1
-  br i1 %t779, label %pat.tag.262, label %arm.next.261
-pat.tag.262:
-  %t781 = getelementptr inbounds { i32, [2 x i64] }, ptr %s46, i32 0, i32 1
-  %t782 = getelementptr inbounds { ptr }, ptr %t781, i32 0, i32 0
-  %t783 = getelementptr inbounds { i32, [2 x i64] }, ptr %s46, i32 0, i32 1
-  %t784 = getelementptr inbounds { ptr }, ptr %t783, i32 0, i32 0
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.1562, i64 82 })
-  ret i32 2
-arm.next.261:
-  unreachable
-match.end.258:
-  %t785 = phi { ptr, i64 } [ %t777, %pat.tag.260 ]
-  store { ptr, i64 } %t785, ptr %s48
-  %t786 = call ptr @zevic_sb_new()
-  %t787 = load { ptr, i64 }, ptr %s48
-  %t788 = extractvalue { ptr, i64 } %t787, 0
-  %t789 = extractvalue { ptr, i64 } %t787, 1
-  call void @zevic_sb_add(ptr %t786, ptr %t788, i64 %t789)
-  call void @zevic_sb_add(ptr %t786, ptr @.str.1563, i64 11)
-  call void @zevic_sb_finish(ptr %s49, ptr %t786)
-  %t790 = load { ptr, i64 }, ptr %s49
-  store { ptr, i64 } %t790, ptr %s50
-  %t791 = load { ptr, i64 }, ptr %s50
-  %t792 = load ptr, ptr %s45
-  %t793 = getelementptr inbounds { ptr, ptr, ptr, { ptr, i64 }, ptr, { ptr, i64 }, ptr, ptr }, ptr %t792, i32 0, i32 7
-  %t794 = load ptr, ptr %t793
-  %t795 = call { ptr, i64 } @"zevic_Zevic_Text_Join"(ptr %t794, { ptr, i64 } { ptr @.str.108, i64 1 })
-  %t796 = extractvalue { ptr, i64 } %t795, 0
-  %t797 = extractvalue { ptr, i64 } %t795, 1
-  call void @zevic_str_concat(ptr %s51, ptr @.str.1564, i64 43, ptr %t796, i64 %t797)
-  %t798 = load { ptr, i64 }, ptr %s51
-  %t799 = call { i32, [1 x i64] } @"zevic_Zevic_Fs_WriteAll"({ ptr, i64 } %t791, { ptr, i64 } %t798)
-  store { i32, [1 x i64] } %t799, ptr %s52
-  %t802 = getelementptr inbounds { i32, [1 x i64] }, ptr %s52, i32 0, i32 0
-  %t800 = load i32, ptr %t802
-  %t801 = icmp eq i32 %t800, 0
-  br i1 %t801, label %pat.tag.265, label %arm.next.264
+match.end.253:
+  %t767 = phi ptr [ %t757, %pat.tag.255 ]
+  store ptr %t767, ptr %s46
+  %t768 = load ptr, ptr %s46
+  %t769 = getelementptr inbounds { ptr, ptr, ptr, { ptr, i64 }, ptr, { ptr, i64 }, ptr, ptr }, ptr %t768, i32 0, i32 7
+  %t770 = load ptr, ptr %t769
+  %t771 = call i1 @"zevic_Array<String>_IsEmpty"(ptr %t770)
+  %t772 = xor i1 %t771, true
+  br i1 %t772, label %then.258, label %endif.260
+then.258:
+  %t773 = call { i32, [2 x i64] } @"zevic_Zevic_Fs_MakeTempDir"({ ptr, i64 } { ptr @.str.1562, i64 10 })
+  store { i32, [2 x i64] } %t773, ptr %s47
+  %t776 = getelementptr inbounds { i32, [2 x i64] }, ptr %s47, i32 0, i32 0
+  %t774 = load i32, ptr %t776
+  %t775 = icmp eq i32 %t774, 0
+  br i1 %t775, label %pat.tag.263, label %arm.next.262
+pat.tag.263:
+  %t777 = getelementptr inbounds { i32, [2 x i64] }, ptr %s47, i32 0, i32 1
+  %t778 = getelementptr inbounds { { ptr, i64 } }, ptr %t777, i32 0, i32 0
+  %t779 = getelementptr inbounds { i32, [2 x i64] }, ptr %s47, i32 0, i32 1
+  %t780 = getelementptr inbounds { { ptr, i64 } }, ptr %t779, i32 0, i32 0
+  %t781 = load { ptr, i64 }, ptr %t780
+  store { ptr, i64 } %t781, ptr %s48
+  %t782 = load { ptr, i64 }, ptr %s48
+  br label %match.end.261
+arm.next.262:
+  %t785 = getelementptr inbounds { i32, [2 x i64] }, ptr %s47, i32 0, i32 0
+  %t783 = load i32, ptr %t785
+  %t784 = icmp eq i32 %t783, 1
+  br i1 %t784, label %pat.tag.265, label %arm.next.264
 pat.tag.265:
-  %t803 = getelementptr inbounds { i32, [1 x i64] }, ptr %s52, i32 0, i32 1
-  %t804 = getelementptr inbounds { {} }, ptr %t803, i32 0, i32 0
-  %t805 = getelementptr inbounds { i32, [1 x i64] }, ptr %s52, i32 0, i32 1
-  %t806 = getelementptr inbounds { {} }, ptr %t805, i32 0, i32 0
-  br label %match.end.263
-arm.next.264:
-  %t809 = getelementptr inbounds { i32, [1 x i64] }, ptr %s52, i32 0, i32 0
-  %t807 = load i32, ptr %t809
-  %t808 = icmp eq i32 %t807, 1
-  br i1 %t808, label %pat.tag.267, label %arm.next.266
-pat.tag.267:
-  %t810 = getelementptr inbounds { i32, [1 x i64] }, ptr %s52, i32 0, i32 1
-  %t811 = getelementptr inbounds { ptr }, ptr %t810, i32 0, i32 0
-  %t812 = getelementptr inbounds { i32, [1 x i64] }, ptr %s52, i32 0, i32 1
-  %t813 = getelementptr inbounds { ptr }, ptr %t812, i32 0, i32 0
-  %t814 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t814, ptr @.str.1565, i64 28)
-  %t815 = load { ptr, i64 }, ptr %s50
-  %t816 = extractvalue { ptr, i64 } %t815, 0
-  %t817 = extractvalue { ptr, i64 } %t815, 1
-  call void @zevic_sb_add(ptr %t814, ptr %t816, i64 %t817)
-  call void @zevic_sb_finish(ptr %s53, ptr %t814)
-  %t818 = load { ptr, i64 }, ptr %s53
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t818)
+  %t786 = getelementptr inbounds { i32, [2 x i64] }, ptr %s47, i32 0, i32 1
+  %t787 = getelementptr inbounds { ptr }, ptr %t786, i32 0, i32 0
+  %t788 = getelementptr inbounds { i32, [2 x i64] }, ptr %s47, i32 0, i32 1
+  %t789 = getelementptr inbounds { ptr }, ptr %t788, i32 0, i32 0
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.1563, i64 82 })
   ret i32 2
-arm.next.266:
+arm.next.264:
   unreachable
-match.end.263:
-  %t819 = load ptr, ptr %s12
-  %t820 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t819, i32 0, i32 10
-  %t821 = load ptr, ptr %t820
-  %t822 = load { ptr, i64 }, ptr %s50
-  call void @"zevic_Array<String>_Push"(ptr %t821, { ptr, i64 } %t822)
-  br label %endif.257
-endif.257:
-  %t823 = call ptr @zevic_alloc(i64 240)
-  %t824 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 4
-  store i1 false, ptr %t824
-  %t825 = call ptr @zevic_alloc(i64 48)
-  %t828 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t829 = ptrtoint ptr %t828 to i64
-  %t826 = mul i64 0, %t829
-  %t827 = call ptr @zevic_alloc(i64 %t826)
-  %t830 = call ptr @zevic_alloc(i64 24)
-  %t831 = getelementptr inbounds { ptr, i64, i64 }, ptr %t830, i32 0, i32 0
-  store ptr %t827, ptr %t831
-  %t832 = getelementptr inbounds { ptr, i64, i64 }, ptr %t830, i32 0, i32 1
-  store i64 0, ptr %t832
-  %t833 = getelementptr inbounds { ptr, i64, i64 }, ptr %t830, i32 0, i32 2
-  store i64 0, ptr %t833
-  %t834 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t825, i32 0, i32 0
-  store ptr %t830, ptr %t834
-  %t837 = getelementptr ptr, ptr null, i32 1
-  %t838 = ptrtoint ptr %t837 to i64
-  %t835 = mul i64 0, %t838
-  %t836 = call ptr @zevic_alloc(i64 %t835)
-  %t839 = call ptr @zevic_alloc(i64 24)
-  %t840 = getelementptr inbounds { ptr, i64, i64 }, ptr %t839, i32 0, i32 0
-  store ptr %t836, ptr %t840
-  %t841 = getelementptr inbounds { ptr, i64, i64 }, ptr %t839, i32 0, i32 1
-  store i64 0, ptr %t841
-  %t842 = getelementptr inbounds { ptr, i64, i64 }, ptr %t839, i32 0, i32 2
-  store i64 0, ptr %t842
-  %t843 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t825, i32 0, i32 1
-  store ptr %t839, ptr %t843
-  %t846 = getelementptr i1, ptr null, i32 1
-  %t847 = ptrtoint ptr %t846 to i64
-  %t844 = mul i64 0, %t847
-  %t845 = call ptr @zevic_alloc(i64 %t844)
-  %t848 = call ptr @zevic_alloc(i64 24)
-  %t849 = getelementptr inbounds { ptr, i64, i64 }, ptr %t848, i32 0, i32 0
-  store ptr %t845, ptr %t849
-  %t850 = getelementptr inbounds { ptr, i64, i64 }, ptr %t848, i32 0, i32 1
-  store i64 0, ptr %t850
-  %t851 = getelementptr inbounds { ptr, i64, i64 }, ptr %t848, i32 0, i32 2
-  store i64 0, ptr %t851
-  %t852 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t825, i32 0, i32 2
-  store ptr %t848, ptr %t852
-  %t855 = getelementptr i64, ptr null, i32 1
-  %t856 = ptrtoint ptr %t855 to i64
-  %t853 = mul i64 0, %t856
-  %t854 = call ptr @zevic_alloc(i64 %t853)
-  %t857 = call ptr @zevic_alloc(i64 24)
-  %t858 = getelementptr inbounds { ptr, i64, i64 }, ptr %t857, i32 0, i32 0
-  store ptr %t854, ptr %t858
-  %t859 = getelementptr inbounds { ptr, i64, i64 }, ptr %t857, i32 0, i32 1
-  store i64 0, ptr %t859
-  %t860 = getelementptr inbounds { ptr, i64, i64 }, ptr %t857, i32 0, i32 2
-  store i64 0, ptr %t860
-  %t861 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t825, i32 0, i32 3
-  store ptr %t857, ptr %t861
-  %t862 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t825, i32 0, i32 4
-  store i64 0, ptr %t862
-  %t863 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t825, i32 0, i32 5
-  store i64 0, ptr %t863
-  %t864 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 5
-  store ptr %t825, ptr %t864
-  %t865 = call ptr @zevic_alloc(i64 48)
-  %t868 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t869 = ptrtoint ptr %t868 to i64
-  %t866 = mul i64 0, %t869
-  %t867 = call ptr @zevic_alloc(i64 %t866)
-  %t870 = call ptr @zevic_alloc(i64 24)
-  %t871 = getelementptr inbounds { ptr, i64, i64 }, ptr %t870, i32 0, i32 0
-  store ptr %t867, ptr %t871
-  %t872 = getelementptr inbounds { ptr, i64, i64 }, ptr %t870, i32 0, i32 1
-  store i64 0, ptr %t872
-  %t873 = getelementptr inbounds { ptr, i64, i64 }, ptr %t870, i32 0, i32 2
-  store i64 0, ptr %t873
-  %t874 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t865, i32 0, i32 0
-  store ptr %t870, ptr %t874
-  %t877 = getelementptr ptr, ptr null, i32 1
-  %t878 = ptrtoint ptr %t877 to i64
-  %t875 = mul i64 0, %t878
-  %t876 = call ptr @zevic_alloc(i64 %t875)
-  %t879 = call ptr @zevic_alloc(i64 24)
-  %t880 = getelementptr inbounds { ptr, i64, i64 }, ptr %t879, i32 0, i32 0
-  store ptr %t876, ptr %t880
-  %t881 = getelementptr inbounds { ptr, i64, i64 }, ptr %t879, i32 0, i32 1
-  store i64 0, ptr %t881
-  %t882 = getelementptr inbounds { ptr, i64, i64 }, ptr %t879, i32 0, i32 2
-  store i64 0, ptr %t882
-  %t883 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t865, i32 0, i32 1
-  store ptr %t879, ptr %t883
-  %t886 = getelementptr i1, ptr null, i32 1
-  %t887 = ptrtoint ptr %t886 to i64
-  %t884 = mul i64 0, %t887
-  %t885 = call ptr @zevic_alloc(i64 %t884)
-  %t888 = call ptr @zevic_alloc(i64 24)
-  %t889 = getelementptr inbounds { ptr, i64, i64 }, ptr %t888, i32 0, i32 0
-  store ptr %t885, ptr %t889
-  %t890 = getelementptr inbounds { ptr, i64, i64 }, ptr %t888, i32 0, i32 1
-  store i64 0, ptr %t890
-  %t891 = getelementptr inbounds { ptr, i64, i64 }, ptr %t888, i32 0, i32 2
-  store i64 0, ptr %t891
-  %t892 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t865, i32 0, i32 2
-  store ptr %t888, ptr %t892
-  %t895 = getelementptr i64, ptr null, i32 1
-  %t896 = ptrtoint ptr %t895 to i64
-  %t893 = mul i64 0, %t896
-  %t894 = call ptr @zevic_alloc(i64 %t893)
-  %t897 = call ptr @zevic_alloc(i64 24)
-  %t898 = getelementptr inbounds { ptr, i64, i64 }, ptr %t897, i32 0, i32 0
-  store ptr %t894, ptr %t898
-  %t899 = getelementptr inbounds { ptr, i64, i64 }, ptr %t897, i32 0, i32 1
-  store i64 0, ptr %t899
-  %t900 = getelementptr inbounds { ptr, i64, i64 }, ptr %t897, i32 0, i32 2
-  store i64 0, ptr %t900
-  %t901 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t865, i32 0, i32 3
-  store ptr %t897, ptr %t901
-  %t902 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t865, i32 0, i32 4
-  store i64 0, ptr %t902
-  %t903 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t865, i32 0, i32 5
-  store i64 0, ptr %t903
-  %t904 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 6
-  store ptr %t865, ptr %t904
-  %t905 = call ptr @zevic_alloc(i64 48)
-  %t908 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t909 = ptrtoint ptr %t908 to i64
-  %t906 = mul i64 0, %t909
-  %t907 = call ptr @zevic_alloc(i64 %t906)
-  %t910 = call ptr @zevic_alloc(i64 24)
-  %t911 = getelementptr inbounds { ptr, i64, i64 }, ptr %t910, i32 0, i32 0
-  store ptr %t907, ptr %t911
-  %t912 = getelementptr inbounds { ptr, i64, i64 }, ptr %t910, i32 0, i32 1
-  store i64 0, ptr %t912
-  %t913 = getelementptr inbounds { ptr, i64, i64 }, ptr %t910, i32 0, i32 2
-  store i64 0, ptr %t913
-  %t914 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t905, i32 0, i32 0
-  store ptr %t910, ptr %t914
-  %t917 = getelementptr ptr, ptr null, i32 1
-  %t918 = ptrtoint ptr %t917 to i64
-  %t915 = mul i64 0, %t918
-  %t916 = call ptr @zevic_alloc(i64 %t915)
-  %t919 = call ptr @zevic_alloc(i64 24)
-  %t920 = getelementptr inbounds { ptr, i64, i64 }, ptr %t919, i32 0, i32 0
-  store ptr %t916, ptr %t920
-  %t921 = getelementptr inbounds { ptr, i64, i64 }, ptr %t919, i32 0, i32 1
-  store i64 0, ptr %t921
-  %t922 = getelementptr inbounds { ptr, i64, i64 }, ptr %t919, i32 0, i32 2
-  store i64 0, ptr %t922
-  %t923 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t905, i32 0, i32 1
-  store ptr %t919, ptr %t923
-  %t926 = getelementptr i1, ptr null, i32 1
-  %t927 = ptrtoint ptr %t926 to i64
-  %t924 = mul i64 0, %t927
-  %t925 = call ptr @zevic_alloc(i64 %t924)
-  %t928 = call ptr @zevic_alloc(i64 24)
-  %t929 = getelementptr inbounds { ptr, i64, i64 }, ptr %t928, i32 0, i32 0
-  store ptr %t925, ptr %t929
-  %t930 = getelementptr inbounds { ptr, i64, i64 }, ptr %t928, i32 0, i32 1
-  store i64 0, ptr %t930
-  %t931 = getelementptr inbounds { ptr, i64, i64 }, ptr %t928, i32 0, i32 2
-  store i64 0, ptr %t931
-  %t932 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t905, i32 0, i32 2
-  store ptr %t928, ptr %t932
-  %t935 = getelementptr i64, ptr null, i32 1
-  %t936 = ptrtoint ptr %t935 to i64
-  %t933 = mul i64 0, %t936
-  %t934 = call ptr @zevic_alloc(i64 %t933)
-  %t937 = call ptr @zevic_alloc(i64 24)
-  %t938 = getelementptr inbounds { ptr, i64, i64 }, ptr %t937, i32 0, i32 0
-  store ptr %t934, ptr %t938
-  %t939 = getelementptr inbounds { ptr, i64, i64 }, ptr %t937, i32 0, i32 1
-  store i64 0, ptr %t939
-  %t940 = getelementptr inbounds { ptr, i64, i64 }, ptr %t937, i32 0, i32 2
-  store i64 0, ptr %t940
-  %t941 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t905, i32 0, i32 3
-  store ptr %t937, ptr %t941
-  %t942 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t905, i32 0, i32 4
-  store i64 0, ptr %t942
-  %t943 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t905, i32 0, i32 5
-  store i64 0, ptr %t943
-  %t944 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 7
-  store ptr %t905, ptr %t944
-  %t945 = call ptr @zevic_alloc(i64 48)
-  %t948 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t949 = ptrtoint ptr %t948 to i64
-  %t946 = mul i64 0, %t949
-  %t947 = call ptr @zevic_alloc(i64 %t946)
-  %t950 = call ptr @zevic_alloc(i64 24)
-  %t951 = getelementptr inbounds { ptr, i64, i64 }, ptr %t950, i32 0, i32 0
-  store ptr %t947, ptr %t951
-  %t952 = getelementptr inbounds { ptr, i64, i64 }, ptr %t950, i32 0, i32 1
-  store i64 0, ptr %t952
-  %t953 = getelementptr inbounds { ptr, i64, i64 }, ptr %t950, i32 0, i32 2
-  store i64 0, ptr %t953
-  %t954 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t945, i32 0, i32 0
-  store ptr %t950, ptr %t954
-  %t957 = getelementptr ptr, ptr null, i32 1
-  %t958 = ptrtoint ptr %t957 to i64
-  %t955 = mul i64 0, %t958
-  %t956 = call ptr @zevic_alloc(i64 %t955)
-  %t959 = call ptr @zevic_alloc(i64 24)
-  %t960 = getelementptr inbounds { ptr, i64, i64 }, ptr %t959, i32 0, i32 0
-  store ptr %t956, ptr %t960
-  %t961 = getelementptr inbounds { ptr, i64, i64 }, ptr %t959, i32 0, i32 1
-  store i64 0, ptr %t961
-  %t962 = getelementptr inbounds { ptr, i64, i64 }, ptr %t959, i32 0, i32 2
-  store i64 0, ptr %t962
-  %t963 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t945, i32 0, i32 1
-  store ptr %t959, ptr %t963
-  %t966 = getelementptr i1, ptr null, i32 1
-  %t967 = ptrtoint ptr %t966 to i64
-  %t964 = mul i64 0, %t967
-  %t965 = call ptr @zevic_alloc(i64 %t964)
-  %t968 = call ptr @zevic_alloc(i64 24)
-  %t969 = getelementptr inbounds { ptr, i64, i64 }, ptr %t968, i32 0, i32 0
-  store ptr %t965, ptr %t969
-  %t970 = getelementptr inbounds { ptr, i64, i64 }, ptr %t968, i32 0, i32 1
-  store i64 0, ptr %t970
-  %t971 = getelementptr inbounds { ptr, i64, i64 }, ptr %t968, i32 0, i32 2
-  store i64 0, ptr %t971
-  %t972 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t945, i32 0, i32 2
-  store ptr %t968, ptr %t972
-  %t975 = getelementptr i64, ptr null, i32 1
-  %t976 = ptrtoint ptr %t975 to i64
-  %t973 = mul i64 0, %t976
-  %t974 = call ptr @zevic_alloc(i64 %t973)
-  %t977 = call ptr @zevic_alloc(i64 24)
-  %t978 = getelementptr inbounds { ptr, i64, i64 }, ptr %t977, i32 0, i32 0
-  store ptr %t974, ptr %t978
-  %t979 = getelementptr inbounds { ptr, i64, i64 }, ptr %t977, i32 0, i32 1
-  store i64 0, ptr %t979
-  %t980 = getelementptr inbounds { ptr, i64, i64 }, ptr %t977, i32 0, i32 2
-  store i64 0, ptr %t980
-  %t981 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t945, i32 0, i32 3
-  store ptr %t977, ptr %t981
-  %t982 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t945, i32 0, i32 4
-  store i64 0, ptr %t982
-  %t983 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t945, i32 0, i32 5
-  store i64 0, ptr %t983
-  %t984 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 8
-  store ptr %t945, ptr %t984
-  %t987 = getelementptr ptr, ptr null, i32 1
-  %t988 = ptrtoint ptr %t987 to i64
-  %t985 = mul i64 0, %t988
-  %t986 = call ptr @zevic_alloc(i64 %t985)
-  %t989 = call ptr @zevic_alloc(i64 24)
-  %t990 = getelementptr inbounds { ptr, i64, i64 }, ptr %t989, i32 0, i32 0
-  store ptr %t986, ptr %t990
-  %t991 = getelementptr inbounds { ptr, i64, i64 }, ptr %t989, i32 0, i32 1
-  store i64 0, ptr %t991
-  %t992 = getelementptr inbounds { ptr, i64, i64 }, ptr %t989, i32 0, i32 2
-  store i64 0, ptr %t992
-  %t993 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 9
-  store ptr %t989, ptr %t993
-  %t996 = getelementptr ptr, ptr null, i32 1
-  %t997 = ptrtoint ptr %t996 to i64
-  %t994 = mul i64 0, %t997
-  %t995 = call ptr @zevic_alloc(i64 %t994)
-  %t998 = call ptr @zevic_alloc(i64 24)
-  %t999 = getelementptr inbounds { ptr, i64, i64 }, ptr %t998, i32 0, i32 0
-  store ptr %t995, ptr %t999
-  %t1000 = getelementptr inbounds { ptr, i64, i64 }, ptr %t998, i32 0, i32 1
-  store i64 0, ptr %t1000
-  %t1001 = getelementptr inbounds { ptr, i64, i64 }, ptr %t998, i32 0, i32 2
-  store i64 0, ptr %t1001
-  %t1002 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 10
-  store ptr %t998, ptr %t1002
-  %t1003 = call ptr @zevic_alloc(i64 8)
-  %t1006 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t1007 = ptrtoint ptr %t1006 to i64
-  %t1004 = mul i64 0, %t1007
-  %t1005 = call ptr @zevic_alloc(i64 %t1004)
-  %t1008 = call ptr @zevic_alloc(i64 24)
-  %t1009 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1008, i32 0, i32 0
-  store ptr %t1005, ptr %t1009
-  %t1010 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1008, i32 0, i32 1
-  store i64 0, ptr %t1010
-  %t1011 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1008, i32 0, i32 2
-  store i64 0, ptr %t1011
-  %t1012 = getelementptr inbounds { ptr }, ptr %t1003, i32 0, i32 0
-  store ptr %t1008, ptr %t1012
-  %t1013 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 11
-  store ptr %t1003, ptr %t1013
-  %t1014 = call ptr @zevic_alloc(i64 8)
-  %t1017 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t1018 = ptrtoint ptr %t1017 to i64
-  %t1015 = mul i64 0, %t1018
-  %t1016 = call ptr @zevic_alloc(i64 %t1015)
-  %t1019 = call ptr @zevic_alloc(i64 24)
-  %t1020 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1019, i32 0, i32 0
-  store ptr %t1016, ptr %t1020
-  %t1021 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1019, i32 0, i32 1
-  store i64 0, ptr %t1021
-  %t1022 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1019, i32 0, i32 2
-  store i64 0, ptr %t1022
-  %t1023 = getelementptr inbounds { ptr }, ptr %t1014, i32 0, i32 0
-  store ptr %t1019, ptr %t1023
-  %t1024 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 12
-  store ptr %t1014, ptr %t1024
-  %t1025 = call ptr @zevic_alloc(i64 8)
-  %t1028 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t1029 = ptrtoint ptr %t1028 to i64
-  %t1026 = mul i64 0, %t1029
-  %t1027 = call ptr @zevic_alloc(i64 %t1026)
-  %t1030 = call ptr @zevic_alloc(i64 24)
-  %t1031 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1030, i32 0, i32 0
-  store ptr %t1027, ptr %t1031
-  %t1032 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1030, i32 0, i32 1
-  store i64 0, ptr %t1032
-  %t1033 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1030, i32 0, i32 2
-  store i64 0, ptr %t1033
-  %t1034 = getelementptr inbounds { ptr }, ptr %t1025, i32 0, i32 0
-  store ptr %t1030, ptr %t1034
-  %t1035 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 13
-  store ptr %t1025, ptr %t1035
-  %t1036 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 14
-  store i1 false, ptr %t1036
-  %t1039 = getelementptr ptr, ptr null, i32 1
-  %t1040 = ptrtoint ptr %t1039 to i64
-  %t1037 = mul i64 0, %t1040
-  %t1038 = call ptr @zevic_alloc(i64 %t1037)
-  %t1041 = call ptr @zevic_alloc(i64 24)
-  %t1042 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1041, i32 0, i32 0
-  store ptr %t1038, ptr %t1042
-  %t1043 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1041, i32 0, i32 1
-  store i64 0, ptr %t1043
-  %t1044 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1041, i32 0, i32 2
-  store i64 0, ptr %t1044
-  %t1045 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 15
-  store ptr %t1041, ptr %t1045
-  %t1048 = getelementptr ptr, ptr null, i32 1
-  %t1049 = ptrtoint ptr %t1048 to i64
-  %t1046 = mul i64 0, %t1049
-  %t1047 = call ptr @zevic_alloc(i64 %t1046)
-  %t1050 = call ptr @zevic_alloc(i64 24)
-  %t1051 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1050, i32 0, i32 0
-  store ptr %t1047, ptr %t1051
-  %t1052 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1050, i32 0, i32 1
-  store i64 0, ptr %t1052
-  %t1053 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1050, i32 0, i32 2
-  store i64 0, ptr %t1053
-  %t1054 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 16
-  store ptr %t1050, ptr %t1054
-  %t1055 = call ptr @zevic_alloc(i64 48)
-  %t1058 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t1059 = ptrtoint ptr %t1058 to i64
-  %t1056 = mul i64 0, %t1059
-  %t1057 = call ptr @zevic_alloc(i64 %t1056)
-  %t1060 = call ptr @zevic_alloc(i64 24)
-  %t1061 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1060, i32 0, i32 0
-  store ptr %t1057, ptr %t1061
-  %t1062 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1060, i32 0, i32 1
-  store i64 0, ptr %t1062
-  %t1063 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1060, i32 0, i32 2
-  store i64 0, ptr %t1063
-  %t1064 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1055, i32 0, i32 0
-  store ptr %t1060, ptr %t1064
-  %t1067 = getelementptr i1, ptr null, i32 1
-  %t1068 = ptrtoint ptr %t1067 to i64
-  %t1065 = mul i64 0, %t1068
-  %t1066 = call ptr @zevic_alloc(i64 %t1065)
-  %t1069 = call ptr @zevic_alloc(i64 24)
-  %t1070 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1069, i32 0, i32 0
-  store ptr %t1066, ptr %t1070
-  %t1071 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1069, i32 0, i32 1
-  store i64 0, ptr %t1071
-  %t1072 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1069, i32 0, i32 2
-  store i64 0, ptr %t1072
-  %t1073 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1055, i32 0, i32 1
-  store ptr %t1069, ptr %t1073
-  %t1076 = getelementptr i1, ptr null, i32 1
-  %t1077 = ptrtoint ptr %t1076 to i64
-  %t1074 = mul i64 0, %t1077
-  %t1075 = call ptr @zevic_alloc(i64 %t1074)
-  %t1078 = call ptr @zevic_alloc(i64 24)
-  %t1079 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1078, i32 0, i32 0
-  store ptr %t1075, ptr %t1079
-  %t1080 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1078, i32 0, i32 1
-  store i64 0, ptr %t1080
-  %t1081 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1078, i32 0, i32 2
-  store i64 0, ptr %t1081
-  %t1082 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1055, i32 0, i32 2
-  store ptr %t1078, ptr %t1082
-  %t1085 = getelementptr i64, ptr null, i32 1
-  %t1086 = ptrtoint ptr %t1085 to i64
-  %t1083 = mul i64 0, %t1086
-  %t1084 = call ptr @zevic_alloc(i64 %t1083)
-  %t1087 = call ptr @zevic_alloc(i64 24)
-  %t1088 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1087, i32 0, i32 0
-  store ptr %t1084, ptr %t1088
-  %t1089 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1087, i32 0, i32 1
-  store i64 0, ptr %t1089
-  %t1090 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1087, i32 0, i32 2
-  store i64 0, ptr %t1090
-  %t1091 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1055, i32 0, i32 3
-  store ptr %t1087, ptr %t1091
-  %t1092 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1055, i32 0, i32 4
-  store i64 0, ptr %t1092
-  %t1093 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1055, i32 0, i32 5
-  store i64 0, ptr %t1093
-  %t1094 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 17
-  store ptr %t1055, ptr %t1094
-  %t1095 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 18
+match.end.261:
+  %t790 = phi { ptr, i64 } [ %t782, %pat.tag.263 ]
+  store { ptr, i64 } %t790, ptr %s49
+  %t791 = call ptr @zevic_sb_new()
+  %t792 = load { ptr, i64 }, ptr %s49
+  %t793 = extractvalue { ptr, i64 } %t792, 0
+  %t794 = extractvalue { ptr, i64 } %t792, 1
+  call void @zevic_sb_add(ptr %t791, ptr %t793, i64 %t794)
+  call void @zevic_sb_add(ptr %t791, ptr @.str.1564, i64 11)
+  call void @zevic_sb_finish(ptr %s50, ptr %t791)
+  %t795 = load { ptr, i64 }, ptr %s50
+  store { ptr, i64 } %t795, ptr %s51
+  %t796 = load { ptr, i64 }, ptr %s51
+  %t797 = load ptr, ptr %s46
+  %t798 = getelementptr inbounds { ptr, ptr, ptr, { ptr, i64 }, ptr, { ptr, i64 }, ptr, ptr }, ptr %t797, i32 0, i32 7
+  %t799 = load ptr, ptr %t798
+  %t800 = call { ptr, i64 } @"zevic_Zevic_Text_Join"(ptr %t799, { ptr, i64 } { ptr @.str.108, i64 1 })
+  %t801 = extractvalue { ptr, i64 } %t800, 0
+  %t802 = extractvalue { ptr, i64 } %t800, 1
+  call void @zevic_str_concat(ptr %s52, ptr @.str.1565, i64 43, ptr %t801, i64 %t802)
+  %t803 = load { ptr, i64 }, ptr %s52
+  %t804 = call { i32, [1 x i64] } @"zevic_Zevic_Fs_WriteAll"({ ptr, i64 } %t796, { ptr, i64 } %t803)
+  store { i32, [1 x i64] } %t804, ptr %s53
+  %t807 = getelementptr inbounds { i32, [1 x i64] }, ptr %s53, i32 0, i32 0
+  %t805 = load i32, ptr %t807
+  %t806 = icmp eq i32 %t805, 0
+  br i1 %t806, label %pat.tag.268, label %arm.next.267
+pat.tag.268:
+  %t808 = getelementptr inbounds { i32, [1 x i64] }, ptr %s53, i32 0, i32 1
+  %t809 = getelementptr inbounds { {} }, ptr %t808, i32 0, i32 0
+  %t810 = getelementptr inbounds { i32, [1 x i64] }, ptr %s53, i32 0, i32 1
+  %t811 = getelementptr inbounds { {} }, ptr %t810, i32 0, i32 0
+  br label %match.end.266
+arm.next.267:
+  %t814 = getelementptr inbounds { i32, [1 x i64] }, ptr %s53, i32 0, i32 0
+  %t812 = load i32, ptr %t814
+  %t813 = icmp eq i32 %t812, 1
+  br i1 %t813, label %pat.tag.270, label %arm.next.269
+pat.tag.270:
+  %t815 = getelementptr inbounds { i32, [1 x i64] }, ptr %s53, i32 0, i32 1
+  %t816 = getelementptr inbounds { ptr }, ptr %t815, i32 0, i32 0
+  %t817 = getelementptr inbounds { i32, [1 x i64] }, ptr %s53, i32 0, i32 1
+  %t818 = getelementptr inbounds { ptr }, ptr %t817, i32 0, i32 0
+  %t819 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t819, ptr @.str.1566, i64 28)
+  %t820 = load { ptr, i64 }, ptr %s51
+  %t821 = extractvalue { ptr, i64 } %t820, 0
+  %t822 = extractvalue { ptr, i64 } %t820, 1
+  call void @zevic_sb_add(ptr %t819, ptr %t821, i64 %t822)
+  call void @zevic_sb_finish(ptr %s54, ptr %t819)
+  %t823 = load { ptr, i64 }, ptr %s54
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t823)
+  ret i32 2
+arm.next.269:
+  unreachable
+match.end.266:
+  %t824 = load ptr, ptr %s13
+  %t825 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t824, i32 0, i32 10
+  %t826 = load ptr, ptr %t825
+  %t827 = load { ptr, i64 }, ptr %s51
+  call void @"zevic_Array<String>_Push"(ptr %t826, { ptr, i64 } %t827)
+  br label %endif.260
+endif.260:
+  %t828 = call ptr @zevic_alloc(i64 240)
+  %t829 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 4
+  store i1 false, ptr %t829
+  %t830 = call ptr @zevic_alloc(i64 48)
+  %t833 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t834 = ptrtoint ptr %t833 to i64
+  %t831 = mul i64 0, %t834
+  %t832 = call ptr @zevic_alloc(i64 %t831)
+  %t835 = call ptr @zevic_alloc(i64 24)
+  %t836 = getelementptr inbounds { ptr, i64, i64 }, ptr %t835, i32 0, i32 0
+  store ptr %t832, ptr %t836
+  %t837 = getelementptr inbounds { ptr, i64, i64 }, ptr %t835, i32 0, i32 1
+  store i64 0, ptr %t837
+  %t838 = getelementptr inbounds { ptr, i64, i64 }, ptr %t835, i32 0, i32 2
+  store i64 0, ptr %t838
+  %t839 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t830, i32 0, i32 0
+  store ptr %t835, ptr %t839
+  %t842 = getelementptr ptr, ptr null, i32 1
+  %t843 = ptrtoint ptr %t842 to i64
+  %t840 = mul i64 0, %t843
+  %t841 = call ptr @zevic_alloc(i64 %t840)
+  %t844 = call ptr @zevic_alloc(i64 24)
+  %t845 = getelementptr inbounds { ptr, i64, i64 }, ptr %t844, i32 0, i32 0
+  store ptr %t841, ptr %t845
+  %t846 = getelementptr inbounds { ptr, i64, i64 }, ptr %t844, i32 0, i32 1
+  store i64 0, ptr %t846
+  %t847 = getelementptr inbounds { ptr, i64, i64 }, ptr %t844, i32 0, i32 2
+  store i64 0, ptr %t847
+  %t848 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t830, i32 0, i32 1
+  store ptr %t844, ptr %t848
+  %t851 = getelementptr i1, ptr null, i32 1
+  %t852 = ptrtoint ptr %t851 to i64
+  %t849 = mul i64 0, %t852
+  %t850 = call ptr @zevic_alloc(i64 %t849)
+  %t853 = call ptr @zevic_alloc(i64 24)
+  %t854 = getelementptr inbounds { ptr, i64, i64 }, ptr %t853, i32 0, i32 0
+  store ptr %t850, ptr %t854
+  %t855 = getelementptr inbounds { ptr, i64, i64 }, ptr %t853, i32 0, i32 1
+  store i64 0, ptr %t855
+  %t856 = getelementptr inbounds { ptr, i64, i64 }, ptr %t853, i32 0, i32 2
+  store i64 0, ptr %t856
+  %t857 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t830, i32 0, i32 2
+  store ptr %t853, ptr %t857
+  %t860 = getelementptr i64, ptr null, i32 1
+  %t861 = ptrtoint ptr %t860 to i64
+  %t858 = mul i64 0, %t861
+  %t859 = call ptr @zevic_alloc(i64 %t858)
+  %t862 = call ptr @zevic_alloc(i64 24)
+  %t863 = getelementptr inbounds { ptr, i64, i64 }, ptr %t862, i32 0, i32 0
+  store ptr %t859, ptr %t863
+  %t864 = getelementptr inbounds { ptr, i64, i64 }, ptr %t862, i32 0, i32 1
+  store i64 0, ptr %t864
+  %t865 = getelementptr inbounds { ptr, i64, i64 }, ptr %t862, i32 0, i32 2
+  store i64 0, ptr %t865
+  %t866 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t830, i32 0, i32 3
+  store ptr %t862, ptr %t866
+  %t867 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t830, i32 0, i32 4
+  store i64 0, ptr %t867
+  %t868 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t830, i32 0, i32 5
+  store i64 0, ptr %t868
+  %t869 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 5
+  store ptr %t830, ptr %t869
+  %t870 = call ptr @zevic_alloc(i64 48)
+  %t873 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t874 = ptrtoint ptr %t873 to i64
+  %t871 = mul i64 0, %t874
+  %t872 = call ptr @zevic_alloc(i64 %t871)
+  %t875 = call ptr @zevic_alloc(i64 24)
+  %t876 = getelementptr inbounds { ptr, i64, i64 }, ptr %t875, i32 0, i32 0
+  store ptr %t872, ptr %t876
+  %t877 = getelementptr inbounds { ptr, i64, i64 }, ptr %t875, i32 0, i32 1
+  store i64 0, ptr %t877
+  %t878 = getelementptr inbounds { ptr, i64, i64 }, ptr %t875, i32 0, i32 2
+  store i64 0, ptr %t878
+  %t879 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t870, i32 0, i32 0
+  store ptr %t875, ptr %t879
+  %t882 = getelementptr ptr, ptr null, i32 1
+  %t883 = ptrtoint ptr %t882 to i64
+  %t880 = mul i64 0, %t883
+  %t881 = call ptr @zevic_alloc(i64 %t880)
+  %t884 = call ptr @zevic_alloc(i64 24)
+  %t885 = getelementptr inbounds { ptr, i64, i64 }, ptr %t884, i32 0, i32 0
+  store ptr %t881, ptr %t885
+  %t886 = getelementptr inbounds { ptr, i64, i64 }, ptr %t884, i32 0, i32 1
+  store i64 0, ptr %t886
+  %t887 = getelementptr inbounds { ptr, i64, i64 }, ptr %t884, i32 0, i32 2
+  store i64 0, ptr %t887
+  %t888 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t870, i32 0, i32 1
+  store ptr %t884, ptr %t888
+  %t891 = getelementptr i1, ptr null, i32 1
+  %t892 = ptrtoint ptr %t891 to i64
+  %t889 = mul i64 0, %t892
+  %t890 = call ptr @zevic_alloc(i64 %t889)
+  %t893 = call ptr @zevic_alloc(i64 24)
+  %t894 = getelementptr inbounds { ptr, i64, i64 }, ptr %t893, i32 0, i32 0
+  store ptr %t890, ptr %t894
+  %t895 = getelementptr inbounds { ptr, i64, i64 }, ptr %t893, i32 0, i32 1
+  store i64 0, ptr %t895
+  %t896 = getelementptr inbounds { ptr, i64, i64 }, ptr %t893, i32 0, i32 2
+  store i64 0, ptr %t896
+  %t897 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t870, i32 0, i32 2
+  store ptr %t893, ptr %t897
+  %t900 = getelementptr i64, ptr null, i32 1
+  %t901 = ptrtoint ptr %t900 to i64
+  %t898 = mul i64 0, %t901
+  %t899 = call ptr @zevic_alloc(i64 %t898)
+  %t902 = call ptr @zevic_alloc(i64 24)
+  %t903 = getelementptr inbounds { ptr, i64, i64 }, ptr %t902, i32 0, i32 0
+  store ptr %t899, ptr %t903
+  %t904 = getelementptr inbounds { ptr, i64, i64 }, ptr %t902, i32 0, i32 1
+  store i64 0, ptr %t904
+  %t905 = getelementptr inbounds { ptr, i64, i64 }, ptr %t902, i32 0, i32 2
+  store i64 0, ptr %t905
+  %t906 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t870, i32 0, i32 3
+  store ptr %t902, ptr %t906
+  %t907 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t870, i32 0, i32 4
+  store i64 0, ptr %t907
+  %t908 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t870, i32 0, i32 5
+  store i64 0, ptr %t908
+  %t909 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 6
+  store ptr %t870, ptr %t909
+  %t910 = call ptr @zevic_alloc(i64 48)
+  %t913 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t914 = ptrtoint ptr %t913 to i64
+  %t911 = mul i64 0, %t914
+  %t912 = call ptr @zevic_alloc(i64 %t911)
+  %t915 = call ptr @zevic_alloc(i64 24)
+  %t916 = getelementptr inbounds { ptr, i64, i64 }, ptr %t915, i32 0, i32 0
+  store ptr %t912, ptr %t916
+  %t917 = getelementptr inbounds { ptr, i64, i64 }, ptr %t915, i32 0, i32 1
+  store i64 0, ptr %t917
+  %t918 = getelementptr inbounds { ptr, i64, i64 }, ptr %t915, i32 0, i32 2
+  store i64 0, ptr %t918
+  %t919 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t910, i32 0, i32 0
+  store ptr %t915, ptr %t919
+  %t922 = getelementptr ptr, ptr null, i32 1
+  %t923 = ptrtoint ptr %t922 to i64
+  %t920 = mul i64 0, %t923
+  %t921 = call ptr @zevic_alloc(i64 %t920)
+  %t924 = call ptr @zevic_alloc(i64 24)
+  %t925 = getelementptr inbounds { ptr, i64, i64 }, ptr %t924, i32 0, i32 0
+  store ptr %t921, ptr %t925
+  %t926 = getelementptr inbounds { ptr, i64, i64 }, ptr %t924, i32 0, i32 1
+  store i64 0, ptr %t926
+  %t927 = getelementptr inbounds { ptr, i64, i64 }, ptr %t924, i32 0, i32 2
+  store i64 0, ptr %t927
+  %t928 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t910, i32 0, i32 1
+  store ptr %t924, ptr %t928
+  %t931 = getelementptr i1, ptr null, i32 1
+  %t932 = ptrtoint ptr %t931 to i64
+  %t929 = mul i64 0, %t932
+  %t930 = call ptr @zevic_alloc(i64 %t929)
+  %t933 = call ptr @zevic_alloc(i64 24)
+  %t934 = getelementptr inbounds { ptr, i64, i64 }, ptr %t933, i32 0, i32 0
+  store ptr %t930, ptr %t934
+  %t935 = getelementptr inbounds { ptr, i64, i64 }, ptr %t933, i32 0, i32 1
+  store i64 0, ptr %t935
+  %t936 = getelementptr inbounds { ptr, i64, i64 }, ptr %t933, i32 0, i32 2
+  store i64 0, ptr %t936
+  %t937 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t910, i32 0, i32 2
+  store ptr %t933, ptr %t937
+  %t940 = getelementptr i64, ptr null, i32 1
+  %t941 = ptrtoint ptr %t940 to i64
+  %t938 = mul i64 0, %t941
+  %t939 = call ptr @zevic_alloc(i64 %t938)
+  %t942 = call ptr @zevic_alloc(i64 24)
+  %t943 = getelementptr inbounds { ptr, i64, i64 }, ptr %t942, i32 0, i32 0
+  store ptr %t939, ptr %t943
+  %t944 = getelementptr inbounds { ptr, i64, i64 }, ptr %t942, i32 0, i32 1
+  store i64 0, ptr %t944
+  %t945 = getelementptr inbounds { ptr, i64, i64 }, ptr %t942, i32 0, i32 2
+  store i64 0, ptr %t945
+  %t946 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t910, i32 0, i32 3
+  store ptr %t942, ptr %t946
+  %t947 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t910, i32 0, i32 4
+  store i64 0, ptr %t947
+  %t948 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t910, i32 0, i32 5
+  store i64 0, ptr %t948
+  %t949 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 7
+  store ptr %t910, ptr %t949
+  %t950 = call ptr @zevic_alloc(i64 48)
+  %t953 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t954 = ptrtoint ptr %t953 to i64
+  %t951 = mul i64 0, %t954
+  %t952 = call ptr @zevic_alloc(i64 %t951)
+  %t955 = call ptr @zevic_alloc(i64 24)
+  %t956 = getelementptr inbounds { ptr, i64, i64 }, ptr %t955, i32 0, i32 0
+  store ptr %t952, ptr %t956
+  %t957 = getelementptr inbounds { ptr, i64, i64 }, ptr %t955, i32 0, i32 1
+  store i64 0, ptr %t957
+  %t958 = getelementptr inbounds { ptr, i64, i64 }, ptr %t955, i32 0, i32 2
+  store i64 0, ptr %t958
+  %t959 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t950, i32 0, i32 0
+  store ptr %t955, ptr %t959
+  %t962 = getelementptr ptr, ptr null, i32 1
+  %t963 = ptrtoint ptr %t962 to i64
+  %t960 = mul i64 0, %t963
+  %t961 = call ptr @zevic_alloc(i64 %t960)
+  %t964 = call ptr @zevic_alloc(i64 24)
+  %t965 = getelementptr inbounds { ptr, i64, i64 }, ptr %t964, i32 0, i32 0
+  store ptr %t961, ptr %t965
+  %t966 = getelementptr inbounds { ptr, i64, i64 }, ptr %t964, i32 0, i32 1
+  store i64 0, ptr %t966
+  %t967 = getelementptr inbounds { ptr, i64, i64 }, ptr %t964, i32 0, i32 2
+  store i64 0, ptr %t967
+  %t968 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t950, i32 0, i32 1
+  store ptr %t964, ptr %t968
+  %t971 = getelementptr i1, ptr null, i32 1
+  %t972 = ptrtoint ptr %t971 to i64
+  %t969 = mul i64 0, %t972
+  %t970 = call ptr @zevic_alloc(i64 %t969)
+  %t973 = call ptr @zevic_alloc(i64 24)
+  %t974 = getelementptr inbounds { ptr, i64, i64 }, ptr %t973, i32 0, i32 0
+  store ptr %t970, ptr %t974
+  %t975 = getelementptr inbounds { ptr, i64, i64 }, ptr %t973, i32 0, i32 1
+  store i64 0, ptr %t975
+  %t976 = getelementptr inbounds { ptr, i64, i64 }, ptr %t973, i32 0, i32 2
+  store i64 0, ptr %t976
+  %t977 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t950, i32 0, i32 2
+  store ptr %t973, ptr %t977
+  %t980 = getelementptr i64, ptr null, i32 1
+  %t981 = ptrtoint ptr %t980 to i64
+  %t978 = mul i64 0, %t981
+  %t979 = call ptr @zevic_alloc(i64 %t978)
+  %t982 = call ptr @zevic_alloc(i64 24)
+  %t983 = getelementptr inbounds { ptr, i64, i64 }, ptr %t982, i32 0, i32 0
+  store ptr %t979, ptr %t983
+  %t984 = getelementptr inbounds { ptr, i64, i64 }, ptr %t982, i32 0, i32 1
+  store i64 0, ptr %t984
+  %t985 = getelementptr inbounds { ptr, i64, i64 }, ptr %t982, i32 0, i32 2
+  store i64 0, ptr %t985
+  %t986 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t950, i32 0, i32 3
+  store ptr %t982, ptr %t986
+  %t987 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t950, i32 0, i32 4
+  store i64 0, ptr %t987
+  %t988 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t950, i32 0, i32 5
+  store i64 0, ptr %t988
+  %t989 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 8
+  store ptr %t950, ptr %t989
+  %t992 = getelementptr ptr, ptr null, i32 1
+  %t993 = ptrtoint ptr %t992 to i64
+  %t990 = mul i64 0, %t993
+  %t991 = call ptr @zevic_alloc(i64 %t990)
+  %t994 = call ptr @zevic_alloc(i64 24)
+  %t995 = getelementptr inbounds { ptr, i64, i64 }, ptr %t994, i32 0, i32 0
+  store ptr %t991, ptr %t995
+  %t996 = getelementptr inbounds { ptr, i64, i64 }, ptr %t994, i32 0, i32 1
+  store i64 0, ptr %t996
+  %t997 = getelementptr inbounds { ptr, i64, i64 }, ptr %t994, i32 0, i32 2
+  store i64 0, ptr %t997
+  %t998 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 9
+  store ptr %t994, ptr %t998
+  %t1001 = getelementptr ptr, ptr null, i32 1
+  %t1002 = ptrtoint ptr %t1001 to i64
+  %t999 = mul i64 0, %t1002
+  %t1000 = call ptr @zevic_alloc(i64 %t999)
+  %t1003 = call ptr @zevic_alloc(i64 24)
+  %t1004 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1003, i32 0, i32 0
+  store ptr %t1000, ptr %t1004
+  %t1005 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1003, i32 0, i32 1
+  store i64 0, ptr %t1005
+  %t1006 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1003, i32 0, i32 2
+  store i64 0, ptr %t1006
+  %t1007 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 10
+  store ptr %t1003, ptr %t1007
+  %t1008 = call ptr @zevic_alloc(i64 8)
+  %t1011 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t1012 = ptrtoint ptr %t1011 to i64
+  %t1009 = mul i64 0, %t1012
+  %t1010 = call ptr @zevic_alloc(i64 %t1009)
+  %t1013 = call ptr @zevic_alloc(i64 24)
+  %t1014 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1013, i32 0, i32 0
+  store ptr %t1010, ptr %t1014
+  %t1015 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1013, i32 0, i32 1
+  store i64 0, ptr %t1015
+  %t1016 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1013, i32 0, i32 2
+  store i64 0, ptr %t1016
+  %t1017 = getelementptr inbounds { ptr }, ptr %t1008, i32 0, i32 0
+  store ptr %t1013, ptr %t1017
+  %t1018 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 11
+  store ptr %t1008, ptr %t1018
+  %t1019 = call ptr @zevic_alloc(i64 8)
+  %t1022 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t1023 = ptrtoint ptr %t1022 to i64
+  %t1020 = mul i64 0, %t1023
+  %t1021 = call ptr @zevic_alloc(i64 %t1020)
+  %t1024 = call ptr @zevic_alloc(i64 24)
+  %t1025 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1024, i32 0, i32 0
+  store ptr %t1021, ptr %t1025
+  %t1026 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1024, i32 0, i32 1
+  store i64 0, ptr %t1026
+  %t1027 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1024, i32 0, i32 2
+  store i64 0, ptr %t1027
+  %t1028 = getelementptr inbounds { ptr }, ptr %t1019, i32 0, i32 0
+  store ptr %t1024, ptr %t1028
+  %t1029 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 12
+  store ptr %t1019, ptr %t1029
+  %t1030 = call ptr @zevic_alloc(i64 8)
+  %t1033 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t1034 = ptrtoint ptr %t1033 to i64
+  %t1031 = mul i64 0, %t1034
+  %t1032 = call ptr @zevic_alloc(i64 %t1031)
+  %t1035 = call ptr @zevic_alloc(i64 24)
+  %t1036 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1035, i32 0, i32 0
+  store ptr %t1032, ptr %t1036
+  %t1037 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1035, i32 0, i32 1
+  store i64 0, ptr %t1037
+  %t1038 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1035, i32 0, i32 2
+  store i64 0, ptr %t1038
+  %t1039 = getelementptr inbounds { ptr }, ptr %t1030, i32 0, i32 0
+  store ptr %t1035, ptr %t1039
+  %t1040 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 13
+  store ptr %t1030, ptr %t1040
+  %t1041 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 14
+  store i1 false, ptr %t1041
+  %t1044 = getelementptr ptr, ptr null, i32 1
+  %t1045 = ptrtoint ptr %t1044 to i64
+  %t1042 = mul i64 0, %t1045
+  %t1043 = call ptr @zevic_alloc(i64 %t1042)
+  %t1046 = call ptr @zevic_alloc(i64 24)
+  %t1047 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1046, i32 0, i32 0
+  store ptr %t1043, ptr %t1047
+  %t1048 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1046, i32 0, i32 1
+  store i64 0, ptr %t1048
+  %t1049 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1046, i32 0, i32 2
+  store i64 0, ptr %t1049
+  %t1050 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 15
+  store ptr %t1046, ptr %t1050
+  %t1053 = getelementptr ptr, ptr null, i32 1
+  %t1054 = ptrtoint ptr %t1053 to i64
+  %t1051 = mul i64 0, %t1054
+  %t1052 = call ptr @zevic_alloc(i64 %t1051)
+  %t1055 = call ptr @zevic_alloc(i64 24)
+  %t1056 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1055, i32 0, i32 0
+  store ptr %t1052, ptr %t1056
+  %t1057 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1055, i32 0, i32 1
+  store i64 0, ptr %t1057
+  %t1058 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1055, i32 0, i32 2
+  store i64 0, ptr %t1058
+  %t1059 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 16
+  store ptr %t1055, ptr %t1059
+  %t1060 = call ptr @zevic_alloc(i64 48)
+  %t1063 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t1064 = ptrtoint ptr %t1063 to i64
+  %t1061 = mul i64 0, %t1064
+  %t1062 = call ptr @zevic_alloc(i64 %t1061)
+  %t1065 = call ptr @zevic_alloc(i64 24)
+  %t1066 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1065, i32 0, i32 0
+  store ptr %t1062, ptr %t1066
+  %t1067 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1065, i32 0, i32 1
+  store i64 0, ptr %t1067
+  %t1068 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1065, i32 0, i32 2
+  store i64 0, ptr %t1068
+  %t1069 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1060, i32 0, i32 0
+  store ptr %t1065, ptr %t1069
+  %t1072 = getelementptr i1, ptr null, i32 1
+  %t1073 = ptrtoint ptr %t1072 to i64
+  %t1070 = mul i64 0, %t1073
+  %t1071 = call ptr @zevic_alloc(i64 %t1070)
+  %t1074 = call ptr @zevic_alloc(i64 24)
+  %t1075 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1074, i32 0, i32 0
+  store ptr %t1071, ptr %t1075
+  %t1076 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1074, i32 0, i32 1
+  store i64 0, ptr %t1076
+  %t1077 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1074, i32 0, i32 2
+  store i64 0, ptr %t1077
+  %t1078 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1060, i32 0, i32 1
+  store ptr %t1074, ptr %t1078
+  %t1081 = getelementptr i1, ptr null, i32 1
+  %t1082 = ptrtoint ptr %t1081 to i64
+  %t1079 = mul i64 0, %t1082
+  %t1080 = call ptr @zevic_alloc(i64 %t1079)
+  %t1083 = call ptr @zevic_alloc(i64 24)
+  %t1084 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1083, i32 0, i32 0
+  store ptr %t1080, ptr %t1084
+  %t1085 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1083, i32 0, i32 1
+  store i64 0, ptr %t1085
+  %t1086 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1083, i32 0, i32 2
+  store i64 0, ptr %t1086
+  %t1087 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1060, i32 0, i32 2
+  store ptr %t1083, ptr %t1087
+  %t1090 = getelementptr i64, ptr null, i32 1
+  %t1091 = ptrtoint ptr %t1090 to i64
+  %t1088 = mul i64 0, %t1091
+  %t1089 = call ptr @zevic_alloc(i64 %t1088)
+  %t1092 = call ptr @zevic_alloc(i64 24)
+  %t1093 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1092, i32 0, i32 0
+  store ptr %t1089, ptr %t1093
+  %t1094 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1092, i32 0, i32 1
+  store i64 0, ptr %t1094
+  %t1095 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1092, i32 0, i32 2
   store i64 0, ptr %t1095
-  %t1096 = call ptr @zevic_alloc(i64 48)
-  %t1099 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t1100 = ptrtoint ptr %t1099 to i64
-  %t1097 = mul i64 0, %t1100
-  %t1098 = call ptr @zevic_alloc(i64 %t1097)
-  %t1101 = call ptr @zevic_alloc(i64 24)
-  %t1102 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1101, i32 0, i32 0
-  store ptr %t1098, ptr %t1102
-  %t1103 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1101, i32 0, i32 1
-  store i64 0, ptr %t1103
-  %t1104 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1101, i32 0, i32 2
-  store i64 0, ptr %t1104
-  %t1105 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1096, i32 0, i32 0
-  store ptr %t1101, ptr %t1105
-  %t1108 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t1109 = ptrtoint ptr %t1108 to i64
-  %t1106 = mul i64 0, %t1109
-  %t1107 = call ptr @zevic_alloc(i64 %t1106)
-  %t1110 = call ptr @zevic_alloc(i64 24)
-  %t1111 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1110, i32 0, i32 0
-  store ptr %t1107, ptr %t1111
-  %t1112 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1110, i32 0, i32 1
-  store i64 0, ptr %t1112
-  %t1113 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1110, i32 0, i32 2
-  store i64 0, ptr %t1113
-  %t1114 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1096, i32 0, i32 1
-  store ptr %t1110, ptr %t1114
-  %t1117 = getelementptr i1, ptr null, i32 1
-  %t1118 = ptrtoint ptr %t1117 to i64
-  %t1115 = mul i64 0, %t1118
-  %t1116 = call ptr @zevic_alloc(i64 %t1115)
-  %t1119 = call ptr @zevic_alloc(i64 24)
-  %t1120 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1119, i32 0, i32 0
-  store ptr %t1116, ptr %t1120
-  %t1121 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1119, i32 0, i32 1
-  store i64 0, ptr %t1121
-  %t1122 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1119, i32 0, i32 2
-  store i64 0, ptr %t1122
-  %t1123 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1096, i32 0, i32 2
-  store ptr %t1119, ptr %t1123
-  %t1126 = getelementptr i64, ptr null, i32 1
-  %t1127 = ptrtoint ptr %t1126 to i64
-  %t1124 = mul i64 0, %t1127
-  %t1125 = call ptr @zevic_alloc(i64 %t1124)
-  %t1128 = call ptr @zevic_alloc(i64 24)
-  %t1129 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1128, i32 0, i32 0
-  store ptr %t1125, ptr %t1129
-  %t1130 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1128, i32 0, i32 1
-  store i64 0, ptr %t1130
-  %t1131 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1128, i32 0, i32 2
-  store i64 0, ptr %t1131
-  %t1132 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1096, i32 0, i32 3
-  store ptr %t1128, ptr %t1132
-  %t1133 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1096, i32 0, i32 4
-  store i64 0, ptr %t1133
-  %t1134 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1096, i32 0, i32 5
-  store i64 0, ptr %t1134
-  %t1135 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 19
-  store ptr %t1096, ptr %t1135
-  %t1136 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 20
-  store i1 false, ptr %t1136
-  %t1137 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 21
-  store i1 false, ptr %t1137
-  %t1138 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 22
-  store i1 false, ptr %t1138
-  %t1139 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 23
-  store { ptr, i64 } { ptr @.str.84, i64 0 }, ptr %t1139
-  %t1140 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 24
-  store i64 0, ptr %t1140
-  %t1141 = call ptr @zevic_alloc(i64 48)
-  %t1144 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t1145 = ptrtoint ptr %t1144 to i64
-  %t1142 = mul i64 0, %t1145
-  %t1143 = call ptr @zevic_alloc(i64 %t1142)
-  %t1146 = call ptr @zevic_alloc(i64 24)
-  %t1147 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1146, i32 0, i32 0
-  store ptr %t1143, ptr %t1147
-  %t1148 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1146, i32 0, i32 1
-  store i64 0, ptr %t1148
-  %t1149 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1146, i32 0, i32 2
-  store i64 0, ptr %t1149
-  %t1150 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1141, i32 0, i32 0
-  store ptr %t1146, ptr %t1150
-  %t1153 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t1154 = ptrtoint ptr %t1153 to i64
-  %t1151 = mul i64 0, %t1154
-  %t1152 = call ptr @zevic_alloc(i64 %t1151)
-  %t1155 = call ptr @zevic_alloc(i64 24)
-  %t1156 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1155, i32 0, i32 0
-  store ptr %t1152, ptr %t1156
-  %t1157 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1155, i32 0, i32 1
-  store i64 0, ptr %t1157
-  %t1158 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1155, i32 0, i32 2
-  store i64 0, ptr %t1158
-  %t1159 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1141, i32 0, i32 1
-  store ptr %t1155, ptr %t1159
-  %t1162 = getelementptr i1, ptr null, i32 1
-  %t1163 = ptrtoint ptr %t1162 to i64
-  %t1160 = mul i64 0, %t1163
-  %t1161 = call ptr @zevic_alloc(i64 %t1160)
-  %t1164 = call ptr @zevic_alloc(i64 24)
-  %t1165 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1164, i32 0, i32 0
-  store ptr %t1161, ptr %t1165
-  %t1166 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1164, i32 0, i32 1
-  store i64 0, ptr %t1166
-  %t1167 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1164, i32 0, i32 2
-  store i64 0, ptr %t1167
-  %t1168 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1141, i32 0, i32 2
-  store ptr %t1164, ptr %t1168
-  %t1171 = getelementptr i64, ptr null, i32 1
-  %t1172 = ptrtoint ptr %t1171 to i64
-  %t1169 = mul i64 0, %t1172
-  %t1170 = call ptr @zevic_alloc(i64 %t1169)
-  %t1173 = call ptr @zevic_alloc(i64 24)
-  %t1174 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1173, i32 0, i32 0
-  store ptr %t1170, ptr %t1174
-  %t1175 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1173, i32 0, i32 1
-  store i64 0, ptr %t1175
-  %t1176 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1173, i32 0, i32 2
-  store i64 0, ptr %t1176
-  %t1177 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1141, i32 0, i32 3
-  store ptr %t1173, ptr %t1177
-  %t1178 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1141, i32 0, i32 4
-  store i64 0, ptr %t1178
-  %t1179 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1141, i32 0, i32 5
-  store i64 0, ptr %t1179
-  %t1180 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 25
-  store ptr %t1141, ptr %t1180
-  %t1181 = call ptr @zevic_alloc(i64 48)
-  %t1184 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t1185 = ptrtoint ptr %t1184 to i64
-  %t1182 = mul i64 0, %t1185
-  %t1183 = call ptr @zevic_alloc(i64 %t1182)
-  %t1186 = call ptr @zevic_alloc(i64 24)
-  %t1187 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1186, i32 0, i32 0
-  store ptr %t1183, ptr %t1187
-  %t1188 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1186, i32 0, i32 1
-  store i64 0, ptr %t1188
-  %t1189 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1186, i32 0, i32 2
-  store i64 0, ptr %t1189
-  %t1190 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1181, i32 0, i32 0
-  store ptr %t1186, ptr %t1190
-  %t1193 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t1194 = ptrtoint ptr %t1193 to i64
-  %t1191 = mul i64 0, %t1194
-  %t1192 = call ptr @zevic_alloc(i64 %t1191)
-  %t1195 = call ptr @zevic_alloc(i64 24)
-  %t1196 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1195, i32 0, i32 0
-  store ptr %t1192, ptr %t1196
-  %t1197 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1195, i32 0, i32 1
-  store i64 0, ptr %t1197
-  %t1198 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1195, i32 0, i32 2
-  store i64 0, ptr %t1198
-  %t1199 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1181, i32 0, i32 1
-  store ptr %t1195, ptr %t1199
-  %t1202 = getelementptr i1, ptr null, i32 1
-  %t1203 = ptrtoint ptr %t1202 to i64
-  %t1200 = mul i64 0, %t1203
-  %t1201 = call ptr @zevic_alloc(i64 %t1200)
-  %t1204 = call ptr @zevic_alloc(i64 24)
-  %t1205 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1204, i32 0, i32 0
-  store ptr %t1201, ptr %t1205
-  %t1206 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1204, i32 0, i32 1
-  store i64 0, ptr %t1206
-  %t1207 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1204, i32 0, i32 2
-  store i64 0, ptr %t1207
-  %t1208 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1181, i32 0, i32 2
-  store ptr %t1204, ptr %t1208
-  %t1211 = getelementptr i64, ptr null, i32 1
-  %t1212 = ptrtoint ptr %t1211 to i64
-  %t1209 = mul i64 0, %t1212
-  %t1210 = call ptr @zevic_alloc(i64 %t1209)
-  %t1213 = call ptr @zevic_alloc(i64 24)
-  %t1214 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1213, i32 0, i32 0
-  store ptr %t1210, ptr %t1214
-  %t1215 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1213, i32 0, i32 1
-  store i64 0, ptr %t1215
-  %t1216 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1213, i32 0, i32 2
-  store i64 0, ptr %t1216
-  %t1217 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1181, i32 0, i32 3
-  store ptr %t1213, ptr %t1217
-  %t1218 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1181, i32 0, i32 4
-  store i64 0, ptr %t1218
-  %t1219 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1181, i32 0, i32 5
-  store i64 0, ptr %t1219
-  %t1220 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 26
-  store ptr %t1181, ptr %t1220
-  store { i32, i32, i32 } zeroinitializer, ptr %s54
-  call void @"zevic_Zevicc_Token_Pos_Init"(ptr %s54, i32 0, i32 0, i32 0)
-  %t1221 = load { i32, i32, i32 }, ptr %s54
-  %t1222 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 27
-  store { i32, i32, i32 } %t1221, ptr %t1222
-  %t1223 = call ptr @zevic_alloc(i64 48)
-  %t1226 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t1227 = ptrtoint ptr %t1226 to i64
-  %t1224 = mul i64 0, %t1227
-  %t1225 = call ptr @zevic_alloc(i64 %t1224)
-  %t1228 = call ptr @zevic_alloc(i64 24)
-  %t1229 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1228, i32 0, i32 0
-  store ptr %t1225, ptr %t1229
-  %t1230 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1228, i32 0, i32 1
-  store i64 0, ptr %t1230
-  %t1231 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1228, i32 0, i32 2
-  store i64 0, ptr %t1231
-  %t1232 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1223, i32 0, i32 0
-  store ptr %t1228, ptr %t1232
-  %t1235 = getelementptr { ptr, i64 }, ptr null, i32 1
-  %t1236 = ptrtoint ptr %t1235 to i64
-  %t1233 = mul i64 0, %t1236
-  %t1234 = call ptr @zevic_alloc(i64 %t1233)
-  %t1237 = call ptr @zevic_alloc(i64 24)
-  %t1238 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1237, i32 0, i32 0
-  store ptr %t1234, ptr %t1238
-  %t1239 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1237, i32 0, i32 1
-  store i64 0, ptr %t1239
-  %t1240 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1237, i32 0, i32 2
-  store i64 0, ptr %t1240
-  %t1241 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1223, i32 0, i32 1
-  store ptr %t1237, ptr %t1241
-  %t1244 = getelementptr i1, ptr null, i32 1
-  %t1245 = ptrtoint ptr %t1244 to i64
-  %t1242 = mul i64 0, %t1245
-  %t1243 = call ptr @zevic_alloc(i64 %t1242)
-  %t1246 = call ptr @zevic_alloc(i64 24)
-  %t1247 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1246, i32 0, i32 0
-  store ptr %t1243, ptr %t1247
-  %t1248 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1246, i32 0, i32 1
-  store i64 0, ptr %t1248
-  %t1249 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1246, i32 0, i32 2
-  store i64 0, ptr %t1249
-  %t1250 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1223, i32 0, i32 2
-  store ptr %t1246, ptr %t1250
-  %t1253 = getelementptr i64, ptr null, i32 1
-  %t1254 = ptrtoint ptr %t1253 to i64
-  %t1251 = mul i64 0, %t1254
-  %t1252 = call ptr @zevic_alloc(i64 %t1251)
-  %t1255 = call ptr @zevic_alloc(i64 24)
-  %t1256 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1255, i32 0, i32 0
-  store ptr %t1252, ptr %t1256
-  %t1257 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1255, i32 0, i32 1
-  store i64 0, ptr %t1257
-  %t1258 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1255, i32 0, i32 2
-  store i64 0, ptr %t1258
-  %t1259 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1223, i32 0, i32 3
-  store ptr %t1255, ptr %t1259
-  %t1260 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1223, i32 0, i32 4
-  store i64 0, ptr %t1260
-  %t1261 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1223, i32 0, i32 5
-  store i64 0, ptr %t1261
-  %t1262 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 28
-  store ptr %t1223, ptr %t1262
-  %t1263 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t823, i32 0, i32 29
+  %t1096 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1060, i32 0, i32 3
+  store ptr %t1092, ptr %t1096
+  %t1097 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1060, i32 0, i32 4
+  store i64 0, ptr %t1097
+  %t1098 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1060, i32 0, i32 5
+  store i64 0, ptr %t1098
+  %t1099 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 17
+  store ptr %t1060, ptr %t1099
+  %t1100 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 18
+  store i64 0, ptr %t1100
+  %t1101 = call ptr @zevic_alloc(i64 48)
+  %t1104 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t1105 = ptrtoint ptr %t1104 to i64
+  %t1102 = mul i64 0, %t1105
+  %t1103 = call ptr @zevic_alloc(i64 %t1102)
+  %t1106 = call ptr @zevic_alloc(i64 24)
+  %t1107 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1106, i32 0, i32 0
+  store ptr %t1103, ptr %t1107
+  %t1108 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1106, i32 0, i32 1
+  store i64 0, ptr %t1108
+  %t1109 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1106, i32 0, i32 2
+  store i64 0, ptr %t1109
+  %t1110 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1101, i32 0, i32 0
+  store ptr %t1106, ptr %t1110
+  %t1113 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t1114 = ptrtoint ptr %t1113 to i64
+  %t1111 = mul i64 0, %t1114
+  %t1112 = call ptr @zevic_alloc(i64 %t1111)
+  %t1115 = call ptr @zevic_alloc(i64 24)
+  %t1116 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1115, i32 0, i32 0
+  store ptr %t1112, ptr %t1116
+  %t1117 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1115, i32 0, i32 1
+  store i64 0, ptr %t1117
+  %t1118 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1115, i32 0, i32 2
+  store i64 0, ptr %t1118
+  %t1119 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1101, i32 0, i32 1
+  store ptr %t1115, ptr %t1119
+  %t1122 = getelementptr i1, ptr null, i32 1
+  %t1123 = ptrtoint ptr %t1122 to i64
+  %t1120 = mul i64 0, %t1123
+  %t1121 = call ptr @zevic_alloc(i64 %t1120)
+  %t1124 = call ptr @zevic_alloc(i64 24)
+  %t1125 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1124, i32 0, i32 0
+  store ptr %t1121, ptr %t1125
+  %t1126 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1124, i32 0, i32 1
+  store i64 0, ptr %t1126
+  %t1127 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1124, i32 0, i32 2
+  store i64 0, ptr %t1127
+  %t1128 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1101, i32 0, i32 2
+  store ptr %t1124, ptr %t1128
+  %t1131 = getelementptr i64, ptr null, i32 1
+  %t1132 = ptrtoint ptr %t1131 to i64
+  %t1129 = mul i64 0, %t1132
+  %t1130 = call ptr @zevic_alloc(i64 %t1129)
+  %t1133 = call ptr @zevic_alloc(i64 24)
+  %t1134 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1133, i32 0, i32 0
+  store ptr %t1130, ptr %t1134
+  %t1135 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1133, i32 0, i32 1
+  store i64 0, ptr %t1135
+  %t1136 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1133, i32 0, i32 2
+  store i64 0, ptr %t1136
+  %t1137 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1101, i32 0, i32 3
+  store ptr %t1133, ptr %t1137
+  %t1138 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1101, i32 0, i32 4
+  store i64 0, ptr %t1138
+  %t1139 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1101, i32 0, i32 5
+  store i64 0, ptr %t1139
+  %t1140 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 19
+  store ptr %t1101, ptr %t1140
+  %t1141 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 20
+  store i1 false, ptr %t1141
+  %t1142 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 21
+  store i1 false, ptr %t1142
+  %t1143 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 22
+  store i1 false, ptr %t1143
+  %t1144 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 23
+  store { ptr, i64 } { ptr @.str.84, i64 0 }, ptr %t1144
+  %t1145 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 24
+  store i64 0, ptr %t1145
+  %t1146 = call ptr @zevic_alloc(i64 48)
+  %t1149 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t1150 = ptrtoint ptr %t1149 to i64
+  %t1147 = mul i64 0, %t1150
+  %t1148 = call ptr @zevic_alloc(i64 %t1147)
+  %t1151 = call ptr @zevic_alloc(i64 24)
+  %t1152 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1151, i32 0, i32 0
+  store ptr %t1148, ptr %t1152
+  %t1153 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1151, i32 0, i32 1
+  store i64 0, ptr %t1153
+  %t1154 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1151, i32 0, i32 2
+  store i64 0, ptr %t1154
+  %t1155 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1146, i32 0, i32 0
+  store ptr %t1151, ptr %t1155
+  %t1158 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t1159 = ptrtoint ptr %t1158 to i64
+  %t1156 = mul i64 0, %t1159
+  %t1157 = call ptr @zevic_alloc(i64 %t1156)
+  %t1160 = call ptr @zevic_alloc(i64 24)
+  %t1161 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1160, i32 0, i32 0
+  store ptr %t1157, ptr %t1161
+  %t1162 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1160, i32 0, i32 1
+  store i64 0, ptr %t1162
+  %t1163 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1160, i32 0, i32 2
+  store i64 0, ptr %t1163
+  %t1164 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1146, i32 0, i32 1
+  store ptr %t1160, ptr %t1164
+  %t1167 = getelementptr i1, ptr null, i32 1
+  %t1168 = ptrtoint ptr %t1167 to i64
+  %t1165 = mul i64 0, %t1168
+  %t1166 = call ptr @zevic_alloc(i64 %t1165)
+  %t1169 = call ptr @zevic_alloc(i64 24)
+  %t1170 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1169, i32 0, i32 0
+  store ptr %t1166, ptr %t1170
+  %t1171 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1169, i32 0, i32 1
+  store i64 0, ptr %t1171
+  %t1172 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1169, i32 0, i32 2
+  store i64 0, ptr %t1172
+  %t1173 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1146, i32 0, i32 2
+  store ptr %t1169, ptr %t1173
+  %t1176 = getelementptr i64, ptr null, i32 1
+  %t1177 = ptrtoint ptr %t1176 to i64
+  %t1174 = mul i64 0, %t1177
+  %t1175 = call ptr @zevic_alloc(i64 %t1174)
+  %t1178 = call ptr @zevic_alloc(i64 24)
+  %t1179 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1178, i32 0, i32 0
+  store ptr %t1175, ptr %t1179
+  %t1180 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1178, i32 0, i32 1
+  store i64 0, ptr %t1180
+  %t1181 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1178, i32 0, i32 2
+  store i64 0, ptr %t1181
+  %t1182 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1146, i32 0, i32 3
+  store ptr %t1178, ptr %t1182
+  %t1183 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1146, i32 0, i32 4
+  store i64 0, ptr %t1183
+  %t1184 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1146, i32 0, i32 5
+  store i64 0, ptr %t1184
+  %t1185 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 25
+  store ptr %t1146, ptr %t1185
+  %t1186 = call ptr @zevic_alloc(i64 48)
+  %t1189 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t1190 = ptrtoint ptr %t1189 to i64
+  %t1187 = mul i64 0, %t1190
+  %t1188 = call ptr @zevic_alloc(i64 %t1187)
+  %t1191 = call ptr @zevic_alloc(i64 24)
+  %t1192 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1191, i32 0, i32 0
+  store ptr %t1188, ptr %t1192
+  %t1193 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1191, i32 0, i32 1
+  store i64 0, ptr %t1193
+  %t1194 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1191, i32 0, i32 2
+  store i64 0, ptr %t1194
+  %t1195 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1186, i32 0, i32 0
+  store ptr %t1191, ptr %t1195
+  %t1198 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t1199 = ptrtoint ptr %t1198 to i64
+  %t1196 = mul i64 0, %t1199
+  %t1197 = call ptr @zevic_alloc(i64 %t1196)
+  %t1200 = call ptr @zevic_alloc(i64 24)
+  %t1201 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1200, i32 0, i32 0
+  store ptr %t1197, ptr %t1201
+  %t1202 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1200, i32 0, i32 1
+  store i64 0, ptr %t1202
+  %t1203 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1200, i32 0, i32 2
+  store i64 0, ptr %t1203
+  %t1204 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1186, i32 0, i32 1
+  store ptr %t1200, ptr %t1204
+  %t1207 = getelementptr i1, ptr null, i32 1
+  %t1208 = ptrtoint ptr %t1207 to i64
+  %t1205 = mul i64 0, %t1208
+  %t1206 = call ptr @zevic_alloc(i64 %t1205)
+  %t1209 = call ptr @zevic_alloc(i64 24)
+  %t1210 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1209, i32 0, i32 0
+  store ptr %t1206, ptr %t1210
+  %t1211 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1209, i32 0, i32 1
+  store i64 0, ptr %t1211
+  %t1212 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1209, i32 0, i32 2
+  store i64 0, ptr %t1212
+  %t1213 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1186, i32 0, i32 2
+  store ptr %t1209, ptr %t1213
+  %t1216 = getelementptr i64, ptr null, i32 1
+  %t1217 = ptrtoint ptr %t1216 to i64
+  %t1214 = mul i64 0, %t1217
+  %t1215 = call ptr @zevic_alloc(i64 %t1214)
+  %t1218 = call ptr @zevic_alloc(i64 24)
+  %t1219 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1218, i32 0, i32 0
+  store ptr %t1215, ptr %t1219
+  %t1220 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1218, i32 0, i32 1
+  store i64 0, ptr %t1220
+  %t1221 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1218, i32 0, i32 2
+  store i64 0, ptr %t1221
+  %t1222 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1186, i32 0, i32 3
+  store ptr %t1218, ptr %t1222
+  %t1223 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1186, i32 0, i32 4
+  store i64 0, ptr %t1223
+  %t1224 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1186, i32 0, i32 5
+  store i64 0, ptr %t1224
+  %t1225 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 26
+  store ptr %t1186, ptr %t1225
+  store { i32, i32, i32 } zeroinitializer, ptr %s55
+  call void @"zevic_Zevicc_Token_Pos_Init"(ptr %s55, i32 0, i32 0, i32 0)
+  %t1226 = load { i32, i32, i32 }, ptr %s55
+  %t1227 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 27
+  store { i32, i32, i32 } %t1226, ptr %t1227
+  %t1228 = call ptr @zevic_alloc(i64 48)
+  %t1231 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t1232 = ptrtoint ptr %t1231 to i64
+  %t1229 = mul i64 0, %t1232
+  %t1230 = call ptr @zevic_alloc(i64 %t1229)
+  %t1233 = call ptr @zevic_alloc(i64 24)
+  %t1234 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1233, i32 0, i32 0
+  store ptr %t1230, ptr %t1234
+  %t1235 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1233, i32 0, i32 1
+  store i64 0, ptr %t1235
+  %t1236 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1233, i32 0, i32 2
+  store i64 0, ptr %t1236
+  %t1237 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1228, i32 0, i32 0
+  store ptr %t1233, ptr %t1237
+  %t1240 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t1241 = ptrtoint ptr %t1240 to i64
+  %t1238 = mul i64 0, %t1241
+  %t1239 = call ptr @zevic_alloc(i64 %t1238)
+  %t1242 = call ptr @zevic_alloc(i64 24)
+  %t1243 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1242, i32 0, i32 0
+  store ptr %t1239, ptr %t1243
+  %t1244 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1242, i32 0, i32 1
+  store i64 0, ptr %t1244
+  %t1245 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1242, i32 0, i32 2
+  store i64 0, ptr %t1245
+  %t1246 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1228, i32 0, i32 1
+  store ptr %t1242, ptr %t1246
+  %t1249 = getelementptr i1, ptr null, i32 1
+  %t1250 = ptrtoint ptr %t1249 to i64
+  %t1247 = mul i64 0, %t1250
+  %t1248 = call ptr @zevic_alloc(i64 %t1247)
+  %t1251 = call ptr @zevic_alloc(i64 24)
+  %t1252 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1251, i32 0, i32 0
+  store ptr %t1248, ptr %t1252
+  %t1253 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1251, i32 0, i32 1
+  store i64 0, ptr %t1253
+  %t1254 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1251, i32 0, i32 2
+  store i64 0, ptr %t1254
+  %t1255 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1228, i32 0, i32 2
+  store ptr %t1251, ptr %t1255
+  %t1258 = getelementptr i64, ptr null, i32 1
+  %t1259 = ptrtoint ptr %t1258 to i64
+  %t1256 = mul i64 0, %t1259
+  %t1257 = call ptr @zevic_alloc(i64 %t1256)
+  %t1260 = call ptr @zevic_alloc(i64 24)
+  %t1261 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1260, i32 0, i32 0
+  store ptr %t1257, ptr %t1261
+  %t1262 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1260, i32 0, i32 1
+  store i64 0, ptr %t1262
+  %t1263 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1260, i32 0, i32 2
   store i64 0, ptr %t1263
-  %t1264 = load ptr, ptr %s45
-  %t1265 = load ptr, ptr %s34
-  %t1266 = load ptr, ptr %s12
-  %t1267 = call i64 @"zevic_Zevicc_Driver_CLongSize"(ptr %t1266)
-  call void @"zevic_Zevicc_Gen_Gen_Init"(ptr %t823, ptr %t1264, ptr %t1265, i64 %t1267)
-  store ptr %t823, ptr %s55
-  %t1268 = load ptr, ptr %s55
-  %t1269 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t1268, i32 0, i32 20
-  %t1270 = load i1, ptr %s6
-  store i1 %t1270, ptr %t1269
-  %t1271 = load ptr, ptr %s55
-  %t1272 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t1271, i32 0, i32 21
-  %t1273 = load i1, ptr %s7
-  br i1 %t1273, label %or.end.269, label %or.rhs.268
-or.rhs.268:
-  %t1274 = load ptr, ptr %s12
-  %t1275 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1274, i32 0, i32 13
-  %t1276 = load i1, ptr %t1275
-  br label %or.end.269
-or.end.269:
-  %t1277 = phi i1 [ true, %endif.257 ], [ %t1276, %or.rhs.268 ]
-  br i1 %t1277, label %or.end.271, label %or.rhs.270
-or.rhs.270:
-  %t1278 = load ptr, ptr %s12
-  %t1279 = call i1 @"zevic_Zevicc_Driver_TargetWasm"(ptr %t1278)
-  br i1 %t1279, label %and.rhs.272, label %and.end.273
-and.rhs.272:
-  %t1280 = load ptr, ptr %s45
-  %t1281 = call { i32, [1 x i64] } @"zevic_Zevicc_Resolve_Program_FindModule"(ptr %t1280, { ptr, i64 } { ptr @.str.1397, i64 4 })
-  store { i32, [1 x i64] } %t1281, ptr %s56
-  %t1282 = call i1 @"zevic_Option<Zevicc_Resolve_Module>_IsNone"(ptr %s56)
-  br label %and.end.273
-and.end.273:
-  %t1283 = phi i1 [ false, %or.rhs.270 ], [ %t1282, %and.rhs.272 ]
-  br label %or.end.271
-or.end.271:
-  %t1284 = phi i1 [ true, %or.end.269 ], [ %t1283, %and.end.273 ]
-  store i1 %t1284, ptr %t1272
-  %t1285 = load ptr, ptr %s55
-  %t1286 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t1285, i32 0, i32 22
-  %t1287 = load ptr, ptr %s12
-  %t1288 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1287, i32 0, i32 13
-  %t1289 = load i1, ptr %t1288
-  store i1 %t1289, ptr %t1286
-  %t1290 = load ptr, ptr %s55
-  %t1291 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t1290, i32 0, i32 23
-  %t1292 = load ptr, ptr %s12
-  %t1293 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1292, i32 0, i32 11
-  %t1294 = load { ptr, i64 }, ptr %t1293
-  store { ptr, i64 } %t1294, ptr %t1291
-  %t1295 = load ptr, ptr %s55
-  %t1296 = call { i32, [2 x i64] } @"zevic_Zevicc_Program_GenProgram"(ptr %t1295)
-  store { i32, [2 x i64] } %t1296, ptr %s57
-  %t1299 = getelementptr inbounds { i32, [2 x i64] }, ptr %s57, i32 0, i32 0
-  %t1297 = load i32, ptr %t1299
-  %t1298 = icmp eq i32 %t1297, 0
-  br i1 %t1298, label %pat.tag.276, label %arm.next.275
-pat.tag.276:
-  %t1300 = getelementptr inbounds { i32, [2 x i64] }, ptr %s57, i32 0, i32 1
-  %t1301 = getelementptr inbounds { { ptr, i64 } }, ptr %t1300, i32 0, i32 0
-  %t1302 = getelementptr inbounds { i32, [2 x i64] }, ptr %s57, i32 0, i32 1
-  %t1303 = getelementptr inbounds { { ptr, i64 } }, ptr %t1302, i32 0, i32 0
-  %t1304 = load { ptr, i64 }, ptr %t1303
-  store { ptr, i64 } %t1304, ptr %s58
-  %t1305 = load { ptr, i64 }, ptr %s58
-  br label %match.end.274
-arm.next.275:
-  %t1308 = getelementptr inbounds { i32, [2 x i64] }, ptr %s57, i32 0, i32 0
-  %t1306 = load i32, ptr %t1308
-  %t1307 = icmp eq i32 %t1306, 1
-  br i1 %t1307, label %pat.tag.278, label %arm.next.277
-pat.tag.278:
-  %t1309 = call ptr @zevic_sb_new()
-  %t1310 = load ptr, ptr %s34
-  %t1311 = getelementptr inbounds { ptr, ptr, i64, i1 }, ptr %t1310, i32 0, i32 2
-  %t1312 = load i64, ptr %t1311
-  call void @zevic_i64_to_str(ptr %s59, i64 %t1312)
+  %t1264 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1228, i32 0, i32 3
+  store ptr %t1260, ptr %t1264
+  %t1265 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1228, i32 0, i32 4
+  store i64 0, ptr %t1265
+  %t1266 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t1228, i32 0, i32 5
+  store i64 0, ptr %t1266
+  %t1267 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 28
+  store ptr %t1228, ptr %t1267
+  %t1268 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t828, i32 0, i32 29
+  store i64 0, ptr %t1268
+  %t1269 = load ptr, ptr %s46
+  %t1270 = load ptr, ptr %s35
+  %t1271 = load ptr, ptr %s13
+  %t1272 = call i64 @"zevic_Zevicc_Driver_CLongSize"(ptr %t1271)
+  call void @"zevic_Zevicc_Gen_Gen_Init"(ptr %t828, ptr %t1269, ptr %t1270, i64 %t1272)
+  store ptr %t828, ptr %s56
+  %t1273 = load ptr, ptr %s56
+  %t1274 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t1273, i32 0, i32 20
+  %t1275 = load i1, ptr %s6
+  store i1 %t1275, ptr %t1274
+  %t1276 = load ptr, ptr %s56
+  %t1277 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t1276, i32 0, i32 21
+  %t1278 = load i1, ptr %s7
+  br i1 %t1278, label %or.end.272, label %or.rhs.271
+or.rhs.271:
+  %t1279 = load ptr, ptr %s13
+  %t1280 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1279, i32 0, i32 13
+  %t1281 = load i1, ptr %t1280
+  br label %or.end.272
+or.end.272:
+  %t1282 = phi i1 [ true, %endif.260 ], [ %t1281, %or.rhs.271 ]
+  br i1 %t1282, label %or.end.274, label %or.rhs.273
+or.rhs.273:
+  %t1283 = load ptr, ptr %s13
+  %t1284 = call i1 @"zevic_Zevicc_Driver_TargetWasm"(ptr %t1283)
+  br i1 %t1284, label %and.rhs.275, label %and.end.276
+and.rhs.275:
+  %t1285 = load ptr, ptr %s46
+  %t1286 = call { i32, [1 x i64] } @"zevic_Zevicc_Resolve_Program_FindModule"(ptr %t1285, { ptr, i64 } { ptr @.str.1397, i64 4 })
+  store { i32, [1 x i64] } %t1286, ptr %s57
+  %t1287 = call i1 @"zevic_Option<Zevicc_Resolve_Module>_IsNone"(ptr %s57)
+  br label %and.end.276
+and.end.276:
+  %t1288 = phi i1 [ false, %or.rhs.273 ], [ %t1287, %and.rhs.275 ]
+  br label %or.end.274
+or.end.274:
+  %t1289 = phi i1 [ true, %or.end.272 ], [ %t1288, %and.end.276 ]
+  store i1 %t1289, ptr %t1277
+  %t1290 = load ptr, ptr %s56
+  %t1291 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t1290, i32 0, i32 22
+  %t1292 = load ptr, ptr %s13
+  %t1293 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1292, i32 0, i32 13
+  %t1294 = load i1, ptr %t1293
+  store i1 %t1294, ptr %t1291
+  %t1295 = load ptr, ptr %s56
+  %t1296 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t1295, i32 0, i32 14
+  %t1297 = load i1, ptr %s9
+  store i1 %t1297, ptr %t1296
+  %t1298 = load ptr, ptr %s56
+  %t1299 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t1298, i32 0, i32 23
+  %t1300 = load ptr, ptr %s13
+  %t1301 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1300, i32 0, i32 11
+  %t1302 = load { ptr, i64 }, ptr %t1301
+  store { ptr, i64 } %t1302, ptr %t1299
+  %t1303 = load ptr, ptr %s56
+  %t1304 = call { i32, [2 x i64] } @"zevic_Zevicc_Program_GenProgram"(ptr %t1303)
+  store { i32, [2 x i64] } %t1304, ptr %s58
+  %t1307 = getelementptr inbounds { i32, [2 x i64] }, ptr %s58, i32 0, i32 0
+  %t1305 = load i32, ptr %t1307
+  %t1306 = icmp eq i32 %t1305, 0
+  br i1 %t1306, label %pat.tag.279, label %arm.next.278
+pat.tag.279:
+  %t1308 = getelementptr inbounds { i32, [2 x i64] }, ptr %s58, i32 0, i32 1
+  %t1309 = getelementptr inbounds { { ptr, i64 } }, ptr %t1308, i32 0, i32 0
+  %t1310 = getelementptr inbounds { i32, [2 x i64] }, ptr %s58, i32 0, i32 1
+  %t1311 = getelementptr inbounds { { ptr, i64 } }, ptr %t1310, i32 0, i32 0
+  %t1312 = load { ptr, i64 }, ptr %t1311
+  store { ptr, i64 } %t1312, ptr %s59
   %t1313 = load { ptr, i64 }, ptr %s59
-  %t1314 = extractvalue { ptr, i64 } %t1313, 0
-  %t1315 = extractvalue { ptr, i64 } %t1313, 1
-  call void @zevic_sb_add(ptr %t1309, ptr %t1314, i64 %t1315)
-  call void @zevic_sb_add(ptr %t1309, ptr @.str.1566, i64 6)
-  %t1316 = load ptr, ptr %s34
-  %t1317 = getelementptr inbounds { ptr, ptr, i64, i1 }, ptr %t1316, i32 0, i32 2
-  %t1318 = load i64, ptr %t1317
-  %t1319 = icmp eq i64 %t1318, 1
-  br i1 %t1319, label %then.279, label %else.280
-then.279:
-  br label %endif.281
-else.280:
-  br label %endif.281
-endif.281:
-  %t1320 = phi { ptr, i64 } [ { ptr @.str.84, i64 0 }, %then.279 ], [ { ptr @.str.1299, i64 1 }, %else.280 ]
-  %t1321 = extractvalue { ptr, i64 } %t1320, 0
-  %t1322 = extractvalue { ptr, i64 } %t1320, 1
-  call void @zevic_sb_add(ptr %t1309, ptr %t1321, i64 %t1322)
-  call void @zevic_sb_add(ptr %t1309, ptr @.str.1567, i64 6)
-  call void @zevic_sb_finish(ptr %s60, ptr %t1309)
-  %t1323 = load { ptr, i64 }, ptr %s60
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t1323)
+  br label %match.end.277
+arm.next.278:
+  %t1316 = getelementptr inbounds { i32, [2 x i64] }, ptr %s58, i32 0, i32 0
+  %t1314 = load i32, ptr %t1316
+  %t1315 = icmp eq i32 %t1314, 1
+  br i1 %t1315, label %pat.tag.281, label %arm.next.280
+pat.tag.281:
+  %t1317 = call ptr @zevic_sb_new()
+  %t1318 = load ptr, ptr %s35
+  %t1319 = getelementptr inbounds { ptr, ptr, i64, i1 }, ptr %t1318, i32 0, i32 2
+  %t1320 = load i64, ptr %t1319
+  call void @zevic_i64_to_str(ptr %s60, i64 %t1320)
+  %t1321 = load { ptr, i64 }, ptr %s60
+  %t1322 = extractvalue { ptr, i64 } %t1321, 0
+  %t1323 = extractvalue { ptr, i64 } %t1321, 1
+  call void @zevic_sb_add(ptr %t1317, ptr %t1322, i64 %t1323)
+  call void @zevic_sb_add(ptr %t1317, ptr @.str.1567, i64 6)
+  %t1324 = load ptr, ptr %s35
+  %t1325 = getelementptr inbounds { ptr, ptr, i64, i1 }, ptr %t1324, i32 0, i32 2
+  %t1326 = load i64, ptr %t1325
+  %t1327 = icmp eq i64 %t1326, 1
+  br i1 %t1327, label %then.282, label %else.283
+then.282:
+  br label %endif.284
+else.283:
+  br label %endif.284
+endif.284:
+  %t1328 = phi { ptr, i64 } [ { ptr @.str.84, i64 0 }, %then.282 ], [ { ptr @.str.1299, i64 1 }, %else.283 ]
+  %t1329 = extractvalue { ptr, i64 } %t1328, 0
+  %t1330 = extractvalue { ptr, i64 } %t1328, 1
+  call void @zevic_sb_add(ptr %t1317, ptr %t1329, i64 %t1330)
+  call void @zevic_sb_add(ptr %t1317, ptr @.str.1568, i64 6)
+  call void @zevic_sb_finish(ptr %s61, ptr %t1317)
+  %t1331 = load { ptr, i64 }, ptr %s61
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t1331)
   ret i32 1
-arm.next.277:
+arm.next.280:
   unreachable
-match.end.274:
-  %t1324 = phi { ptr, i64 } [ %t1305, %pat.tag.276 ]
-  store { ptr, i64 } %t1324, ptr %s61
-  %t1325 = load ptr, ptr %s1
-  %t1326 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t1325, i64 0)
-  %t1327 = call { ptr, i64 } @"zevic_Main_baseNoExt"({ ptr, i64 } %t1326)
-  store { ptr, i64 } %t1327, ptr %s62
-  %t1330 = getelementptr inbounds { i32, [2 x i64] }, ptr %s5, i32 0, i32 0
-  %t1328 = load i32, ptr %t1330
-  %t1329 = icmp eq i32 %t1328, 0
-  br i1 %t1329, label %pat.tag.284, label %arm.next.283
-pat.tag.284:
-  %t1331 = getelementptr inbounds { i32, [2 x i64] }, ptr %s5, i32 0, i32 1
-  %t1332 = getelementptr inbounds { { ptr, i64 } }, ptr %t1331, i32 0, i32 0
-  %t1333 = getelementptr inbounds { i32, [2 x i64] }, ptr %s5, i32 0, i32 1
-  %t1334 = getelementptr inbounds { { ptr, i64 } }, ptr %t1333, i32 0, i32 0
-  %t1335 = load { ptr, i64 }, ptr %t1334
+match.end.277:
+  %t1332 = phi { ptr, i64 } [ %t1313, %pat.tag.279 ]
+  store { ptr, i64 } %t1332, ptr %s62
+  %t1333 = load ptr, ptr %s1
+  %t1334 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t1333, i64 0)
+  %t1335 = call { ptr, i64 } @"zevic_Main_baseNoExt"({ ptr, i64 } %t1334)
   store { ptr, i64 } %t1335, ptr %s63
-  %t1336 = load { ptr, i64 }, ptr %s63
-  %t1337 = load ptr, ptr %s55
-  %t1338 = load { ptr, i64 }, ptr %s63
-  %t1339 = call { ptr, i64 } @"zevic_Main_guardOf"({ ptr, i64 } %t1338)
-  %t1340 = call { ptr, i64 } @"zevic_Zevicc_Program_GenHeader"(ptr %t1337, { ptr, i64 } %t1339)
-  %t1341 = call { i32, [1 x i64] } @"zevic_Zevic_Fs_WriteAll"({ ptr, i64 } %t1336, { ptr, i64 } %t1340)
-  store { i32, [1 x i64] } %t1341, ptr %s64
-  %t1344 = getelementptr inbounds { i32, [1 x i64] }, ptr %s64, i32 0, i32 0
-  %t1342 = load i32, ptr %t1344
-  %t1343 = icmp eq i32 %t1342, 0
-  br i1 %t1343, label %pat.tag.287, label %arm.next.286
+  %t1338 = getelementptr inbounds { i32, [2 x i64] }, ptr %s5, i32 0, i32 0
+  %t1336 = load i32, ptr %t1338
+  %t1337 = icmp eq i32 %t1336, 0
+  br i1 %t1337, label %pat.tag.287, label %arm.next.286
 pat.tag.287:
-  %t1345 = getelementptr inbounds { i32, [1 x i64] }, ptr %s64, i32 0, i32 1
-  %t1346 = getelementptr inbounds { {} }, ptr %t1345, i32 0, i32 0
-  %t1347 = getelementptr inbounds { i32, [1 x i64] }, ptr %s64, i32 0, i32 1
-  %t1348 = getelementptr inbounds { {} }, ptr %t1347, i32 0, i32 0
+  %t1339 = getelementptr inbounds { i32, [2 x i64] }, ptr %s5, i32 0, i32 1
+  %t1340 = getelementptr inbounds { { ptr, i64 } }, ptr %t1339, i32 0, i32 0
+  %t1341 = getelementptr inbounds { i32, [2 x i64] }, ptr %s5, i32 0, i32 1
+  %t1342 = getelementptr inbounds { { ptr, i64 } }, ptr %t1341, i32 0, i32 0
+  %t1343 = load { ptr, i64 }, ptr %t1342
+  store { ptr, i64 } %t1343, ptr %s64
+  %t1344 = load { ptr, i64 }, ptr %s64
+  %t1345 = load ptr, ptr %s56
+  %t1346 = load { ptr, i64 }, ptr %s64
+  %t1347 = call { ptr, i64 } @"zevic_Main_guardOf"({ ptr, i64 } %t1346)
+  %t1348 = call { ptr, i64 } @"zevic_Zevicc_Program_GenHeader"(ptr %t1345, { ptr, i64 } %t1347)
+  %t1349 = call { i32, [1 x i64] } @"zevic_Zevic_Fs_WriteAll"({ ptr, i64 } %t1344, { ptr, i64 } %t1348)
+  store { i32, [1 x i64] } %t1349, ptr %s65
+  %t1352 = getelementptr inbounds { i32, [1 x i64] }, ptr %s65, i32 0, i32 0
+  %t1350 = load i32, ptr %t1352
+  %t1351 = icmp eq i32 %t1350, 0
+  br i1 %t1351, label %pat.tag.290, label %arm.next.289
+pat.tag.290:
+  %t1353 = getelementptr inbounds { i32, [1 x i64] }, ptr %s65, i32 0, i32 1
+  %t1354 = getelementptr inbounds { {} }, ptr %t1353, i32 0, i32 0
+  %t1355 = getelementptr inbounds { i32, [1 x i64] }, ptr %s65, i32 0, i32 1
+  %t1356 = getelementptr inbounds { {} }, ptr %t1355, i32 0, i32 0
+  br label %match.end.288
+arm.next.289:
+  %t1359 = getelementptr inbounds { i32, [1 x i64] }, ptr %s65, i32 0, i32 0
+  %t1357 = load i32, ptr %t1359
+  %t1358 = icmp eq i32 %t1357, 1
+  br i1 %t1358, label %pat.tag.292, label %arm.next.291
+pat.tag.292:
+  %t1360 = getelementptr inbounds { i32, [1 x i64] }, ptr %s65, i32 0, i32 1
+  %t1361 = getelementptr inbounds { ptr }, ptr %t1360, i32 0, i32 0
+  %t1362 = getelementptr inbounds { i32, [1 x i64] }, ptr %s65, i32 0, i32 1
+  %t1363 = getelementptr inbounds { ptr }, ptr %t1362, i32 0, i32 0
+  %t1364 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t1364, ptr @.str.1569, i64 21)
+  %t1365 = load { ptr, i64 }, ptr %s64
+  %t1366 = extractvalue { ptr, i64 } %t1365, 0
+  %t1367 = extractvalue { ptr, i64 } %t1365, 1
+  call void @zevic_sb_add(ptr %t1364, ptr %t1366, i64 %t1367)
+  call void @zevic_sb_add(ptr %t1364, ptr @.str.369, i64 1)
+  call void @zevic_sb_finish(ptr %s66, ptr %t1364)
+  %t1368 = load { ptr, i64 }, ptr %s66
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t1368)
+  ret i32 2
+arm.next.291:
+  unreachable
+match.end.288:
   br label %match.end.285
 arm.next.286:
-  %t1351 = getelementptr inbounds { i32, [1 x i64] }, ptr %s64, i32 0, i32 0
-  %t1349 = load i32, ptr %t1351
-  %t1350 = icmp eq i32 %t1349, 1
-  br i1 %t1350, label %pat.tag.289, label %arm.next.288
-pat.tag.289:
-  %t1352 = getelementptr inbounds { i32, [1 x i64] }, ptr %s64, i32 0, i32 1
-  %t1353 = getelementptr inbounds { ptr }, ptr %t1352, i32 0, i32 0
-  %t1354 = getelementptr inbounds { i32, [1 x i64] }, ptr %s64, i32 0, i32 1
-  %t1355 = getelementptr inbounds { ptr }, ptr %t1354, i32 0, i32 0
-  %t1356 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t1356, ptr @.str.1568, i64 21)
-  %t1357 = load { ptr, i64 }, ptr %s63
-  %t1358 = extractvalue { ptr, i64 } %t1357, 0
-  %t1359 = extractvalue { ptr, i64 } %t1357, 1
-  call void @zevic_sb_add(ptr %t1356, ptr %t1358, i64 %t1359)
-  call void @zevic_sb_add(ptr %t1356, ptr @.str.369, i64 1)
-  call void @zevic_sb_finish(ptr %s65, ptr %t1356)
-  %t1360 = load { ptr, i64 }, ptr %s65
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t1360)
-  ret i32 2
-arm.next.288:
+  %t1371 = getelementptr inbounds { i32, [2 x i64] }, ptr %s5, i32 0, i32 0
+  %t1369 = load i32, ptr %t1371
+  %t1370 = icmp eq i32 %t1369, 1
+  br i1 %t1370, label %pat.tag.294, label %arm.next.293
+pat.tag.294:
+  br label %match.end.285
+arm.next.293:
   unreachable
 match.end.285:
-  br label %match.end.282
-arm.next.283:
-  %t1363 = getelementptr inbounds { i32, [2 x i64] }, ptr %s5, i32 0, i32 0
-  %t1361 = load i32, ptr %t1363
-  %t1362 = icmp eq i32 %t1361, 1
-  br i1 %t1362, label %pat.tag.291, label %arm.next.290
-pat.tag.291:
-  br label %match.end.282
-arm.next.290:
-  unreachable
-match.end.282:
-  %t1364 = load i1, ptr %s8
-  br i1 %t1364, label %then.292, label %endif.294
-then.292:
-  %t1367 = getelementptr inbounds { i32, [2 x i64] }, ptr %s3, i32 0, i32 0
-  %t1365 = load i32, ptr %t1367
-  %t1366 = icmp eq i32 %t1365, 0
-  br i1 %t1366, label %pat.tag.297, label %arm.next.296
-pat.tag.297:
-  %t1368 = getelementptr inbounds { i32, [2 x i64] }, ptr %s3, i32 0, i32 1
-  %t1369 = getelementptr inbounds { { ptr, i64 } }, ptr %t1368, i32 0, i32 0
-  %t1370 = getelementptr inbounds { i32, [2 x i64] }, ptr %s3, i32 0, i32 1
-  %t1371 = getelementptr inbounds { { ptr, i64 } }, ptr %t1370, i32 0, i32 0
-  %t1372 = load { ptr, i64 }, ptr %t1371
-  store { ptr, i64 } %t1372, ptr %s66
-  %t1373 = load { ptr, i64 }, ptr %s66
-  br label %match.end.295
-arm.next.296:
-  %t1376 = getelementptr inbounds { i32, [2 x i64] }, ptr %s3, i32 0, i32 0
-  %t1374 = load i32, ptr %t1376
-  %t1375 = icmp eq i32 %t1374, 1
-  br i1 %t1375, label %pat.tag.299, label %arm.next.298
-pat.tag.299:
-  %t1377 = call ptr @zevic_sb_new()
-  %t1378 = load { ptr, i64 }, ptr %s62
-  %t1379 = extractvalue { ptr, i64 } %t1378, 0
-  %t1380 = extractvalue { ptr, i64 } %t1378, 1
-  call void @zevic_sb_add(ptr %t1377, ptr %t1379, i64 %t1380)
-  call void @zevic_sb_add(ptr %t1377, ptr @.str.1569, i64 3)
-  call void @zevic_sb_finish(ptr %s67, ptr %t1377)
+  %t1372 = load i1, ptr %s8
+  br i1 %t1372, label %then.295, label %endif.297
+then.295:
+  %t1375 = getelementptr inbounds { i32, [2 x i64] }, ptr %s3, i32 0, i32 0
+  %t1373 = load i32, ptr %t1375
+  %t1374 = icmp eq i32 %t1373, 0
+  br i1 %t1374, label %pat.tag.300, label %arm.next.299
+pat.tag.300:
+  %t1376 = getelementptr inbounds { i32, [2 x i64] }, ptr %s3, i32 0, i32 1
+  %t1377 = getelementptr inbounds { { ptr, i64 } }, ptr %t1376, i32 0, i32 0
+  %t1378 = getelementptr inbounds { i32, [2 x i64] }, ptr %s3, i32 0, i32 1
+  %t1379 = getelementptr inbounds { { ptr, i64 } }, ptr %t1378, i32 0, i32 0
+  %t1380 = load { ptr, i64 }, ptr %t1379
+  store { ptr, i64 } %t1380, ptr %s67
   %t1381 = load { ptr, i64 }, ptr %s67
-  br label %match.end.295
-arm.next.298:
-  unreachable
-match.end.295:
-  %t1382 = phi { ptr, i64 } [ %t1373, %pat.tag.297 ], [ %t1381, %pat.tag.299 ]
-  store { ptr, i64 } %t1382, ptr %s68
-  %t1383 = load { ptr, i64 }, ptr %s68
-  %t1384 = load { ptr, i64 }, ptr %s61
-  %t1385 = call { i32, [1 x i64] } @"zevic_Zevic_Fs_WriteAll"({ ptr, i64 } %t1383, { ptr, i64 } %t1384)
-  store { i32, [1 x i64] } %t1385, ptr %s69
-  %t1388 = getelementptr inbounds { i32, [1 x i64] }, ptr %s69, i32 0, i32 0
-  %t1386 = load i32, ptr %t1388
-  %t1387 = icmp eq i32 %t1386, 0
-  br i1 %t1387, label %pat.tag.302, label %arm.next.301
+  br label %match.end.298
+arm.next.299:
+  %t1384 = getelementptr inbounds { i32, [2 x i64] }, ptr %s3, i32 0, i32 0
+  %t1382 = load i32, ptr %t1384
+  %t1383 = icmp eq i32 %t1382, 1
+  br i1 %t1383, label %pat.tag.302, label %arm.next.301
 pat.tag.302:
-  %t1389 = getelementptr inbounds { i32, [1 x i64] }, ptr %s69, i32 0, i32 1
-  %t1390 = getelementptr inbounds { {} }, ptr %t1389, i32 0, i32 0
-  %t1391 = getelementptr inbounds { i32, [1 x i64] }, ptr %s69, i32 0, i32 1
-  %t1392 = getelementptr inbounds { {} }, ptr %t1391, i32 0, i32 0
-  ret i32 0
+  %t1385 = load i1, ptr %s9
+  br i1 %t1385, label %then.303, label %else.304
+then.303:
+  %t1386 = call ptr @zevic_sb_new()
+  %t1387 = load { ptr, i64 }, ptr %s63
+  %t1388 = extractvalue { ptr, i64 } %t1387, 0
+  %t1389 = extractvalue { ptr, i64 } %t1387, 1
+  call void @zevic_sb_add(ptr %t1386, ptr %t1388, i64 %t1389)
+  call void @zevic_sb_add(ptr %t1386, ptr @.str.1570, i64 5)
+  call void @zevic_sb_finish(ptr %s68, ptr %t1386)
+  %t1390 = load { ptr, i64 }, ptr %s68
+  br label %endif.305
+else.304:
+  %t1391 = call ptr @zevic_sb_new()
+  %t1392 = load { ptr, i64 }, ptr %s63
+  %t1393 = extractvalue { ptr, i64 } %t1392, 0
+  %t1394 = extractvalue { ptr, i64 } %t1392, 1
+  call void @zevic_sb_add(ptr %t1391, ptr %t1393, i64 %t1394)
+  call void @zevic_sb_add(ptr %t1391, ptr @.str.1571, i64 3)
+  call void @zevic_sb_finish(ptr %s69, ptr %t1391)
+  %t1395 = load { ptr, i64 }, ptr %s69
+  br label %endif.305
+endif.305:
+  %t1396 = phi { ptr, i64 } [ %t1390, %then.303 ], [ %t1395, %else.304 ]
+  br label %match.end.298
 arm.next.301:
-  %t1395 = getelementptr inbounds { i32, [1 x i64] }, ptr %s69, i32 0, i32 0
-  %t1393 = load i32, ptr %t1395
-  %t1394 = icmp eq i32 %t1393, 1
-  br i1 %t1394, label %pat.tag.304, label %arm.next.303
-pat.tag.304:
-  %t1396 = getelementptr inbounds { i32, [1 x i64] }, ptr %s69, i32 0, i32 1
-  %t1397 = getelementptr inbounds { ptr }, ptr %t1396, i32 0, i32 0
-  %t1398 = getelementptr inbounds { i32, [1 x i64] }, ptr %s69, i32 0, i32 1
-  %t1399 = getelementptr inbounds { ptr }, ptr %t1398, i32 0, i32 0
-  %t1400 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t1400, ptr @.str.1568, i64 21)
-  %t1401 = load { ptr, i64 }, ptr %s68
-  %t1402 = extractvalue { ptr, i64 } %t1401, 0
-  %t1403 = extractvalue { ptr, i64 } %t1401, 1
-  call void @zevic_sb_add(ptr %t1400, ptr %t1402, i64 %t1403)
-  call void @zevic_sb_add(ptr %t1400, ptr @.str.369, i64 1)
-  call void @zevic_sb_finish(ptr %s70, ptr %t1400)
-  %t1404 = load { ptr, i64 }, ptr %s70
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t1404)
-  ret i32 2
-arm.next.303:
   unreachable
-match.end.300:
-  unreachable
-endif.294:
-  %t1405 = load ptr, ptr %s12
-  %t1406 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1405, i32 0, i32 12
-  %t1407 = load { ptr, i64 }, ptr %t1406
-  %t1409 = extractvalue { ptr, i64 } %t1407, 0
-  %t1410 = extractvalue { ptr, i64 } %t1407, 1
-  %t1411 = call i32 @zevic_str_eq(ptr %t1409, i64 %t1410, ptr @.str.84, i64 0)
-  %t1408 = icmp ne i32 %t1411, 0
-  br i1 %t1408, label %then.305, label %endif.307
-then.305:
-  %t1412 = call { i32, [2 x i64] } @"zevic_Zevic_Env_Get"({ ptr, i64 } { ptr @.str.1570, i64 13 })
-  store { i32, [2 x i64] } %t1412, ptr %s71
-  %t1415 = getelementptr inbounds { i32, [2 x i64] }, ptr %s71, i32 0, i32 0
-  %t1413 = load i32, ptr %t1415
-  %t1414 = icmp eq i32 %t1413, 0
-  br i1 %t1414, label %pat.tag.310, label %arm.next.309
+match.end.298:
+  %t1397 = phi { ptr, i64 } [ %t1381, %pat.tag.300 ], [ %t1396, %endif.305 ]
+  store { ptr, i64 } %t1397, ptr %s70
+  %t1398 = load { ptr, i64 }, ptr %s70
+  %t1399 = load { ptr, i64 }, ptr %s62
+  %t1400 = call { i32, [1 x i64] } @"zevic_Zevic_Fs_WriteAll"({ ptr, i64 } %t1398, { ptr, i64 } %t1399)
+  store { i32, [1 x i64] } %t1400, ptr %s71
+  %t1403 = getelementptr inbounds { i32, [1 x i64] }, ptr %s71, i32 0, i32 0
+  %t1401 = load i32, ptr %t1403
+  %t1402 = icmp eq i32 %t1401, 0
+  br i1 %t1402, label %pat.tag.308, label %arm.next.307
+pat.tag.308:
+  %t1404 = getelementptr inbounds { i32, [1 x i64] }, ptr %s71, i32 0, i32 1
+  %t1405 = getelementptr inbounds { {} }, ptr %t1404, i32 0, i32 0
+  %t1406 = getelementptr inbounds { i32, [1 x i64] }, ptr %s71, i32 0, i32 1
+  %t1407 = getelementptr inbounds { {} }, ptr %t1406, i32 0, i32 0
+  ret i32 0
+arm.next.307:
+  %t1410 = getelementptr inbounds { i32, [1 x i64] }, ptr %s71, i32 0, i32 0
+  %t1408 = load i32, ptr %t1410
+  %t1409 = icmp eq i32 %t1408, 1
+  br i1 %t1409, label %pat.tag.310, label %arm.next.309
 pat.tag.310:
-  %t1416 = getelementptr inbounds { i32, [2 x i64] }, ptr %s71, i32 0, i32 1
-  %t1417 = getelementptr inbounds { { ptr, i64 } }, ptr %t1416, i32 0, i32 0
-  %t1418 = getelementptr inbounds { i32, [2 x i64] }, ptr %s71, i32 0, i32 1
-  %t1419 = getelementptr inbounds { { ptr, i64 } }, ptr %t1418, i32 0, i32 0
-  %t1420 = load { ptr, i64 }, ptr %t1419
-  store { ptr, i64 } %t1420, ptr %s72
-  %t1421 = load ptr, ptr %s12
-  %t1422 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1421, i32 0, i32 12
-  %t1423 = load { ptr, i64 }, ptr %s72
-  store { ptr, i64 } %t1423, ptr %t1422
-  br label %match.end.308
-arm.next.309:
-  %t1426 = getelementptr inbounds { i32, [2 x i64] }, ptr %s71, i32 0, i32 0
-  %t1424 = load i32, ptr %t1426
-  %t1425 = icmp eq i32 %t1424, 1
-  br i1 %t1425, label %pat.tag.312, label %arm.next.311
-pat.tag.312:
-  br label %match.end.308
-arm.next.311:
-  unreachable
-match.end.308:
-  br label %endif.307
-endif.307:
-  %t1427 = load ptr, ptr %s12
-  %t1428 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1427, i32 0, i32 11
-  %t1429 = load { ptr, i64 }, ptr %t1428
-  %t1431 = extractvalue { ptr, i64 } %t1429, 0
-  %t1432 = extractvalue { ptr, i64 } %t1429, 1
-  %t1433 = call i32 @zevic_str_eq(ptr %t1431, i64 %t1432, ptr @.str.84, i64 0)
-  %t1430 = icmp eq i32 %t1433, 0
-  br i1 %t1430, label %and.rhs.313, label %and.end.314
-and.rhs.313:
-  %t1434 = load i1, ptr %s6
-  br label %and.end.314
-and.end.314:
-  %t1435 = phi i1 [ false, %endif.307 ], [ %t1434, %and.rhs.313 ]
-  br i1 %t1435, label %then.315, label %endif.317
-then.315:
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.1571, i64 85 })
-  ret i32 1
-endif.317:
-  %t1436 = call { i32, [2 x i64] } @"zevic_Zevicc_Home_Find"()
-  store { i32, [2 x i64] } %t1436, ptr %s73
-  %t1439 = getelementptr inbounds { i32, [2 x i64] }, ptr %s73, i32 0, i32 0
-  %t1437 = load i32, ptr %t1439
-  %t1438 = icmp eq i32 %t1437, 0
-  br i1 %t1438, label %pat.tag.320, label %arm.next.319
-pat.tag.320:
-  %t1440 = getelementptr inbounds { i32, [2 x i64] }, ptr %s73, i32 0, i32 1
-  %t1441 = getelementptr inbounds { { ptr, i64 } }, ptr %t1440, i32 0, i32 0
-  %t1442 = getelementptr inbounds { i32, [2 x i64] }, ptr %s73, i32 0, i32 1
-  %t1443 = getelementptr inbounds { { ptr, i64 } }, ptr %t1442, i32 0, i32 0
-  %t1444 = load { ptr, i64 }, ptr %t1443
-  store { ptr, i64 } %t1444, ptr %s74
-  %t1445 = load { ptr, i64 }, ptr %s74
-  br label %match.end.318
-arm.next.319:
-  %t1448 = getelementptr inbounds { i32, [2 x i64] }, ptr %s73, i32 0, i32 0
-  %t1446 = load i32, ptr %t1448
-  %t1447 = icmp eq i32 %t1446, 1
-  br i1 %t1447, label %pat.tag.322, label %arm.next.321
-pat.tag.322:
+  %t1411 = getelementptr inbounds { i32, [1 x i64] }, ptr %s71, i32 0, i32 1
+  %t1412 = getelementptr inbounds { ptr }, ptr %t1411, i32 0, i32 0
+  %t1413 = getelementptr inbounds { i32, [1 x i64] }, ptr %s71, i32 0, i32 1
+  %t1414 = getelementptr inbounds { ptr }, ptr %t1413, i32 0, i32 0
+  %t1415 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t1415, ptr @.str.1569, i64 21)
+  %t1416 = load { ptr, i64 }, ptr %s70
+  %t1417 = extractvalue { ptr, i64 } %t1416, 0
+  %t1418 = extractvalue { ptr, i64 } %t1416, 1
+  call void @zevic_sb_add(ptr %t1415, ptr %t1417, i64 %t1418)
+  call void @zevic_sb_add(ptr %t1415, ptr @.str.369, i64 1)
+  call void @zevic_sb_finish(ptr %s72, ptr %t1415)
+  %t1419 = load { ptr, i64 }, ptr %s72
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t1419)
   ret i32 2
-arm.next.321:
+arm.next.309:
   unreachable
-match.end.318:
-  %t1449 = phi { ptr, i64 } [ %t1445, %pat.tag.320 ]
-  store { ptr, i64 } %t1449, ptr %s75
-  %t1450 = load ptr, ptr %s12
-  %t1451 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1450, i32 0, i32 4
-  %t1452 = load { i32, [2 x i64] }, ptr %t1451
-  store { i32, [2 x i64] } %t1452, ptr %s76
-  %t1453 = load ptr, ptr %s12
-  %t1454 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1453, i32 0, i32 11
-  %t1455 = load { ptr, i64 }, ptr %t1454
-  %t1457 = extractvalue { ptr, i64 } %t1455, 0
-  %t1458 = extractvalue { ptr, i64 } %t1455, 1
-  %t1459 = call i32 @zevic_str_eq(ptr %t1457, i64 %t1458, ptr @.str.84, i64 0)
-  %t1456 = icmp eq i32 %t1459, 0
-  br i1 %t1456, label %and.rhs.323, label %and.end.324
-and.rhs.323:
-  %t1460 = load ptr, ptr %s12
-  %t1461 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1460, i32 0, i32 13
-  %t1462 = load i1, ptr %t1461
-  %t1463 = xor i1 %t1462, true
-  br label %and.end.324
-and.end.324:
-  %t1464 = phi i1 [ false, %match.end.318 ], [ %t1463, %and.rhs.323 ]
-  br i1 %t1464, label %and.rhs.325, label %and.end.326
-and.rhs.325:
-  %t1465 = load ptr, ptr %s12
-  %t1466 = call i1 @"zevic_Zevicc_Driver_TargetWasm"(ptr %t1465)
-  %t1467 = xor i1 %t1466, true
-  br label %and.end.326
-and.end.326:
-  %t1468 = phi i1 [ false, %and.end.324 ], [ %t1467, %and.rhs.325 ]
-  br i1 %t1468, label %and.rhs.327, label %and.end.328
-and.rhs.327:
-  %t1469 = call i1 @"zevic_Option<String>_IsNone"(ptr %s76)
-  br label %and.end.328
-and.end.328:
-  %t1470 = phi i1 [ false, %and.end.326 ], [ %t1469, %and.rhs.327 ]
-  br i1 %t1470, label %and.rhs.329, label %and.end.330
+match.end.306:
+  unreachable
+endif.297:
+  %t1420 = load ptr, ptr %s13
+  %t1421 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1420, i32 0, i32 12
+  %t1422 = load { ptr, i64 }, ptr %t1421
+  %t1424 = extractvalue { ptr, i64 } %t1422, 0
+  %t1425 = extractvalue { ptr, i64 } %t1422, 1
+  %t1426 = call i32 @zevic_str_eq(ptr %t1424, i64 %t1425, ptr @.str.84, i64 0)
+  %t1423 = icmp ne i32 %t1426, 0
+  br i1 %t1423, label %then.311, label %endif.313
+then.311:
+  %t1427 = call { i32, [2 x i64] } @"zevic_Zevic_Env_Get"({ ptr, i64 } { ptr @.str.1572, i64 13 })
+  store { i32, [2 x i64] } %t1427, ptr %s73
+  %t1430 = getelementptr inbounds { i32, [2 x i64] }, ptr %s73, i32 0, i32 0
+  %t1428 = load i32, ptr %t1430
+  %t1429 = icmp eq i32 %t1428, 0
+  br i1 %t1429, label %pat.tag.316, label %arm.next.315
+pat.tag.316:
+  %t1431 = getelementptr inbounds { i32, [2 x i64] }, ptr %s73, i32 0, i32 1
+  %t1432 = getelementptr inbounds { { ptr, i64 } }, ptr %t1431, i32 0, i32 0
+  %t1433 = getelementptr inbounds { i32, [2 x i64] }, ptr %s73, i32 0, i32 1
+  %t1434 = getelementptr inbounds { { ptr, i64 } }, ptr %t1433, i32 0, i32 0
+  %t1435 = load { ptr, i64 }, ptr %t1434
+  store { ptr, i64 } %t1435, ptr %s74
+  %t1436 = load ptr, ptr %s13
+  %t1437 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1436, i32 0, i32 12
+  %t1438 = load { ptr, i64 }, ptr %s74
+  store { ptr, i64 } %t1438, ptr %t1437
+  br label %match.end.314
+arm.next.315:
+  %t1441 = getelementptr inbounds { i32, [2 x i64] }, ptr %s73, i32 0, i32 0
+  %t1439 = load i32, ptr %t1441
+  %t1440 = icmp eq i32 %t1439, 1
+  br i1 %t1440, label %pat.tag.318, label %arm.next.317
+pat.tag.318:
+  br label %match.end.314
+arm.next.317:
+  unreachable
+match.end.314:
+  br label %endif.313
+endif.313:
+  %t1442 = load ptr, ptr %s13
+  %t1443 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1442, i32 0, i32 11
+  %t1444 = load { ptr, i64 }, ptr %t1443
+  %t1446 = extractvalue { ptr, i64 } %t1444, 0
+  %t1447 = extractvalue { ptr, i64 } %t1444, 1
+  %t1448 = call i32 @zevic_str_eq(ptr %t1446, i64 %t1447, ptr @.str.84, i64 0)
+  %t1445 = icmp eq i32 %t1448, 0
+  br i1 %t1445, label %and.rhs.319, label %and.end.320
+and.rhs.319:
+  %t1449 = load i1, ptr %s6
+  br label %and.end.320
+and.end.320:
+  %t1450 = phi i1 [ false, %endif.313 ], [ %t1449, %and.rhs.319 ]
+  br i1 %t1450, label %then.321, label %endif.323
+then.321:
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } { ptr @.str.1573, i64 85 })
+  ret i32 1
+endif.323:
+  %t1451 = call { i32, [2 x i64] } @"zevic_Zevicc_Home_Find"()
+  store { i32, [2 x i64] } %t1451, ptr %s75
+  %t1454 = getelementptr inbounds { i32, [2 x i64] }, ptr %s75, i32 0, i32 0
+  %t1452 = load i32, ptr %t1454
+  %t1453 = icmp eq i32 %t1452, 0
+  br i1 %t1453, label %pat.tag.326, label %arm.next.325
+pat.tag.326:
+  %t1455 = getelementptr inbounds { i32, [2 x i64] }, ptr %s75, i32 0, i32 1
+  %t1456 = getelementptr inbounds { { ptr, i64 } }, ptr %t1455, i32 0, i32 0
+  %t1457 = getelementptr inbounds { i32, [2 x i64] }, ptr %s75, i32 0, i32 1
+  %t1458 = getelementptr inbounds { { ptr, i64 } }, ptr %t1457, i32 0, i32 0
+  %t1459 = load { ptr, i64 }, ptr %t1458
+  store { ptr, i64 } %t1459, ptr %s76
+  %t1460 = load { ptr, i64 }, ptr %s76
+  br label %match.end.324
+arm.next.325:
+  %t1463 = getelementptr inbounds { i32, [2 x i64] }, ptr %s75, i32 0, i32 0
+  %t1461 = load i32, ptr %t1463
+  %t1462 = icmp eq i32 %t1461, 1
+  br i1 %t1462, label %pat.tag.328, label %arm.next.327
+pat.tag.328:
+  ret i32 2
+arm.next.327:
+  unreachable
+match.end.324:
+  %t1464 = phi { ptr, i64 } [ %t1460, %pat.tag.326 ]
+  store { ptr, i64 } %t1464, ptr %s77
+  %t1465 = load ptr, ptr %s13
+  %t1466 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1465, i32 0, i32 4
+  %t1467 = load { i32, [2 x i64] }, ptr %t1466
+  store { i32, [2 x i64] } %t1467, ptr %s78
+  %t1468 = load ptr, ptr %s13
+  %t1469 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1468, i32 0, i32 11
+  %t1470 = load { ptr, i64 }, ptr %t1469
+  %t1472 = extractvalue { ptr, i64 } %t1470, 0
+  %t1473 = extractvalue { ptr, i64 } %t1470, 1
+  %t1474 = call i32 @zevic_str_eq(ptr %t1472, i64 %t1473, ptr @.str.84, i64 0)
+  %t1471 = icmp eq i32 %t1474, 0
+  br i1 %t1471, label %and.rhs.329, label %and.end.330
 and.rhs.329:
-  %t1471 = call { i32, [2 x i64] } @"zevic_Zevic_Env_Get"({ ptr, i64 } { ptr @.str.524, i64 11 })
-  store { i32, [2 x i64] } %t1471, ptr %s77
-  %t1472 = call i1 @"zevic_Option<String>_IsNone"(ptr %s77)
+  %t1475 = load ptr, ptr %s13
+  %t1476 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1475, i32 0, i32 13
+  %t1477 = load i1, ptr %t1476
+  %t1478 = xor i1 %t1477, true
   br label %and.end.330
 and.end.330:
-  %t1473 = phi i1 [ false, %and.end.328 ], [ %t1472, %and.rhs.329 ]
-  br i1 %t1473, label %then.331, label %endif.333
-then.331:
-  %t1474 = call ptr @zevic_sb_new()
-  %t1475 = load { ptr, i64 }, ptr %s75
-  %t1476 = extractvalue { ptr, i64 } %t1475, 0
-  %t1477 = extractvalue { ptr, i64 } %t1475, 1
-  call void @zevic_sb_add(ptr %t1474, ptr %t1476, i64 %t1477)
-  call void @zevic_sb_add(ptr %t1474, ptr @.str.1572, i64 8)
-  %t1478 = call i1 @"zevic_Zevicc_Driver_IsWindows"()
-  br i1 %t1478, label %then.334, label %else.335
-then.334:
-  br label %endif.336
-else.335:
-  br label %endif.336
-endif.336:
-  %t1479 = phi { ptr, i64 } [ { ptr @.str.553, i64 4 }, %then.334 ], [ { ptr @.str.84, i64 0 }, %else.335 ]
-  %t1480 = extractvalue { ptr, i64 } %t1479, 0
-  %t1481 = extractvalue { ptr, i64 } %t1479, 1
-  call void @zevic_sb_add(ptr %t1474, ptr %t1480, i64 %t1481)
-  call void @zevic_sb_finish(ptr %s78, ptr %t1474)
-  %t1482 = load { ptr, i64 }, ptr %s78
-  store { ptr, i64 } %t1482, ptr %s79
-  %t1483 = load { ptr, i64 }, ptr %s79
-  %t1484 = call i1 @"zevic_Zevic_Fs_Exists"({ ptr, i64 } %t1483)
-  br i1 %t1484, label %then.337, label %endif.339
+  %t1479 = phi i1 [ false, %match.end.324 ], [ %t1478, %and.rhs.329 ]
+  br i1 %t1479, label %and.rhs.331, label %and.end.332
+and.rhs.331:
+  %t1480 = load ptr, ptr %s13
+  %t1481 = call i1 @"zevic_Zevicc_Driver_TargetWasm"(ptr %t1480)
+  %t1482 = xor i1 %t1481, true
+  br label %and.end.332
+and.end.332:
+  %t1483 = phi i1 [ false, %and.end.330 ], [ %t1482, %and.rhs.331 ]
+  br i1 %t1483, label %and.rhs.333, label %and.end.334
+and.rhs.333:
+  %t1484 = call i1 @"zevic_Option<String>_IsNone"(ptr %s78)
+  br label %and.end.334
+and.end.334:
+  %t1485 = phi i1 [ false, %and.end.332 ], [ %t1484, %and.rhs.333 ]
+  br i1 %t1485, label %and.rhs.335, label %and.end.336
+and.rhs.335:
+  %t1486 = call { i32, [2 x i64] } @"zevic_Zevic_Env_Get"({ ptr, i64 } { ptr @.str.524, i64 11 })
+  store { i32, [2 x i64] } %t1486, ptr %s79
+  %t1487 = call i1 @"zevic_Option<String>_IsNone"(ptr %s79)
+  br label %and.end.336
+and.end.336:
+  %t1488 = phi i1 [ false, %and.end.334 ], [ %t1487, %and.rhs.335 ]
+  br i1 %t1488, label %then.337, label %endif.339
 then.337:
-  %t1485 = load { ptr, i64 }, ptr %s79
-  %t1486 = getelementptr inbounds { i32, [2 x i64] }, ptr %s80, i32 0, i32 0
-  store i32 0, ptr %t1486
-  %t1487 = insertvalue { { ptr, i64 } } undef, { ptr, i64 } %t1485, 0
-  %t1488 = getelementptr inbounds { i32, [2 x i64] }, ptr %s80, i32 0, i32 1
-  store { { ptr, i64 } } %t1487, ptr %t1488
-  %t1489 = load { i32, [2 x i64] }, ptr %s80
-  store { i32, [2 x i64] } %t1489, ptr %s76
+  %t1489 = call ptr @zevic_sb_new()
+  %t1490 = load { ptr, i64 }, ptr %s77
+  %t1491 = extractvalue { ptr, i64 } %t1490, 0
+  %t1492 = extractvalue { ptr, i64 } %t1490, 1
+  call void @zevic_sb_add(ptr %t1489, ptr %t1491, i64 %t1492)
+  call void @zevic_sb_add(ptr %t1489, ptr @.str.1574, i64 8)
+  %t1493 = call i1 @"zevic_Zevicc_Driver_IsWindows"()
+  br i1 %t1493, label %then.340, label %else.341
+then.340:
+  br label %endif.342
+else.341:
+  br label %endif.342
+endif.342:
+  %t1494 = phi { ptr, i64 } [ { ptr @.str.553, i64 4 }, %then.340 ], [ { ptr @.str.84, i64 0 }, %else.341 ]
+  %t1495 = extractvalue { ptr, i64 } %t1494, 0
+  %t1496 = extractvalue { ptr, i64 } %t1494, 1
+  call void @zevic_sb_add(ptr %t1489, ptr %t1495, i64 %t1496)
+  call void @zevic_sb_finish(ptr %s80, ptr %t1489)
+  %t1497 = load { ptr, i64 }, ptr %s80
+  store { ptr, i64 } %t1497, ptr %s81
+  %t1498 = load { ptr, i64 }, ptr %s81
+  %t1499 = call i1 @"zevic_Zevic_Fs_Exists"({ ptr, i64 } %t1498)
+  br i1 %t1499, label %then.343, label %endif.345
+then.343:
+  %t1500 = load { ptr, i64 }, ptr %s81
+  %t1501 = getelementptr inbounds { i32, [2 x i64] }, ptr %s82, i32 0, i32 0
+  store i32 0, ptr %t1501
+  %t1502 = insertvalue { { ptr, i64 } } undef, { ptr, i64 } %t1500, 0
+  %t1503 = getelementptr inbounds { i32, [2 x i64] }, ptr %s82, i32 0, i32 1
+  store { { ptr, i64 } } %t1502, ptr %t1503
+  %t1504 = load { i32, [2 x i64] }, ptr %s82
+  store { i32, [2 x i64] } %t1504, ptr %s78
+  br label %endif.345
+endif.345:
   br label %endif.339
 endif.339:
-  br label %endif.333
-endif.333:
-  %t1490 = load { i32, [2 x i64] }, ptr %s76
-  %t1491 = call { i32, [2 x i64] } @"zevic_Zevicc_Driver_FindClang"({ i32, [2 x i64] } %t1490)
-  store { i32, [2 x i64] } %t1491, ptr %s81
-  %t1494 = getelementptr inbounds { i32, [2 x i64] }, ptr %s81, i32 0, i32 0
-  %t1492 = load i32, ptr %t1494
-  %t1493 = icmp eq i32 %t1492, 0
-  br i1 %t1493, label %pat.tag.342, label %arm.next.341
-pat.tag.342:
-  %t1495 = getelementptr inbounds { i32, [2 x i64] }, ptr %s81, i32 0, i32 1
-  %t1496 = getelementptr inbounds { { ptr, i64 } }, ptr %t1495, i32 0, i32 0
-  %t1497 = getelementptr inbounds { i32, [2 x i64] }, ptr %s81, i32 0, i32 1
-  %t1498 = getelementptr inbounds { { ptr, i64 } }, ptr %t1497, i32 0, i32 0
-  %t1499 = load { ptr, i64 }, ptr %t1498
-  store { ptr, i64 } %t1499, ptr %s82
-  %t1500 = load { ptr, i64 }, ptr %s82
-  br label %match.end.340
-arm.next.341:
-  %t1503 = getelementptr inbounds { i32, [2 x i64] }, ptr %s81, i32 0, i32 0
-  %t1501 = load i32, ptr %t1503
-  %t1502 = icmp eq i32 %t1501, 1
-  br i1 %t1502, label %pat.tag.344, label %arm.next.343
-pat.tag.344:
-  ret i32 2
-arm.next.343:
-  unreachable
-match.end.340:
-  %t1504 = phi { ptr, i64 } [ %t1500, %pat.tag.342 ]
-  store { ptr, i64 } %t1504, ptr %s83
-  %t1507 = getelementptr inbounds { i32, [2 x i64] }, ptr %s3, i32 0, i32 0
-  %t1505 = load i32, ptr %t1507
-  %t1506 = icmp eq i32 %t1505, 0
-  br i1 %t1506, label %pat.tag.347, label %arm.next.346
-pat.tag.347:
-  %t1508 = getelementptr inbounds { i32, [2 x i64] }, ptr %s3, i32 0, i32 1
-  %t1509 = getelementptr inbounds { { ptr, i64 } }, ptr %t1508, i32 0, i32 0
-  %t1510 = getelementptr inbounds { i32, [2 x i64] }, ptr %s3, i32 0, i32 1
+  %t1505 = load { i32, [2 x i64] }, ptr %s78
+  %t1506 = call { i32, [2 x i64] } @"zevic_Zevicc_Driver_FindClang"({ i32, [2 x i64] } %t1505)
+  store { i32, [2 x i64] } %t1506, ptr %s83
+  %t1509 = getelementptr inbounds { i32, [2 x i64] }, ptr %s83, i32 0, i32 0
+  %t1507 = load i32, ptr %t1509
+  %t1508 = icmp eq i32 %t1507, 0
+  br i1 %t1508, label %pat.tag.348, label %arm.next.347
+pat.tag.348:
+  %t1510 = getelementptr inbounds { i32, [2 x i64] }, ptr %s83, i32 0, i32 1
   %t1511 = getelementptr inbounds { { ptr, i64 } }, ptr %t1510, i32 0, i32 0
-  %t1512 = load { ptr, i64 }, ptr %t1511
-  store { ptr, i64 } %t1512, ptr %s84
-  %t1513 = load { ptr, i64 }, ptr %s84
-  br label %match.end.345
-arm.next.346:
-  %t1516 = getelementptr inbounds { i32, [2 x i64] }, ptr %s3, i32 0, i32 0
-  %t1514 = load i32, ptr %t1516
-  %t1515 = icmp eq i32 %t1514, 1
-  br i1 %t1515, label %pat.tag.349, label %arm.next.348
-pat.tag.349:
-  %t1517 = load ptr, ptr %s12
-  %t1518 = call i1 @"zevic_Zevicc_Driver_TargetWasm"(ptr %t1517)
-  br i1 %t1518, label %then.350, label %else.351
-then.350:
-  %t1519 = call ptr @zevic_sb_new()
-  %t1520 = load { ptr, i64 }, ptr %s62
-  %t1521 = extractvalue { ptr, i64 } %t1520, 0
-  %t1522 = extractvalue { ptr, i64 } %t1520, 1
-  call void @zevic_sb_add(ptr %t1519, ptr %t1521, i64 %t1522)
-  call void @zevic_sb_add(ptr %t1519, ptr @.str.1573, i64 5)
-  call void @zevic_sb_finish(ptr %s85, ptr %t1519)
-  %t1523 = load { ptr, i64 }, ptr %s85
-  br label %endif.352
-else.351:
-  %t1524 = load ptr, ptr %s12
-  %t1525 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1524, i32 0, i32 13
-  %t1526 = load i1, ptr %t1525
-  br i1 %t1526, label %then.353, label %else.354
-then.353:
-  %t1527 = call ptr @zevic_sb_new()
-  %t1528 = load { ptr, i64 }, ptr %s62
-  %t1529 = extractvalue { ptr, i64 } %t1528, 0
-  %t1530 = extractvalue { ptr, i64 } %t1528, 1
-  call void @zevic_sb_add(ptr %t1527, ptr %t1529, i64 %t1530)
-  call void @zevic_sb_add(ptr %t1527, ptr @.str.1574, i64 4)
-  call void @zevic_sb_finish(ptr %s86, ptr %t1527)
-  %t1531 = load { ptr, i64 }, ptr %s86
-  br label %endif.355
-else.354:
-  %t1532 = call ptr @zevic_sb_new()
-  %t1533 = load { ptr, i64 }, ptr %s62
-  %t1534 = extractvalue { ptr, i64 } %t1533, 0
-  %t1535 = extractvalue { ptr, i64 } %t1533, 1
-  call void @zevic_sb_add(ptr %t1532, ptr %t1534, i64 %t1535)
-  %t1536 = load ptr, ptr %s12
-  %t1537 = call { ptr, i64 } @"zevic_Zevicc_Driver_ExeSuffix"(ptr %t1536)
-  %t1538 = extractvalue { ptr, i64 } %t1537, 0
-  %t1539 = extractvalue { ptr, i64 } %t1537, 1
-  call void @zevic_sb_add(ptr %t1532, ptr %t1538, i64 %t1539)
-  call void @zevic_sb_finish(ptr %s87, ptr %t1532)
-  %t1540 = load { ptr, i64 }, ptr %s87
-  br label %endif.355
-endif.355:
-  %t1541 = phi { ptr, i64 } [ %t1531, %then.353 ], [ %t1540, %else.354 ]
-  br label %endif.352
-endif.352:
-  %t1542 = phi { ptr, i64 } [ %t1523, %then.350 ], [ %t1541, %endif.355 ]
-  br label %match.end.345
-arm.next.348:
-  unreachable
-match.end.345:
-  %t1543 = phi { ptr, i64 } [ %t1513, %pat.tag.347 ], [ %t1542, %endif.352 ]
-  store { ptr, i64 } %t1543, ptr %s88
-  %t1544 = call ptr @zevic_sb_new()
-  %t1545 = load { ptr, i64 }, ptr %s88
-  %t1546 = extractvalue { ptr, i64 } %t1545, 0
-  %t1547 = extractvalue { ptr, i64 } %t1545, 1
-  call void @zevic_sb_add(ptr %t1544, ptr %t1546, i64 %t1547)
-  call void @zevic_sb_add(ptr %t1544, ptr @.str.1575, i64 9)
-  call void @zevic_sb_finish(ptr %s89, ptr %t1544)
-  %t1548 = load { ptr, i64 }, ptr %s89
-  store { ptr, i64 } %t1548, ptr %s90
-  %t1549 = load { ptr, i64 }, ptr %s90
-  %t1550 = load { ptr, i64 }, ptr %s61
-  %t1551 = call { i32, [1 x i64] } @"zevic_Zevic_Fs_WriteAll"({ ptr, i64 } %t1549, { ptr, i64 } %t1550)
-  store { i32, [1 x i64] } %t1551, ptr %s91
-  %t1554 = getelementptr inbounds { i32, [1 x i64] }, ptr %s91, i32 0, i32 0
-  %t1552 = load i32, ptr %t1554
-  %t1553 = icmp eq i32 %t1552, 0
-  br i1 %t1553, label %pat.tag.358, label %arm.next.357
-pat.tag.358:
-  %t1555 = getelementptr inbounds { i32, [1 x i64] }, ptr %s91, i32 0, i32 1
-  %t1556 = getelementptr inbounds { {} }, ptr %t1555, i32 0, i32 0
-  %t1557 = getelementptr inbounds { i32, [1 x i64] }, ptr %s91, i32 0, i32 1
-  %t1558 = getelementptr inbounds { {} }, ptr %t1557, i32 0, i32 0
-  br label %match.end.356
-arm.next.357:
-  %t1561 = getelementptr inbounds { i32, [1 x i64] }, ptr %s91, i32 0, i32 0
-  %t1559 = load i32, ptr %t1561
-  %t1560 = icmp eq i32 %t1559, 1
-  br i1 %t1560, label %pat.tag.360, label %arm.next.359
-pat.tag.360:
-  %t1562 = getelementptr inbounds { i32, [1 x i64] }, ptr %s91, i32 0, i32 1
-  %t1563 = getelementptr inbounds { ptr }, ptr %t1562, i32 0, i32 0
-  %t1564 = getelementptr inbounds { i32, [1 x i64] }, ptr %s91, i32 0, i32 1
-  %t1565 = getelementptr inbounds { ptr }, ptr %t1564, i32 0, i32 0
-  %t1566 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t1566, ptr @.str.1568, i64 21)
-  %t1567 = load { ptr, i64 }, ptr %s90
-  %t1568 = extractvalue { ptr, i64 } %t1567, 0
-  %t1569 = extractvalue { ptr, i64 } %t1567, 1
-  call void @zevic_sb_add(ptr %t1566, ptr %t1568, i64 %t1569)
-  call void @zevic_sb_add(ptr %t1566, ptr @.str.369, i64 1)
-  call void @zevic_sb_finish(ptr %s92, ptr %t1566)
-  %t1570 = load { ptr, i64 }, ptr %s92
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t1570)
+  %t1512 = getelementptr inbounds { i32, [2 x i64] }, ptr %s83, i32 0, i32 1
+  %t1513 = getelementptr inbounds { { ptr, i64 } }, ptr %t1512, i32 0, i32 0
+  %t1514 = load { ptr, i64 }, ptr %t1513
+  store { ptr, i64 } %t1514, ptr %s84
+  %t1515 = load { ptr, i64 }, ptr %s84
+  br label %match.end.346
+arm.next.347:
+  %t1518 = getelementptr inbounds { i32, [2 x i64] }, ptr %s83, i32 0, i32 0
+  %t1516 = load i32, ptr %t1518
+  %t1517 = icmp eq i32 %t1516, 1
+  br i1 %t1517, label %pat.tag.350, label %arm.next.349
+pat.tag.350:
   ret i32 2
-arm.next.359:
+arm.next.349:
   unreachable
-match.end.356:
-  %t1571 = load ptr, ptr %s12
-  %t1572 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1571, i32 0, i32 13
-  %t1573 = load i1, ptr %t1572
-  br i1 %t1573, label %then.361, label %else.362
-then.361:
-  %t1574 = load { ptr, i64 }, ptr %s83
-  %t1575 = load { ptr, i64 }, ptr %s75
-  %t1576 = load { ptr, i64 }, ptr %s90
-  %t1577 = load { ptr, i64 }, ptr %s88
-  %t1578 = load ptr, ptr %s12
-  %t1579 = call i32 @"zevic_Zevicc_Driver_BuildFreestanding"({ ptr, i64 } %t1574, { ptr, i64 } %t1575, { ptr, i64 } %t1576, { ptr, i64 } %t1577, ptr %t1578)
-  br label %endif.363
-else.362:
-  %t1580 = load ptr, ptr %s12
-  %t1581 = call i1 @"zevic_Zevicc_Driver_TargetWasm"(ptr %t1580)
-  br i1 %t1581, label %then.364, label %else.365
-then.364:
-  %t1582 = load { ptr, i64 }, ptr %s83
-  %t1583 = load { ptr, i64 }, ptr %s75
-  %t1584 = load { ptr, i64 }, ptr %s90
-  %t1585 = load { ptr, i64 }, ptr %s88
-  %t1586 = load ptr, ptr %s12
-  %t1587 = call i32 @"zevic_Zevicc_Driver_BuildWasm"({ ptr, i64 } %t1582, { ptr, i64 } %t1583, { ptr, i64 } %t1584, { ptr, i64 } %t1585, ptr %t1586)
-  br label %endif.366
-else.365:
-  %t1588 = load i1, ptr %s7
+match.end.346:
+  %t1519 = phi { ptr, i64 } [ %t1515, %pat.tag.348 ]
+  store { ptr, i64 } %t1519, ptr %s85
+  %t1522 = getelementptr inbounds { i32, [2 x i64] }, ptr %s3, i32 0, i32 0
+  %t1520 = load i32, ptr %t1522
+  %t1521 = icmp eq i32 %t1520, 0
+  br i1 %t1521, label %pat.tag.353, label %arm.next.352
+pat.tag.353:
+  %t1523 = getelementptr inbounds { i32, [2 x i64] }, ptr %s3, i32 0, i32 1
+  %t1524 = getelementptr inbounds { { ptr, i64 } }, ptr %t1523, i32 0, i32 0
+  %t1525 = getelementptr inbounds { i32, [2 x i64] }, ptr %s3, i32 0, i32 1
+  %t1526 = getelementptr inbounds { { ptr, i64 } }, ptr %t1525, i32 0, i32 0
+  %t1527 = load { ptr, i64 }, ptr %t1526
+  store { ptr, i64 } %t1527, ptr %s86
+  %t1528 = load { ptr, i64 }, ptr %s86
+  br label %match.end.351
+arm.next.352:
+  %t1531 = getelementptr inbounds { i32, [2 x i64] }, ptr %s3, i32 0, i32 0
+  %t1529 = load i32, ptr %t1531
+  %t1530 = icmp eq i32 %t1529, 1
+  br i1 %t1530, label %pat.tag.355, label %arm.next.354
+pat.tag.355:
+  %t1532 = load ptr, ptr %s13
+  %t1533 = call i1 @"zevic_Zevicc_Driver_TargetWasm"(ptr %t1532)
+  br i1 %t1533, label %then.356, label %else.357
+then.356:
+  %t1534 = call ptr @zevic_sb_new()
+  %t1535 = load { ptr, i64 }, ptr %s63
+  %t1536 = extractvalue { ptr, i64 } %t1535, 0
+  %t1537 = extractvalue { ptr, i64 } %t1535, 1
+  call void @zevic_sb_add(ptr %t1534, ptr %t1536, i64 %t1537)
+  call void @zevic_sb_add(ptr %t1534, ptr @.str.1575, i64 5)
+  call void @zevic_sb_finish(ptr %s87, ptr %t1534)
+  %t1538 = load { ptr, i64 }, ptr %s87
+  br label %endif.358
+else.357:
+  %t1539 = load ptr, ptr %s13
+  %t1540 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1539, i32 0, i32 13
+  %t1541 = load i1, ptr %t1540
+  br i1 %t1541, label %then.359, label %else.360
+then.359:
+  %t1542 = call ptr @zevic_sb_new()
+  %t1543 = load { ptr, i64 }, ptr %s63
+  %t1544 = extractvalue { ptr, i64 } %t1543, 0
+  %t1545 = extractvalue { ptr, i64 } %t1543, 1
+  call void @zevic_sb_add(ptr %t1542, ptr %t1544, i64 %t1545)
+  call void @zevic_sb_add(ptr %t1542, ptr @.str.1576, i64 4)
+  call void @zevic_sb_finish(ptr %s88, ptr %t1542)
+  %t1546 = load { ptr, i64 }, ptr %s88
+  br label %endif.361
+else.360:
+  %t1547 = call ptr @zevic_sb_new()
+  %t1548 = load { ptr, i64 }, ptr %s63
+  %t1549 = extractvalue { ptr, i64 } %t1548, 0
+  %t1550 = extractvalue { ptr, i64 } %t1548, 1
+  call void @zevic_sb_add(ptr %t1547, ptr %t1549, i64 %t1550)
+  %t1551 = load ptr, ptr %s13
+  %t1552 = call { ptr, i64 } @"zevic_Zevicc_Driver_ExeSuffix"(ptr %t1551)
+  %t1553 = extractvalue { ptr, i64 } %t1552, 0
+  %t1554 = extractvalue { ptr, i64 } %t1552, 1
+  call void @zevic_sb_add(ptr %t1547, ptr %t1553, i64 %t1554)
+  call void @zevic_sb_finish(ptr %s89, ptr %t1547)
+  %t1555 = load { ptr, i64 }, ptr %s89
+  br label %endif.361
+endif.361:
+  %t1556 = phi { ptr, i64 } [ %t1546, %then.359 ], [ %t1555, %else.360 ]
+  br label %endif.358
+endif.358:
+  %t1557 = phi { ptr, i64 } [ %t1538, %then.356 ], [ %t1556, %endif.361 ]
+  br label %match.end.351
+arm.next.354:
+  unreachable
+match.end.351:
+  %t1558 = phi { ptr, i64 } [ %t1528, %pat.tag.353 ], [ %t1557, %endif.358 ]
+  store { ptr, i64 } %t1558, ptr %s90
+  %t1559 = call ptr @zevic_sb_new()
+  %t1560 = load { ptr, i64 }, ptr %s90
+  %t1561 = extractvalue { ptr, i64 } %t1560, 0
+  %t1562 = extractvalue { ptr, i64 } %t1560, 1
+  call void @zevic_sb_add(ptr %t1559, ptr %t1561, i64 %t1562)
+  call void @zevic_sb_add(ptr %t1559, ptr @.str.1577, i64 9)
+  call void @zevic_sb_finish(ptr %s91, ptr %t1559)
+  %t1563 = load { ptr, i64 }, ptr %s91
+  store { ptr, i64 } %t1563, ptr %s92
+  %t1564 = load { ptr, i64 }, ptr %s92
+  %t1565 = load { ptr, i64 }, ptr %s62
+  %t1566 = call { i32, [1 x i64] } @"zevic_Zevic_Fs_WriteAll"({ ptr, i64 } %t1564, { ptr, i64 } %t1565)
+  store { i32, [1 x i64] } %t1566, ptr %s93
+  %t1569 = getelementptr inbounds { i32, [1 x i64] }, ptr %s93, i32 0, i32 0
+  %t1567 = load i32, ptr %t1569
+  %t1568 = icmp eq i32 %t1567, 0
+  br i1 %t1568, label %pat.tag.364, label %arm.next.363
+pat.tag.364:
+  %t1570 = getelementptr inbounds { i32, [1 x i64] }, ptr %s93, i32 0, i32 1
+  %t1571 = getelementptr inbounds { {} }, ptr %t1570, i32 0, i32 0
+  %t1572 = getelementptr inbounds { i32, [1 x i64] }, ptr %s93, i32 0, i32 1
+  %t1573 = getelementptr inbounds { {} }, ptr %t1572, i32 0, i32 0
+  br label %match.end.362
+arm.next.363:
+  %t1576 = getelementptr inbounds { i32, [1 x i64] }, ptr %s93, i32 0, i32 0
+  %t1574 = load i32, ptr %t1576
+  %t1575 = icmp eq i32 %t1574, 1
+  br i1 %t1575, label %pat.tag.366, label %arm.next.365
+pat.tag.366:
+  %t1577 = getelementptr inbounds { i32, [1 x i64] }, ptr %s93, i32 0, i32 1
+  %t1578 = getelementptr inbounds { ptr }, ptr %t1577, i32 0, i32 0
+  %t1579 = getelementptr inbounds { i32, [1 x i64] }, ptr %s93, i32 0, i32 1
+  %t1580 = getelementptr inbounds { ptr }, ptr %t1579, i32 0, i32 0
+  %t1581 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t1581, ptr @.str.1569, i64 21)
+  %t1582 = load { ptr, i64 }, ptr %s92
+  %t1583 = extractvalue { ptr, i64 } %t1582, 0
+  %t1584 = extractvalue { ptr, i64 } %t1582, 1
+  call void @zevic_sb_add(ptr %t1581, ptr %t1583, i64 %t1584)
+  call void @zevic_sb_add(ptr %t1581, ptr @.str.369, i64 1)
+  call void @zevic_sb_finish(ptr %s94, ptr %t1581)
+  %t1585 = load { ptr, i64 }, ptr %s94
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t1585)
+  ret i32 2
+arm.next.365:
+  unreachable
+match.end.362:
+  %t1586 = load ptr, ptr %s13
+  %t1587 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1586, i32 0, i32 13
+  %t1588 = load i1, ptr %t1587
   br i1 %t1588, label %then.367, label %else.368
 then.367:
-  %t1589 = load { ptr, i64 }, ptr %s83
-  %t1590 = load { ptr, i64 }, ptr %s75
-  %t1591 = load { ptr, i64 }, ptr %s90
-  %t1592 = load { ptr, i64 }, ptr %s88
-  %t1593 = load ptr, ptr %s12
-  %t1594 = call i32 @"zevic_Zevicc_Driver_BuildLib"({ ptr, i64 } %t1589, { ptr, i64 } %t1590, { ptr, i64 } %t1591, { ptr, i64 } %t1592, ptr %t1593)
+  %t1589 = load { ptr, i64 }, ptr %s85
+  %t1590 = load { ptr, i64 }, ptr %s77
+  %t1591 = load { ptr, i64 }, ptr %s92
+  %t1592 = load { ptr, i64 }, ptr %s90
+  %t1593 = load ptr, ptr %s13
+  %t1594 = call i32 @"zevic_Zevicc_Driver_BuildFreestanding"({ ptr, i64 } %t1589, { ptr, i64 } %t1590, { ptr, i64 } %t1591, { ptr, i64 } %t1592, ptr %t1593)
   br label %endif.369
 else.368:
-  %t1595 = load { ptr, i64 }, ptr %s83
-  %t1596 = load { ptr, i64 }, ptr %s75
-  %t1597 = load { ptr, i64 }, ptr %s90
-  %t1598 = load { ptr, i64 }, ptr %s88
-  %t1599 = load ptr, ptr %s12
-  %t1600 = call i32 @"zevic_Zevicc_Driver_Build"({ ptr, i64 } %t1595, { ptr, i64 } %t1596, { ptr, i64 } %t1597, { ptr, i64 } %t1598, ptr %t1599)
-  br label %endif.369
-endif.369:
-  %t1601 = phi i32 [ %t1594, %then.367 ], [ %t1600, %else.368 ]
-  br label %endif.366
-endif.366:
-  %t1602 = phi i32 [ %t1587, %then.364 ], [ %t1601, %endif.369 ]
-  br label %endif.363
-endif.363:
-  %t1603 = phi i32 [ %t1579, %then.361 ], [ %t1602, %endif.366 ]
-  store i32 %t1603, ptr %s93
-  %t1604 = load ptr, ptr %s12
-  %t1605 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1604, i32 0, i32 2
-  %t1606 = load i1, ptr %t1605
-  %t1607 = xor i1 %t1606, true
-  br i1 %t1607, label %then.370, label %endif.372
+  %t1595 = load ptr, ptr %s13
+  %t1596 = call i1 @"zevic_Zevicc_Driver_TargetWasm"(ptr %t1595)
+  br i1 %t1596, label %then.370, label %else.371
 then.370:
-  %t1608 = load { ptr, i64 }, ptr %s90
-  %t1609 = call { i32, [1 x i64] } @"zevic_Zevic_Fs_Remove"({ ptr, i64 } %t1608)
-  store { i32, [1 x i64] } %t1609, ptr %s94
+  %t1597 = load { ptr, i64 }, ptr %s85
+  %t1598 = load { ptr, i64 }, ptr %s77
+  %t1599 = load { ptr, i64 }, ptr %s92
+  %t1600 = load { ptr, i64 }, ptr %s90
+  %t1601 = load ptr, ptr %s13
+  %t1602 = call i32 @"zevic_Zevicc_Driver_BuildWasm"({ ptr, i64 } %t1597, { ptr, i64 } %t1598, { ptr, i64 } %t1599, { ptr, i64 } %t1600, ptr %t1601)
+  br label %endif.372
+else.371:
+  %t1603 = load i1, ptr %s7
+  br i1 %t1603, label %then.373, label %else.374
+then.373:
+  %t1604 = load { ptr, i64 }, ptr %s85
+  %t1605 = load { ptr, i64 }, ptr %s77
+  %t1606 = load { ptr, i64 }, ptr %s92
+  %t1607 = load { ptr, i64 }, ptr %s90
+  %t1608 = load ptr, ptr %s13
+  %t1609 = call i32 @"zevic_Zevicc_Driver_BuildLib"({ ptr, i64 } %t1604, { ptr, i64 } %t1605, { ptr, i64 } %t1606, { ptr, i64 } %t1607, ptr %t1608)
+  br label %endif.375
+else.374:
+  %t1610 = load { ptr, i64 }, ptr %s85
+  %t1611 = load { ptr, i64 }, ptr %s77
+  %t1612 = load { ptr, i64 }, ptr %s92
+  %t1613 = load { ptr, i64 }, ptr %s90
+  %t1614 = load ptr, ptr %s13
+  %t1615 = call i32 @"zevic_Zevicc_Driver_Build"({ ptr, i64 } %t1610, { ptr, i64 } %t1611, { ptr, i64 } %t1612, { ptr, i64 } %t1613, ptr %t1614)
+  br label %endif.375
+endif.375:
+  %t1616 = phi i32 [ %t1609, %then.373 ], [ %t1615, %else.374 ]
   br label %endif.372
 endif.372:
-  %t1610 = load i32, ptr %s93
-  %t1611 = icmp ne i32 %t1610, 0
-  br i1 %t1611, label %then.373, label %endif.375
-then.373:
-  %t1612 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t1612, ptr @.str.1576, i64 31)
-  %t1613 = load i32, ptr %s93
-  %t1614 = sext i32 %t1613 to i64
-  call void @zevic_i64_to_str(ptr %s95, i64 %t1614)
-  %t1615 = load { ptr, i64 }, ptr %s95
-  %t1616 = extractvalue { ptr, i64 } %t1615, 0
-  %t1617 = extractvalue { ptr, i64 } %t1615, 1
-  call void @zevic_sb_add(ptr %t1612, ptr %t1616, i64 %t1617)
-  call void @zevic_sb_add(ptr %t1612, ptr @.str.1577, i64 18)
-  %t1618 = load { ptr, i64 }, ptr %s88
-  %t1619 = extractvalue { ptr, i64 } %t1618, 0
-  %t1620 = extractvalue { ptr, i64 } %t1618, 1
-  call void @zevic_sb_add(ptr %t1612, ptr %t1619, i64 %t1620)
-  call void @zevic_sb_add(ptr %t1612, ptr @.str.369, i64 1)
-  call void @zevic_sb_finish(ptr %s96, ptr %t1612)
-  %t1621 = load { ptr, i64 }, ptr %s96
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t1621)
-  %t1622 = load ptr, ptr %s12
-  %t1623 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1622, i32 0, i32 11
-  %t1624 = load { ptr, i64 }, ptr %t1623
-  %t1626 = extractvalue { ptr, i64 } %t1624, 0
-  %t1627 = extractvalue { ptr, i64 } %t1624, 1
-  %t1628 = call i32 @zevic_str_eq(ptr %t1626, i64 %t1627, ptr @.str.84, i64 0)
-  %t1625 = icmp eq i32 %t1628, 0
-  br i1 %t1625, label %then.376, label %endif.378
+  %t1617 = phi i32 [ %t1602, %then.370 ], [ %t1616, %endif.375 ]
+  br label %endif.369
+endif.369:
+  %t1618 = phi i32 [ %t1594, %then.367 ], [ %t1617, %endif.372 ]
+  store i32 %t1618, ptr %s95
+  %t1619 = load ptr, ptr %s13
+  %t1620 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1619, i32 0, i32 2
+  %t1621 = load i1, ptr %t1620
+  %t1622 = xor i1 %t1621, true
+  br i1 %t1622, label %then.376, label %endif.378
 then.376:
-  %t1629 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t1629, ptr @.str.1578, i64 20)
-  %t1630 = load ptr, ptr %s12
-  %t1631 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1630, i32 0, i32 11
-  %t1632 = load { ptr, i64 }, ptr %t1631
-  %t1633 = extractvalue { ptr, i64 } %t1632, 0
-  %t1634 = extractvalue { ptr, i64 } %t1632, 1
-  call void @zevic_sb_add(ptr %t1629, ptr %t1633, i64 %t1634)
-  call void @zevic_sb_add(ptr %t1629, ptr @.str.1579, i64 152)
-  call void @zevic_sb_finish(ptr %s97, ptr %t1629)
-  %t1635 = load { ptr, i64 }, ptr %s97
-  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t1635)
+  %t1623 = load { ptr, i64 }, ptr %s92
+  %t1624 = call { i32, [1 x i64] } @"zevic_Zevic_Fs_Remove"({ ptr, i64 } %t1623)
+  store { i32, [1 x i64] } %t1624, ptr %s96
   br label %endif.378
 endif.378:
+  %t1625 = load i32, ptr %s95
+  %t1626 = icmp ne i32 %t1625, 0
+  br i1 %t1626, label %then.379, label %endif.381
+then.379:
+  %t1627 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t1627, ptr @.str.1578, i64 31)
+  %t1628 = load i32, ptr %s95
+  %t1629 = sext i32 %t1628 to i64
+  call void @zevic_i64_to_str(ptr %s97, i64 %t1629)
+  %t1630 = load { ptr, i64 }, ptr %s97
+  %t1631 = extractvalue { ptr, i64 } %t1630, 0
+  %t1632 = extractvalue { ptr, i64 } %t1630, 1
+  call void @zevic_sb_add(ptr %t1627, ptr %t1631, i64 %t1632)
+  call void @zevic_sb_add(ptr %t1627, ptr @.str.1579, i64 18)
+  %t1633 = load { ptr, i64 }, ptr %s90
+  %t1634 = extractvalue { ptr, i64 } %t1633, 0
+  %t1635 = extractvalue { ptr, i64 } %t1633, 1
+  call void @zevic_sb_add(ptr %t1627, ptr %t1634, i64 %t1635)
+  call void @zevic_sb_add(ptr %t1627, ptr @.str.369, i64 1)
+  call void @zevic_sb_finish(ptr %s98, ptr %t1627)
+  %t1636 = load { ptr, i64 }, ptr %s98
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t1636)
+  %t1637 = load ptr, ptr %s13
+  %t1638 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1637, i32 0, i32 11
+  %t1639 = load { ptr, i64 }, ptr %t1638
+  %t1641 = extractvalue { ptr, i64 } %t1639, 0
+  %t1642 = extractvalue { ptr, i64 } %t1639, 1
+  %t1643 = call i32 @zevic_str_eq(ptr %t1641, i64 %t1642, ptr @.str.84, i64 0)
+  %t1640 = icmp eq i32 %t1643, 0
+  br i1 %t1640, label %then.382, label %endif.384
+then.382:
+  %t1644 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t1644, ptr @.str.1580, i64 20)
+  %t1645 = load ptr, ptr %s13
+  %t1646 = getelementptr inbounds { { i32, [2 x i64] }, i1, i1, i1, { i32, [2 x i64] }, { i32, [2 x i64] }, ptr, ptr, ptr, ptr, ptr, { ptr, i64 }, { ptr, i64 }, i1, { ptr, i64 }, { ptr, i64 }, { ptr, i64 }, ptr, ptr }, ptr %t1645, i32 0, i32 11
+  %t1647 = load { ptr, i64 }, ptr %t1646
+  %t1648 = extractvalue { ptr, i64 } %t1647, 0
+  %t1649 = extractvalue { ptr, i64 } %t1647, 1
+  call void @zevic_sb_add(ptr %t1644, ptr %t1648, i64 %t1649)
+  call void @zevic_sb_add(ptr %t1644, ptr @.str.1581, i64 152)
+  call void @zevic_sb_finish(ptr %s99, ptr %t1644)
+  %t1650 = load { ptr, i64 }, ptr %s99
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t1650)
+  br label %endif.384
+endif.384:
   ret i32 2
-endif.375:
+endif.381:
   ret i32 0
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 350)
-  unreachable
-panic.11:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 351)
   unreachable
-panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 353)
+panic.11:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 352)
   unreachable
-panic.20:
+panic.15:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 354)
   unreachable
-panic.33:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 362)
+panic.20:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 355)
   unreachable
-panic.38:
+panic.33:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 363)
   unreachable
-panic.49:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 369)
+panic.38:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 364)
   unreachable
-panic.54:
+panic.49:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 370)
   unreachable
-panic.58:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 372)
+panic.54:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 371)
   unreachable
-panic.63:
+panic.58:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 373)
   unreachable
-panic.67:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 375)
+panic.63:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 374)
   unreachable
-panic.72:
+panic.67:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 376)
   unreachable
-panic.76:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 378)
+panic.72:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 377)
   unreachable
-panic.81:
+panic.76:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 379)
   unreachable
-panic.85:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 381)
+panic.81:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 380)
   unreachable
-panic.90:
+panic.85:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 382)
   unreachable
-panic.99:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 390)
+panic.90:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 383)
   unreachable
-panic.104:
+panic.99:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 391)
   unreachable
-panic.127:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 403)
+panic.104:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 392)
   unreachable
-panic.132:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 404)
-  unreachable
-panic.136:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 406)
-  unreachable
-panic.141:
+panic.130:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 407)
   unreachable
-panic.148:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1467, i32 410)
+panic.135:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 408)
   unreachable
-panic.155:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1467, i32 412)
+panic.139:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 410)
   unreachable
-panic.162:
+panic.144:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 411)
+  unreachable
+panic.151:
   call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1467, i32 414)
   unreachable
-panic.169:
+panic.158:
   call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1467, i32 416)
   unreachable
-panic.196:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 429)
+panic.165:
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1467, i32 418)
   unreachable
-panic.233:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 449)
+panic.172:
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1467, i32 420)
   unreachable
-panic.244:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 460)
+panic.199:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 433)
   unreachable
-panic.249:
+panic.236:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 453)
+  unreachable
+panic.247:
   call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 464)
+  unreachable
+panic.252:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1467, i32 468)
   unreachable
 }
 
@@ -110923,7 +110950,7 @@ entry:
   %t23 = getelementptr inbounds { ptr, i64 }, ptr %t1, i64 19
   store { ptr, i64 } { ptr @.str.1209, i64 9 }, ptr %t23
   %t24 = getelementptr inbounds { ptr, i64 }, ptr %t1, i64 20
-  store { ptr, i64 } { ptr @.str.1580, i64 13 }, ptr %t24
+  store { ptr, i64 } { ptr @.str.1582, i64 13 }, ptr %t24
   %t25 = getelementptr inbounds { ptr, i64 }, ptr %t1, i64 21
   store { ptr, i64 } { ptr @.str.848, i64 4 }, ptr %t25
   %t26 = getelementptr inbounds { ptr, i64 }, ptr %t1, i64 22
@@ -110935,7 +110962,7 @@ entry:
   %t29 = getelementptr inbounds { ptr, i64 }, ptr %t1, i64 25
   store { ptr, i64 } { ptr @.str.1016, i64 5 }, ptr %t29
   %t30 = getelementptr inbounds { ptr, i64 }, ptr %t1, i64 26
-  store { ptr, i64 } { ptr @.str.1581, i64 4 }, ptr %t30
+  store { ptr, i64 } { ptr @.str.1583, i64 4 }, ptr %t30
   %t31 = call ptr @zevic_alloc(i64 24)
   %t32 = getelementptr inbounds { ptr, i64, i64 }, ptr %t31, i32 0, i32 0
   store ptr %t1, ptr %t32
@@ -110982,7 +111009,7 @@ endif.7:
 for.end.2:
   ret i1 false
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1582, i32 6)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1584, i32 6)
   unreachable
 }
 
@@ -111032,10 +111059,10 @@ and.end.5:
   %t23 = phi i1 [ false, %and.end.1 ], [ %t22, %ok.6 ]
   ret i1 %t23
 panic.3:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1583, i32 12)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1585, i32 12)
   unreachable
 panic.7:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1583, i32 12)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1585, i32 12)
   unreachable
 }
 
@@ -111505,7 +111532,7 @@ entry:
   %t1 = getelementptr inbounds { i32 }, ptr %s0, i32 0, i32 0
   store i32 6, ptr %t1
   %t2 = load { i32 }, ptr %s0
-  call void @"zevic_Error_Init"(ptr %t0, { i32 } %t2, { ptr, i64 } { ptr @.str.1584, i64 12 })
+  call void @"zevic_Error_Init"(ptr %t0, { i32 } %t2, { ptr, i64 } { ptr @.str.1586, i64 12 })
   ret ptr %t0
 }
 
@@ -111592,10 +111619,10 @@ endif.4:
   %t24 = call ptr @"zevic_Array<Zevicc_Token_Token>_Index"(ptr %t22, i64 %t23)
   ret ptr %t24
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 76)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 76)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 78)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 78)
   unreachable
 }
 
@@ -111662,10 +111689,10 @@ endif.4:
   %t24 = load ptr, ptr %s1
   ret ptr %t24
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 87)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 87)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 88)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 88)
   unreachable
 }
 
@@ -111791,7 +111818,7 @@ arm.next.17:
 arm.next.19:
   unreachable
 match.end.0:
-  %t40 = phi { ptr, i64 } [ %t11, %pat.tag.2 ], [ { ptr @.str.1585, i64 8 }, %pat.or.4 ], [ { ptr @.str.1586, i64 8 }, %pat.tag.9 ], [ { ptr @.str.1587, i64 11 }, %pat.or.11 ], [ { ptr @.str.1588, i64 19 }, %pat.tag.16 ], [ { ptr @.str.1589, i64 19 }, %pat.tag.18 ], [ %t39, %arm.next.17 ]
+  %t40 = phi { ptr, i64 } [ %t11, %pat.tag.2 ], [ { ptr @.str.1587, i64 8 }, %pat.or.4 ], [ { ptr @.str.1588, i64 8 }, %pat.tag.9 ], [ { ptr @.str.1589, i64 11 }, %pat.or.11 ], [ { ptr @.str.1590, i64 19 }, %pat.tag.16 ], [ { ptr @.str.1591, i64 19 }, %pat.tag.18 ], [ %t39, %arm.next.17 ]
   ret { ptr, i64 } %t40
 }
 
@@ -111898,12 +111925,12 @@ then.0:
   %t14 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t13, i32 0, i32 1
   %t15 = load { i32, i32, i32 }, ptr %t14
   %t16 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t16, ptr @.str.1590, i64 9)
+  call void @zevic_sb_add(ptr %t16, ptr @.str.1592, i64 9)
   %t17 = load { ptr, i64 }, ptr %s2
   %t18 = extractvalue { ptr, i64 } %t17, 0
   %t19 = extractvalue { ptr, i64 } %t17, 1
   call void @zevic_sb_add(ptr %t16, ptr %t18, i64 %t19)
-  call void @zevic_sb_add(ptr %t16, ptr @.str.1591, i64 8)
+  call void @zevic_sb_add(ptr %t16, ptr @.str.1593, i64 8)
   %t20 = load ptr, ptr %s0
   %t21 = load ptr, ptr %s0
   %t22 = call ptr @"zevic_Zevicc_Parser_Parser_peek"(ptr %t21)
@@ -112182,7 +112209,7 @@ else.14:
   %t117 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t116, i32 0, i32 1
   %t118 = load { i32, i32, i32 }, ptr %t117
   %t119 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t119, ptr @.str.1592, i64 20)
+  call void @zevic_sb_add(ptr %t119, ptr @.str.1594, i64 20)
   %t120 = load ptr, ptr %s0
   %t121 = load ptr, ptr %s0
   %t122 = call ptr @"zevic_Zevicc_Parser_Parser_peek"(ptr %t121)
@@ -112215,13 +112242,13 @@ endif.2:
   %t135 = load { i32, [1 x i64] }, ptr %s25
   ret { i32, [1 x i64] } %t135
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 150)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 150)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 154)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 154)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 158)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 158)
   unreachable
 }
 
@@ -112560,7 +112587,7 @@ ok.0:
 then.2:
   %t15 = load ptr, ptr %s0
   %t16 = load { i32, i32, i32 }, ptr %s2
-  %t17 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t15, { i32, i32, i32 } %t16, { ptr, i64 } { ptr @.str.1593, i64 25 })
+  %t17 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t15, { i32, i32, i32 } %t16, { ptr, i64 } { ptr @.str.1595, i64 25 })
   %t18 = getelementptr inbounds { i32, [1 x i64] }, ptr %s3, i32 0, i32 0
   store i32 1, ptr %t18
   %t19 = insertvalue { ptr } undef, ptr %t17, 0
@@ -112627,7 +112654,7 @@ try.ok.8:
   %t61 = getelementptr inbounds { i32 }, ptr %s14, i32 0, i32 0
   store i32 84, ptr %t61
   %t62 = load { i32 }, ptr %s14
-  %t63 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t60, { i32 } %t62, { ptr, i64 } { ptr @.str.1594, i64 3 })
+  %t63 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t60, { i32 } %t62, { ptr, i64 } { ptr @.str.1596, i64 3 })
   store { i32, [1 x i64] } %t63, ptr %s15
   %t66 = getelementptr inbounds { i32, [1 x i64] }, ptr %s15, i32 0, i32 0
   %t64 = load i32, ptr %t66
@@ -112707,7 +112734,7 @@ then.18:
   %t112 = getelementptr inbounds { i32 }, ptr %s22, i32 0, i32 0
   store i32 83, ptr %t112
   %t113 = load { i32 }, ptr %s22
-  %t114 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t111, { i32 } %t113, { ptr, i64 } { ptr @.str.1595, i64 3 })
+  %t114 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t111, { i32 } %t113, { ptr, i64 } { ptr @.str.1597, i64 3 })
   store { i32, [1 x i64] } %t114, ptr %s23
   %t117 = getelementptr inbounds { i32, [1 x i64] }, ptr %s23, i32 0, i32 0
   %t115 = load i32, ptr %t117
@@ -112757,7 +112784,7 @@ try.ok.23:
   %t146 = getelementptr inbounds { i32 }, ptr %s28, i32 0, i32 0
   store i32 84, ptr %t146
   %t147 = load { i32 }, ptr %s28
-  %t148 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t145, { i32 } %t147, { ptr, i64 } { ptr @.str.1594, i64 3 })
+  %t148 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t145, { i32 } %t147, { ptr, i64 } { ptr @.str.1596, i64 3 })
   store { i32, [1 x i64] } %t148, ptr %s29
   %t151 = getelementptr inbounds { i32, [1 x i64] }, ptr %s29, i32 0, i32 0
   %t149 = load i32, ptr %t151
@@ -113080,7 +113107,7 @@ else.41:
   %t358 = load ptr, ptr %s0
   %t359 = load { i32, i32, i32 }, ptr %s2
   %t360 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t360, ptr @.str.1596, i64 23)
+  call void @zevic_sb_add(ptr %t360, ptr @.str.1598, i64 23)
   %t361 = load ptr, ptr %s0
   %t362 = load ptr, ptr %s1
   %t363 = call { ptr, i64 } @"zevic_Zevicc_Parser_Parser_describe"(ptr %t361, ptr %t362)
@@ -113124,10 +113151,10 @@ ok.55:
   %t382 = load { i32, [1 x i64] }, ptr %s75
   ret { i32, [1 x i64] } %t382
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 205)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 205)
   unreachable
 panic.56:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 261)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 261)
   unreachable
 }
 
@@ -113190,7 +113217,7 @@ loop.body.3:
   %t18 = getelementptr inbounds { i32 }, ptr %s6, i32 0, i32 0
   store i32 2, ptr %t18
   %t19 = load { i32 }, ptr %s6
-  %t20 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t17, { i32 } %t19, { ptr, i64 } { ptr @.str.1597, i64 21 })
+  %t20 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t17, { i32 } %t19, { ptr, i64 } { ptr @.str.1599, i64 21 })
   store { i32, [1 x i64] } %t20, ptr %s7
   %t23 = getelementptr inbounds { i32, [1 x i64] }, ptr %s7, i32 0, i32 0
   %t21 = load i32, ptr %t23
@@ -113399,7 +113426,7 @@ then.5:
   %t23 = extractvalue { ptr, i64 } %t22, 0
   %t24 = extractvalue { ptr, i64 } %t22, 1
   call void @zevic_sb_add(ptr %t21, ptr %t23, i64 %t24)
-  call void @zevic_sb_add(ptr %t21, ptr @.str.1598, i64 49)
+  call void @zevic_sb_add(ptr %t21, ptr @.str.1600, i64 49)
   call void @zevic_sb_finish(ptr %s7, ptr %t21)
   %t25 = load { ptr, i64 }, ptr %s7
   %t26 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t17, { i32, i32, i32 } %t20, { ptr, i64 } %t25)
@@ -113433,7 +113460,7 @@ for.end.2:
   %t44 = load { i32, [2 x i64] }, ptr %s10
   ret { i32, [2 x i64] } %t44
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 297)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 297)
   unreachable
 }
 
@@ -113494,10 +113521,10 @@ or.end.10:
   %t26 = phi i1 [ true, %and.end.8 ], [ %t25, %and.end.12 ]
   ret i1 %t26
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 310)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 310)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1583, i32 310)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1585, i32 310)
   unreachable
 }
 
@@ -113702,7 +113729,7 @@ then.14:
 else.15:
   br label %endif.16
 endif.16:
-  %t123 = phi { ptr, i64 } [ { ptr @.str.84, i64 0 }, %then.14 ], [ { ptr @.str.1599, i64 1 }, %else.15 ]
+  %t123 = phi { ptr, i64 } [ { ptr @.str.84, i64 0 }, %then.14 ], [ { ptr @.str.1601, i64 1 }, %else.15 ]
   %t124 = extractvalue { ptr, i64 } %t123, 0
   %t125 = extractvalue { ptr, i64 } %t123, 1
   call void @zevic_sb_add(ptr %t112, ptr %t124, i64 %t125)
@@ -113803,7 +113830,7 @@ for.end.2:
   %t184 = load { i32, [1 x i64] }, ptr %s22
   ret { i32, [1 x i64] } %t184
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 316)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 316)
   unreachable
 }
 
@@ -113845,7 +113872,7 @@ entry:
 then.0:
   %t11 = load ptr, ptr %s0
   %t12 = load { i32, i32, i32 }, ptr %s1
-  %t13 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t11, { i32, i32, i32 } %t12, { ptr, i64 } { ptr @.str.1600, i64 23 })
+  %t13 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t11, { i32, i32, i32 } %t12, { ptr, i64 } { ptr @.str.1602, i64 23 })
   %t14 = getelementptr inbounds { i32, [1 x i64] }, ptr %s5, i32 0, i32 0
   store i32 1, ptr %t14
   %t15 = insertvalue { ptr } undef, ptr %t13, 0
@@ -113902,7 +113929,7 @@ then.5:
   %t49 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t48, i32 0, i32 1
   %t50 = load { i32, i32, i32 }, ptr %t49
   %t51 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t51, ptr @.str.1601, i64 11)
+  call void @zevic_sb_add(ptr %t51, ptr @.str.1603, i64 11)
   %t52 = load ptr, ptr %s0
   %t53 = load ptr, ptr %s0
   %t54 = call ptr @"zevic_Zevicc_Parser_Parser_peek"(ptr %t53)
@@ -113910,7 +113937,7 @@ then.5:
   %t56 = extractvalue { ptr, i64 } %t55, 0
   %t57 = extractvalue { ptr, i64 } %t55, 1
   call void @zevic_sb_add(ptr %t51, ptr %t56, i64 %t57)
-  call void @zevic_sb_add(ptr %t51, ptr @.str.1602, i64 12)
+  call void @zevic_sb_add(ptr %t51, ptr @.str.1604, i64 12)
   call void @zevic_sb_finish(ptr %s13, ptr %t51)
   %t58 = load { ptr, i64 }, ptr %s13
   %t59 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t45, { i32, i32, i32 } %t50, { ptr, i64 } %t58)
@@ -114184,19 +114211,19 @@ ok.36:
 while.end.2:
   ret i1 false
 panic.11:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 378)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 378)
   unreachable
 panic.20:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 380)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 380)
   unreachable
 panic.25:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 382)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 382)
   unreachable
 panic.29:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 382)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 382)
   unreachable
 panic.37:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 390)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 390)
   unreachable
 }
 
@@ -114261,7 +114288,7 @@ entry:
   %t9 = getelementptr inbounds { i32 }, ptr %s4, i32 0, i32 0
   store i32 83, ptr %t9
   %t10 = load { i32 }, ptr %s4
-  %t11 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t8, { i32 } %t10, { ptr, i64 } { ptr @.str.1595, i64 3 })
+  %t11 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t8, { i32 } %t10, { ptr, i64 } { ptr @.str.1597, i64 3 })
   store { i32, [1 x i64] } %t11, ptr %s5
   %t14 = getelementptr inbounds { i32, [1 x i64] }, ptr %s5, i32 0, i32 0
   %t12 = load i32, ptr %t14
@@ -114303,7 +114330,7 @@ while.body.3:
   %t37 = getelementptr inbounds { i32 }, ptr %s10, i32 0, i32 0
   store i32 2, ptr %t37
   %t38 = load { i32 }, ptr %s10
-  %t39 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t36, { i32 } %t38, { ptr, i64 } { ptr @.str.1603, i64 16 })
+  %t39 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t36, { i32 } %t38, { ptr, i64 } { ptr @.str.1605, i64 16 })
   store { i32, [1 x i64] } %t39, ptr %s11
   %t42 = getelementptr inbounds { i32, [1 x i64] }, ptr %s11, i32 0, i32 0
   %t40 = load i32, ptr %t42
@@ -114361,14 +114388,14 @@ then.7:
   %t78 = extractvalue { ptr, i64 } %t77, 0
   %t79 = extractvalue { ptr, i64 } %t77, 1
   call void @zevic_sb_add(ptr %t74, ptr %t78, i64 %t79)
-  call void @zevic_sb_add(ptr %t74, ptr @.str.1604, i64 21)
+  call void @zevic_sb_add(ptr %t74, ptr @.str.1606, i64 21)
   %t80 = load ptr, ptr %s13
   %t81 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t80, i32 0, i32 2
   %t82 = load { ptr, i64 }, ptr %t81
   %t83 = extractvalue { ptr, i64 } %t82, 0
   %t84 = extractvalue { ptr, i64 } %t82, 1
   call void @zevic_sb_add(ptr %t74, ptr %t83, i64 %t84)
-  call void @zevic_sb_add(ptr %t74, ptr @.str.1605, i64 16)
+  call void @zevic_sb_add(ptr %t74, ptr @.str.1607, i64 16)
   call void @zevic_sb_finish(ptr %s18, ptr %t74)
   %t85 = load { ptr, i64 }, ptr %s18
   %t86 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t68, { i32, i32, i32 } %t73, { ptr, i64 } %t85)
@@ -114434,7 +114461,7 @@ while.end.4:
   %t123 = getelementptr inbounds { i32 }, ptr %s25, i32 0, i32 0
   store i32 84, ptr %t123
   %t124 = load { i32 }, ptr %s25
-  %t125 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t122, { i32 } %t124, { ptr, i64 } { ptr @.str.1594, i64 3 })
+  %t125 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t122, { i32 } %t124, { ptr, i64 } { ptr @.str.1596, i64 3 })
   store { i32, [1 x i64] } %t125, ptr %s26
   %t128 = getelementptr inbounds { i32, [1 x i64] }, ptr %s26, i32 0, i32 0
   %t126 = load i32, ptr %t128
@@ -114459,7 +114486,7 @@ try.ok.15:
   %t140 = getelementptr inbounds { i32 }, ptr %s28, i32 0, i32 0
   store i32 80, ptr %t140
   %t141 = load { i32 }, ptr %s28
-  %t142 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t139, { i32 } %t141, { ptr, i64 } { ptr @.str.1606, i64 4 })
+  %t142 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t139, { i32 } %t141, { ptr, i64 } { ptr @.str.1608, i64 4 })
   store { i32, [1 x i64] } %t142, ptr %s29
   %t145 = getelementptr inbounds { i32, [1 x i64] }, ptr %s29, i32 0, i32 0
   %t143 = load i32, ptr %t145
@@ -114636,7 +114663,7 @@ entry:
   %t9 = getelementptr inbounds { i32 }, ptr %s4, i32 0, i32 0
   store i32 83, ptr %t9
   %t10 = load { i32 }, ptr %s4
-  %t11 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t8, { i32 } %t10, { ptr, i64 } { ptr @.str.1607, i64 54 })
+  %t11 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t8, { i32 } %t10, { ptr, i64 } { ptr @.str.1609, i64 54 })
   store { i32, [1 x i64] } %t11, ptr %s5
   %t14 = getelementptr inbounds { i32, [1 x i64] }, ptr %s5, i32 0, i32 0
   %t12 = load i32, ptr %t14
@@ -114694,7 +114721,7 @@ try.ok.2:
   %t48 = getelementptr inbounds { i32 }, ptr %s11, i32 0, i32 0
   store i32 84, ptr %t48
   %t49 = load { i32 }, ptr %s11
-  %t50 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t47, { i32 } %t49, { ptr, i64 } { ptr @.str.1594, i64 3 })
+  %t50 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t47, { i32 } %t49, { ptr, i64 } { ptr @.str.1596, i64 3 })
   store { i32, [1 x i64] } %t50, ptr %s12
   %t53 = getelementptr inbounds { i32, [1 x i64] }, ptr %s12, i32 0, i32 0
   %t51 = load i32, ptr %t53
@@ -114737,7 +114764,7 @@ then.6:
   %t78 = load ptr, ptr %s17
   %t79 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t78, i32 0, i32 1
   %t80 = load { i32, i32, i32 }, ptr %t79
-  %t81 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t75, { i32, i32, i32 } %t80, { ptr, i64 } { ptr @.str.1608, i64 52 })
+  %t81 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t75, { i32, i32, i32 } %t80, { ptr, i64 } { ptr @.str.1610, i64 52 })
   %t82 = getelementptr inbounds { i32, [1 x i64] }, ptr %s18, i32 0, i32 0
   store i32 1, ptr %t82
   %t83 = insertvalue { ptr } undef, ptr %t81, 0
@@ -114906,7 +114933,7 @@ else.20:
   %t191 = load ptr, ptr %s41
   %t192 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t191, i32 0, i32 1
   %t193 = load { i32, i32, i32 }, ptr %t192
-  %t194 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t188, { i32, i32, i32 } %t193, { ptr, i64 } { ptr @.str.1609, i64 33 })
+  %t194 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t188, { i32, i32, i32 } %t193, { ptr, i64 } { ptr @.str.1611, i64 33 })
   %t195 = getelementptr inbounds { i32, [1 x i64] }, ptr %s42, i32 0, i32 0
   store i32 1, ptr %t195
   %t196 = insertvalue { ptr } undef, ptr %t194, 0
@@ -115024,7 +115051,7 @@ entry:
   %t9 = getelementptr inbounds { i32 }, ptr %s4, i32 0, i32 0
   store i32 83, ptr %t9
   %t10 = load { i32 }, ptr %s4
-  %t11 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t8, { i32 } %t10, { ptr, i64 } { ptr @.str.1610, i64 59 })
+  %t11 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t8, { i32 } %t10, { ptr, i64 } { ptr @.str.1612, i64 59 })
   store { i32, [1 x i64] } %t11, ptr %s5
   %t14 = getelementptr inbounds { i32, [1 x i64] }, ptr %s5, i32 0, i32 0
   %t12 = load i32, ptr %t14
@@ -115082,7 +115109,7 @@ try.ok.2:
   %t48 = getelementptr inbounds { i32 }, ptr %s11, i32 0, i32 0
   store i32 84, ptr %t48
   %t49 = load { i32 }, ptr %s11
-  %t50 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t47, { i32 } %t49, { ptr, i64 } { ptr @.str.1594, i64 3 })
+  %t50 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t47, { i32 } %t49, { ptr, i64 } { ptr @.str.1596, i64 3 })
   store { i32, [1 x i64] } %t50, ptr %s12
   %t53 = getelementptr inbounds { i32, [1 x i64] }, ptr %s12, i32 0, i32 0
   %t51 = load i32, ptr %t53
@@ -115107,7 +115134,7 @@ try.ok.4:
   %t65 = getelementptr inbounds { i32 }, ptr %s14, i32 0, i32 0
   store i32 87, ptr %t65
   %t66 = load { i32 }, ptr %s14
-  %t67 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t64, { i32 } %t66, { ptr, i64 } { ptr @.str.1611, i64 3 })
+  %t67 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t64, { i32 } %t66, { ptr, i64 } { ptr @.str.1613, i64 3 })
   store { i32, [1 x i64] } %t67, ptr %s15
   %t70 = getelementptr inbounds { i32, [1 x i64] }, ptr %s15, i32 0, i32 0
   %t68 = load i32, ptr %t70
@@ -115168,7 +115195,7 @@ then.11:
   %t106 = load ptr, ptr %s23
   %t107 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t106, i32 0, i32 1
   %t108 = load { i32, i32, i32 }, ptr %t107
-  %t109 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t103, { i32, i32, i32 } %t108, { ptr, i64 } { ptr @.str.1612, i64 34 })
+  %t109 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t103, { i32, i32, i32 } %t108, { ptr, i64 } { ptr @.str.1614, i64 34 })
   %t110 = getelementptr inbounds { i32, [1 x i64] }, ptr %s24, i32 0, i32 0
   store i32 1, ptr %t110
   %t111 = insertvalue { ptr } undef, ptr %t109, 0
@@ -115238,7 +115265,7 @@ then.16:
   %t153 = getelementptr inbounds { i32 }, ptr %s33, i32 0, i32 0
   store i32 83, ptr %t153
   %t154 = load { i32 }, ptr %s33
-  %t155 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t152, { i32 } %t154, { ptr, i64 } { ptr @.str.1613, i64 49 })
+  %t155 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t152, { i32 } %t154, { ptr, i64 } { ptr @.str.1615, i64 49 })
   store { i32, [1 x i64] } %t155, ptr %s34
   %t158 = getelementptr inbounds { i32, [1 x i64] }, ptr %s34, i32 0, i32 0
   %t156 = load i32, ptr %t158
@@ -115296,7 +115323,7 @@ try.ok.21:
   %t192 = getelementptr inbounds { i32 }, ptr %s40, i32 0, i32 0
   store i32 84, ptr %t192
   %t193 = load { i32 }, ptr %s40
-  %t194 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t191, { i32 } %t193, { ptr, i64 } { ptr @.str.1594, i64 3 })
+  %t194 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t191, { i32 } %t193, { ptr, i64 } { ptr @.str.1596, i64 3 })
   store { i32, [1 x i64] } %t194, ptr %s41
   %t197 = getelementptr inbounds { i32, [1 x i64] }, ptr %s41, i32 0, i32 0
   %t195 = load i32, ptr %t197
@@ -115323,7 +115350,7 @@ endif.18:
   %t209 = getelementptr inbounds { i32 }, ptr %s43, i32 0, i32 0
   store i32 80, ptr %t209
   %t210 = load { i32 }, ptr %s43
-  %t211 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t208, { i32 } %t210, { ptr, i64 } { ptr @.str.1606, i64 4 })
+  %t211 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t208, { i32 } %t210, { ptr, i64 } { ptr @.str.1608, i64 4 })
   store { i32, [1 x i64] } %t211, ptr %s44
   %t214 = getelementptr inbounds { i32, [1 x i64] }, ptr %s44, i32 0, i32 0
   %t212 = load i32, ptr %t214
@@ -115502,7 +115529,7 @@ then.41:
   %t324 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t323, i32 0, i32 1
   %t325 = load { i32, i32, i32 }, ptr %t324
   %t326 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t326, ptr @.str.1614, i64 52)
+  call void @zevic_sb_add(ptr %t326, ptr @.str.1616, i64 52)
   %t327 = load ptr, ptr %s0
   %t328 = load ptr, ptr %s0
   %t329 = call ptr @"zevic_Zevicc_Parser_Parser_peek"(ptr %t328)
@@ -116098,7 +116125,7 @@ while.end.44:
   %t264 = getelementptr inbounds { i32 }, ptr %s48, i32 0, i32 0
   store i32 84, ptr %t264
   %t265 = load { i32 }, ptr %s48
-  %t266 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t263, { i32 } %t265, { ptr, i64 } { ptr @.str.1594, i64 3 })
+  %t266 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t263, { i32 } %t265, { ptr, i64 } { ptr @.str.1596, i64 3 })
   store { i32, [1 x i64] } %t266, ptr %s49
   %t269 = getelementptr inbounds { i32, [1 x i64] }, ptr %s49, i32 0, i32 0
   %t267 = load i32, ptr %t269
@@ -116132,7 +116159,7 @@ endif.41:
   %t286 = getelementptr inbounds { i32 }, ptr %s52, i32 0, i32 0
   store i32 84, ptr %t286
   %t287 = load { i32 }, ptr %s52
-  %t288 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t285, { i32 } %t287, { ptr, i64 } { ptr @.str.1594, i64 3 })
+  %t288 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t285, { i32 } %t287, { ptr, i64 } { ptr @.str.1596, i64 3 })
   store { i32, [1 x i64] } %t288, ptr %s53
   %t291 = getelementptr inbounds { i32, [1 x i64] }, ptr %s53, i32 0, i32 0
   %t289 = load i32, ptr %t291
@@ -116278,7 +116305,7 @@ while.end.62:
   %t381 = getelementptr inbounds { i32 }, ptr %s71, i32 0, i32 0
   store i32 86, ptr %t381
   %t382 = load { i32 }, ptr %s71
-  %t383 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t380, { i32 } %t382, { ptr, i64 } { ptr @.str.1615, i64 3 })
+  %t383 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t380, { i32 } %t382, { ptr, i64 } { ptr @.str.1617, i64 3 })
   store { i32, [1 x i64] } %t383, ptr %s72
   %t386 = getelementptr inbounds { i32, [1 x i64] }, ptr %s72, i32 0, i32 0
   %t384 = load i32, ptr %t386
@@ -116386,7 +116413,7 @@ try.ok.75:
   %t453 = getelementptr inbounds { i32 }, ptr %s87, i32 0, i32 0
   store i32 78, ptr %t453
   %t454 = load { i32 }, ptr %s87
-  %t455 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t452, { i32 } %t454, { ptr, i64 } { ptr @.str.1616, i64 20 })
+  %t455 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t452, { i32 } %t454, { ptr, i64 } { ptr @.str.1618, i64 20 })
   store { i32, [1 x i64] } %t455, ptr %s88
   %t458 = getelementptr inbounds { i32, [1 x i64] }, ptr %s88, i32 0, i32 0
   %t456 = load i32, ptr %t458
@@ -116461,7 +116488,7 @@ while.end.74:
   %t501 = getelementptr inbounds { i32 }, ptr %s95, i32 0, i32 0
   store i32 88, ptr %t501
   %t502 = load { i32 }, ptr %s95
-  %t503 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t500, { i32 } %t502, { ptr, i64 } { ptr @.str.1617, i64 3 })
+  %t503 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t500, { i32 } %t502, { ptr, i64 } { ptr @.str.1619, i64 3 })
   store { i32, [1 x i64] } %t503, ptr %s96
   %t506 = getelementptr inbounds { i32, [1 x i64] }, ptr %s96, i32 0, i32 0
   %t504 = load i32, ptr %t506
@@ -116600,7 +116627,7 @@ then.99:
   %t590 = load ptr, ptr %s109
   %t591 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t590, i32 0, i32 1
   %t592 = load { i32, i32, i32 }, ptr %t591
-  %t593 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t587, { i32, i32, i32 } %t592, { ptr, i64 } { ptr @.str.1618, i64 62 })
+  %t593 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t587, { i32, i32, i32 } %t592, { ptr, i64 } { ptr @.str.1620, i64 62 })
   %t594 = getelementptr inbounds { i32, [1 x i64] }, ptr %s110, i32 0, i32 0
   store i32 1, ptr %t594
   %t595 = insertvalue { ptr } undef, ptr %t593, 0
@@ -116689,7 +116716,7 @@ then.106:
   %t650 = load ptr, ptr %s121
   %t651 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t650, i32 0, i32 1
   %t652 = load { i32, i32, i32 }, ptr %t651
-  %t653 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t647, { i32, i32, i32 } %t652, { ptr, i64 } { ptr @.str.1619, i64 65 })
+  %t653 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t647, { i32, i32, i32 } %t652, { ptr, i64 } { ptr @.str.1621, i64 65 })
   %t654 = getelementptr inbounds { i32, [1 x i64] }, ptr %s122, i32 0, i32 0
   store i32 1, ptr %t654
   %t655 = insertvalue { ptr } undef, ptr %t653, 0
@@ -116861,7 +116888,7 @@ arm.next.111:
   %t753 = load ptr, ptr %s0
   %t754 = load { i32, i32, i32 }, ptr %s2
   %t755 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t755, ptr @.str.1620, i64 30)
+  call void @zevic_sb_add(ptr %t755, ptr @.str.1622, i64 30)
   %t756 = load ptr, ptr %s0
   %t757 = load ptr, ptr %s1
   %t758 = call { ptr, i64 } @"zevic_Zevicc_Parser_Parser_describe"(ptr %t756, ptr %t757)
@@ -116968,7 +116995,7 @@ ok.6:
 for.end.5:
   ret i1 true
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 664)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 664)
   unreachable
 }
 
@@ -116993,7 +117020,7 @@ entry:
   %t1 = getelementptr inbounds { i32 }, ptr %s2, i32 0, i32 0
   store i32 58, ptr %t1
   %t2 = load { i32 }, ptr %s2
-  %t3 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t0, { i32 } %t2, { ptr, i64 } { ptr @.str.1621, i64 3 })
+  %t3 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t0, { i32 } %t2, { ptr, i64 } { ptr @.str.1623, i64 3 })
   store { i32, [1 x i64] } %t3, ptr %s3
   %t6 = getelementptr inbounds { i32, [1 x i64] }, ptr %s3, i32 0, i32 0
   %t4 = load i32, ptr %t6
@@ -117380,7 +117407,7 @@ else.13:
   %t95 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t94, i32 0, i32 1
   %t96 = load { i32, i32, i32 }, ptr %t95
   %t97 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t97, ptr @.str.1622, i64 40)
+  call void @zevic_sb_add(ptr %t97, ptr @.str.1624, i64 40)
   %t98 = load ptr, ptr %s0
   %t99 = load ptr, ptr %s0
   %t100 = call ptr @"zevic_Zevicc_Parser_Parser_peek"(ptr %t99)
@@ -117497,7 +117524,7 @@ while.end.20:
   %t169 = getelementptr inbounds { i32 }, ptr %s40, i32 0, i32 0
   store i32 84, ptr %t169
   %t170 = load { i32 }, ptr %s40
-  %t171 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t168, { i32 } %t170, { ptr, i64 } { ptr @.str.1623, i64 23 })
+  %t171 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t168, { i32 } %t170, { ptr, i64 } { ptr @.str.1625, i64 23 })
   store { i32, [1 x i64] } %t171, ptr %s41
   %t174 = getelementptr inbounds { i32, [1 x i64] }, ptr %s41, i32 0, i32 0
   %t172 = load i32, ptr %t174
@@ -117590,7 +117617,7 @@ try.ok.31:
   %t231 = getelementptr inbounds { i32 }, ptr %s53, i32 0, i32 0
   store i32 86, ptr %t231
   %t232 = load { i32 }, ptr %s53
-  %t233 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t230, { i32 } %t232, { ptr, i64 } { ptr @.str.1615, i64 3 })
+  %t233 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t230, { i32 } %t232, { ptr, i64 } { ptr @.str.1617, i64 3 })
   store { i32, [1 x i64] } %t233, ptr %s54
   %t236 = getelementptr inbounds { i32, [1 x i64] }, ptr %s54, i32 0, i32 0
   %t234 = load i32, ptr %t236
@@ -117770,7 +117797,7 @@ while.body.50:
   %t351 = getelementptr inbounds { i32 }, ptr %s81, i32 0, i32 0
   store i32 2, ptr %t351
   %t352 = load { i32 }, ptr %s81
-  %t353 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t350, { i32 } %t352, { ptr, i64 } { ptr @.str.1624, i64 12 })
+  %t353 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t350, { i32 } %t352, { ptr, i64 } { ptr @.str.1626, i64 12 })
   store { i32, [1 x i64] } %t353, ptr %s82
   %t356 = getelementptr inbounds { i32, [1 x i64] }, ptr %s82, i32 0, i32 0
   %t354 = load i32, ptr %t356
@@ -117809,7 +117836,7 @@ try.ok.52:
   %t378 = getelementptr inbounds { i32 }, ptr %s87, i32 0, i32 0
   store i32 78, ptr %t378
   %t379 = load { i32 }, ptr %s87
-  %t380 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t377, { i32 } %t379, { ptr, i64 } { ptr @.str.1625, i64 24 })
+  %t380 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t377, { i32 } %t379, { ptr, i64 } { ptr @.str.1627, i64 24 })
   store { i32, [1 x i64] } %t380, ptr %s88
   %t383 = getelementptr inbounds { i32, [1 x i64] }, ptr %s88, i32 0, i32 0
   %t381 = load i32, ptr %t383
@@ -117890,7 +117917,7 @@ while.end.51:
   %t429 = getelementptr inbounds { i32 }, ptr %s95, i32 0, i32 0
   store i32 88, ptr %t429
   %t430 = load { i32 }, ptr %s95
-  %t431 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t428, { i32 } %t430, { ptr, i64 } { ptr @.str.1626, i64 36 })
+  %t431 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t428, { i32 } %t430, { ptr, i64 } { ptr @.str.1628, i64 36 })
   store { i32, [1 x i64] } %t431, ptr %s96
   %t434 = getelementptr inbounds { i32, [1 x i64] }, ptr %s96, i32 0, i32 0
   %t432 = load i32, ptr %t434
@@ -118117,7 +118144,7 @@ then.5:
   %t24 = load ptr, ptr %s1
   %t25 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t24, i32 0, i32 1
   %t26 = load { i32, i32, i32 }, ptr %t25
-  %t27 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t23, { i32, i32, i32 } %t26, { ptr, i64 } { ptr @.str.1627, i64 31 })
+  %t27 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t23, { i32, i32, i32 } %t26, { ptr, i64 } { ptr @.str.1629, i64 31 })
   %t28 = getelementptr inbounds { i32, [1 x i64] }, ptr %s5, i32 0, i32 0
   store i32 1, ptr %t28
   %t29 = insertvalue { ptr } undef, ptr %t27, 0
@@ -118296,7 +118323,7 @@ then.25:
   %t145 = load ptr, ptr %s1
   %t146 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t145, i32 0, i32 1
   %t147 = load { i32, i32, i32 }, ptr %t146
-  %t148 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t144, { i32, i32, i32 } %t147, { ptr, i64 } { ptr @.str.1627, i64 31 })
+  %t148 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t144, { i32, i32, i32 } %t147, { ptr, i64 } { ptr @.str.1629, i64 31 })
   %t149 = getelementptr inbounds { i32, [1 x i64] }, ptr %s28, i32 0, i32 0
   store i32 1, ptr %t149
   %t150 = insertvalue { ptr } undef, ptr %t148, 0
@@ -118376,16 +118403,16 @@ endif.22:
   %t200 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_parsePostfix"(ptr %t199)
   ret { i32, [1 x i64] } %t200
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 770)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 770)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 778)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 778)
   unreachable
 panic.24:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 783)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 783)
   unreachable
 panic.31:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 792)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 792)
   unreachable
 }
 
@@ -118638,7 +118665,7 @@ then.16:
   %t87 = load ptr, ptr %s18
   %t88 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t87, i32 0, i32 1
   %t89 = load { i32, i32, i32 }, ptr %t88
-  %t90 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t84, { i32, i32, i32 } %t89, { ptr, i64 } { ptr @.str.1628, i64 63 })
+  %t90 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t84, { i32, i32, i32 } %t89, { ptr, i64 } { ptr @.str.1630, i64 63 })
   %t91 = getelementptr inbounds { i32, [1 x i64] }, ptr %s19, i32 0, i32 0
   store i32 1, ptr %t91
   %t92 = insertvalue { ptr } undef, ptr %t90, 0
@@ -118764,7 +118791,7 @@ then.30:
   %t166 = load ptr, ptr %s32
   %t167 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t166, i32 0, i32 1
   %t168 = load { i32, i32, i32 }, ptr %t167
-  %t169 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t163, { i32, i32, i32 } %t168, { ptr, i64 } { ptr @.str.1628, i64 63 })
+  %t169 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t163, { i32, i32, i32 } %t168, { ptr, i64 } { ptr @.str.1630, i64 63 })
   %t170 = getelementptr inbounds { i32, [1 x i64] }, ptr %s33, i32 0, i32 0
   store i32 1, ptr %t170
   %t171 = insertvalue { ptr } undef, ptr %t169, 0
@@ -118777,7 +118804,7 @@ endif.32:
 loop.end.3:
   unreachable
 panic.25:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 837)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 837)
   unreachable
 }
 
@@ -118977,7 +119004,7 @@ then.11:
   %t110 = load ptr, ptr %s27
   %t111 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t110, i32 0, i32 1
   %t112 = load { i32, i32, i32 }, ptr %t111
-  %t113 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t107, { i32, i32, i32 } %t112, { ptr, i64 } { ptr @.str.1629, i64 24 })
+  %t113 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t107, { i32, i32, i32 } %t112, { ptr, i64 } { ptr @.str.1631, i64 24 })
   %t114 = getelementptr inbounds { i32, [1 x i64] }, ptr %s28, i32 0, i32 0
   store i32 1, ptr %t114
   %t115 = insertvalue { ptr } undef, ptr %t113, 0
@@ -119037,7 +119064,7 @@ then.2:
   %t13 = load ptr, ptr %s1
   %t14 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t13, i32 0, i32 1
   %t15 = load { i32, i32, i32 }, ptr %t14
-  %t16 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t10, { i32, i32, i32 } %t15, { ptr, i64 } { ptr @.str.1627, i64 31 })
+  %t16 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t10, { i32, i32, i32 } %t15, { ptr, i64 } { ptr @.str.1629, i64 31 })
   %t17 = getelementptr inbounds { i32, [1 x i64] }, ptr %s2, i32 0, i32 0
   store i32 1, ptr %t17
   %t18 = insertvalue { ptr } undef, ptr %t16, 0
@@ -119087,10 +119114,10 @@ ok.7:
   %t46 = load { i32, [1 x i64] }, ptr %s6
   ret { i32, [1 x i64] } %t46
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 867)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 867)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 872)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 872)
   unreachable
 }
 
@@ -119199,7 +119226,7 @@ then.7:
   %t56 = load ptr, ptr %s1
   %t57 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t56, i32 0, i32 1
   %t58 = load { i32, i32, i32 }, ptr %t57
-  %t59 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t55, { i32, i32, i32 } %t58, { ptr, i64 } { ptr @.str.1630, i64 45 })
+  %t59 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t55, { i32, i32, i32 } %t58, { ptr, i64 } { ptr @.str.1632, i64 45 })
   %t60 = getelementptr inbounds { i32, [1 x i64] }, ptr %s14, i32 0, i32 0
   store i32 1, ptr %t60
   %t61 = insertvalue { ptr } undef, ptr %t59, 0
@@ -119668,7 +119695,7 @@ while.end.31:
   %t181 = getelementptr inbounds { i32 }, ptr %s37, i32 0, i32 0
   store i32 84, ptr %t181
   %t182 = load { i32 }, ptr %s37
-  %t183 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t180, { i32 } %t182, { ptr, i64 } { ptr @.str.1594, i64 3 })
+  %t183 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t180, { i32 } %t182, { ptr, i64 } { ptr @.str.1596, i64 3 })
   store { i32, [1 x i64] } %t183, ptr %s38
   %t186 = getelementptr inbounds { i32, [1 x i64] }, ptr %s38, i32 0, i32 0
   %t184 = load i32, ptr %t186
@@ -120103,7 +120130,7 @@ while.end.81:
   %t467 = getelementptr inbounds { i32 }, ptr %s93, i32 0, i32 0
   store i32 84, ptr %t467
   %t468 = load { i32 }, ptr %s93
-  %t469 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t466, { i32 } %t468, { ptr, i64 } { ptr @.str.1594, i64 3 })
+  %t469 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t466, { i32 } %t468, { ptr, i64 } { ptr @.str.1596, i64 3 })
   store { i32, [1 x i64] } %t469, ptr %s94
   %t472 = getelementptr inbounds { i32, [1 x i64] }, ptr %s94, i32 0, i32 0
   %t470 = load i32, ptr %t472
@@ -120181,7 +120208,7 @@ else.96:
   %t516 = getelementptr inbounds { i32 }, ptr %s104, i32 0, i32 0
   store i32 2, ptr %t516
   %t517 = load { i32 }, ptr %s104
-  %t518 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t515, { i32 } %t517, { ptr, i64 } { ptr @.str.1624, i64 12 })
+  %t518 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t515, { i32 } %t517, { ptr, i64 } { ptr @.str.1626, i64 12 })
   store { i32, [1 x i64] } %t518, ptr %s105
   %t521 = getelementptr inbounds { i32, [1 x i64] }, ptr %s105, i32 0, i32 0
   %t519 = load i32, ptr %t521
@@ -120220,7 +120247,7 @@ try.ok.98:
   %t543 = getelementptr inbounds { i32 }, ptr %s110, i32 0, i32 0
   store i32 78, ptr %t543
   %t544 = load { i32 }, ptr %s110
-  %t545 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t542, { i32 } %t544, { ptr, i64 } { ptr @.str.1631, i64 37 })
+  %t545 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t542, { i32 } %t544, { ptr, i64 } { ptr @.str.1633, i64 37 })
   store { i32, [1 x i64] } %t545, ptr %s111
   %t548 = getelementptr inbounds { i32, [1 x i64] }, ptr %s111, i32 0, i32 0
   %t546 = load i32, ptr %t548
@@ -120303,7 +120330,7 @@ while.end.94:
   %t594 = getelementptr inbounds { i32 }, ptr %s118, i32 0, i32 0
   store i32 88, ptr %t594
   %t595 = load { i32 }, ptr %s118
-  %t596 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t593, { i32 } %t595, { ptr, i64 } { ptr @.str.1617, i64 3 })
+  %t596 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t593, { i32 } %t595, { ptr, i64 } { ptr @.str.1619, i64 3 })
   store { i32, [1 x i64] } %t596, ptr %s119
   %t599 = getelementptr inbounds { i32, [1 x i64] }, ptr %s119, i32 0, i32 0
   %t597 = load i32, ptr %t599
@@ -120340,7 +120367,7 @@ arm.next.42:
   %t615 = load ptr, ptr %s0
   %t616 = load { i32, i32, i32 }, ptr %s2
   %t617 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t617, ptr @.str.1632, i64 26)
+  call void @zevic_sb_add(ptr %t617, ptr @.str.1634, i64 26)
   %t618 = load ptr, ptr %s0
   %t619 = load ptr, ptr %s1
   %t620 = call { ptr, i64 } @"zevic_Zevicc_Parser_Parser_describe"(ptr %t618, ptr %t619)
@@ -120856,12 +120883,12 @@ then.7:
   %t50 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t49, i32 0, i32 1
   %t51 = load { i32, i32, i32 }, ptr %t50
   %t52 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t52, ptr @.str.1633, i64 7)
+  call void @zevic_sb_add(ptr %t52, ptr @.str.1635, i64 7)
   %t53 = load { ptr, i64 }, ptr %s2
   %t54 = extractvalue { ptr, i64 } %t53, 0
   %t55 = extractvalue { ptr, i64 } %t53, 1
   call void @zevic_sb_add(ptr %t52, ptr %t54, i64 %t55)
-  call void @zevic_sb_add(ptr %t52, ptr @.str.1634, i64 34)
+  call void @zevic_sb_add(ptr %t52, ptr @.str.1636, i64 34)
   call void @zevic_sb_finish(ptr %s11, ptr %t52)
   %t56 = load { ptr, i64 }, ptr %s11
   %t57 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t48, { i32, i32, i32 } %t51, { ptr, i64 } %t56)
@@ -120927,12 +120954,12 @@ then.16:
   %t99 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t98, i32 0, i32 1
   %t100 = load { i32, i32, i32 }, ptr %t99
   %t101 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t101, ptr @.str.1635, i64 45)
+  call void @zevic_sb_add(ptr %t101, ptr @.str.1637, i64 45)
   %t102 = load { ptr, i64 }, ptr %s2
   %t103 = extractvalue { ptr, i64 } %t102, 0
   %t104 = extractvalue { ptr, i64 } %t102, 1
   call void @zevic_sb_add(ptr %t101, ptr %t103, i64 %t104)
-  call void @zevic_sb_add(ptr %t101, ptr @.str.1636, i64 8)
+  call void @zevic_sb_add(ptr %t101, ptr @.str.1638, i64 8)
   call void @zevic_sb_finish(ptr %s16, ptr %t101)
   %t105 = load { ptr, i64 }, ptr %s16
   %t106 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t97, { i32, i32, i32 } %t100, { ptr, i64 } %t105)
@@ -120967,10 +120994,10 @@ endif.18:
   %t126 = load { i32, [3 x i64] }, ptr %s20
   ret { i32, [3 x i64] } %t126
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 1046)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 1046)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 1049)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 1049)
   unreachable
 }
 
@@ -121181,7 +121208,7 @@ then.9:
   %t55 = load ptr, ptr %s5
   %t56 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t55, i32 0, i32 1
   %t57 = load { i32, i32, i32 }, ptr %t56
-  %t58 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t54, { i32, i32, i32 } %t57, { ptr, i64 } { ptr @.str.1637, i64 74 })
+  %t58 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t54, { i32, i32, i32 } %t57, { ptr, i64 } { ptr @.str.1639, i64 74 })
   %t59 = getelementptr inbounds { i32, [1 x i64] }, ptr %s7, i32 0, i32 0
   store i32 1, ptr %t59
   %t60 = insertvalue { ptr } undef, ptr %t58, 0
@@ -121322,7 +121349,7 @@ then.22:
   %t150 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t149, i32 0, i32 1
   %t151 = load { i32, i32, i32 }, ptr %t150
   %t152 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t152, ptr @.str.1638, i64 32)
+  call void @zevic_sb_add(ptr %t152, ptr @.str.1640, i64 32)
   %t153 = load ptr, ptr %s1
   %t154 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t153, i32 0, i32 0
   %t155 = load { i32 }, ptr %t154
@@ -121346,7 +121373,7 @@ endif.27:
   %t165 = extractvalue { ptr, i64 } %t164, 0
   %t166 = extractvalue { ptr, i64 } %t164, 1
   call void @zevic_sb_add(ptr %t152, ptr %t165, i64 %t166)
-  call void @zevic_sb_add(ptr %t152, ptr @.str.1639, i64 20)
+  call void @zevic_sb_add(ptr %t152, ptr @.str.1641, i64 20)
   call void @zevic_sb_finish(ptr %s27, ptr %t152)
   %t167 = load { ptr, i64 }, ptr %s27
   %t168 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t146, { i32, i32, i32 } %t151, { ptr, i64 } %t167)
@@ -121395,7 +121422,7 @@ try.ok.28:
   %t196 = getelementptr inbounds { i32 }, ptr %s33, i32 0, i32 0
   store i32 55, ptr %t196
   %t197 = load { i32 }, ptr %s33
-  %t198 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t195, { i32 } %t197, { ptr, i64 } { ptr @.str.1640, i64 57 })
+  %t198 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t195, { i32 } %t197, { ptr, i64 } { ptr @.str.1642, i64 57 })
   store { i32, [1 x i64] } %t198, ptr %s34
   %t201 = getelementptr inbounds { i32, [1 x i64] }, ptr %s34, i32 0, i32 0
   %t199 = load i32, ptr %t201
@@ -121581,7 +121608,7 @@ pat.tag.44:
   %t317 = getelementptr inbounds { i32 }, ptr %s57, i32 0, i32 0
   store i32 83, ptr %t317
   %t318 = load { i32 }, ptr %s57
-  %t319 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t316, { i32 } %t318, { ptr, i64 } { ptr @.str.1641, i64 57 })
+  %t319 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t316, { i32 } %t318, { ptr, i64 } { ptr @.str.1643, i64 57 })
   store { i32, [1 x i64] } %t319, ptr %s58
   %t322 = getelementptr inbounds { i32, [1 x i64] }, ptr %s58, i32 0, i32 0
   %t320 = load i32, ptr %t322
@@ -121639,7 +121666,7 @@ try.ok.47:
   %t356 = getelementptr inbounds { i32 }, ptr %s64, i32 0, i32 0
   store i32 84, ptr %t356
   %t357 = load { i32 }, ptr %s64
-  %t358 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t355, { i32 } %t357, { ptr, i64 } { ptr @.str.1594, i64 3 })
+  %t358 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t355, { i32 } %t357, { ptr, i64 } { ptr @.str.1596, i64 3 })
   store { i32, [1 x i64] } %t358, ptr %s65
   %t361 = getelementptr inbounds { i32, [1 x i64] }, ptr %s65, i32 0, i32 0
   %t359 = load i32, ptr %t361
@@ -121682,7 +121709,7 @@ then.51:
   %t386 = load ptr, ptr %s70
   %t387 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t386, i32 0, i32 1
   %t388 = load { i32, i32, i32 }, ptr %t387
-  %t389 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t383, { i32, i32, i32 } %t388, { ptr, i64 } { ptr @.str.1642, i64 51 })
+  %t389 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t383, { i32, i32, i32 } %t388, { ptr, i64 } { ptr @.str.1644, i64 51 })
   %t390 = getelementptr inbounds { i32, [1 x i64] }, ptr %s71, i32 0, i32 0
   store i32 1, ptr %t390
   %t391 = insertvalue { ptr } undef, ptr %t389, 0
@@ -121768,7 +121795,7 @@ then.58:
   %t444 = load ptr, ptr %s82
   %t445 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t444, i32 0, i32 1
   %t446 = load { i32, i32, i32 }, ptr %t445
-  %t447 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t441, { i32, i32, i32 } %t446, { ptr, i64 } { ptr @.str.1643, i64 25 })
+  %t447 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t441, { i32, i32, i32 } %t446, { ptr, i64 } { ptr @.str.1645, i64 25 })
   %t448 = getelementptr inbounds { i32, [1 x i64] }, ptr %s83, i32 0, i32 0
   store i32 1, ptr %t448
   %t449 = insertvalue { ptr } undef, ptr %t447, 0
@@ -121836,7 +121863,7 @@ pat.tag.64:
   %t489 = getelementptr inbounds { i32 }, ptr %s91, i32 0, i32 0
   store i32 83, ptr %t489
   %t490 = load { i32 }, ptr %s91
-  %t491 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t488, { i32 } %t490, { ptr, i64 } { ptr @.str.1644, i64 15 })
+  %t491 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t488, { i32 } %t490, { ptr, i64 } { ptr @.str.1646, i64 15 })
   store { i32, [1 x i64] } %t491, ptr %s92
   %t494 = getelementptr inbounds { i32, [1 x i64] }, ptr %s92, i32 0, i32 0
   %t492 = load i32, ptr %t494
@@ -121946,7 +121973,7 @@ endif.71:
   %t561 = getelementptr inbounds { i32 }, ptr %s104, i32 0, i32 0
   store i32 28, ptr %t561
   %t562 = load { i32 }, ptr %s104
-  %t563 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t560, { i32 } %t562, { ptr, i64 } { ptr @.str.1645, i64 4 })
+  %t563 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t560, { i32 } %t562, { ptr, i64 } { ptr @.str.1647, i64 4 })
   store { i32, [1 x i64] } %t563, ptr %s105
   %t566 = getelementptr inbounds { i32, [1 x i64] }, ptr %s105, i32 0, i32 0
   %t564 = load i32, ptr %t566
@@ -122004,7 +122031,7 @@ try.ok.76:
   %t600 = getelementptr inbounds { i32 }, ptr %s111, i32 0, i32 0
   store i32 84, ptr %t600
   %t601 = load { i32 }, ptr %s111
-  %t602 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t599, { i32 } %t601, { ptr, i64 } { ptr @.str.1594, i64 3 })
+  %t602 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t599, { i32 } %t601, { ptr, i64 } { ptr @.str.1596, i64 3 })
   store { i32, [1 x i64] } %t602, ptr %s112
   %t605 = getelementptr inbounds { i32, [1 x i64] }, ptr %s112, i32 0, i32 0
   %t603 = load i32, ptr %t605
@@ -122047,7 +122074,7 @@ then.80:
   %t630 = load ptr, ptr %s117
   %t631 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t630, i32 0, i32 1
   %t632 = load { i32, i32, i32 }, ptr %t631
-  %t633 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t627, { i32, i32, i32 } %t632, { ptr, i64 } { ptr @.str.1642, i64 51 })
+  %t633 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t627, { i32, i32, i32 } %t632, { ptr, i64 } { ptr @.str.1644, i64 51 })
   %t634 = getelementptr inbounds { i32, [1 x i64] }, ptr %s118, i32 0, i32 0
   store i32 1, ptr %t634
   %t635 = insertvalue { ptr } undef, ptr %t633, 0
@@ -122135,7 +122162,7 @@ pat.tag.95:
 pat.or.86:
   %t680 = load ptr, ptr %s0
   %t681 = load { i32, i32, i32 }, ptr %s2
-  %t682 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t680, { i32, i32, i32 } %t681, { ptr, i64 } { ptr @.str.1646, i64 82 })
+  %t682 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t680, { i32, i32, i32 } %t681, { ptr, i64 } { ptr @.str.1648, i64 82 })
   %t683 = getelementptr inbounds { i32, [1 x i64] }, ptr %s124, i32 0, i32 0
   store i32 1, ptr %t683
   %t684 = insertvalue { ptr } undef, ptr %t682, 0
@@ -122153,7 +122180,7 @@ match.end.14:
   %t689 = phi { i32, [1 x i64] } [ %t238, %try.ok.32 ], [ %t306, %endif.38 ], [ %t420, %try.ok.54 ], [ %t478, %try.ok.61 ], [ %t664, %try.ok.83 ], [ %t686, %pat.or.86 ], [ %t688, %arm.next.85 ]
   ret { i32, [1 x i64] } %t689
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 1066)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 1066)
   unreachable
 }
 
@@ -122278,10 +122305,10 @@ endif.5:
 while.end.2:
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 1164)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 1164)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 1169)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 1169)
   unreachable
 }
 
@@ -122366,7 +122393,7 @@ then.4:
   %t42 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t41, i32 0, i32 1
   %t43 = load { i32, i32, i32 }, ptr %t42
   %t44 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t44, ptr @.str.1647, i64 54)
+  call void @zevic_sb_add(ptr %t44, ptr @.str.1649, i64 54)
   %t45 = load ptr, ptr %s0
   %t46 = load ptr, ptr %s0
   %t47 = call ptr @"zevic_Zevicc_Parser_Parser_peek"(ptr %t46)
@@ -122426,7 +122453,7 @@ entry:
   %t1 = getelementptr inbounds { i32 }, ptr %s1, i32 0, i32 0
   store i32 87, ptr %t1
   %t2 = load { i32 }, ptr %s1
-  %t3 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t0, { i32 } %t2, { ptr, i64 } { ptr @.str.1611, i64 3 })
+  %t3 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t0, { i32 } %t2, { ptr, i64 } { ptr @.str.1613, i64 3 })
   store { i32, [1 x i64] } %t3, ptr %s2
   %t6 = getelementptr inbounds { i32, [1 x i64] }, ptr %s2, i32 0, i32 0
   %t4 = load i32, ptr %t6
@@ -122493,7 +122520,7 @@ then.5:
   %t46 = load ptr, ptr %s4
   %t47 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t46, i32 0, i32 1
   %t48 = load { i32, i32, i32 }, ptr %t47
-  %t49 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t45, { i32, i32, i32 } %t48, { ptr, i64 } { ptr @.str.1648, i64 24 })
+  %t49 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t45, { i32, i32, i32 } %t48, { ptr, i64 } { ptr @.str.1650, i64 24 })
   %t50 = getelementptr inbounds { i32, [1 x i64] }, ptr %s13, i32 0, i32 0
   store i32 1, ptr %t50
   %t51 = insertvalue { ptr } undef, ptr %t49, 0
@@ -122635,7 +122662,7 @@ endif.18:
   %t142 = load { i32, [1 x i64] }, ptr %s23
   ret { i32, [1 x i64] } %t142
 panic.20:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 1208)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 1208)
   unreachable
 }
 
@@ -122725,7 +122752,7 @@ entry:
   %t1 = getelementptr inbounds { i32 }, ptr %s2, i32 0, i32 0
   store i32 12, ptr %t1
   %t2 = load { i32 }, ptr %s2
-  %t3 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t0, { i32 } %t2, { ptr, i64 } { ptr @.str.1649, i64 4 })
+  %t3 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t0, { i32 } %t2, { ptr, i64 } { ptr @.str.1651, i64 4 })
   store { i32, [1 x i64] } %t3, ptr %s3
   %t6 = getelementptr inbounds { i32, [1 x i64] }, ptr %s3, i32 0, i32 0
   %t4 = load i32, ptr %t6
@@ -122759,7 +122786,7 @@ try.ok.0:
   %t24 = getelementptr inbounds { i32 }, ptr %s8, i32 0, i32 0
   store i32 2, ptr %t24
   %t25 = load { i32 }, ptr %s8
-  %t26 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t23, { i32 } %t25, { ptr, i64 } { ptr @.str.1650, i64 15 })
+  %t26 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t23, { i32 } %t25, { ptr, i64 } { ptr @.str.1652, i64 15 })
   store { i32, [1 x i64] } %t26, ptr %s9
   %t29 = getelementptr inbounds { i32, [1 x i64] }, ptr %s9, i32 0, i32 0
   %t27 = load i32, ptr %t29
@@ -122818,7 +122845,7 @@ try.ok.4:
   %t65 = getelementptr inbounds { i32 }, ptr %s14, i32 0, i32 0
   store i32 83, ptr %t65
   %t66 = load { i32 }, ptr %s14
-  %t67 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t64, { i32 } %t66, { ptr, i64 } { ptr @.str.1651, i64 27 })
+  %t67 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t64, { i32 } %t66, { ptr, i64 } { ptr @.str.1653, i64 27 })
   store { i32, [1 x i64] } %t67, ptr %s15
   %t70 = getelementptr inbounds { i32, [1 x i64] }, ptr %s15, i32 0, i32 0
   %t68 = load i32, ptr %t70
@@ -122993,7 +123020,7 @@ endif.16:
   store { i32, i32, i32 } %t182, ptr %t177
   %t183 = load ptr, ptr %s28
   %t184 = load ptr, ptr %s0
-  %t185 = call { i32, [2 x i64] } @"zevic_Zevicc_Parser_Parser_expectIdent"(ptr %t184, { ptr, i64 } { ptr @.str.1603, i64 16 })
+  %t185 = call { i32, [2 x i64] } @"zevic_Zevicc_Parser_Parser_expectIdent"(ptr %t184, { ptr, i64 } { ptr @.str.1605, i64 16 })
   store { i32, [2 x i64] } %t185, ptr %s41
   %t188 = getelementptr inbounds { i32, [2 x i64] }, ptr %s41, i32 0, i32 0
   %t186 = load i32, ptr %t188
@@ -123019,7 +123046,7 @@ try.ok.24:
   %t200 = getelementptr inbounds { i32 }, ptr %s43, i32 0, i32 0
   store i32 78, ptr %t200
   %t201 = load { i32 }, ptr %s43
-  %t202 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t199, { i32 } %t201, { ptr, i64 } { ptr @.str.1652, i64 59 })
+  %t202 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t199, { i32 } %t201, { ptr, i64 } { ptr @.str.1654, i64 59 })
   store { i32, [1 x i64] } %t202, ptr %s44
   %t205 = getelementptr inbounds { i32, [1 x i64] }, ptr %s44, i32 0, i32 0
   %t203 = load i32, ptr %t205
@@ -123094,7 +123121,7 @@ while.end.10:
   %t248 = getelementptr inbounds { i32 }, ptr %s51, i32 0, i32 0
   store i32 84, ptr %t248
   %t249 = load { i32 }, ptr %s51
-  %t250 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t247, { i32 } %t249, { ptr, i64 } { ptr @.str.1653, i64 24 })
+  %t250 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t247, { i32 } %t249, { ptr, i64 } { ptr @.str.1655, i64 24 })
   store { i32, [1 x i64] } %t250, ptr %s52
   %t253 = getelementptr inbounds { i32, [1 x i64] }, ptr %s52, i32 0, i32 0
   %t251 = load i32, ptr %t253
@@ -123183,7 +123210,7 @@ then.42:
   %t305 = getelementptr inbounds { i32 }, ptr %s62, i32 0, i32 0
   store i32 7, ptr %t305
   %t306 = load { i32 }, ptr %s62
-  %t307 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t304, { i32 } %t306, { ptr, i64 } { ptr @.str.1654, i64 22 })
+  %t307 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t304, { i32 } %t306, { ptr, i64 } { ptr @.str.1656, i64 22 })
   store { i32, [1 x i64] } %t307, ptr %s63
   %t310 = getelementptr inbounds { i32, [1 x i64] }, ptr %s63, i32 0, i32 0
   %t308 = load i32, ptr %t310
@@ -123292,7 +123319,7 @@ then.55:
   %t375 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t374, i32 0, i32 1
   %t376 = load { i32, i32, i32 }, ptr %t375
   %t377 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t377, ptr @.str.1655, i64 39)
+  call void @zevic_sb_add(ptr %t377, ptr @.str.1657, i64 39)
   %t378 = load ptr, ptr %s7
   %t379 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t378, i32 0, i32 3
   %t380 = load { ptr, i64 }, ptr %t379
@@ -123452,7 +123479,7 @@ entry:
   %t1 = getelementptr inbounds { i32 }, ptr %s2, i32 0, i32 0
   store i32 2, ptr %t1
   %t2 = load { i32 }, ptr %s2
-  %t3 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t0, { i32 } %t2, { ptr, i64 } { ptr @.str.1624, i64 12 })
+  %t3 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t0, { i32 } %t2, { ptr, i64 } { ptr @.str.1626, i64 12 })
   store { i32, [1 x i64] } %t3, ptr %s3
   %t6 = getelementptr inbounds { i32, [1 x i64] }, ptr %s3, i32 0, i32 0
   %t4 = load i32, ptr %t6
@@ -123495,7 +123522,7 @@ try.ok.0:
   %t31 = getelementptr inbounds { i32 }, ptr %s8, i32 0, i32 0
   store i32 78, ptr %t31
   %t32 = load { i32 }, ptr %s8
-  %t33 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t30, { i32 } %t32, { ptr, i64 } { ptr @.str.1656, i64 24 })
+  %t33 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t30, { i32 } %t32, { ptr, i64 } { ptr @.str.1658, i64 24 })
   store { i32, [1 x i64] } %t33, ptr %s9
   %t36 = getelementptr inbounds { i32, [1 x i64] }, ptr %s9, i32 0, i32 0
   %t34 = load i32, ptr %t36
@@ -123923,7 +123950,7 @@ then.24:
 then.27:
   %t106 = load ptr, ptr %s0
   %t107 = load { i32, i32, i32 }, ptr %s33
-  %t108 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t106, { i32, i32, i32 } %t107, { ptr, i64 } { ptr @.str.1657, i64 45 })
+  %t108 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t106, { i32, i32, i32 } %t107, { ptr, i64 } { ptr @.str.1659, i64 45 })
   %t109 = getelementptr inbounds { i32, [1 x i64] }, ptr %s34, i32 0, i32 0
   store i32 1, ptr %t109
   %t110 = insertvalue { ptr } undef, ptr %t108, 0
@@ -123965,7 +123992,7 @@ and.end.31:
 then.32:
   %t134 = load ptr, ptr %s0
   %t135 = load { i32, i32, i32 }, ptr %s33
-  %t136 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t134, { i32, i32, i32 } %t135, { ptr, i64 } { ptr @.str.1658, i64 35 })
+  %t136 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t134, { i32, i32, i32 } %t135, { ptr, i64 } { ptr @.str.1660, i64 35 })
   %t137 = getelementptr inbounds { i32, [1 x i64] }, ptr %s41, i32 0, i32 0
   store i32 1, ptr %t137
   %t138 = insertvalue { ptr } undef, ptr %t136, 0
@@ -123981,7 +124008,7 @@ endif.34:
 then.35:
   %t144 = load ptr, ptr %s0
   %t145 = load { i32, i32, i32 }, ptr %s33
-  %t146 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t144, { i32, i32, i32 } %t145, { ptr, i64 } { ptr @.str.1659, i64 77 })
+  %t146 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t144, { i32, i32, i32 } %t145, { ptr, i64 } { ptr @.str.1661, i64 77 })
   %t147 = getelementptr inbounds { i32, [1 x i64] }, ptr %s42, i32 0, i32 0
   store i32 1, ptr %t147
   %t148 = insertvalue { ptr } undef, ptr %t146, 0
@@ -124001,7 +124028,7 @@ and.end.39:
 then.40:
   %t154 = load ptr, ptr %s0
   %t155 = load { i32, i32, i32 }, ptr %s33
-  %t156 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t154, { i32, i32, i32 } %t155, { ptr, i64 } { ptr @.str.1660, i64 69 })
+  %t156 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t154, { i32, i32, i32 } %t155, { ptr, i64 } { ptr @.str.1662, i64 69 })
   %t157 = getelementptr inbounds { i32, [1 x i64] }, ptr %s43, i32 0, i32 0
   store i32 1, ptr %t157
   %t158 = insertvalue { ptr } undef, ptr %t156, 0
@@ -124103,7 +124130,7 @@ then.52:
   %t217 = load ptr, ptr %s54
   %t218 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t217, i32 0, i32 1
   %t219 = load { i32, i32, i32 }, ptr %t218
-  %t220 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t214, { i32, i32, i32 } %t219, { ptr, i64 } { ptr @.str.1661, i64 103 })
+  %t220 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t214, { i32, i32, i32 } %t219, { ptr, i64 } { ptr @.str.1663, i64 103 })
   %t221 = getelementptr inbounds { i32, [1 x i64] }, ptr %s55, i32 0, i32 0
   store i32 1, ptr %t221
   %t222 = insertvalue { ptr } undef, ptr %t220, 0
@@ -124195,7 +124222,7 @@ then.60:
   %t280 = load ptr, ptr %s66
   %t281 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t280, i32 0, i32 1
   %t282 = load { i32, i32, i32 }, ptr %t281
-  %t283 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t277, { i32, i32, i32 } %t282, { ptr, i64 } { ptr @.str.1662, i64 28 })
+  %t283 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t277, { i32, i32, i32 } %t282, { ptr, i64 } { ptr @.str.1664, i64 28 })
   %t284 = getelementptr inbounds { i32, [1 x i64] }, ptr %s67, i32 0, i32 0
   store i32 1, ptr %t284
   %t285 = insertvalue { ptr } undef, ptr %t283, 0
@@ -124241,7 +124268,7 @@ then.70:
   %t307 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t306, i32 0, i32 1
   %t308 = load { i32, i32, i32 }, ptr %t307
   %t309 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t309, ptr @.str.1663, i64 40)
+  call void @zevic_sb_add(ptr %t309, ptr @.str.1665, i64 40)
   %t310 = load ptr, ptr %s0
   %t311 = call ptr @"zevic_Zevicc_Parser_Parser_peek"(ptr %t310)
   store ptr %t311, ptr %s72
@@ -124251,7 +124278,7 @@ then.70:
   %t315 = extractvalue { ptr, i64 } %t314, 0
   %t316 = extractvalue { ptr, i64 } %t314, 1
   call void @zevic_sb_add(ptr %t309, ptr %t315, i64 %t316)
-  call void @zevic_sb_add(ptr %t309, ptr @.str.1664, i64 15)
+  call void @zevic_sb_add(ptr %t309, ptr @.str.1666, i64 15)
   call void @zevic_sb_finish(ptr %s73, ptr %t309)
   %t317 = load { ptr, i64 }, ptr %s73
   %t318 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t303, { i32, i32, i32 } %t308, { ptr, i64 } %t317)
@@ -124271,7 +124298,7 @@ endif.72:
   %t327 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t326, i32 0, i32 1
   %t328 = load { i32, i32, i32 }, ptr %t327
   %t329 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t329, ptr @.str.1665, i64 21)
+  call void @zevic_sb_add(ptr %t329, ptr @.str.1667, i64 21)
   %t330 = load i1, ptr %s3
   br i1 %t330, label %then.73, label %else.74
 then.73:
@@ -124312,7 +124339,7 @@ then.76:
   %t350 = getelementptr inbounds { i32 }, ptr %s81, i32 0, i32 0
   store i32 2, ptr %t350
   %t351 = load { i32 }, ptr %s81
-  %t352 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t349, { i32 } %t351, { ptr, i64 } { ptr @.str.1666, i64 22 })
+  %t352 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t349, { i32 } %t351, { ptr, i64 } { ptr @.str.1668, i64 22 })
   store { i32, [1 x i64] } %t352, ptr %s82
   %t355 = getelementptr inbounds { i32, [1 x i64] }, ptr %s82, i32 0, i32 0
   %t353 = load i32, ptr %t355
@@ -124383,7 +124410,7 @@ try.ok.84:
   %t398 = getelementptr inbounds { i32 }, ptr %s91, i32 0, i32 0
   store i32 84, ptr %t398
   %t399 = load { i32 }, ptr %s91
-  %t400 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t397, { i32 } %t399, { ptr, i64 } { ptr @.str.1594, i64 3 })
+  %t400 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t397, { i32 } %t399, { ptr, i64 } { ptr @.str.1596, i64 3 })
   store { i32, [1 x i64] } %t400, ptr %s92
   %t403 = getelementptr inbounds { i32, [1 x i64] }, ptr %s92, i32 0, i32 0
   %t401 = load i32, ptr %t403
@@ -124493,7 +124520,7 @@ while.end.93:
   %t467 = getelementptr inbounds { i32 }, ptr %s105, i32 0, i32 0
   store i32 88, ptr %t467
   %t468 = load { i32 }, ptr %s105
-  %t469 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t466, { i32 } %t468, { ptr, i64 } { ptr @.str.1617, i64 3 })
+  %t469 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t466, { i32 } %t468, { ptr, i64 } { ptr @.str.1619, i64 3 })
   store { i32, [1 x i64] } %t469, ptr %s106
   %t472 = getelementptr inbounds { i32, [1 x i64] }, ptr %s106, i32 0, i32 0
   %t470 = load i32, ptr %t472
@@ -124551,7 +124578,7 @@ then.101:
   %t503 = load ptr, ptr %s112
   %t504 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t503, i32 0, i32 1
   %t505 = load { i32, i32, i32 }, ptr %t504
-  %t506 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t500, { i32, i32, i32 } %t505, { ptr, i64 } { ptr @.str.1667, i64 37 })
+  %t506 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t500, { i32, i32, i32 } %t505, { ptr, i64 } { ptr @.str.1669, i64 37 })
   %t507 = getelementptr inbounds { i32, [1 x i64] }, ptr %s113, i32 0, i32 0
   store i32 1, ptr %t507
   %t508 = insertvalue { ptr } undef, ptr %t506, 0
@@ -124651,17 +124678,17 @@ then.111:
   %t570 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t569, i32 0, i32 1
   %t571 = load { i32, i32, i32 }, ptr %t570
   %t572 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t572, ptr @.str.1668, i64 52)
+  call void @zevic_sb_add(ptr %t572, ptr @.str.1670, i64 52)
   %t573 = load { ptr, i64 }, ptr %s126
   %t574 = extractvalue { ptr, i64 } %t573, 0
   %t575 = extractvalue { ptr, i64 } %t573, 1
   call void @zevic_sb_add(ptr %t572, ptr %t574, i64 %t575)
-  call void @zevic_sb_add(ptr %t572, ptr @.str.1669, i64 17)
+  call void @zevic_sb_add(ptr %t572, ptr @.str.1671, i64 17)
   %t576 = load { ptr, i64 }, ptr %s126
   %t577 = extractvalue { ptr, i64 } %t576, 0
   %t578 = extractvalue { ptr, i64 } %t576, 1
   call void @zevic_sb_add(ptr %t572, ptr %t577, i64 %t578)
-  call void @zevic_sb_add(ptr %t572, ptr @.str.1670, i64 31)
+  call void @zevic_sb_add(ptr %t572, ptr @.str.1672, i64 31)
   call void @zevic_sb_finish(ptr %s128, ptr %t572)
   %t579 = load { ptr, i64 }, ptr %s128
   %t580 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t566, { i32, i32, i32 } %t571, { ptr, i64 } %t579)
@@ -124813,7 +124840,7 @@ then.6:
   %t53 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t52, i32 0, i32 1
   %t54 = load { i32, i32, i32 }, ptr %t53
   %t55 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t55, ptr @.str.1671, i64 51)
+  call void @zevic_sb_add(ptr %t55, ptr @.str.1673, i64 51)
   %t56 = load ptr, ptr %s0
   %t57 = load ptr, ptr %s0
   %t58 = call ptr @"zevic_Zevicc_Parser_Parser_peek"(ptr %t57)
@@ -124890,7 +124917,7 @@ entry:
   %t8 = getelementptr inbounds { i32 }, ptr %s4, i32 0, i32 0
   store i32 2, ptr %t8
   %t9 = load { i32 }, ptr %s4
-  %t10 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t7, { i32 } %t9, { ptr, i64 } { ptr @.str.1672, i64 11 })
+  %t10 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t7, { i32 } %t9, { ptr, i64 } { ptr @.str.1674, i64 11 })
   store { i32, [1 x i64] } %t10, ptr %s5
   %t13 = getelementptr inbounds { i32, [1 x i64] }, ptr %s5, i32 0, i32 0
   %t11 = load i32, ptr %t13
@@ -124969,7 +124996,7 @@ try.ok.4:
   %t62 = getelementptr inbounds { i32 }, ptr %s12, i32 0, i32 0
   store i32 87, ptr %t62
   %t63 = load { i32 }, ptr %s12
-  %t64 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t61, { i32 } %t63, { ptr, i64 } { ptr @.str.1673, i64 28 })
+  %t64 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t61, { i32 } %t63, { ptr, i64 } { ptr @.str.1675, i64 28 })
   store { i32, [1 x i64] } %t64, ptr %s13
   %t67 = getelementptr inbounds { i32, [1 x i64] }, ptr %s13, i32 0, i32 0
   %t65 = load i32, ptr %t67
@@ -125027,7 +125054,7 @@ then.11:
   %t101 = load ptr, ptr %s2
   %t102 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t101, i32 0, i32 1
   %t103 = load { i32, i32, i32 }, ptr %t102
-  %t104 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t100, { i32, i32, i32 } %t103, { ptr, i64 } { ptr @.str.1648, i64 24 })
+  %t104 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t100, { i32, i32, i32 } %t103, { ptr, i64 } { ptr @.str.1650, i64 24 })
   %t105 = getelementptr inbounds { i32, [1 x i64] }, ptr %s21, i32 0, i32 0
   store i32 1, ptr %t105
   %t106 = insertvalue { ptr } undef, ptr %t104, 0
@@ -125188,7 +125215,7 @@ entry:
   %t11 = getelementptr inbounds { i32 }, ptr %s4, i32 0, i32 0
   store i32 7, ptr %t11
   %t12 = load { i32 }, ptr %s4
-  %t13 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t10, { i32 } %t12, { ptr, i64 } { ptr @.str.1674, i64 22 })
+  %t13 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t10, { i32 } %t12, { ptr, i64 } { ptr @.str.1676, i64 22 })
   store { i32, [1 x i64] } %t13, ptr %s5
   %t16 = getelementptr inbounds { i32, [1 x i64] }, ptr %s5, i32 0, i32 0
   %t14 = load i32, ptr %t16
@@ -125255,7 +125282,7 @@ then.5:
   %t56 = load ptr, ptr %s12
   %t57 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t56, i32 0, i32 1
   %t58 = load { i32, i32, i32 }, ptr %t57
-  %t59 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t53, { i32, i32, i32 } %t58, { ptr, i64 } { ptr @.str.1675, i64 31 })
+  %t59 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t53, { i32, i32, i32 } %t58, { ptr, i64 } { ptr @.str.1677, i64 31 })
   %t60 = getelementptr inbounds { i32, [1 x i64] }, ptr %s13, i32 0, i32 0
   store i32 1, ptr %t60
   %t61 = insertvalue { ptr } undef, ptr %t59, 0
@@ -125386,7 +125413,7 @@ else.17:
   %t143 = load ptr, ptr %s30
   %t144 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t143, i32 0, i32 1
   %t145 = load { i32, i32, i32 }, ptr %t144
-  %t146 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t140, { i32, i32, i32 } %t145, { ptr, i64 } { ptr @.str.1676, i64 65 })
+  %t146 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t140, { i32, i32, i32 } %t145, { ptr, i64 } { ptr @.str.1678, i64 65 })
   %t147 = getelementptr inbounds { i32, [1 x i64] }, ptr %s31, i32 0, i32 0
   store i32 1, ptr %t147
   %t148 = insertvalue { ptr } undef, ptr %t146, 0
@@ -125525,7 +125552,7 @@ then.5:
   %t28 = load ptr, ptr %s5
   %t29 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t28, i32 0, i32 1
   %t30 = load { i32, i32, i32 }, ptr %t29
-  %t31 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t25, { i32, i32, i32 } %t30, { ptr, i64 } { ptr @.str.1677, i64 45 })
+  %t31 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t25, { i32, i32, i32 } %t30, { ptr, i64 } { ptr @.str.1679, i64 45 })
   %t32 = getelementptr inbounds { i32, [1 x i64] }, ptr %s6, i32 0, i32 0
   store i32 1, ptr %t32
   %t33 = insertvalue { ptr } undef, ptr %t31, 0
@@ -125637,7 +125664,7 @@ pat.tag.21:
   %t97 = getelementptr inbounds { i32 }, ptr %s15, i32 0, i32 0
   store i32 7, ptr %t97
   %t98 = load { i32 }, ptr %s15
-  %t99 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t96, { i32 } %t98, { ptr, i64 } { ptr @.str.1674, i64 22 })
+  %t99 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t96, { i32 } %t98, { ptr, i64 } { ptr @.str.1676, i64 22 })
   store { i32, [1 x i64] } %t99, ptr %s16
   %t102 = getelementptr inbounds { i32, [1 x i64] }, ptr %s16, i32 0, i32 0
   %t100 = load i32, ptr %t102
@@ -125737,7 +125764,7 @@ pat.tag.30:
   %t163 = getelementptr inbounds { i32 }, ptr %s26, i32 0, i32 0
   store i32 2, ptr %t163
   %t164 = load { i32 }, ptr %s26
-  %t165 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t162, { i32 } %t164, { ptr, i64 } { ptr @.str.1678, i64 15 })
+  %t165 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t162, { i32 } %t164, { ptr, i64 } { ptr @.str.1680, i64 15 })
   store { i32, [1 x i64] } %t165, ptr %s27
   %t168 = getelementptr inbounds { i32, [1 x i64] }, ptr %s27, i32 0, i32 0
   %t166 = load i32, ptr %t168
@@ -125774,7 +125801,7 @@ try.ok.31:
   %t189 = getelementptr inbounds { i32 }, ptr %s30, i32 0, i32 0
   store i32 78, ptr %t189
   %t190 = load { i32 }, ptr %s30
-  %t191 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t188, { i32 } %t190, { ptr, i64 } { ptr @.str.1679, i64 27 })
+  %t191 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t188, { i32 } %t190, { ptr, i64 } { ptr @.str.1681, i64 27 })
   store { i32, [1 x i64] } %t191, ptr %s31
   %t194 = getelementptr inbounds { i32, [1 x i64] }, ptr %s31, i32 0, i32 0
   %t192 = load i32, ptr %t194
@@ -125832,7 +125859,7 @@ try.ok.35:
   %t228 = getelementptr inbounds { i32 }, ptr %s37, i32 0, i32 0
   store i32 55, ptr %t228
   %t229 = load { i32 }, ptr %s37
-  %t230 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t227, { i32 } %t229, { ptr, i64 } { ptr @.str.1680, i64 17 })
+  %t230 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t227, { i32 } %t229, { ptr, i64 } { ptr @.str.1682, i64 17 })
   store { i32, [1 x i64] } %t230, ptr %s38
   %t233 = getelementptr inbounds { i32, [1 x i64] }, ptr %s38, i32 0, i32 0
   %t231 = load i32, ptr %t233
@@ -125904,7 +125931,7 @@ pat.tag.42:
   %t275 = load ptr, ptr %s1
   %t276 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t275, i32 0, i32 1
   %t277 = load { i32, i32, i32 }, ptr %t276
-  %t278 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t274, { i32, i32, i32 } %t277, { ptr, i64 } { ptr @.str.1681, i64 77 })
+  %t278 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t274, { i32, i32, i32 } %t277, { ptr, i64 } { ptr @.str.1683, i64 77 })
   %t279 = getelementptr inbounds { i32, [1 x i64] }, ptr %s45, i32 0, i32 0
   store i32 1, ptr %t279
   %t280 = insertvalue { ptr } undef, ptr %t278, 0
@@ -125923,7 +125950,7 @@ pat.tag.44:
   %t288 = load { ptr, i64 }, ptr %t287
   %t290 = extractvalue { ptr, i64 } %t288, 0
   %t291 = extractvalue { ptr, i64 } %t288, 1
-  %t292 = call i32 @zevic_str_eq(ptr %t290, i64 %t291, ptr @.str.1682, i64 4)
+  %t292 = call i32 @zevic_str_eq(ptr %t290, i64 %t291, ptr @.str.1684, i64 4)
   %t289 = icmp ne i32 %t292, 0
   br i1 %t289, label %and.rhs.45, label %and.end.46
 and.rhs.45:
@@ -126031,14 +126058,14 @@ endif.49:
   %t361 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t360, i32 0, i32 1
   %t362 = load { i32, i32, i32 }, ptr %t361
   %t363 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t363, ptr @.str.1601, i64 11)
+  call void @zevic_sb_add(ptr %t363, ptr @.str.1603, i64 11)
   %t364 = load ptr, ptr %s0
   %t365 = load ptr, ptr %s1
   %t366 = call { ptr, i64 } @"zevic_Zevicc_Parser_Parser_describe"(ptr %t364, ptr %t365)
   %t367 = extractvalue { ptr, i64 } %t366, 0
   %t368 = extractvalue { ptr, i64 } %t366, 1
   call void @zevic_sb_add(ptr %t363, ptr %t367, i64 %t368)
-  call void @zevic_sb_add(ptr %t363, ptr @.str.1683, i64 100)
+  call void @zevic_sb_add(ptr %t363, ptr @.str.1685, i64 100)
   call void @zevic_sb_finish(ptr %s59, ptr %t363)
   %t369 = load { ptr, i64 }, ptr %s59
   %t370 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t359, { i32, i32, i32 } %t362, { ptr, i64 } %t369)
@@ -126055,14 +126082,14 @@ arm.next.43:
   %t377 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t376, i32 0, i32 1
   %t378 = load { i32, i32, i32 }, ptr %t377
   %t379 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t379, ptr @.str.1601, i64 11)
+  call void @zevic_sb_add(ptr %t379, ptr @.str.1603, i64 11)
   %t380 = load ptr, ptr %s0
   %t381 = load ptr, ptr %s1
   %t382 = call { ptr, i64 } @"zevic_Zevicc_Parser_Parser_describe"(ptr %t380, ptr %t381)
   %t383 = extractvalue { ptr, i64 } %t382, 0
   %t384 = extractvalue { ptr, i64 } %t382, 1
   call void @zevic_sb_add(ptr %t379, ptr %t383, i64 %t384)
-  call void @zevic_sb_add(ptr %t379, ptr @.str.1683, i64 100)
+  call void @zevic_sb_add(ptr %t379, ptr @.str.1685, i64 100)
   call void @zevic_sb_finish(ptr %s61, ptr %t379)
   %t385 = load { ptr, i64 }, ptr %s61
   %t386 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t375, { i32, i32, i32 } %t378, { ptr, i64 } %t385)
@@ -126253,7 +126280,7 @@ then.0:
   %t14 = load ptr, ptr %s5
   %t15 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { ptr, i64 }, i64, double, { ptr, i64 }, ptr, i1, i1 }, ptr %t14, i32 0, i32 1
   %t16 = load { i32, i32, i32 }, ptr %t15
-  %t17 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t11, { i32, i32, i32 } %t16, { ptr, i64 } { ptr @.str.1684, i64 42 })
+  %t17 = call ptr @"zevic_Zevicc_Parser_Parser_perr"(ptr %t11, { i32, i32, i32 } %t16, { ptr, i64 } { ptr @.str.1686, i64 42 })
   %t18 = getelementptr inbounds { i32, [1 x i64] }, ptr %s6, i32 0, i32 0
   store i32 1, ptr %t18
   %t19 = insertvalue { ptr } undef, ptr %t17, 0
@@ -126294,7 +126321,7 @@ endif.2:
   store ptr %t40, ptr %s9
   %t44 = load ptr, ptr %s0
   %t45 = load ptr, ptr %s9
-  %t46 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_parseDotted"(ptr %t44, ptr %t45, { ptr, i64 } { ptr @.str.1685, i64 13 })
+  %t46 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_parseDotted"(ptr %t44, ptr %t45, { ptr, i64 } { ptr @.str.1687, i64 13 })
   store { i32, [1 x i64] } %t46, ptr %s10
   %t49 = getelementptr inbounds { i32, [1 x i64] }, ptr %s10, i32 0, i32 0
   %t47 = load i32, ptr %t49
@@ -126409,7 +126436,7 @@ then.12:
   %t121 = load ptr, ptr %s0
   %t122 = load ptr, ptr %s0
   %t123 = call ptr @"zevic_Zevicc_Parser_Parser_next"(ptr %t122)
-  %t124 = call { i32, [2 x i64] } @"zevic_Zevicc_Parser_Parser_plainString"(ptr %t121, ptr %t123, { ptr, i64 } { ptr @.str.1686, i64 15 })
+  %t124 = call { i32, [2 x i64] } @"zevic_Zevicc_Parser_Parser_plainString"(ptr %t121, ptr %t123, { ptr, i64 } { ptr @.str.1688, i64 15 })
   store { i32, [2 x i64] } %t124, ptr %s26
   %t127 = getelementptr inbounds { i32, [2 x i64] }, ptr %s26, i32 0, i32 0
   %t125 = load i32, ptr %t127
@@ -126435,7 +126462,7 @@ try.ok.15:
   %t139 = getelementptr inbounds { i32 }, ptr %s28, i32 0, i32 0
   store i32 10, ptr %t139
   %t140 = load { i32 }, ptr %s28
-  %t141 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t138, { i32 } %t140, { ptr, i64 } { ptr @.str.1687, i64 44 })
+  %t141 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t138, { i32 } %t140, { ptr, i64 } { ptr @.str.1689, i64 44 })
   store { i32, [1 x i64] } %t141, ptr %s29
   %t144 = getelementptr inbounds { i32, [1 x i64] }, ptr %s29, i32 0, i32 0
   %t142 = load i32, ptr %t144
@@ -126458,7 +126485,7 @@ try.ok.17:
   %t154 = load ptr, ptr %t153
   %t155 = load ptr, ptr %s17
   %t156 = load ptr, ptr %s0
-  %t157 = call { i32, [2 x i64] } @"zevic_Zevicc_Parser_Parser_expectIdent"(ptr %t156, { ptr, i64 } { ptr @.str.1685, i64 13 })
+  %t157 = call { i32, [2 x i64] } @"zevic_Zevicc_Parser_Parser_expectIdent"(ptr %t156, { ptr, i64 } { ptr @.str.1687, i64 13 })
   store { i32, [2 x i64] } %t157, ptr %s31
   %t160 = getelementptr inbounds { i32, [2 x i64] }, ptr %s31, i32 0, i32 0
   %t158 = load i32, ptr %t160
@@ -126502,7 +126529,7 @@ and.rhs.21:
   %t185 = load { ptr, i64 }, ptr %t184
   %t187 = extractvalue { ptr, i64 } %t185, 0
   %t188 = extractvalue { ptr, i64 } %t185, 1
-  %t189 = call i32 @zevic_str_eq(ptr %t187, i64 %t188, ptr @.str.1688, i64 5)
+  %t189 = call i32 @zevic_str_eq(ptr %t187, i64 %t188, ptr @.str.1690, i64 5)
   %t186 = icmp ne i32 %t189, 0
   br label %and.end.22
 and.end.22:
@@ -126519,7 +126546,7 @@ while.body.27:
   %t193 = getelementptr inbounds { i32 }, ptr %s37, i32 0, i32 0
   store i32 7, ptr %t193
   %t194 = load { i32 }, ptr %s37
-  %t195 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t192, { i32 } %t194, { ptr, i64 } { ptr @.str.1689, i64 30 })
+  %t195 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_expect"(ptr %t192, { i32 } %t194, { ptr, i64 } { ptr @.str.1691, i64 30 })
   store { i32, [1 x i64] } %t195, ptr %s38
   %t198 = getelementptr inbounds { i32, [1 x i64] }, ptr %s38, i32 0, i32 0
   %t196 = load i32, ptr %t198
@@ -126552,7 +126579,7 @@ try.ok.29:
   %t215 = load ptr, ptr %s42
   %t216 = load ptr, ptr %s0
   %t217 = load ptr, ptr %s40
-  %t218 = call { i32, [2 x i64] } @"zevic_Zevicc_Parser_Parser_plainString"(ptr %t216, ptr %t217, { ptr, i64 } { ptr @.str.1690, i64 8 })
+  %t218 = call { i32, [2 x i64] } @"zevic_Zevicc_Parser_Parser_plainString"(ptr %t216, ptr %t217, { ptr, i64 } { ptr @.str.1692, i64 8 })
   store { i32, [2 x i64] } %t218, ptr %s43
   %t221 = getelementptr inbounds { i32, [2 x i64] }, ptr %s43, i32 0, i32 0
   %t219 = load i32, ptr %t221
@@ -126599,7 +126626,7 @@ else.13:
   %t242 = load ptr, ptr %s17
   %t243 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t242, i32 0, i32 24
   %t244 = load ptr, ptr %t243
-  %t245 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_parseDotted"(ptr %t241, ptr %t244, { ptr, i64 } { ptr @.str.1685, i64 13 })
+  %t245 = call { i32, [1 x i64] } @"zevic_Zevicc_Parser_Parser_parseDotted"(ptr %t241, ptr %t244, { ptr, i64 } { ptr @.str.1687, i64 13 })
   store { i32, [1 x i64] } %t245, ptr %s46
   %t248 = getelementptr inbounds { i32, [1 x i64] }, ptr %s46, i32 0, i32 0
   %t246 = load i32, ptr %t248
@@ -126626,7 +126653,7 @@ try.ok.36:
 then.38:
   %t260 = load ptr, ptr %s17
   %t261 = load ptr, ptr %s0
-  %t262 = call { i32, [2 x i64] } @"zevic_Zevicc_Parser_Parser_expectIdent"(ptr %t261, { ptr, i64 } { ptr @.str.1691, i64 13 })
+  %t262 = call { i32, [2 x i64] } @"zevic_Zevicc_Parser_Parser_expectIdent"(ptr %t261, { ptr, i64 } { ptr @.str.1693, i64 13 })
   store { i32, [2 x i64] } %t262, ptr %s49
   %t265 = getelementptr inbounds { i32, [2 x i64] }, ptr %s49, i32 0, i32 0
   %t263 = load i32, ptr %t265
@@ -126905,10 +126932,10 @@ endif.5:
 while.end.2:
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 1597)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 1597)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1583, i32 1600)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1585, i32 1600)
   unreachable
 }
 
@@ -127492,9 +127519,9 @@ endif.5:
   %t177 = load i1, ptr %t176
   br i1 %t177, label %then.6, label %endif.8
 then.6:
-  store { ptr, i64 } { ptr @.str.1692, i64 9 }, ptr %s8
+  store { ptr, i64 } { ptr @.str.1694, i64 9 }, ptr %s8
   %t178 = load ptr, ptr %s7
-  call void @"zevic_Zevicc_Ctx_FnCtx_AddParam"(ptr %t178, { ptr, i64 } { ptr @.str.393, i64 3 }, { ptr, i64 } { ptr @.str.1693, i64 5 })
+  call void @"zevic_Zevicc_Ctx_FnCtx_AddParam"(ptr %t178, { ptr, i64 } { ptr @.str.393, i64 3 }, { ptr, i64 } { ptr @.str.1695, i64 5 })
   %t179 = load ptr, ptr %s7
   %t180 = getelementptr inbounds { ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i64, i64, i64, i64, { i32, [1 x i64] }, { ptr, i64 }, { ptr, i64 }, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, i1, { ptr, i64 }, { i32, [1 x i64] }, i1, ptr }, ptr %t179, i32 0, i32 22
   store i1 true, ptr %t180
@@ -127550,12 +127577,12 @@ then.11:
   %t218 = load ptr, ptr %s7
   %t219 = getelementptr inbounds { ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i64, i64, i64, i64, { i32, [1 x i64] }, { ptr, i64 }, { ptr, i64 }, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, i1, { ptr, i64 }, { i32, [1 x i64] }, i1, ptr }, ptr %t218, i32 0, i32 23
   %t220 = load { ptr, i64 }, ptr %t219
-  call void @"zevic_Zevicc_Ctx_FnCtx_Store"(ptr %t217, { ptr, i64 } { ptr @.str.393, i64 3 }, { ptr, i64 } { ptr @.str.1693, i64 5 }, { ptr, i64 } %t220)
+  call void @"zevic_Zevicc_Ctx_FnCtx_Store"(ptr %t217, { ptr, i64 } { ptr @.str.393, i64 3 }, { ptr, i64 } { ptr @.str.1695, i64 5 }, { ptr, i64 } %t220)
   br label %endif.13
 else.12:
   %t221 = load ptr, ptr %s7
   %t222 = getelementptr inbounds { ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i64, i64, i64, i64, { i32, [1 x i64] }, { ptr, i64 }, { ptr, i64 }, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, i1, { ptr, i64 }, { i32, [1 x i64] }, i1, ptr }, ptr %t221, i32 0, i32 23
-  store { ptr, i64 } { ptr @.str.1693, i64 5 }, ptr %t222
+  store { ptr, i64 } { ptr @.str.1695, i64 5 }, ptr %t222
   br label %endif.13
 endif.13:
   br label %endif.8
@@ -127742,7 +127769,7 @@ pat.tag.32:
   %t344 = extractvalue { ptr, i64 } %t343, 0
   %t345 = extractvalue { ptr, i64 } %t343, 1
   call void @zevic_sb_add(ptr %t340, ptr %t344, i64 %t345)
-  call void @zevic_sb_add(ptr %t340, ptr @.str.1695, i64 13)
+  call void @zevic_sb_add(ptr %t340, ptr @.str.1697, i64 13)
   call void @zevic_sb_finish(ptr %s25, ptr %t340)
   %t346 = load { ptr, i64 }, ptr %s25
   call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t336, { i32, i32, i32 } %t339, { ptr, i64 } %t346)
@@ -127842,7 +127869,7 @@ endif.44:
   %t413 = load ptr, ptr %s1
   %t414 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t413, i32 0, i32 5
   %t415 = load ptr, ptr %t414
-  %t416 = call ptr @"zevic_Zevicc_Expr_Coerce"(ptr %t410, { i32, i32, i32 } %t411, ptr %t412, ptr %t415, { ptr, i64 } { ptr @.str.1696, i64 64 })
+  %t416 = call ptr @"zevic_Zevicc_Expr_Coerce"(ptr %t410, { i32, i32, i32 } %t411, ptr %t412, ptr %t415, { ptr, i64 } { ptr @.str.1698, i64 64 })
   store ptr %t416, ptr %s28
   %t417 = load ptr, ptr %s0
   %t418 = load ptr, ptr %s28
@@ -128084,10 +128111,10 @@ endif.67:
   call void @"zevic_Zevicc_Gen_Sb_Put"(ptr %t548, { ptr, i64 } %t579)
   ret void
 panic.27:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 58)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 60)
   unreachable
 panic.62:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1694, i32 88)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1696, i32 90)
   unreachable
 }
 
@@ -128188,7 +128215,7 @@ match.end.0:
   %t49 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t48, i32 0, i32 1
   %t50 = load ptr, ptr %t49
   %t51 = call { i32, i32, i32 } @"zevic_Zevicc_Program_noPos"()
-  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t50, { i32, i32, i32 } %t51, { ptr, i64 } { ptr @.str.1697, i64 71 })
+  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t50, { i32, i32, i32 } %t51, { ptr, i64 } { ptr @.str.1699, i64 71 })
   %t52 = getelementptr inbounds { i32, [1 x i64] }, ptr %s9, i32 0, i32 0
   store i32 1, ptr %t52
   %t53 = load { i32, [1 x i64] }, ptr %s9
@@ -128289,13 +128316,13 @@ match.end.0:
   %t47 = phi { ptr, i64 } [ %t43, %match.end.7 ], [ { ptr @.str.84, i64 0 }, %pat.tag.15 ]
   ret { ptr, i64 } %t47
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 118)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 120)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1694, i32 118)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1696, i32 120)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1694, i32 120)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1696, i32 122)
   unreachable
 }
 
@@ -128361,7 +128388,7 @@ for.end.2:
   %t31 = load { i32, i32, i32 }, ptr %s5
   ret { i32, i32, i32 } %t31
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 130)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 132)
   unreachable
 }
 
@@ -128397,7 +128424,7 @@ entry:
   store ptr %p0, ptr %s0
   store { ptr, i64 } %p1, ptr %s1
   %t0 = load { ptr, i64 }, ptr %s1
-  %t1 = call i1 @"zevic_Zevic_Text_Contains"({ ptr, i64 } %t0, { ptr, i64 } { ptr @.str.1698, i64 27 })
+  %t1 = call i1 @"zevic_Zevic_Text_Contains"({ ptr, i64 } %t0, { ptr, i64 } { ptr @.str.1700, i64 27 })
   store i1 %t1, ptr %s2
   %t2 = load { ptr, i64 }, ptr %s1
   store { ptr, i64 } %t2, ptr %s3
@@ -128405,7 +128432,7 @@ entry:
   br i1 %t3, label %then.0, label %endif.2
 then.0:
   %t4 = load { ptr, i64 }, ptr %s3
-  %t5 = call { ptr, i64 } @"zevic_Zevic_Text_Replace"({ ptr, i64 } %t4, { ptr, i64 } { ptr @.str.1699, i64 55 }, { ptr, i64 } { ptr @.str.84, i64 0 })
+  %t5 = call { ptr, i64 } @"zevic_Zevic_Text_Replace"({ ptr, i64 } %t4, { ptr, i64 } { ptr @.str.1701, i64 55 }, { ptr, i64 } { ptr @.str.84, i64 0 })
   store { ptr, i64 } %t5, ptr %s3
   br label %endif.2
 endif.2:
@@ -128537,7 +128564,7 @@ ok.16:
   %t86 = extractvalue { ptr, i64 } %t85, 0
   %t87 = extractvalue { ptr, i64 } %t85, 1
   call void @zevic_sb_add(ptr %t73, ptr %t86, i64 %t87)
-  call void @zevic_sb_add(ptr %t73, ptr @.str.1700, i64 5)
+  call void @zevic_sb_add(ptr %t73, ptr @.str.1702, i64 5)
   call void @zevic_sb_finish(ptr %s12, ptr %t73)
   %t88 = load { ptr, i64 }, ptr %s12
   call void @"zevic_Array<String>_Push"(ptr %t72, { ptr, i64 } %t88)
@@ -128558,7 +128585,7 @@ endif.10:
   br i1 %t94, label %or.end.19, label %or.rhs.18
 or.rhs.18:
   %t95 = load { ptr, i64 }, ptr %s10
-  %t96 = call i1 @"zevic_Zevic_Text_Contains"({ ptr, i64 } %t95, { ptr, i64 } { ptr @.str.1701, i64 7 })
+  %t96 = call i1 @"zevic_Zevic_Text_Contains"({ ptr, i64 } %t95, { ptr, i64 } { ptr @.str.1703, i64 7 })
   %t97 = xor i1 %t96, true
   br label %or.end.19
 or.end.19:
@@ -128572,7 +128599,7 @@ endif.22:
 loop.body.23:
   %t99 = load { ptr, i64 }, ptr %s10
   %t100 = load i64, ptr %s13
-  %t101 = call { i32, [1 x i64] } @"zevic_Zevic_Text_IndexFrom"({ ptr, i64 } %t99, { ptr, i64 } { ptr @.str.1701, i64 7 }, i64 %t100)
+  %t101 = call { i32, [1 x i64] } @"zevic_Zevic_Text_IndexFrom"({ ptr, i64 } %t99, { ptr, i64 } { ptr @.str.1703, i64 7 }, i64 %t100)
   store { i32, [1 x i64] } %t101, ptr %s14
   %t104 = getelementptr inbounds { i32, [1 x i64] }, ptr %s14, i32 0, i32 0
   %t102 = load i32, ptr %t104
@@ -128728,7 +128755,7 @@ then.63:
   %t180 = load ptr, ptr %s0
   %t181 = load { ptr, i64 }, ptr %s4
   %t182 = call { i32, i32, i32 } @"zevic_Zevicc_Program_posOfFunction"(ptr %t180, { ptr, i64 } %t181)
-  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t179, { i32, i32, i32 } %t182, { ptr, i64 } { ptr @.str.1702, i64 265 })
+  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t179, { i32, i32, i32 } %t182, { ptr, i64 } { ptr @.str.1704, i64 265 })
   br label %endif.65
 endif.65:
   br label %endif.60
@@ -128771,12 +128798,12 @@ then.66:
   %t207 = load { ptr, i64 }, ptr %s4
   %t208 = call { i32, i32, i32 } @"zevic_Zevicc_Program_posOfFunction"(ptr %t206, { ptr, i64 } %t207)
   %t209 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t209, ptr @.str.1703, i64 76)
+  call void @zevic_sb_add(ptr %t209, ptr @.str.1705, i64 76)
   %t210 = load { ptr, i64 }, ptr %s20
   %t211 = extractvalue { ptr, i64 } %t210, 0
   %t212 = extractvalue { ptr, i64 } %t210, 1
   call void @zevic_sb_add(ptr %t209, ptr %t211, i64 %t212)
-  call void @zevic_sb_add(ptr %t209, ptr @.str.1704, i64 184)
+  call void @zevic_sb_add(ptr %t209, ptr @.str.1706, i64 184)
   call void @zevic_sb_finish(ptr %s23, ptr %t209)
   %t213 = load { ptr, i64 }, ptr %s23
   call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t205, { i32, i32, i32 } %t208, { ptr, i64 } %t213)
@@ -128789,7 +128816,7 @@ loop.end.24:
   br label %for.cond.3
 for.end.5:
   %t214 = load { ptr, i64 }, ptr %s3
-  %t215 = call i1 @"zevic_Zevic_Text_Contains"({ ptr, i64 } %t214, { ptr, i64 } { ptr @.str.1705, i64 16 })
+  %t215 = call i1 @"zevic_Zevic_Text_Contains"({ ptr, i64 } %t214, { ptr, i64 } { ptr @.str.1707, i64 16 })
   br i1 %t215, label %then.69, label %endif.71
 then.69:
   %t216 = load ptr, ptr %s0
@@ -128797,7 +128824,7 @@ then.69:
   %t218 = load ptr, ptr %t217
   %t219 = load ptr, ptr %s0
   %t220 = call { i32, i32, i32 } @"zevic_Zevicc_Program_posOfFunction"(ptr %t219, { ptr, i64 } { ptr @.str.84, i64 0 })
-  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t218, { i32, i32, i32 } %t220, { ptr, i64 } { ptr @.str.1706, i64 115 })
+  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t218, { i32, i32, i32 } %t220, { ptr, i64 } { ptr @.str.1708, i64 115 })
   br label %endif.71
 endif.71:
   %t221 = load ptr, ptr %s0
@@ -128819,7 +128846,7 @@ endif.74:
   %t232 = extractvalue { ptr, i64 } %t231, 0
   %t233 = extractvalue { ptr, i64 } %t231, 1
   call void @zevic_sb_add(ptr %t229, ptr %t232, i64 %t233)
-  call void @zevic_sb_add(ptr %t229, ptr @.str.1707, i64 30)
+  call void @zevic_sb_add(ptr %t229, ptr @.str.1709, i64 30)
   call void @zevic_sb_finish(ptr %s25, ptr %t229)
   %t234 = load { ptr, i64 }, ptr %s25
   %t235 = getelementptr inbounds { i32, [2 x i64] }, ptr %s26, i32 0, i32 0
@@ -128830,28 +128857,28 @@ endif.74:
   %t238 = load { i32, [2 x i64] }, ptr %s26
   ret { i32, [2 x i64] } %t238
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 155)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 157)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 159)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 161)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1694, i32 159)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1696, i32 161)
   unreachable
 panic.31:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 176)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 178)
   unreachable
 panic.36:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1694, i32 178)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1696, i32 180)
   unreachable
 panic.53:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 180)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 182)
   unreachable
 panic.55:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 185)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 187)
   unreachable
 panic.57:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1694, i32 185)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1696, i32 187)
   unreachable
 }
 
@@ -129028,7 +129055,7 @@ then.8:
   %t37 = load ptr, ptr %s10
   %t38 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t37, i32 0, i32 1
   %t39 = load { i32, i32, i32 }, ptr %t38
-  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t36, { i32, i32, i32 } %t39, { ptr, i64 } { ptr @.str.1708, i64 34 })
+  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t36, { i32, i32, i32 } %t39, { ptr, i64 } { ptr @.str.1710, i64 34 })
   br label %endif.10
 else.9:
   %t40 = load ptr, ptr %s10
@@ -129044,7 +129071,7 @@ then.11:
   %t48 = load ptr, ptr %s10
   %t49 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t48, i32 0, i32 1
   %t50 = load { i32, i32, i32 }, ptr %t49
-  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t47, { i32, i32, i32 } %t50, { ptr, i64 } { ptr @.str.1709, i64 55 })
+  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t47, { i32, i32, i32 } %t50, { ptr, i64 } { ptr @.str.1711, i64 55 })
   br label %endif.13
 else.12:
   %t51 = load ptr, ptr %s0
@@ -129075,7 +129102,7 @@ then.14:
   %t68 = load ptr, ptr %s0
   %t69 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t68, i32 0, i32 0
   %t70 = load ptr, ptr %t69
-  %t71 = call { i32, [1 x i64] } @"zevic_Zevicc_Resolve_Program_FindModule"(ptr %t70, { ptr, i64 } { ptr @.str.1710, i64 9 })
+  %t71 = call { i32, [1 x i64] } @"zevic_Zevicc_Resolve_Program_FindModule"(ptr %t70, { ptr, i64 } { ptr @.str.1712, i64 9 })
   store { i32, [1 x i64] } %t71, ptr %s15
   %t74 = getelementptr inbounds { i32, [1 x i64] }, ptr %s15, i32 0, i32 0
   %t72 = load i32, ptr %t74
@@ -129091,7 +129118,7 @@ pat.tag.19:
   %t80 = load ptr, ptr %s16
   %t81 = getelementptr inbounds { i64, { ptr, i64 }, ptr, ptr, ptr, ptr, i1, i32 }, ptr %t80, i32 0, i32 3
   %t82 = load ptr, ptr %t81
-  %t83 = call { i32, [1 x i64] } @"zevic_Map<String, Zevicc_Resolve_Decl>_Get"(ptr %t82, { ptr, i64 } { ptr @.str.1711, i64 7 })
+  %t83 = call { i32, [1 x i64] } @"zevic_Map<String, Zevicc_Resolve_Decl>_Get"(ptr %t82, { ptr, i64 } { ptr @.str.1713, i64 7 })
   br label %match.end.17
 arm.next.18:
   %t86 = getelementptr inbounds { i32, [1 x i64] }, ptr %s15, i32 0, i32 0
@@ -129166,7 +129193,7 @@ then.25:
   %t133 = load ptr, ptr %s10
   %t134 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t133, i32 0, i32 1
   %t135 = load { i32, i32, i32 }, ptr %t134
-  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t132, { i32, i32, i32 } %t135, { ptr, i64 } { ptr @.str.1712, i64 53 })
+  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t132, { i32, i32, i32 } %t135, { ptr, i64 } { ptr @.str.1714, i64 53 })
   br label %endif.27
 endif.27:
   br label %match.end.22
@@ -129182,7 +129209,7 @@ pat.tag.29:
   %t142 = load ptr, ptr %s10
   %t143 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t142, i32 0, i32 1
   %t144 = load { i32, i32, i32 }, ptr %t143
-  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t141, { i32, i32, i32 } %t144, { ptr, i64 } { ptr @.str.1713, i64 59 })
+  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t141, { i32, i32, i32 } %t144, { ptr, i64 } { ptr @.str.1715, i64 59 })
   br label %match.end.22
 arm.next.28:
   unreachable
@@ -129220,7 +129247,7 @@ then.32:
   %t167 = load ptr, ptr %t166
   %t168 = getelementptr inbounds { { i32 }, { ptr, i64 }, ptr, { i32, [1 x i64] }, { ptr, i64 }, i32, i1, ptr, ptr, i1, i64, i64, { ptr, i64 }, i32, ptr, i1 }, ptr %t167, i32 0, i32 1
   %t169 = load { ptr, i64 }, ptr %t168
-  %t170 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t169, { ptr, i64 } { ptr @.str.1714, i64 7 })
+  %t170 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t169, { ptr, i64 } { ptr @.str.1716, i64 7 })
   br i1 %t170, label %and.rhs.35, label %and.end.36
 and.rhs.35:
   %t171 = load ptr, ptr %s13
@@ -129287,7 +129314,7 @@ and.end.40:
   %t219 = load ptr, ptr %s0
   %t220 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t219, i32 0, i32 0
   %t221 = load ptr, ptr %t220
-  %t222 = call { i32, [1 x i64] } @"zevic_Zevicc_Resolve_Program_FindModule"(ptr %t221, { ptr, i64 } { ptr @.str.1710, i64 9 })
+  %t222 = call { i32, [1 x i64] } @"zevic_Zevicc_Resolve_Program_FindModule"(ptr %t221, { ptr, i64 } { ptr @.str.1712, i64 9 })
   store { i32, [1 x i64] } %t222, ptr %s28
   %t225 = getelementptr inbounds { i32, [1 x i64] }, ptr %s28, i32 0, i32 0
   %t223 = load i32, ptr %t225
@@ -129303,7 +129330,7 @@ pat.tag.43:
   %t231 = load ptr, ptr %s29
   %t232 = getelementptr inbounds { i64, { ptr, i64 }, ptr, ptr, ptr, ptr, i1, i32 }, ptr %t231, i32 0, i32 3
   %t233 = load ptr, ptr %t232
-  %t234 = call { i32, [1 x i64] } @"zevic_Map<String, Zevicc_Resolve_Decl>_Get"(ptr %t233, { ptr, i64 } { ptr @.str.1715, i64 10 })
+  %t234 = call { i32, [1 x i64] } @"zevic_Map<String, Zevicc_Resolve_Decl>_Get"(ptr %t233, { ptr, i64 } { ptr @.str.1717, i64 10 })
   br label %match.end.41
 arm.next.42:
   %t237 = getelementptr inbounds { i32, [1 x i64] }, ptr %s28, i32 0, i32 0
@@ -129358,7 +129385,7 @@ else.50:
   %t264 = load ptr, ptr %s10
   %t265 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t264, i32 0, i32 1
   %t266 = load { i32, i32, i32 }, ptr %t265
-  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t263, { i32, i32, i32 } %t266, { ptr, i64 } { ptr @.str.1716, i64 93 })
+  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t263, { i32, i32, i32 } %t266, { ptr, i64 } { ptr @.str.1718, i64 93 })
   br label %endif.51
 endif.51:
   br label %match.end.46
@@ -129374,7 +129401,7 @@ pat.tag.53:
   %t273 = load ptr, ptr %s10
   %t274 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t273, i32 0, i32 1
   %t275 = load { i32, i32, i32 }, ptr %t274
-  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t272, { i32, i32, i32 } %t275, { ptr, i64 } { ptr @.str.1716, i64 93 })
+  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t272, { i32, i32, i32 } %t275, { ptr, i64 } { ptr @.str.1718, i64 93 })
   br label %match.end.46
 arm.next.52:
   unreachable
@@ -129815,7 +129842,7 @@ then.116:
   %t539 = load { i32, [2 x i64] }, ptr %s79
   ret { i32, [2 x i64] } %t539
 endif.118:
-  store { ptr, i64 } { ptr @.str.1717, i64 49 }, ptr %s80
+  store { ptr, i64 } { ptr @.str.1719, i64 49 }, ptr %s80
   %t540 = call ptr @zevic_sb_new()
   %t541 = load { ptr, i64 }, ptr %s80
   %t542 = extractvalue { ptr, i64 } %t541, 0
@@ -129836,7 +129863,7 @@ endif.118:
   %t554 = extractvalue { ptr, i64 } %t553, 0
   %t555 = extractvalue { ptr, i64 } %t553, 1
   call void @zevic_sb_add(ptr %t540, ptr %t554, i64 %t555)
-  call void @zevic_sb_add(ptr %t540, ptr @.str.1718, i64 36)
+  call void @zevic_sb_add(ptr %t540, ptr @.str.1720, i64 36)
   %t556 = load ptr, ptr %s0
   %t557 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t556, i32 0, i32 13
   %t558 = load ptr, ptr %t557
@@ -129848,344 +129875,1567 @@ endif.118:
   %t562 = load { ptr, i64 }, ptr %s81
   store { ptr, i64 } %t562, ptr %s80
   %t563 = load ptr, ptr %s0
-  %t564 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t563, i32 0, i32 20
+  %t564 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t563, i32 0, i32 14
   %t565 = load i1, ptr %t564
   br i1 %t565, label %then.119, label %endif.121
 then.119:
-  %t566 = call ptr @zevic_sb_new()
-  %t567 = load { ptr, i64 }, ptr %s80
-  %t568 = extractvalue { ptr, i64 } %t567, 0
-  %t569 = extractvalue { ptr, i64 } %t567, 1
-  call void @zevic_sb_add(ptr %t566, ptr %t568, i64 %t569)
-  call void @zevic_sb_add(ptr %t566, ptr @.str.1719, i64 76)
-  call void @zevic_sb_finish(ptr %s82, ptr %t566)
-  %t570 = load { ptr, i64 }, ptr %s82
-  store { ptr, i64 } %t570, ptr %s80
-  %t571 = call ptr @zevic_sb_new()
-  %t572 = load { ptr, i64 }, ptr %s80
-  %t573 = extractvalue { ptr, i64 } %t572, 0
-  %t574 = extractvalue { ptr, i64 } %t572, 1
-  call void @zevic_sb_add(ptr %t571, ptr %t573, i64 %t574)
-  call void @zevic_sb_add(ptr %t571, ptr @.str.1720, i64 87)
-  call void @zevic_sb_finish(ptr %s83, ptr %t571)
-  %t575 = load { ptr, i64 }, ptr %s83
-  store { ptr, i64 } %t575, ptr %s80
+  %t566 = load ptr, ptr %s0
+  %t567 = load ptr, ptr %s68
+  %t568 = load ptr, ptr %s69
+  %t569 = load { i32, [1 x i64] }, ptr %s4
+  %t570 = load { i32, [1 x i64] }, ptr %s6
+  %t571 = load { i32, [1 x i64] }, ptr %s8
+  %t572 = call { i32, [2 x i64] } @"zevic_Zevicc_Program_raichoProgram"(ptr %t566, ptr %t567, ptr %t568, { i32, [1 x i64] } %t569, { i32, [1 x i64] } %t570, { i32, [1 x i64] } %t571)
+  ret { i32, [2 x i64] } %t572
+endif.121:
+  %t573 = load ptr, ptr %s0
+  %t574 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t573, i32 0, i32 20
+  %t575 = load i1, ptr %t574
+  br i1 %t575, label %then.122, label %endif.124
+then.122:
+  %t576 = call ptr @zevic_sb_new()
+  %t577 = load { ptr, i64 }, ptr %s80
+  %t578 = extractvalue { ptr, i64 } %t577, 0
+  %t579 = extractvalue { ptr, i64 } %t577, 1
+  call void @zevic_sb_add(ptr %t576, ptr %t578, i64 %t579)
+  call void @zevic_sb_add(ptr %t576, ptr @.str.1721, i64 76)
+  call void @zevic_sb_finish(ptr %s82, ptr %t576)
+  %t580 = load { ptr, i64 }, ptr %s82
+  store { ptr, i64 } %t580, ptr %s80
+  %t581 = call ptr @zevic_sb_new()
+  %t582 = load { ptr, i64 }, ptr %s80
+  %t583 = extractvalue { ptr, i64 } %t582, 0
+  %t584 = extractvalue { ptr, i64 } %t582, 1
+  call void @zevic_sb_add(ptr %t581, ptr %t583, i64 %t584)
+  call void @zevic_sb_add(ptr %t581, ptr @.str.1722, i64 87)
+  call void @zevic_sb_finish(ptr %s83, ptr %t581)
+  %t585 = load { ptr, i64 }, ptr %s83
+  store { ptr, i64 } %t585, ptr %s80
   store i64 0, ptr %s84
-  br label %while.cond.122
-while.cond.122:
-  %t576 = load i64, ptr %s84
-  %t577 = load ptr, ptr %s68
-  %t578 = call i64 @"zevic_Array<Zevicc_Gen_Inst>_Len"(ptr %t577)
-  %t579 = icmp slt i64 %t576, %t578
-  br i1 %t579, label %while.body.123, label %while.end.124
-while.body.123:
-  %t580 = load ptr, ptr %s68
-  %t581 = load i64, ptr %s84
-  %t582 = call ptr @"zevic_Array<Zevicc_Gen_Inst>_Index"(ptr %t580, i64 %t581)
-  store ptr %t582, ptr %s85
-  %t583 = call ptr @zevic_sb_new()
-  %t584 = load { ptr, i64 }, ptr %s80
-  %t585 = extractvalue { ptr, i64 } %t584, 0
-  %t586 = extractvalue { ptr, i64 } %t584, 1
-  call void @zevic_sb_add(ptr %t583, ptr %t585, i64 %t586)
-  call void @zevic_sb_add(ptr %t583, ptr @.str.1721, i64 32)
-  %t587 = load ptr, ptr %s69
-  %t588 = load i64, ptr %s84
-  %t589 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t587, i64 %t588)
-  %t590 = extractvalue { ptr, i64 } %t589, 0
-  %t591 = extractvalue { ptr, i64 } %t589, 1
-  call void @zevic_sb_add(ptr %t583, ptr %t590, i64 %t591)
-  call void @zevic_sb_add(ptr %t583, ptr @.str.387, i64 6)
-  %t592 = load ptr, ptr %s85
-  %t593 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t592, i32 0, i32 0
-  %t594 = load ptr, ptr %t593
-  %t595 = getelementptr inbounds { ptr, { ptr, i64 }, { ptr, i64 }, i1, i1, { ptr, i64 }, { ptr, i64 }, i1, { i32, [1 x i64] }, { i32, [1 x i64] } }, ptr %t594, i32 0, i32 5
-  %t596 = load { ptr, i64 }, ptr %t595
-  %t597 = extractvalue { ptr, i64 } %t596, 0
-  %t598 = extractvalue { ptr, i64 } %t596, 1
-  call void @zevic_i64_to_str(ptr %s86, i64 %t598)
-  %t599 = load { ptr, i64 }, ptr %s86
+  br label %while.cond.125
+while.cond.125:
+  %t586 = load i64, ptr %s84
+  %t587 = load ptr, ptr %s68
+  %t588 = call i64 @"zevic_Array<Zevicc_Gen_Inst>_Len"(ptr %t587)
+  %t589 = icmp slt i64 %t586, %t588
+  br i1 %t589, label %while.body.126, label %while.end.127
+while.body.126:
+  %t590 = load ptr, ptr %s68
+  %t591 = load i64, ptr %s84
+  %t592 = call ptr @"zevic_Array<Zevicc_Gen_Inst>_Index"(ptr %t590, i64 %t591)
+  store ptr %t592, ptr %s85
+  %t593 = call ptr @zevic_sb_new()
+  %t594 = load { ptr, i64 }, ptr %s80
+  %t595 = extractvalue { ptr, i64 } %t594, 0
+  %t596 = extractvalue { ptr, i64 } %t594, 1
+  call void @zevic_sb_add(ptr %t593, ptr %t595, i64 %t596)
+  call void @zevic_sb_add(ptr %t593, ptr @.str.1723, i64 32)
+  %t597 = load ptr, ptr %s69
+  %t598 = load i64, ptr %s84
+  %t599 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t597, i64 %t598)
   %t600 = extractvalue { ptr, i64 } %t599, 0
   %t601 = extractvalue { ptr, i64 } %t599, 1
-  call void @zevic_sb_add(ptr %t583, ptr %t600, i64 %t601)
-  call void @zevic_sb_add(ptr %t583, ptr @.str.1722, i64 8)
+  call void @zevic_sb_add(ptr %t593, ptr %t600, i64 %t601)
+  call void @zevic_sb_add(ptr %t593, ptr @.str.387, i64 6)
   %t602 = load ptr, ptr %s85
-  %t603 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t602, i32 0, i32 3
-  %t604 = load { ptr, i64 }, ptr %t603
-  %t605 = extractvalue { ptr, i64 } %t604, 0
-  %t606 = extractvalue { ptr, i64 } %t604, 1
-  call void @zevic_sb_add(ptr %t583, ptr %t605, i64 %t606)
-  call void @zevic_sb_add(ptr %t583, ptr @.str.1723, i64 3)
-  call void @zevic_sb_finish(ptr %s87, ptr %t583)
-  %t607 = load { ptr, i64 }, ptr %s87
-  store { ptr, i64 } %t607, ptr %s80
-  %t608 = load i64, ptr %s84
-  %t609 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t608, i64 1)
-  %t610 = extractvalue { i64, i1 } %t609, 0
-  %t611 = extractvalue { i64, i1 } %t609, 1
-  br i1 %t611, label %panic.126, label %ok.125
-ok.125:
-  store i64 %t610, ptr %s84
-  br label %while.cond.122
-while.end.124:
-  %t612 = call ptr @zevic_sb_new()
-  %t613 = load { ptr, i64 }, ptr %s80
-  %t614 = extractvalue { ptr, i64 } %t613, 0
-  %t615 = extractvalue { ptr, i64 } %t613, 1
-  call void @zevic_sb_add(ptr %t612, ptr %t614, i64 %t615)
-  call void @zevic_sb_add(ptr %t612, ptr @.str.1724, i64 52)
-  call void @zevic_sb_finish(ptr %s88, ptr %t612)
-  %t616 = load { ptr, i64 }, ptr %s88
-  %t617 = getelementptr inbounds { i32, [2 x i64] }, ptr %s89, i32 0, i32 0
-  store i32 0, ptr %t617
-  %t618 = insertvalue { { ptr, i64 } } undef, { ptr, i64 } %t616, 0
-  %t619 = getelementptr inbounds { i32, [2 x i64] }, ptr %s89, i32 0, i32 1
-  store { { ptr, i64 } } %t618, ptr %t619
-  %t620 = load { i32, [2 x i64] }, ptr %s89
-  ret { i32, [2 x i64] } %t620
-endif.121:
-  %t621 = load ptr, ptr %s0
-  %t622 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t621, i32 0, i32 22
-  %t623 = load i1, ptr %t622
-  br i1 %t623, label %then.127, label %endif.129
-then.127:
-  %t624 = load ptr, ptr %s0
-  %t625 = load { ptr, i64 }, ptr %s80
-  %t626 = call { i32, [2 x i64] } @"zevic_Zevicc_Program_freestandingCheck"(ptr %t624, { ptr, i64 } %t625)
-  ret { i32, [2 x i64] } %t626
-endif.129:
-  %t627 = load ptr, ptr %s0
-  %t628 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t627, i32 0, i32 21
-  %t629 = load i1, ptr %t628
-  br i1 %t629, label %then.130, label %endif.132
+  %t603 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t602, i32 0, i32 0
+  %t604 = load ptr, ptr %t603
+  %t605 = getelementptr inbounds { ptr, { ptr, i64 }, { ptr, i64 }, i1, i1, { ptr, i64 }, { ptr, i64 }, i1, { i32, [1 x i64] }, { i32, [1 x i64] } }, ptr %t604, i32 0, i32 5
+  %t606 = load { ptr, i64 }, ptr %t605
+  %t607 = extractvalue { ptr, i64 } %t606, 0
+  %t608 = extractvalue { ptr, i64 } %t606, 1
+  call void @zevic_i64_to_str(ptr %s86, i64 %t608)
+  %t609 = load { ptr, i64 }, ptr %s86
+  %t610 = extractvalue { ptr, i64 } %t609, 0
+  %t611 = extractvalue { ptr, i64 } %t609, 1
+  call void @zevic_sb_add(ptr %t593, ptr %t610, i64 %t611)
+  call void @zevic_sb_add(ptr %t593, ptr @.str.1724, i64 8)
+  %t612 = load ptr, ptr %s85
+  %t613 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t612, i32 0, i32 3
+  %t614 = load { ptr, i64 }, ptr %t613
+  %t615 = extractvalue { ptr, i64 } %t614, 0
+  %t616 = extractvalue { ptr, i64 } %t614, 1
+  call void @zevic_sb_add(ptr %t593, ptr %t615, i64 %t616)
+  call void @zevic_sb_add(ptr %t593, ptr @.str.1725, i64 3)
+  call void @zevic_sb_finish(ptr %s87, ptr %t593)
+  %t617 = load { ptr, i64 }, ptr %s87
+  store { ptr, i64 } %t617, ptr %s80
+  %t618 = load i64, ptr %s84
+  %t619 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t618, i64 1)
+  %t620 = extractvalue { i64, i1 } %t619, 0
+  %t621 = extractvalue { i64, i1 } %t619, 1
+  br i1 %t621, label %panic.129, label %ok.128
+ok.128:
+  store i64 %t620, ptr %s84
+  br label %while.cond.125
+while.end.127:
+  %t622 = call ptr @zevic_sb_new()
+  %t623 = load { ptr, i64 }, ptr %s80
+  %t624 = extractvalue { ptr, i64 } %t623, 0
+  %t625 = extractvalue { ptr, i64 } %t623, 1
+  call void @zevic_sb_add(ptr %t622, ptr %t624, i64 %t625)
+  call void @zevic_sb_add(ptr %t622, ptr @.str.1726, i64 52)
+  call void @zevic_sb_finish(ptr %s88, ptr %t622)
+  %t626 = load { ptr, i64 }, ptr %s88
+  %t627 = getelementptr inbounds { i32, [2 x i64] }, ptr %s89, i32 0, i32 0
+  store i32 0, ptr %t627
+  %t628 = insertvalue { { ptr, i64 } } undef, { ptr, i64 } %t626, 0
+  %t629 = getelementptr inbounds { i32, [2 x i64] }, ptr %s89, i32 0, i32 1
+  store { { ptr, i64 } } %t628, ptr %t629
+  %t630 = load { i32, [2 x i64] }, ptr %s89
+  ret { i32, [2 x i64] } %t630
+endif.124:
+  %t631 = load ptr, ptr %s0
+  %t632 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t631, i32 0, i32 22
+  %t633 = load i1, ptr %t632
+  br i1 %t633, label %then.130, label %endif.132
 then.130:
-  %t630 = load { ptr, i64 }, ptr %s80
-  %t631 = getelementptr inbounds { i32, [2 x i64] }, ptr %s90, i32 0, i32 0
-  store i32 0, ptr %t631
-  %t632 = insertvalue { { ptr, i64 } } undef, { ptr, i64 } %t630, 0
-  %t633 = getelementptr inbounds { i32, [2 x i64] }, ptr %s90, i32 0, i32 1
-  store { { ptr, i64 } } %t632, ptr %t633
-  %t634 = load { i32, [2 x i64] }, ptr %s90
-  ret { i32, [2 x i64] } %t634
+  %t634 = load ptr, ptr %s0
+  %t635 = load { ptr, i64 }, ptr %s80
+  %t636 = call { i32, [2 x i64] } @"zevic_Zevicc_Program_freestandingCheck"(ptr %t634, { ptr, i64 } %t635)
+  ret { i32, [2 x i64] } %t636
 endif.132:
-  %t635 = call ptr @zevic_sb_new()
-  %t636 = load { ptr, i64 }, ptr %s80
-  %t637 = extractvalue { ptr, i64 } %t636, 0
-  %t638 = extractvalue { ptr, i64 } %t636, 1
-  call void @zevic_sb_add(ptr %t635, ptr %t637, i64 %t638)
-  call void @zevic_sb_add(ptr %t635, ptr @.str.1720, i64 87)
-  call void @zevic_sb_finish(ptr %s91, ptr %t635)
-  %t639 = load { ptr, i64 }, ptr %s91
-  store { ptr, i64 } %t639, ptr %s80
-  %t642 = getelementptr inbounds { i32, [1 x i64] }, ptr %s4, i32 0, i32 0
-  %t640 = load i32, ptr %t642
-  %t641 = icmp eq i32 %t640, 0
-  br i1 %t641, label %pat.tag.135, label %arm.next.134
-pat.tag.135:
-  %t643 = getelementptr inbounds { i32, [1 x i64] }, ptr %s4, i32 0, i32 1
-  %t644 = getelementptr inbounds { ptr }, ptr %t643, i32 0, i32 0
-  %t645 = getelementptr inbounds { i32, [1 x i64] }, ptr %s4, i32 0, i32 1
-  %t646 = getelementptr inbounds { ptr }, ptr %t645, i32 0, i32 0
-  %t647 = load ptr, ptr %t646
-  store ptr %t647, ptr %s92
-  %t648 = load ptr, ptr %s92
-  br label %match.end.133
-arm.next.134:
-  %t651 = getelementptr inbounds { i32, [1 x i64] }, ptr %s4, i32 0, i32 0
-  %t649 = load i32, ptr %t651
-  %t650 = icmp eq i32 %t649, 1
-  br i1 %t650, label %pat.tag.137, label %arm.next.136
-pat.tag.137:
-  %t652 = getelementptr inbounds { i32, [2 x i64] }, ptr %s93, i32 0, i32 0
-  store i32 1, ptr %t652
-  %t653 = load { i32, [2 x i64] }, ptr %s93
-  ret { i32, [2 x i64] } %t653
-arm.next.136:
-  unreachable
-match.end.133:
-  %t654 = phi ptr [ %t648, %pat.tag.135 ]
-  store ptr %t654, ptr %s94
-  %t657 = getelementptr inbounds { i32, [1 x i64] }, ptr %s6, i32 0, i32 0
-  %t655 = load i32, ptr %t657
-  %t656 = icmp eq i32 %t655, 0
-  br i1 %t656, label %pat.tag.140, label %arm.next.139
+  %t637 = load ptr, ptr %s0
+  %t638 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t637, i32 0, i32 21
+  %t639 = load i1, ptr %t638
+  br i1 %t639, label %then.133, label %endif.135
+then.133:
+  %t640 = load { ptr, i64 }, ptr %s80
+  %t641 = getelementptr inbounds { i32, [2 x i64] }, ptr %s90, i32 0, i32 0
+  store i32 0, ptr %t641
+  %t642 = insertvalue { { ptr, i64 } } undef, { ptr, i64 } %t640, 0
+  %t643 = getelementptr inbounds { i32, [2 x i64] }, ptr %s90, i32 0, i32 1
+  store { { ptr, i64 } } %t642, ptr %t643
+  %t644 = load { i32, [2 x i64] }, ptr %s90
+  ret { i32, [2 x i64] } %t644
+endif.135:
+  %t645 = call ptr @zevic_sb_new()
+  %t646 = load { ptr, i64 }, ptr %s80
+  %t647 = extractvalue { ptr, i64 } %t646, 0
+  %t648 = extractvalue { ptr, i64 } %t646, 1
+  call void @zevic_sb_add(ptr %t645, ptr %t647, i64 %t648)
+  call void @zevic_sb_add(ptr %t645, ptr @.str.1722, i64 87)
+  call void @zevic_sb_finish(ptr %s91, ptr %t645)
+  %t649 = load { ptr, i64 }, ptr %s91
+  store { ptr, i64 } %t649, ptr %s80
+  %t652 = getelementptr inbounds { i32, [1 x i64] }, ptr %s4, i32 0, i32 0
+  %t650 = load i32, ptr %t652
+  %t651 = icmp eq i32 %t650, 0
+  br i1 %t651, label %pat.tag.138, label %arm.next.137
+pat.tag.138:
+  %t653 = getelementptr inbounds { i32, [1 x i64] }, ptr %s4, i32 0, i32 1
+  %t654 = getelementptr inbounds { ptr }, ptr %t653, i32 0, i32 0
+  %t655 = getelementptr inbounds { i32, [1 x i64] }, ptr %s4, i32 0, i32 1
+  %t656 = getelementptr inbounds { ptr }, ptr %t655, i32 0, i32 0
+  %t657 = load ptr, ptr %t656
+  store ptr %t657, ptr %s92
+  %t658 = load ptr, ptr %s92
+  br label %match.end.136
+arm.next.137:
+  %t661 = getelementptr inbounds { i32, [1 x i64] }, ptr %s4, i32 0, i32 0
+  %t659 = load i32, ptr %t661
+  %t660 = icmp eq i32 %t659, 1
+  br i1 %t660, label %pat.tag.140, label %arm.next.139
 pat.tag.140:
-  %t658 = getelementptr inbounds { i32, [1 x i64] }, ptr %s6, i32 0, i32 1
-  %t659 = getelementptr inbounds { ptr }, ptr %t658, i32 0, i32 0
-  %t660 = getelementptr inbounds { i32, [1 x i64] }, ptr %s6, i32 0, i32 1
-  %t661 = getelementptr inbounds { ptr }, ptr %t660, i32 0, i32 0
-  %t662 = load ptr, ptr %t661
-  store ptr %t662, ptr %s95
-  %t663 = load ptr, ptr %s0
-  %t664 = load ptr, ptr %s95
-  %t665 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t664, i32 0, i32 5
-  %t666 = load ptr, ptr %t665
-  %t667 = call { ptr, i64 } @"zevic_Zevicc_Program_ctxLl"(ptr %t663, ptr %t666)
-  store { ptr, i64 } %t667, ptr %s96
-  %t668 = call ptr @zevic_sb_new()
-  %t669 = load { ptr, i64 }, ptr %s80
-  %t670 = extractvalue { ptr, i64 } %t669, 0
-  %t671 = extractvalue { ptr, i64 } %t669, 1
-  call void @zevic_sb_add(ptr %t668, ptr %t670, i64 %t671)
-  call void @zevic_sb_add(ptr %t668, ptr @.str.1725, i64 15)
-  %t672 = load { ptr, i64 }, ptr %s96
-  %t673 = extractvalue { ptr, i64 } %t672, 0
-  %t674 = extractvalue { ptr, i64 } %t672, 1
-  call void @zevic_sb_add(ptr %t668, ptr %t673, i64 %t674)
-  call void @zevic_sb_add(ptr %t668, ptr @.str.909, i64 3)
-  %t675 = load ptr, ptr %s95
-  %t676 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t675, i32 0, i32 3
-  %t677 = load { ptr, i64 }, ptr %t676
-  %t678 = extractvalue { ptr, i64 } %t677, 0
-  %t679 = extractvalue { ptr, i64 } %t677, 1
-  call void @zevic_sb_add(ptr %t668, ptr %t678, i64 %t679)
-  call void @zevic_sb_add(ptr %t668, ptr @.str.1726, i64 4)
-  call void @zevic_sb_finish(ptr %s97, ptr %t668)
-  %t680 = load { ptr, i64 }, ptr %s97
-  store { ptr, i64 } %t680, ptr %s80
-  %t681 = call ptr @zevic_sb_new()
+  %t662 = getelementptr inbounds { i32, [2 x i64] }, ptr %s93, i32 0, i32 0
+  store i32 1, ptr %t662
+  %t663 = load { i32, [2 x i64] }, ptr %s93
+  ret { i32, [2 x i64] } %t663
+arm.next.139:
+  unreachable
+match.end.136:
+  %t664 = phi ptr [ %t658, %pat.tag.138 ]
+  store ptr %t664, ptr %s94
+  %t667 = getelementptr inbounds { i32, [1 x i64] }, ptr %s6, i32 0, i32 0
+  %t665 = load i32, ptr %t667
+  %t666 = icmp eq i32 %t665, 0
+  br i1 %t666, label %pat.tag.143, label %arm.next.142
+pat.tag.143:
+  %t668 = getelementptr inbounds { i32, [1 x i64] }, ptr %s6, i32 0, i32 1
+  %t669 = getelementptr inbounds { ptr }, ptr %t668, i32 0, i32 0
+  %t670 = getelementptr inbounds { i32, [1 x i64] }, ptr %s6, i32 0, i32 1
+  %t671 = getelementptr inbounds { ptr }, ptr %t670, i32 0, i32 0
+  %t672 = load ptr, ptr %t671
+  store ptr %t672, ptr %s95
+  %t673 = load ptr, ptr %s0
+  %t674 = load ptr, ptr %s95
+  %t675 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t674, i32 0, i32 5
+  %t676 = load ptr, ptr %t675
+  %t677 = call { ptr, i64 } @"zevic_Zevicc_Program_ctxLl"(ptr %t673, ptr %t676)
+  store { ptr, i64 } %t677, ptr %s96
+  %t678 = call ptr @zevic_sb_new()
+  %t679 = load { ptr, i64 }, ptr %s80
+  %t680 = extractvalue { ptr, i64 } %t679, 0
+  %t681 = extractvalue { ptr, i64 } %t679, 1
+  call void @zevic_sb_add(ptr %t678, ptr %t680, i64 %t681)
+  call void @zevic_sb_add(ptr %t678, ptr @.str.1727, i64 15)
   %t682 = load { ptr, i64 }, ptr %s96
   %t683 = extractvalue { ptr, i64 } %t682, 0
   %t684 = extractvalue { ptr, i64 } %t682, 1
-  call void @zevic_sb_add(ptr %t681, ptr %t683, i64 %t684)
-  call void @zevic_sb_add(ptr %t681, ptr @.str.1727, i64 6)
-  call void @zevic_sb_finish(ptr %s98, ptr %t681)
-  %t685 = load { ptr, i64 }, ptr %s98
-  br label %match.end.138
-arm.next.139:
-  %t688 = getelementptr inbounds { i32, [1 x i64] }, ptr %s6, i32 0, i32 0
-  %t686 = load i32, ptr %t688
-  %t687 = icmp eq i32 %t686, 1
-  br i1 %t687, label %pat.tag.142, label %arm.next.141
-pat.tag.142:
-  br label %match.end.138
-arm.next.141:
-  unreachable
-match.end.138:
-  %t689 = phi { ptr, i64 } [ %t685, %pat.tag.140 ], [ { ptr @.str.84, i64 0 }, %pat.tag.142 ]
-  store { ptr, i64 } %t689, ptr %s99
-  %t692 = getelementptr inbounds { i32, [1 x i64] }, ptr %s8, i32 0, i32 0
-  %t690 = load i32, ptr %t692
-  %t691 = icmp eq i32 %t690, 0
-  br i1 %t691, label %pat.tag.145, label %arm.next.144
+  call void @zevic_sb_add(ptr %t678, ptr %t683, i64 %t684)
+  call void @zevic_sb_add(ptr %t678, ptr @.str.909, i64 3)
+  %t685 = load ptr, ptr %s95
+  %t686 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t685, i32 0, i32 3
+  %t687 = load { ptr, i64 }, ptr %t686
+  %t688 = extractvalue { ptr, i64 } %t687, 0
+  %t689 = extractvalue { ptr, i64 } %t687, 1
+  call void @zevic_sb_add(ptr %t678, ptr %t688, i64 %t689)
+  call void @zevic_sb_add(ptr %t678, ptr @.str.1728, i64 4)
+  call void @zevic_sb_finish(ptr %s97, ptr %t678)
+  %t690 = load { ptr, i64 }, ptr %s97
+  store { ptr, i64 } %t690, ptr %s80
+  %t691 = call ptr @zevic_sb_new()
+  %t692 = load { ptr, i64 }, ptr %s96
+  %t693 = extractvalue { ptr, i64 } %t692, 0
+  %t694 = extractvalue { ptr, i64 } %t692, 1
+  call void @zevic_sb_add(ptr %t691, ptr %t693, i64 %t694)
+  call void @zevic_sb_add(ptr %t691, ptr @.str.1729, i64 6)
+  call void @zevic_sb_finish(ptr %s98, ptr %t691)
+  %t695 = load { ptr, i64 }, ptr %s98
+  br label %match.end.141
+arm.next.142:
+  %t698 = getelementptr inbounds { i32, [1 x i64] }, ptr %s6, i32 0, i32 0
+  %t696 = load i32, ptr %t698
+  %t697 = icmp eq i32 %t696, 1
+  br i1 %t697, label %pat.tag.145, label %arm.next.144
 pat.tag.145:
-  %t693 = getelementptr inbounds { i32, [1 x i64] }, ptr %s8, i32 0, i32 1
-  %t694 = getelementptr inbounds { ptr }, ptr %t693, i32 0, i32 0
-  %t695 = getelementptr inbounds { i32, [1 x i64] }, ptr %s8, i32 0, i32 1
-  %t696 = getelementptr inbounds { ptr }, ptr %t695, i32 0, i32 0
-  %t697 = load ptr, ptr %t696
-  store ptr %t697, ptr %s100
-  %t698 = load ptr, ptr %s0
-  %t699 = load ptr, ptr %s94
-  %t700 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t699, i32 0, i32 5
-  %t701 = load ptr, ptr %t700
-  %t702 = call { ptr, i64 } @"zevic_Zevicc_Program_ctxLl"(ptr %t698, ptr %t701)
-  store { ptr, i64 } %t702, ptr %s101
-  %t703 = call ptr @zevic_sb_new()
-  %t704 = load { ptr, i64 }, ptr %s80
-  %t705 = extractvalue { ptr, i64 } %t704, 0
-  %t706 = extractvalue { ptr, i64 } %t704, 1
-  call void @zevic_sb_add(ptr %t703, ptr %t705, i64 %t706)
-  call void @zevic_sb_add(ptr %t703, ptr @.str.1728, i64 14)
-  %t707 = load { ptr, i64 }, ptr %s101
-  %t708 = extractvalue { ptr, i64 } %t707, 0
-  %t709 = extractvalue { ptr, i64 } %t707, 1
-  call void @zevic_sb_add(ptr %t703, ptr %t708, i64 %t709)
-  call void @zevic_sb_add(ptr %t703, ptr @.str.909, i64 3)
-  %t710 = load ptr, ptr %s94
-  %t711 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t710, i32 0, i32 3
-  %t712 = load { ptr, i64 }, ptr %t711
-  %t713 = extractvalue { ptr, i64 } %t712, 0
-  %t714 = extractvalue { ptr, i64 } %t712, 1
-  call void @zevic_sb_add(ptr %t703, ptr %t713, i64 %t714)
-  call void @zevic_sb_add(ptr %t703, ptr @.str.904, i64 2)
-  %t715 = load { ptr, i64 }, ptr %s99
-  %t716 = extractvalue { ptr, i64 } %t715, 0
-  %t717 = extractvalue { ptr, i64 } %t715, 1
-  call void @zevic_sb_add(ptr %t703, ptr %t716, i64 %t717)
-  call void @zevic_sb_add(ptr %t703, ptr @.str.1729, i64 16)
-  %t718 = load ptr, ptr %s100
-  %t719 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t718, i32 0, i32 3
-  %t720 = load { ptr, i64 }, ptr %t719
-  %t721 = extractvalue { ptr, i64 } %t720, 0
-  %t722 = extractvalue { ptr, i64 } %t720, 1
-  call void @zevic_sb_add(ptr %t703, ptr %t721, i64 %t722)
-  call void @zevic_sb_add(ptr %t703, ptr @.str.904, i64 2)
-  %t723 = load { ptr, i64 }, ptr %s101
-  %t724 = extractvalue { ptr, i64 } %t723, 0
-  %t725 = extractvalue { ptr, i64 } %t723, 1
-  call void @zevic_sb_add(ptr %t703, ptr %t724, i64 %t725)
-  call void @zevic_sb_add(ptr %t703, ptr @.str.1730, i64 7)
-  call void @zevic_sb_finish(ptr %s102, ptr %t703)
-  %t726 = load { ptr, i64 }, ptr %s102
-  store { ptr, i64 } %t726, ptr %s80
-  br label %match.end.143
+  br label %match.end.141
 arm.next.144:
-  %t729 = getelementptr inbounds { i32, [1 x i64] }, ptr %s8, i32 0, i32 0
-  %t727 = load i32, ptr %t729
-  %t728 = icmp eq i32 %t727, 1
-  br i1 %t728, label %pat.tag.147, label %arm.next.146
-pat.tag.147:
-  %t730 = call ptr @zevic_sb_new()
-  %t731 = load { ptr, i64 }, ptr %s80
-  %t732 = extractvalue { ptr, i64 } %t731, 0
-  %t733 = extractvalue { ptr, i64 } %t731, 1
-  call void @zevic_sb_add(ptr %t730, ptr %t732, i64 %t733)
-  call void @zevic_sb_add(ptr %t730, ptr @.str.1731, i64 14)
-  %t734 = load ptr, ptr %s94
-  %t735 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t734, i32 0, i32 3
-  %t736 = load { ptr, i64 }, ptr %t735
-  %t737 = extractvalue { ptr, i64 } %t736, 0
-  %t738 = extractvalue { ptr, i64 } %t736, 1
-  call void @zevic_sb_add(ptr %t730, ptr %t737, i64 %t738)
-  call void @zevic_sb_add(ptr %t730, ptr @.str.904, i64 2)
-  %t739 = load { ptr, i64 }, ptr %s99
-  %t740 = extractvalue { ptr, i64 } %t739, 0
-  %t741 = extractvalue { ptr, i64 } %t739, 1
-  call void @zevic_sb_add(ptr %t730, ptr %t740, i64 %t741)
-  call void @zevic_sb_add(ptr %t730, ptr @.str.1732, i64 2)
-  call void @zevic_sb_finish(ptr %s103, ptr %t730)
-  %t742 = load { ptr, i64 }, ptr %s103
-  store { ptr, i64 } %t742, ptr %s80
-  br label %match.end.143
-arm.next.146:
   unreachable
-match.end.143:
-  %t743 = call ptr @zevic_sb_new()
-  %t744 = load { ptr, i64 }, ptr %s80
-  %t745 = extractvalue { ptr, i64 } %t744, 0
-  %t746 = extractvalue { ptr, i64 } %t744, 1
-  call void @zevic_sb_add(ptr %t743, ptr %t745, i64 %t746)
-  call void @zevic_sb_add(ptr %t743, ptr @.str.1733, i64 14)
-  call void @zevic_sb_finish(ptr %s104, ptr %t743)
-  %t747 = load { ptr, i64 }, ptr %s104
-  %t748 = getelementptr inbounds { i32, [2 x i64] }, ptr %s105, i32 0, i32 0
-  store i32 0, ptr %t748
-  %t749 = insertvalue { { ptr, i64 } } undef, { ptr, i64 } %t747, 0
-  %t750 = getelementptr inbounds { i32, [2 x i64] }, ptr %s105, i32 0, i32 1
-  store { { ptr, i64 } } %t749, ptr %t750
-  %t751 = load { i32, [2 x i64] }, ptr %s105
-  ret { i32, [2 x i64] } %t751
+match.end.141:
+  %t699 = phi { ptr, i64 } [ %t695, %pat.tag.143 ], [ { ptr @.str.84, i64 0 }, %pat.tag.145 ]
+  store { ptr, i64 } %t699, ptr %s99
+  %t702 = getelementptr inbounds { i32, [1 x i64] }, ptr %s8, i32 0, i32 0
+  %t700 = load i32, ptr %t702
+  %t701 = icmp eq i32 %t700, 0
+  br i1 %t701, label %pat.tag.148, label %arm.next.147
+pat.tag.148:
+  %t703 = getelementptr inbounds { i32, [1 x i64] }, ptr %s8, i32 0, i32 1
+  %t704 = getelementptr inbounds { ptr }, ptr %t703, i32 0, i32 0
+  %t705 = getelementptr inbounds { i32, [1 x i64] }, ptr %s8, i32 0, i32 1
+  %t706 = getelementptr inbounds { ptr }, ptr %t705, i32 0, i32 0
+  %t707 = load ptr, ptr %t706
+  store ptr %t707, ptr %s100
+  %t708 = load ptr, ptr %s0
+  %t709 = load ptr, ptr %s94
+  %t710 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t709, i32 0, i32 5
+  %t711 = load ptr, ptr %t710
+  %t712 = call { ptr, i64 } @"zevic_Zevicc_Program_ctxLl"(ptr %t708, ptr %t711)
+  store { ptr, i64 } %t712, ptr %s101
+  %t713 = call ptr @zevic_sb_new()
+  %t714 = load { ptr, i64 }, ptr %s80
+  %t715 = extractvalue { ptr, i64 } %t714, 0
+  %t716 = extractvalue { ptr, i64 } %t714, 1
+  call void @zevic_sb_add(ptr %t713, ptr %t715, i64 %t716)
+  call void @zevic_sb_add(ptr %t713, ptr @.str.1730, i64 14)
+  %t717 = load { ptr, i64 }, ptr %s101
+  %t718 = extractvalue { ptr, i64 } %t717, 0
+  %t719 = extractvalue { ptr, i64 } %t717, 1
+  call void @zevic_sb_add(ptr %t713, ptr %t718, i64 %t719)
+  call void @zevic_sb_add(ptr %t713, ptr @.str.909, i64 3)
+  %t720 = load ptr, ptr %s94
+  %t721 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t720, i32 0, i32 3
+  %t722 = load { ptr, i64 }, ptr %t721
+  %t723 = extractvalue { ptr, i64 } %t722, 0
+  %t724 = extractvalue { ptr, i64 } %t722, 1
+  call void @zevic_sb_add(ptr %t713, ptr %t723, i64 %t724)
+  call void @zevic_sb_add(ptr %t713, ptr @.str.904, i64 2)
+  %t725 = load { ptr, i64 }, ptr %s99
+  %t726 = extractvalue { ptr, i64 } %t725, 0
+  %t727 = extractvalue { ptr, i64 } %t725, 1
+  call void @zevic_sb_add(ptr %t713, ptr %t726, i64 %t727)
+  call void @zevic_sb_add(ptr %t713, ptr @.str.1731, i64 16)
+  %t728 = load ptr, ptr %s100
+  %t729 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t728, i32 0, i32 3
+  %t730 = load { ptr, i64 }, ptr %t729
+  %t731 = extractvalue { ptr, i64 } %t730, 0
+  %t732 = extractvalue { ptr, i64 } %t730, 1
+  call void @zevic_sb_add(ptr %t713, ptr %t731, i64 %t732)
+  call void @zevic_sb_add(ptr %t713, ptr @.str.904, i64 2)
+  %t733 = load { ptr, i64 }, ptr %s101
+  %t734 = extractvalue { ptr, i64 } %t733, 0
+  %t735 = extractvalue { ptr, i64 } %t733, 1
+  call void @zevic_sb_add(ptr %t713, ptr %t734, i64 %t735)
+  call void @zevic_sb_add(ptr %t713, ptr @.str.1732, i64 7)
+  call void @zevic_sb_finish(ptr %s102, ptr %t713)
+  %t736 = load { ptr, i64 }, ptr %s102
+  store { ptr, i64 } %t736, ptr %s80
+  br label %match.end.146
+arm.next.147:
+  %t739 = getelementptr inbounds { i32, [1 x i64] }, ptr %s8, i32 0, i32 0
+  %t737 = load i32, ptr %t739
+  %t738 = icmp eq i32 %t737, 1
+  br i1 %t738, label %pat.tag.150, label %arm.next.149
+pat.tag.150:
+  %t740 = call ptr @zevic_sb_new()
+  %t741 = load { ptr, i64 }, ptr %s80
+  %t742 = extractvalue { ptr, i64 } %t741, 0
+  %t743 = extractvalue { ptr, i64 } %t741, 1
+  call void @zevic_sb_add(ptr %t740, ptr %t742, i64 %t743)
+  call void @zevic_sb_add(ptr %t740, ptr @.str.1733, i64 14)
+  %t744 = load ptr, ptr %s94
+  %t745 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t744, i32 0, i32 3
+  %t746 = load { ptr, i64 }, ptr %t745
+  %t747 = extractvalue { ptr, i64 } %t746, 0
+  %t748 = extractvalue { ptr, i64 } %t746, 1
+  call void @zevic_sb_add(ptr %t740, ptr %t747, i64 %t748)
+  call void @zevic_sb_add(ptr %t740, ptr @.str.904, i64 2)
+  %t749 = load { ptr, i64 }, ptr %s99
+  %t750 = extractvalue { ptr, i64 } %t749, 0
+  %t751 = extractvalue { ptr, i64 } %t749, 1
+  call void @zevic_sb_add(ptr %t740, ptr %t750, i64 %t751)
+  call void @zevic_sb_add(ptr %t740, ptr @.str.1734, i64 2)
+  call void @zevic_sb_finish(ptr %s103, ptr %t740)
+  %t752 = load { ptr, i64 }, ptr %s103
+  store { ptr, i64 } %t752, ptr %s80
+  br label %match.end.146
+arm.next.149:
+  unreachable
+match.end.146:
+  %t753 = call ptr @zevic_sb_new()
+  %t754 = load { ptr, i64 }, ptr %s80
+  %t755 = extractvalue { ptr, i64 } %t754, 0
+  %t756 = extractvalue { ptr, i64 } %t754, 1
+  call void @zevic_sb_add(ptr %t753, ptr %t755, i64 %t756)
+  call void @zevic_sb_add(ptr %t753, ptr @.str.1735, i64 14)
+  call void @zevic_sb_finish(ptr %s104, ptr %t753)
+  %t757 = load { ptr, i64 }, ptr %s104
+  %t758 = getelementptr inbounds { i32, [2 x i64] }, ptr %s105, i32 0, i32 0
+  store i32 0, ptr %t758
+  %t759 = insertvalue { { ptr, i64 } } undef, { ptr, i64 } %t757, 0
+  %t760 = getelementptr inbounds { i32, [2 x i64] }, ptr %s105, i32 0, i32 1
+  store { { ptr, i64 } } %t759, ptr %t760
+  %t761 = load { i32, [2 x i64] }, ptr %s105
+  ret { i32, [2 x i64] } %t761
 panic.60:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 261)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 263)
   unreachable
 panic.68:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 265)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 267)
   unreachable
 panic.89:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 273)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 275)
   unreachable
 panic.102:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 284)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 286)
   unreachable
 panic.110:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 288)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 290)
   unreachable
 panic.115:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 298)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 300)
   unreachable
-panic.126:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 312)
+panic.129:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 317)
+  unreachable
+}
+
+define { i32, [2 x i64] } @"zevic_Zevicc_Program_raichoProgram"(ptr %p0, ptr %p1, ptr %p2, { i32, [1 x i64] } %p3, { i32, [1 x i64] } %p4, { i32, [1 x i64] } %p5) {
+entry:
+  %s0 = alloca ptr, align 8
+  %s1 = alloca ptr, align 8
+  %s2 = alloca ptr, align 8
+  %s3 = alloca { i32, [1 x i64] }, align 8
+  %s4 = alloca { i32, [1 x i64] }, align 8
+  %s5 = alloca { i32, [1 x i64] }, align 8
+  %s6 = alloca ptr, align 8
+  %s7 = alloca ptr, align 8
+  %s8 = alloca i64, align 8
+  %s9 = alloca ptr, align 8
+  %s10 = alloca ptr, align 8
+  %s11 = alloca { ptr, i64 }, align 8
+  %s12 = alloca { ptr, i64 }, align 8
+  %s13 = alloca { ptr, i64 }, align 8
+  %s14 = alloca ptr, align 8
+  %s15 = alloca ptr, align 8
+  %s16 = alloca ptr, align 8
+  %s17 = alloca { i32, [2 x i64] }, align 8
+  %s18 = alloca ptr, align 8
+  %s19 = alloca ptr, align 8
+  %s20 = alloca ptr, align 8
+  %s21 = alloca ptr, align 8
+  %s22 = alloca { ptr, i64 }, align 8
+  %s23 = alloca ptr, align 8
+  %s24 = alloca { ptr, i64 }, align 8
+  %s25 = alloca ptr, align 8
+  %s26 = alloca { ptr, i64 }, align 8
+  %s27 = alloca ptr, align 8
+  %s28 = alloca { ptr, i64 }, align 8
+  %s29 = alloca ptr, align 8
+  %s30 = alloca { ptr, i64 }, align 8
+  %s31 = alloca ptr, align 8
+  %s32 = alloca { ptr, i64 }, align 8
+  %s33 = alloca ptr, align 8
+  %s34 = alloca { ptr, i64 }, align 8
+  %s35 = alloca { ptr, i64 }, align 8
+  %s36 = alloca { ptr, i64 }, align 8
+  %s37 = alloca { i32, [2 x i64] }, align 8
+  %s38 = alloca { i32, [2 x i64] }, align 8
+  store ptr %p0, ptr %s0
+  store ptr %p1, ptr %s1
+  store ptr %p2, ptr %s2
+  store { i32, [1 x i64] } %p3, ptr %s3
+  store { i32, [1 x i64] } %p4, ptr %s4
+  store { i32, [1 x i64] } %p5, ptr %s5
+  %t0 = load ptr, ptr %s0
+  %t1 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t0, i32 0, i32 21
+  %t2 = load i1, ptr %t1
+  %t3 = xor i1 %t2, true
+  br i1 %t3, label %or.end.1, label %or.rhs.0
+or.rhs.0:
+  %t4 = load ptr, ptr %s0
+  %t5 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t4, i32 0, i32 20
+  %t6 = load i1, ptr %t5
+  br label %or.end.1
+or.end.1:
+  %t7 = phi i1 [ true, %entry ], [ %t6, %or.rhs.0 ]
+  br i1 %t7, label %then.2, label %endif.4
+then.2:
+  %t8 = call ptr @zevic_alloc(i64 72)
+  %t11 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t12 = ptrtoint ptr %t11 to i64
+  %t9 = mul i64 0, %t12
+  %t10 = call ptr @zevic_alloc(i64 %t9)
+  %t13 = call ptr @zevic_alloc(i64 24)
+  %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 0
+  store ptr %t10, ptr %t14
+  %t15 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
+  store i64 0, ptr %t15
+  %t16 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 2
+  store i64 0, ptr %t16
+  %t17 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t8, i32 0, i32 2
+  store ptr %t13, ptr %t17
+  %t20 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t21 = ptrtoint ptr %t20 to i64
+  %t18 = mul i64 0, %t21
+  %t19 = call ptr @zevic_alloc(i64 %t18)
+  %t22 = call ptr @zevic_alloc(i64 24)
+  %t23 = getelementptr inbounds { ptr, i64, i64 }, ptr %t22, i32 0, i32 0
+  store ptr %t19, ptr %t23
+  %t24 = getelementptr inbounds { ptr, i64, i64 }, ptr %t22, i32 0, i32 1
+  store i64 0, ptr %t24
+  %t25 = getelementptr inbounds { ptr, i64, i64 }, ptr %t22, i32 0, i32 2
+  store i64 0, ptr %t25
+  %t26 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t8, i32 0, i32 3
+  store ptr %t22, ptr %t26
+  %t29 = getelementptr ptr, ptr null, i32 1
+  %t30 = ptrtoint ptr %t29 to i64
+  %t27 = mul i64 0, %t30
+  %t28 = call ptr @zevic_alloc(i64 %t27)
+  %t31 = call ptr @zevic_alloc(i64 24)
+  %t32 = getelementptr inbounds { ptr, i64, i64 }, ptr %t31, i32 0, i32 0
+  store ptr %t28, ptr %t32
+  %t33 = getelementptr inbounds { ptr, i64, i64 }, ptr %t31, i32 0, i32 1
+  store i64 0, ptr %t33
+  %t34 = getelementptr inbounds { ptr, i64, i64 }, ptr %t31, i32 0, i32 2
+  store i64 0, ptr %t34
+  %t35 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t8, i32 0, i32 4
+  store ptr %t31, ptr %t35
+  %t38 = getelementptr ptr, ptr null, i32 1
+  %t39 = ptrtoint ptr %t38 to i64
+  %t36 = mul i64 0, %t39
+  %t37 = call ptr @zevic_alloc(i64 %t36)
+  %t40 = call ptr @zevic_alloc(i64 24)
+  %t41 = getelementptr inbounds { ptr, i64, i64 }, ptr %t40, i32 0, i32 0
+  store ptr %t37, ptr %t41
+  %t42 = getelementptr inbounds { ptr, i64, i64 }, ptr %t40, i32 0, i32 1
+  store i64 0, ptr %t42
+  %t43 = getelementptr inbounds { ptr, i64, i64 }, ptr %t40, i32 0, i32 2
+  store i64 0, ptr %t43
+  %t44 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t8, i32 0, i32 5
+  store ptr %t40, ptr %t44
+  %t45 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t8, i32 0, i32 6
+  store i1 false, ptr %t45
+  call void @"zevic_Zevicc_Gen_RFn_Init"(ptr %t8, { ptr, i64 } { ptr @.str.1736, i64 4 }, { ptr, i64 } { ptr @.str.395, i64 3 })
+  store ptr %t8, ptr %s6
+  %t46 = load ptr, ptr %s6
+  %t47 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t46, i32 0, i32 2
+  %t50 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t51 = ptrtoint ptr %t50 to i64
+  %t48 = mul i64 2, %t51
+  %t49 = call ptr @zevic_alloc(i64 %t48)
+  %t52 = getelementptr inbounds { ptr, i64 }, ptr %t49, i64 0
+  store { ptr, i64 } { ptr @.str.395, i64 3 }, ptr %t52
+  %t53 = getelementptr inbounds { ptr, i64 }, ptr %t49, i64 1
+  store { ptr, i64 } { ptr @.str.393, i64 3 }, ptr %t53
+  %t54 = call ptr @zevic_alloc(i64 24)
+  %t55 = getelementptr inbounds { ptr, i64, i64 }, ptr %t54, i32 0, i32 0
+  store ptr %t49, ptr %t55
+  %t56 = getelementptr inbounds { ptr, i64, i64 }, ptr %t54, i32 0, i32 1
+  store i64 2, ptr %t56
+  %t57 = getelementptr inbounds { ptr, i64, i64 }, ptr %t54, i32 0, i32 2
+  store i64 2, ptr %t57
+  store ptr %t54, ptr %t47
+  %t58 = load ptr, ptr %s6
+  %t59 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t58, i32 0, i32 3
+  %t62 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t63 = ptrtoint ptr %t62 to i64
+  %t60 = mul i64 2, %t63
+  %t61 = call ptr @zevic_alloc(i64 %t60)
+  %t64 = getelementptr inbounds { ptr, i64 }, ptr %t61, i64 0
+  store { ptr, i64 } { ptr @.str.1737, i64 5 }, ptr %t64
+  %t65 = getelementptr inbounds { ptr, i64 }, ptr %t61, i64 1
+  store { ptr, i64 } { ptr @.str.1738, i64 5 }, ptr %t65
+  %t66 = call ptr @zevic_alloc(i64 24)
+  %t67 = getelementptr inbounds { ptr, i64, i64 }, ptr %t66, i32 0, i32 0
+  store ptr %t61, ptr %t67
+  %t68 = getelementptr inbounds { ptr, i64, i64 }, ptr %t66, i32 0, i32 1
+  store i64 2, ptr %t68
+  %t69 = getelementptr inbounds { ptr, i64, i64 }, ptr %t66, i32 0, i32 2
+  store i64 2, ptr %t69
+  store ptr %t66, ptr %t59
+  %t70 = load ptr, ptr %s6
+  %t71 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t70, i32 0, i32 6
+  store i1 true, ptr %t71
+  %t72 = call ptr @zevic_alloc(i64 64)
+  %t73 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t72, i32 0, i32 1
+  store { ptr, i64 } { ptr @.str.84, i64 0 }, ptr %t73
+  %t76 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t77 = ptrtoint ptr %t76 to i64
+  %t74 = mul i64 0, %t77
+  %t75 = call ptr @zevic_alloc(i64 %t74)
+  %t78 = call ptr @zevic_alloc(i64 24)
+  %t79 = getelementptr inbounds { ptr, i64, i64 }, ptr %t78, i32 0, i32 0
+  store ptr %t75, ptr %t79
+  %t80 = getelementptr inbounds { ptr, i64, i64 }, ptr %t78, i32 0, i32 1
+  store i64 0, ptr %t80
+  %t81 = getelementptr inbounds { ptr, i64, i64 }, ptr %t78, i32 0, i32 2
+  store i64 0, ptr %t81
+  %t82 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t72, i32 0, i32 2
+  store ptr %t78, ptr %t82
+  %t85 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t86 = ptrtoint ptr %t85 to i64
+  %t83 = mul i64 0, %t86
+  %t84 = call ptr @zevic_alloc(i64 %t83)
+  %t87 = call ptr @zevic_alloc(i64 24)
+  %t88 = getelementptr inbounds { ptr, i64, i64 }, ptr %t87, i32 0, i32 0
+  store ptr %t84, ptr %t88
+  %t89 = getelementptr inbounds { ptr, i64, i64 }, ptr %t87, i32 0, i32 1
+  store i64 0, ptr %t89
+  %t90 = getelementptr inbounds { ptr, i64, i64 }, ptr %t87, i32 0, i32 2
+  store i64 0, ptr %t90
+  %t91 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t72, i32 0, i32 3
+  store ptr %t87, ptr %t91
+  %t94 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t95 = ptrtoint ptr %t94 to i64
+  %t92 = mul i64 0, %t95
+  %t93 = call ptr @zevic_alloc(i64 %t92)
+  %t96 = call ptr @zevic_alloc(i64 24)
+  %t97 = getelementptr inbounds { ptr, i64, i64 }, ptr %t96, i32 0, i32 0
+  store ptr %t93, ptr %t97
+  %t98 = getelementptr inbounds { ptr, i64, i64 }, ptr %t96, i32 0, i32 1
+  store i64 0, ptr %t98
+  %t99 = getelementptr inbounds { ptr, i64, i64 }, ptr %t96, i32 0, i32 2
+  store i64 0, ptr %t99
+  %t100 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t72, i32 0, i32 4
+  store ptr %t96, ptr %t100
+  %t101 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t72, i32 0, i32 5
+  store i1 false, ptr %t101
+  call void @"zevic_Zevicc_Gen_Rec_Init"(ptr %t72, { ptr, i64 } { ptr @.str.392, i64 4 })
+  store ptr %t72, ptr %s7
+  %t102 = load ptr, ptr %s7
+  %t103 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t102, i32 0, i32 2
+  %t106 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t107 = ptrtoint ptr %t106 to i64
+  %t104 = mul i64 2, %t107
+  %t105 = call ptr @zevic_alloc(i64 %t104)
+  %t108 = getelementptr inbounds { ptr, i64 }, ptr %t105, i64 0
+  store { ptr, i64 } { ptr @.str.395, i64 3 }, ptr %t108
+  %t109 = getelementptr inbounds { ptr, i64 }, ptr %t105, i64 1
+  store { ptr, i64 } { ptr @.str.393, i64 3 }, ptr %t109
+  %t110 = call ptr @zevic_alloc(i64 24)
+  %t111 = getelementptr inbounds { ptr, i64, i64 }, ptr %t110, i32 0, i32 0
+  store ptr %t105, ptr %t111
+  %t112 = getelementptr inbounds { ptr, i64, i64 }, ptr %t110, i32 0, i32 1
+  store i64 2, ptr %t112
+  %t113 = getelementptr inbounds { ptr, i64, i64 }, ptr %t110, i32 0, i32 2
+  store i64 2, ptr %t113
+  store ptr %t110, ptr %t103
+  %t114 = load ptr, ptr %s7
+  %t115 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t114, i32 0, i32 3
+  %t118 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t119 = ptrtoint ptr %t118 to i64
+  %t116 = mul i64 2, %t119
+  %t117 = call ptr @zevic_alloc(i64 %t116)
+  %t120 = getelementptr inbounds { ptr, i64 }, ptr %t117, i64 0
+  store { ptr, i64 } { ptr @.str.1737, i64 5 }, ptr %t120
+  %t121 = getelementptr inbounds { ptr, i64 }, ptr %t117, i64 1
+  store { ptr, i64 } { ptr @.str.1738, i64 5 }, ptr %t121
+  %t122 = call ptr @zevic_alloc(i64 24)
+  %t123 = getelementptr inbounds { ptr, i64, i64 }, ptr %t122, i32 0, i32 0
+  store ptr %t117, ptr %t123
+  %t124 = getelementptr inbounds { ptr, i64, i64 }, ptr %t122, i32 0, i32 1
+  store i64 2, ptr %t124
+  %t125 = getelementptr inbounds { ptr, i64, i64 }, ptr %t122, i32 0, i32 2
+  store i64 2, ptr %t125
+  store ptr %t122, ptr %t115
+  %t126 = load ptr, ptr %s7
+  %t127 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t126, i32 0, i32 4
+  %t130 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t131 = ptrtoint ptr %t130 to i64
+  %t128 = mul i64 2, %t131
+  %t129 = call ptr @zevic_alloc(i64 %t128)
+  %t132 = getelementptr inbounds { ptr, i64 }, ptr %t129, i64 0
+  store { ptr, i64 } { ptr @.str.183, i64 4 }, ptr %t132
+  %t133 = getelementptr inbounds { ptr, i64 }, ptr %t129, i64 1
+  store { ptr, i64 } { ptr @.str.1739, i64 11 }, ptr %t133
+  %t134 = call ptr @zevic_alloc(i64 24)
+  %t135 = getelementptr inbounds { ptr, i64, i64 }, ptr %t134, i32 0, i32 0
+  store ptr %t129, ptr %t135
+  %t136 = getelementptr inbounds { ptr, i64, i64 }, ptr %t134, i32 0, i32 1
+  store i64 2, ptr %t136
+  %t137 = getelementptr inbounds { ptr, i64, i64 }, ptr %t134, i32 0, i32 2
+  store i64 2, ptr %t137
+  store ptr %t134, ptr %t127
+  %t138 = load ptr, ptr %s6
+  %t139 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t138, i32 0, i32 4
+  %t140 = load ptr, ptr %t139
+  %t141 = load ptr, ptr %s7
+  call void @"zevic_Array<Zevicc_Gen_Rec>_Push"(ptr %t140, ptr %t141)
+  %t142 = load ptr, ptr %s0
+  %t143 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t142, i32 0, i32 20
+  %t144 = load i1, ptr %t143
+  br i1 %t144, label %then.5, label %else.6
+then.5:
+  store i64 0, ptr %s8
+  br label %while.cond.8
+while.cond.8:
+  %t145 = load i64, ptr %s8
+  %t146 = load ptr, ptr %s1
+  %t147 = call i64 @"zevic_Array<Zevicc_Gen_Inst>_Len"(ptr %t146)
+  %t148 = icmp slt i64 %t145, %t147
+  br i1 %t148, label %while.body.9, label %while.end.10
+while.body.9:
+  %t149 = load ptr, ptr %s1
+  %t150 = load i64, ptr %s8
+  %t151 = call ptr @"zevic_Array<Zevicc_Gen_Inst>_Index"(ptr %t149, i64 %t150)
+  store ptr %t151, ptr %s9
+  %t152 = call ptr @zevic_alloc(i64 64)
+  %t153 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t152, i32 0, i32 1
+  store { ptr, i64 } { ptr @.str.84, i64 0 }, ptr %t153
+  %t156 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t157 = ptrtoint ptr %t156 to i64
+  %t154 = mul i64 0, %t157
+  %t155 = call ptr @zevic_alloc(i64 %t154)
+  %t158 = call ptr @zevic_alloc(i64 24)
+  %t159 = getelementptr inbounds { ptr, i64, i64 }, ptr %t158, i32 0, i32 0
+  store ptr %t155, ptr %t159
+  %t160 = getelementptr inbounds { ptr, i64, i64 }, ptr %t158, i32 0, i32 1
+  store i64 0, ptr %t160
+  %t161 = getelementptr inbounds { ptr, i64, i64 }, ptr %t158, i32 0, i32 2
+  store i64 0, ptr %t161
+  %t162 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t152, i32 0, i32 2
+  store ptr %t158, ptr %t162
+  %t165 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t166 = ptrtoint ptr %t165 to i64
+  %t163 = mul i64 0, %t166
+  %t164 = call ptr @zevic_alloc(i64 %t163)
+  %t167 = call ptr @zevic_alloc(i64 24)
+  %t168 = getelementptr inbounds { ptr, i64, i64 }, ptr %t167, i32 0, i32 0
+  store ptr %t164, ptr %t168
+  %t169 = getelementptr inbounds { ptr, i64, i64 }, ptr %t167, i32 0, i32 1
+  store i64 0, ptr %t169
+  %t170 = getelementptr inbounds { ptr, i64, i64 }, ptr %t167, i32 0, i32 2
+  store i64 0, ptr %t170
+  %t171 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t152, i32 0, i32 3
+  store ptr %t167, ptr %t171
+  %t174 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t175 = ptrtoint ptr %t174 to i64
+  %t172 = mul i64 0, %t175
+  %t173 = call ptr @zevic_alloc(i64 %t172)
+  %t176 = call ptr @zevic_alloc(i64 24)
+  %t177 = getelementptr inbounds { ptr, i64, i64 }, ptr %t176, i32 0, i32 0
+  store ptr %t173, ptr %t177
+  %t178 = getelementptr inbounds { ptr, i64, i64 }, ptr %t176, i32 0, i32 1
+  store i64 0, ptr %t178
+  %t179 = getelementptr inbounds { ptr, i64, i64 }, ptr %t176, i32 0, i32 2
+  store i64 0, ptr %t179
+  %t180 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t152, i32 0, i32 4
+  store ptr %t176, ptr %t180
+  %t181 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t152, i32 0, i32 5
+  store i1 false, ptr %t181
+  call void @"zevic_Zevicc_Gen_Rec_Init"(ptr %t152, { ptr, i64 } { ptr @.str.392, i64 4 })
+  store ptr %t152, ptr %s10
+  %t182 = load ptr, ptr %s10
+  %t183 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t182, i32 0, i32 2
+  %t186 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t187 = ptrtoint ptr %t186 to i64
+  %t184 = mul i64 3, %t187
+  %t185 = call ptr @zevic_alloc(i64 %t184)
+  %t188 = getelementptr inbounds { ptr, i64 }, ptr %t185, i64 0
+  store { ptr, i64 } { ptr @.str.393, i64 3 }, ptr %t188
+  %t189 = getelementptr inbounds { ptr, i64 }, ptr %t185, i64 1
+  store { ptr, i64 } { ptr @.str.394, i64 3 }, ptr %t189
+  %t190 = getelementptr inbounds { ptr, i64 }, ptr %t185, i64 2
+  store { ptr, i64 } { ptr @.str.393, i64 3 }, ptr %t190
+  %t191 = call ptr @zevic_alloc(i64 24)
+  %t192 = getelementptr inbounds { ptr, i64, i64 }, ptr %t191, i32 0, i32 0
+  store ptr %t185, ptr %t192
+  %t193 = getelementptr inbounds { ptr, i64, i64 }, ptr %t191, i32 0, i32 1
+  store i64 3, ptr %t193
+  %t194 = getelementptr inbounds { ptr, i64, i64 }, ptr %t191, i32 0, i32 2
+  store i64 3, ptr %t194
+  store ptr %t191, ptr %t183
+  %t195 = load ptr, ptr %s10
+  %t196 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t195, i32 0, i32 3
+  %t199 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t200 = ptrtoint ptr %t199 to i64
+  %t197 = mul i64 3, %t200
+  %t198 = call ptr @zevic_alloc(i64 %t197)
+  %t201 = load ptr, ptr %s2
+  %t202 = load i64, ptr %s8
+  %t203 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t201, i64 %t202)
+  %t204 = getelementptr inbounds { ptr, i64 }, ptr %t198, i64 0
+  store { ptr, i64 } %t203, ptr %t204
+  %t205 = call ptr @zevic_sb_new()
+  %t206 = load ptr, ptr %s9
+  %t207 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t206, i32 0, i32 0
+  %t208 = load ptr, ptr %t207
+  %t209 = getelementptr inbounds { ptr, { ptr, i64 }, { ptr, i64 }, i1, i1, { ptr, i64 }, { ptr, i64 }, i1, { i32, [1 x i64] }, { i32, [1 x i64] } }, ptr %t208, i32 0, i32 5
+  %t210 = load { ptr, i64 }, ptr %t209
+  %t211 = extractvalue { ptr, i64 } %t210, 0
+  %t212 = extractvalue { ptr, i64 } %t210, 1
+  call void @zevic_i64_to_str(ptr %s11, i64 %t212)
+  %t213 = load { ptr, i64 }, ptr %s11
+  %t214 = extractvalue { ptr, i64 } %t213, 0
+  %t215 = extractvalue { ptr, i64 } %t213, 1
+  call void @zevic_sb_add(ptr %t205, ptr %t214, i64 %t215)
+  call void @zevic_sb_finish(ptr %s12, ptr %t205)
+  %t216 = load { ptr, i64 }, ptr %s12
+  %t217 = getelementptr inbounds { ptr, i64 }, ptr %t198, i64 1
+  store { ptr, i64 } %t216, ptr %t217
+  %t218 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t218, ptr @.str.913, i64 2)
+  %t219 = load ptr, ptr %s9
+  %t220 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t219, i32 0, i32 3
+  %t221 = load { ptr, i64 }, ptr %t220
+  %t222 = extractvalue { ptr, i64 } %t221, 0
+  %t223 = extractvalue { ptr, i64 } %t221, 1
+  call void @zevic_sb_add(ptr %t218, ptr %t222, i64 %t223)
+  call void @zevic_sb_add(ptr %t218, ptr @.str.88, i64 1)
+  call void @zevic_sb_finish(ptr %s13, ptr %t218)
+  %t224 = load { ptr, i64 }, ptr %s13
+  %t225 = getelementptr inbounds { ptr, i64 }, ptr %t198, i64 2
+  store { ptr, i64 } %t224, ptr %t225
+  %t226 = call ptr @zevic_alloc(i64 24)
+  %t227 = getelementptr inbounds { ptr, i64, i64 }, ptr %t226, i32 0, i32 0
+  store ptr %t198, ptr %t227
+  %t228 = getelementptr inbounds { ptr, i64, i64 }, ptr %t226, i32 0, i32 1
+  store i64 3, ptr %t228
+  %t229 = getelementptr inbounds { ptr, i64, i64 }, ptr %t226, i32 0, i32 2
+  store i64 3, ptr %t229
+  store ptr %t226, ptr %t196
+  %t230 = load ptr, ptr %s10
+  %t231 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t230, i32 0, i32 4
+  %t234 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t235 = ptrtoint ptr %t234 to i64
+  %t232 = mul i64 2, %t235
+  %t233 = call ptr @zevic_alloc(i64 %t232)
+  %t236 = getelementptr inbounds { ptr, i64 }, ptr %t233, i64 0
+  store { ptr, i64 } { ptr @.str.183, i64 4 }, ptr %t236
+  %t237 = getelementptr inbounds { ptr, i64 }, ptr %t233, i64 1
+  store { ptr, i64 } { ptr @.str.1740, i64 15 }, ptr %t237
+  %t238 = call ptr @zevic_alloc(i64 24)
+  %t239 = getelementptr inbounds { ptr, i64, i64 }, ptr %t238, i32 0, i32 0
+  store ptr %t233, ptr %t239
+  %t240 = getelementptr inbounds { ptr, i64, i64 }, ptr %t238, i32 0, i32 1
+  store i64 2, ptr %t240
+  %t241 = getelementptr inbounds { ptr, i64, i64 }, ptr %t238, i32 0, i32 2
+  store i64 2, ptr %t241
+  store ptr %t238, ptr %t231
+  %t242 = load ptr, ptr %s6
+  %t243 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t242, i32 0, i32 4
+  %t244 = load ptr, ptr %t243
+  %t245 = load ptr, ptr %s10
+  call void @"zevic_Array<Zevicc_Gen_Rec>_Push"(ptr %t244, ptr %t245)
+  %t246 = load i64, ptr %s8
+  %t247 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t246, i64 1)
+  %t248 = extractvalue { i64, i1 } %t247, 0
+  %t249 = extractvalue { i64, i1 } %t247, 1
+  br i1 %t249, label %panic.12, label %ok.11
+ok.11:
+  store i64 %t248, ptr %s8
+  br label %while.cond.8
+while.end.10:
+  %t250 = call ptr @zevic_alloc(i64 64)
+  %t251 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t250, i32 0, i32 1
+  store { ptr, i64 } { ptr @.str.84, i64 0 }, ptr %t251
+  %t254 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t255 = ptrtoint ptr %t254 to i64
+  %t252 = mul i64 0, %t255
+  %t253 = call ptr @zevic_alloc(i64 %t252)
+  %t256 = call ptr @zevic_alloc(i64 24)
+  %t257 = getelementptr inbounds { ptr, i64, i64 }, ptr %t256, i32 0, i32 0
+  store ptr %t253, ptr %t257
+  %t258 = getelementptr inbounds { ptr, i64, i64 }, ptr %t256, i32 0, i32 1
+  store i64 0, ptr %t258
+  %t259 = getelementptr inbounds { ptr, i64, i64 }, ptr %t256, i32 0, i32 2
+  store i64 0, ptr %t259
+  %t260 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t250, i32 0, i32 2
+  store ptr %t256, ptr %t260
+  %t263 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t264 = ptrtoint ptr %t263 to i64
+  %t261 = mul i64 0, %t264
+  %t262 = call ptr @zevic_alloc(i64 %t261)
+  %t265 = call ptr @zevic_alloc(i64 24)
+  %t266 = getelementptr inbounds { ptr, i64, i64 }, ptr %t265, i32 0, i32 0
+  store ptr %t262, ptr %t266
+  %t267 = getelementptr inbounds { ptr, i64, i64 }, ptr %t265, i32 0, i32 1
+  store i64 0, ptr %t267
+  %t268 = getelementptr inbounds { ptr, i64, i64 }, ptr %t265, i32 0, i32 2
+  store i64 0, ptr %t268
+  %t269 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t250, i32 0, i32 3
+  store ptr %t265, ptr %t269
+  %t272 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t273 = ptrtoint ptr %t272 to i64
+  %t270 = mul i64 0, %t273
+  %t271 = call ptr @zevic_alloc(i64 %t270)
+  %t274 = call ptr @zevic_alloc(i64 24)
+  %t275 = getelementptr inbounds { ptr, i64, i64 }, ptr %t274, i32 0, i32 0
+  store ptr %t271, ptr %t275
+  %t276 = getelementptr inbounds { ptr, i64, i64 }, ptr %t274, i32 0, i32 1
+  store i64 0, ptr %t276
+  %t277 = getelementptr inbounds { ptr, i64, i64 }, ptr %t274, i32 0, i32 2
+  store i64 0, ptr %t277
+  %t278 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t250, i32 0, i32 4
+  store ptr %t274, ptr %t278
+  %t279 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t250, i32 0, i32 5
+  store i1 false, ptr %t279
+  call void @"zevic_Zevicc_Gen_Rec_Init"(ptr %t250, { ptr, i64 } { ptr @.str.392, i64 4 })
+  store ptr %t250, ptr %s14
+  %t280 = load ptr, ptr %s14
+  %t281 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t280, i32 0, i32 1
+  store { ptr, i64 } { ptr @.str.1741, i64 3 }, ptr %t281
+  %t282 = load ptr, ptr %s14
+  %t283 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t282, i32 0, i32 4
+  %t286 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t287 = ptrtoint ptr %t286 to i64
+  %t284 = mul i64 2, %t287
+  %t285 = call ptr @zevic_alloc(i64 %t284)
+  %t288 = getelementptr inbounds { ptr, i64 }, ptr %t285, i64 0
+  store { ptr, i64 } { ptr @.str.395, i64 3 }, ptr %t288
+  %t289 = getelementptr inbounds { ptr, i64 }, ptr %t285, i64 1
+  store { ptr, i64 } { ptr @.str.1742, i64 16 }, ptr %t289
+  %t290 = call ptr @zevic_alloc(i64 24)
+  %t291 = getelementptr inbounds { ptr, i64, i64 }, ptr %t290, i32 0, i32 0
+  store ptr %t285, ptr %t291
+  %t292 = getelementptr inbounds { ptr, i64, i64 }, ptr %t290, i32 0, i32 1
+  store i64 2, ptr %t292
+  %t293 = getelementptr inbounds { ptr, i64, i64 }, ptr %t290, i32 0, i32 2
+  store i64 2, ptr %t293
+  store ptr %t290, ptr %t283
+  %t294 = load ptr, ptr %s6
+  %t295 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t294, i32 0, i32 4
+  %t296 = load ptr, ptr %t295
+  %t297 = load ptr, ptr %s14
+  call void @"zevic_Array<Zevicc_Gen_Rec>_Push"(ptr %t296, ptr %t297)
+  %t298 = call ptr @zevic_alloc(i64 64)
+  %t299 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t298, i32 0, i32 1
+  store { ptr, i64 } { ptr @.str.84, i64 0 }, ptr %t299
+  %t302 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t303 = ptrtoint ptr %t302 to i64
+  %t300 = mul i64 0, %t303
+  %t301 = call ptr @zevic_alloc(i64 %t300)
+  %t304 = call ptr @zevic_alloc(i64 24)
+  %t305 = getelementptr inbounds { ptr, i64, i64 }, ptr %t304, i32 0, i32 0
+  store ptr %t301, ptr %t305
+  %t306 = getelementptr inbounds { ptr, i64, i64 }, ptr %t304, i32 0, i32 1
+  store i64 0, ptr %t306
+  %t307 = getelementptr inbounds { ptr, i64, i64 }, ptr %t304, i32 0, i32 2
+  store i64 0, ptr %t307
+  %t308 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t298, i32 0, i32 2
+  store ptr %t304, ptr %t308
+  %t311 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t312 = ptrtoint ptr %t311 to i64
+  %t309 = mul i64 0, %t312
+  %t310 = call ptr @zevic_alloc(i64 %t309)
+  %t313 = call ptr @zevic_alloc(i64 24)
+  %t314 = getelementptr inbounds { ptr, i64, i64 }, ptr %t313, i32 0, i32 0
+  store ptr %t310, ptr %t314
+  %t315 = getelementptr inbounds { ptr, i64, i64 }, ptr %t313, i32 0, i32 1
+  store i64 0, ptr %t315
+  %t316 = getelementptr inbounds { ptr, i64, i64 }, ptr %t313, i32 0, i32 2
+  store i64 0, ptr %t316
+  %t317 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t298, i32 0, i32 3
+  store ptr %t313, ptr %t317
+  %t320 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t321 = ptrtoint ptr %t320 to i64
+  %t318 = mul i64 0, %t321
+  %t319 = call ptr @zevic_alloc(i64 %t318)
+  %t322 = call ptr @zevic_alloc(i64 24)
+  %t323 = getelementptr inbounds { ptr, i64, i64 }, ptr %t322, i32 0, i32 0
+  store ptr %t319, ptr %t323
+  %t324 = getelementptr inbounds { ptr, i64, i64 }, ptr %t322, i32 0, i32 1
+  store i64 0, ptr %t324
+  %t325 = getelementptr inbounds { ptr, i64, i64 }, ptr %t322, i32 0, i32 2
+  store i64 0, ptr %t325
+  %t326 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t298, i32 0, i32 4
+  store ptr %t322, ptr %t326
+  %t327 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t298, i32 0, i32 5
+  store i1 false, ptr %t327
+  call void @"zevic_Zevicc_Gen_Rec_Init"(ptr %t298, { ptr, i64 } { ptr @.str.111, i64 3 })
+  store ptr %t298, ptr %s15
+  %t328 = load ptr, ptr %s15
+  %t329 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t328, i32 0, i32 2
+  %t332 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t333 = ptrtoint ptr %t332 to i64
+  %t330 = mul i64 1, %t333
+  %t331 = call ptr @zevic_alloc(i64 %t330)
+  %t334 = getelementptr inbounds { ptr, i64 }, ptr %t331, i64 0
+  store { ptr, i64 } { ptr @.str.395, i64 3 }, ptr %t334
+  %t335 = call ptr @zevic_alloc(i64 24)
+  %t336 = getelementptr inbounds { ptr, i64, i64 }, ptr %t335, i32 0, i32 0
+  store ptr %t331, ptr %t336
+  %t337 = getelementptr inbounds { ptr, i64, i64 }, ptr %t335, i32 0, i32 1
+  store i64 1, ptr %t337
+  %t338 = getelementptr inbounds { ptr, i64, i64 }, ptr %t335, i32 0, i32 2
+  store i64 1, ptr %t338
+  store ptr %t335, ptr %t329
+  %t339 = load ptr, ptr %s15
+  %t340 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t339, i32 0, i32 3
+  %t343 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t344 = ptrtoint ptr %t343 to i64
+  %t341 = mul i64 1, %t344
+  %t342 = call ptr @zevic_alloc(i64 %t341)
+  %t345 = getelementptr inbounds { ptr, i64 }, ptr %t342, i64 0
+  store { ptr, i64 } { ptr @.str.1741, i64 3 }, ptr %t345
+  %t346 = call ptr @zevic_alloc(i64 24)
+  %t347 = getelementptr inbounds { ptr, i64, i64 }, ptr %t346, i32 0, i32 0
+  store ptr %t342, ptr %t347
+  %t348 = getelementptr inbounds { ptr, i64, i64 }, ptr %t346, i32 0, i32 1
+  store i64 1, ptr %t348
+  %t349 = getelementptr inbounds { ptr, i64, i64 }, ptr %t346, i32 0, i32 2
+  store i64 1, ptr %t349
+  store ptr %t346, ptr %t340
+  %t350 = load ptr, ptr %s6
+  %t351 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t350, i32 0, i32 4
+  %t352 = load ptr, ptr %t351
+  %t353 = load ptr, ptr %s15
+  call void @"zevic_Array<Zevicc_Gen_Rec>_Push"(ptr %t352, ptr %t353)
+  br label %endif.7
+else.6:
+  %t356 = getelementptr inbounds { i32, [1 x i64] }, ptr %s3, i32 0, i32 0
+  %t354 = load i32, ptr %t356
+  %t355 = icmp eq i32 %t354, 0
+  br i1 %t355, label %pat.tag.15, label %arm.next.14
+pat.tag.15:
+  %t357 = getelementptr inbounds { i32, [1 x i64] }, ptr %s3, i32 0, i32 1
+  %t358 = getelementptr inbounds { ptr }, ptr %t357, i32 0, i32 0
+  %t359 = getelementptr inbounds { i32, [1 x i64] }, ptr %s3, i32 0, i32 1
+  %t360 = getelementptr inbounds { ptr }, ptr %t359, i32 0, i32 0
+  %t361 = load ptr, ptr %t360
+  store ptr %t361, ptr %s16
+  %t362 = load ptr, ptr %s16
+  br label %match.end.13
+arm.next.14:
+  %t365 = getelementptr inbounds { i32, [1 x i64] }, ptr %s3, i32 0, i32 0
+  %t363 = load i32, ptr %t365
+  %t364 = icmp eq i32 %t363, 1
+  br i1 %t364, label %pat.tag.17, label %arm.next.16
+pat.tag.17:
+  %t366 = getelementptr inbounds { i32, [2 x i64] }, ptr %s17, i32 0, i32 0
+  store i32 1, ptr %t366
+  %t367 = load { i32, [2 x i64] }, ptr %s17
+  ret { i32, [2 x i64] } %t367
+arm.next.16:
+  unreachable
+match.end.13:
+  %t368 = phi ptr [ %t362, %pat.tag.15 ]
+  store ptr %t368, ptr %s18
+  %t371 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t372 = ptrtoint ptr %t371 to i64
+  %t369 = mul i64 0, %t372
+  %t370 = call ptr @zevic_alloc(i64 %t369)
+  %t373 = call ptr @zevic_alloc(i64 24)
+  %t374 = getelementptr inbounds { ptr, i64, i64 }, ptr %t373, i32 0, i32 0
+  store ptr %t370, ptr %t374
+  %t375 = getelementptr inbounds { ptr, i64, i64 }, ptr %t373, i32 0, i32 1
+  store i64 0, ptr %t375
+  %t376 = getelementptr inbounds { ptr, i64, i64 }, ptr %t373, i32 0, i32 2
+  store i64 0, ptr %t376
+  store ptr %t373, ptr %s19
+  %t379 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t380 = ptrtoint ptr %t379 to i64
+  %t377 = mul i64 0, %t380
+  %t378 = call ptr @zevic_alloc(i64 %t377)
+  %t381 = call ptr @zevic_alloc(i64 24)
+  %t382 = getelementptr inbounds { ptr, i64, i64 }, ptr %t381, i32 0, i32 0
+  store ptr %t378, ptr %t382
+  %t383 = getelementptr inbounds { ptr, i64, i64 }, ptr %t381, i32 0, i32 1
+  store i64 0, ptr %t383
+  %t384 = getelementptr inbounds { ptr, i64, i64 }, ptr %t381, i32 0, i32 2
+  store i64 0, ptr %t384
+  store ptr %t381, ptr %s20
+  %t387 = getelementptr inbounds { i32, [1 x i64] }, ptr %s4, i32 0, i32 0
+  %t385 = load i32, ptr %t387
+  %t386 = icmp eq i32 %t385, 0
+  br i1 %t386, label %pat.tag.20, label %arm.next.19
+pat.tag.20:
+  %t388 = getelementptr inbounds { i32, [1 x i64] }, ptr %s4, i32 0, i32 1
+  %t389 = getelementptr inbounds { ptr }, ptr %t388, i32 0, i32 0
+  %t390 = getelementptr inbounds { i32, [1 x i64] }, ptr %s4, i32 0, i32 1
+  %t391 = getelementptr inbounds { ptr }, ptr %t390, i32 0, i32 0
+  %t392 = load ptr, ptr %t391
+  store ptr %t392, ptr %s21
+  %t393 = load ptr, ptr %s0
+  %t394 = load ptr, ptr %s21
+  %t395 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t394, i32 0, i32 5
+  %t396 = load ptr, ptr %t395
+  %t397 = call { ptr, i64 } @"zevic_Zevicc_Program_ctxLl"(ptr %t393, ptr %t396)
+  store { ptr, i64 } %t397, ptr %s22
+  %t398 = call ptr @zevic_alloc(i64 64)
+  %t399 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t398, i32 0, i32 1
+  store { ptr, i64 } { ptr @.str.84, i64 0 }, ptr %t399
+  %t402 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t403 = ptrtoint ptr %t402 to i64
+  %t400 = mul i64 0, %t403
+  %t401 = call ptr @zevic_alloc(i64 %t400)
+  %t404 = call ptr @zevic_alloc(i64 24)
+  %t405 = getelementptr inbounds { ptr, i64, i64 }, ptr %t404, i32 0, i32 0
+  store ptr %t401, ptr %t405
+  %t406 = getelementptr inbounds { ptr, i64, i64 }, ptr %t404, i32 0, i32 1
+  store i64 0, ptr %t406
+  %t407 = getelementptr inbounds { ptr, i64, i64 }, ptr %t404, i32 0, i32 2
+  store i64 0, ptr %t407
+  %t408 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t398, i32 0, i32 2
+  store ptr %t404, ptr %t408
+  %t411 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t412 = ptrtoint ptr %t411 to i64
+  %t409 = mul i64 0, %t412
+  %t410 = call ptr @zevic_alloc(i64 %t409)
+  %t413 = call ptr @zevic_alloc(i64 24)
+  %t414 = getelementptr inbounds { ptr, i64, i64 }, ptr %t413, i32 0, i32 0
+  store ptr %t410, ptr %t414
+  %t415 = getelementptr inbounds { ptr, i64, i64 }, ptr %t413, i32 0, i32 1
+  store i64 0, ptr %t415
+  %t416 = getelementptr inbounds { ptr, i64, i64 }, ptr %t413, i32 0, i32 2
+  store i64 0, ptr %t416
+  %t417 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t398, i32 0, i32 3
+  store ptr %t413, ptr %t417
+  %t420 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t421 = ptrtoint ptr %t420 to i64
+  %t418 = mul i64 0, %t421
+  %t419 = call ptr @zevic_alloc(i64 %t418)
+  %t422 = call ptr @zevic_alloc(i64 24)
+  %t423 = getelementptr inbounds { ptr, i64, i64 }, ptr %t422, i32 0, i32 0
+  store ptr %t419, ptr %t423
+  %t424 = getelementptr inbounds { ptr, i64, i64 }, ptr %t422, i32 0, i32 1
+  store i64 0, ptr %t424
+  %t425 = getelementptr inbounds { ptr, i64, i64 }, ptr %t422, i32 0, i32 2
+  store i64 0, ptr %t425
+  %t426 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t398, i32 0, i32 4
+  store ptr %t422, ptr %t426
+  %t427 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t398, i32 0, i32 5
+  store i1 false, ptr %t427
+  call void @"zevic_Zevicc_Gen_Rec_Init"(ptr %t398, { ptr, i64 } { ptr @.str.392, i64 4 })
+  store ptr %t398, ptr %s23
+  %t428 = load ptr, ptr %s23
+  %t429 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t428, i32 0, i32 1
+  store { ptr, i64 } { ptr @.str.1743, i64 5 }, ptr %t429
+  %t430 = load ptr, ptr %s23
+  %t431 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t430, i32 0, i32 4
+  %t434 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t435 = ptrtoint ptr %t434 to i64
+  %t432 = mul i64 2, %t435
+  %t433 = call ptr @zevic_alloc(i64 %t432)
+  %t436 = load { ptr, i64 }, ptr %s22
+  %t437 = getelementptr inbounds { ptr, i64 }, ptr %t433, i64 0
+  store { ptr, i64 } %t436, ptr %t437
+  %t438 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t438, ptr @.str.913, i64 2)
+  %t439 = load ptr, ptr %s21
+  %t440 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t439, i32 0, i32 3
+  %t441 = load { ptr, i64 }, ptr %t440
+  %t442 = extractvalue { ptr, i64 } %t441, 0
+  %t443 = extractvalue { ptr, i64 } %t441, 1
+  call void @zevic_sb_add(ptr %t438, ptr %t442, i64 %t443)
+  call void @zevic_sb_add(ptr %t438, ptr @.str.88, i64 1)
+  call void @zevic_sb_finish(ptr %s24, ptr %t438)
+  %t444 = load { ptr, i64 }, ptr %s24
+  %t445 = getelementptr inbounds { ptr, i64 }, ptr %t433, i64 1
+  store { ptr, i64 } %t444, ptr %t445
+  %t446 = call ptr @zevic_alloc(i64 24)
+  %t447 = getelementptr inbounds { ptr, i64, i64 }, ptr %t446, i32 0, i32 0
+  store ptr %t433, ptr %t447
+  %t448 = getelementptr inbounds { ptr, i64, i64 }, ptr %t446, i32 0, i32 1
+  store i64 2, ptr %t448
+  %t449 = getelementptr inbounds { ptr, i64, i64 }, ptr %t446, i32 0, i32 2
+  store i64 2, ptr %t449
+  store ptr %t446, ptr %t431
+  %t450 = load ptr, ptr %s6
+  %t451 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t450, i32 0, i32 4
+  %t452 = load ptr, ptr %t451
+  %t453 = load ptr, ptr %s23
+  call void @"zevic_Array<Zevicc_Gen_Rec>_Push"(ptr %t452, ptr %t453)
+  %t454 = load ptr, ptr %s19
+  %t455 = load { ptr, i64 }, ptr %s22
+  call void @"zevic_Array<String>_Push"(ptr %t454, { ptr, i64 } %t455)
+  %t456 = load ptr, ptr %s20
+  call void @"zevic_Array<String>_Push"(ptr %t456, { ptr, i64 } { ptr @.str.1743, i64 5 })
+  br label %match.end.18
+arm.next.19:
+  %t459 = getelementptr inbounds { i32, [1 x i64] }, ptr %s4, i32 0, i32 0
+  %t457 = load i32, ptr %t459
+  %t458 = icmp eq i32 %t457, 1
+  br i1 %t458, label %pat.tag.22, label %arm.next.21
+pat.tag.22:
+  br label %match.end.18
+arm.next.21:
+  unreachable
+match.end.18:
+  %t462 = getelementptr inbounds { i32, [1 x i64] }, ptr %s5, i32 0, i32 0
+  %t460 = load i32, ptr %t462
+  %t461 = icmp eq i32 %t460, 0
+  br i1 %t461, label %pat.tag.25, label %arm.next.24
+pat.tag.25:
+  %t463 = getelementptr inbounds { i32, [1 x i64] }, ptr %s5, i32 0, i32 1
+  %t464 = getelementptr inbounds { ptr }, ptr %t463, i32 0, i32 0
+  %t465 = getelementptr inbounds { i32, [1 x i64] }, ptr %s5, i32 0, i32 1
+  %t466 = getelementptr inbounds { ptr }, ptr %t465, i32 0, i32 0
+  %t467 = load ptr, ptr %t466
+  store ptr %t467, ptr %s25
+  %t468 = load ptr, ptr %s0
+  %t469 = load ptr, ptr %s18
+  %t470 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t469, i32 0, i32 5
+  %t471 = load ptr, ptr %t470
+  %t472 = call { ptr, i64 } @"zevic_Zevicc_Program_ctxLl"(ptr %t468, ptr %t471)
+  store { ptr, i64 } %t472, ptr %s26
+  %t473 = call ptr @zevic_alloc(i64 64)
+  %t474 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t473, i32 0, i32 1
+  store { ptr, i64 } { ptr @.str.84, i64 0 }, ptr %t474
+  %t477 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t478 = ptrtoint ptr %t477 to i64
+  %t475 = mul i64 0, %t478
+  %t476 = call ptr @zevic_alloc(i64 %t475)
+  %t479 = call ptr @zevic_alloc(i64 24)
+  %t480 = getelementptr inbounds { ptr, i64, i64 }, ptr %t479, i32 0, i32 0
+  store ptr %t476, ptr %t480
+  %t481 = getelementptr inbounds { ptr, i64, i64 }, ptr %t479, i32 0, i32 1
+  store i64 0, ptr %t481
+  %t482 = getelementptr inbounds { ptr, i64, i64 }, ptr %t479, i32 0, i32 2
+  store i64 0, ptr %t482
+  %t483 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t473, i32 0, i32 2
+  store ptr %t479, ptr %t483
+  %t486 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t487 = ptrtoint ptr %t486 to i64
+  %t484 = mul i64 0, %t487
+  %t485 = call ptr @zevic_alloc(i64 %t484)
+  %t488 = call ptr @zevic_alloc(i64 24)
+  %t489 = getelementptr inbounds { ptr, i64, i64 }, ptr %t488, i32 0, i32 0
+  store ptr %t485, ptr %t489
+  %t490 = getelementptr inbounds { ptr, i64, i64 }, ptr %t488, i32 0, i32 1
+  store i64 0, ptr %t490
+  %t491 = getelementptr inbounds { ptr, i64, i64 }, ptr %t488, i32 0, i32 2
+  store i64 0, ptr %t491
+  %t492 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t473, i32 0, i32 3
+  store ptr %t488, ptr %t492
+  %t495 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t496 = ptrtoint ptr %t495 to i64
+  %t493 = mul i64 0, %t496
+  %t494 = call ptr @zevic_alloc(i64 %t493)
+  %t497 = call ptr @zevic_alloc(i64 24)
+  %t498 = getelementptr inbounds { ptr, i64, i64 }, ptr %t497, i32 0, i32 0
+  store ptr %t494, ptr %t498
+  %t499 = getelementptr inbounds { ptr, i64, i64 }, ptr %t497, i32 0, i32 1
+  store i64 0, ptr %t499
+  %t500 = getelementptr inbounds { ptr, i64, i64 }, ptr %t497, i32 0, i32 2
+  store i64 0, ptr %t500
+  %t501 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t473, i32 0, i32 4
+  store ptr %t497, ptr %t501
+  %t502 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t473, i32 0, i32 5
+  store i1 false, ptr %t502
+  call void @"zevic_Zevicc_Gen_Rec_Init"(ptr %t473, { ptr, i64 } { ptr @.str.392, i64 4 })
+  store ptr %t473, ptr %s27
+  %t503 = load ptr, ptr %s27
+  %t504 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t503, i32 0, i32 1
+  store { ptr, i64 } { ptr @.str.1744, i64 4 }, ptr %t504
+  %t505 = load ptr, ptr %s27
+  %t506 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t505, i32 0, i32 2
+  %t507 = load ptr, ptr %s19
+  store ptr %t507, ptr %t506
+  %t508 = load ptr, ptr %s27
+  %t509 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t508, i32 0, i32 3
+  %t510 = load ptr, ptr %s20
+  store ptr %t510, ptr %t509
+  %t511 = load ptr, ptr %s27
+  %t512 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t511, i32 0, i32 4
+  %t515 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t516 = ptrtoint ptr %t515 to i64
+  %t513 = mul i64 2, %t516
+  %t514 = call ptr @zevic_alloc(i64 %t513)
+  %t517 = load { ptr, i64 }, ptr %s26
+  %t518 = getelementptr inbounds { ptr, i64 }, ptr %t514, i64 0
+  store { ptr, i64 } %t517, ptr %t518
+  %t519 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t519, ptr @.str.913, i64 2)
+  %t520 = load ptr, ptr %s18
+  %t521 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t520, i32 0, i32 3
+  %t522 = load { ptr, i64 }, ptr %t521
+  %t523 = extractvalue { ptr, i64 } %t522, 0
+  %t524 = extractvalue { ptr, i64 } %t522, 1
+  call void @zevic_sb_add(ptr %t519, ptr %t523, i64 %t524)
+  call void @zevic_sb_add(ptr %t519, ptr @.str.88, i64 1)
+  call void @zevic_sb_finish(ptr %s28, ptr %t519)
+  %t525 = load { ptr, i64 }, ptr %s28
+  %t526 = getelementptr inbounds { ptr, i64 }, ptr %t514, i64 1
+  store { ptr, i64 } %t525, ptr %t526
+  %t527 = call ptr @zevic_alloc(i64 24)
+  %t528 = getelementptr inbounds { ptr, i64, i64 }, ptr %t527, i32 0, i32 0
+  store ptr %t514, ptr %t528
+  %t529 = getelementptr inbounds { ptr, i64, i64 }, ptr %t527, i32 0, i32 1
+  store i64 2, ptr %t529
+  %t530 = getelementptr inbounds { ptr, i64, i64 }, ptr %t527, i32 0, i32 2
+  store i64 2, ptr %t530
+  store ptr %t527, ptr %t512
+  %t531 = load ptr, ptr %s6
+  %t532 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t531, i32 0, i32 4
+  %t533 = load ptr, ptr %t532
+  %t534 = load ptr, ptr %s27
+  call void @"zevic_Array<Zevicc_Gen_Rec>_Push"(ptr %t533, ptr %t534)
+  %t535 = call ptr @zevic_alloc(i64 64)
+  %t536 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t535, i32 0, i32 1
+  store { ptr, i64 } { ptr @.str.84, i64 0 }, ptr %t536
+  %t539 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t540 = ptrtoint ptr %t539 to i64
+  %t537 = mul i64 0, %t540
+  %t538 = call ptr @zevic_alloc(i64 %t537)
+  %t541 = call ptr @zevic_alloc(i64 24)
+  %t542 = getelementptr inbounds { ptr, i64, i64 }, ptr %t541, i32 0, i32 0
+  store ptr %t538, ptr %t542
+  %t543 = getelementptr inbounds { ptr, i64, i64 }, ptr %t541, i32 0, i32 1
+  store i64 0, ptr %t543
+  %t544 = getelementptr inbounds { ptr, i64, i64 }, ptr %t541, i32 0, i32 2
+  store i64 0, ptr %t544
+  %t545 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t535, i32 0, i32 2
+  store ptr %t541, ptr %t545
+  %t548 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t549 = ptrtoint ptr %t548 to i64
+  %t546 = mul i64 0, %t549
+  %t547 = call ptr @zevic_alloc(i64 %t546)
+  %t550 = call ptr @zevic_alloc(i64 24)
+  %t551 = getelementptr inbounds { ptr, i64, i64 }, ptr %t550, i32 0, i32 0
+  store ptr %t547, ptr %t551
+  %t552 = getelementptr inbounds { ptr, i64, i64 }, ptr %t550, i32 0, i32 1
+  store i64 0, ptr %t552
+  %t553 = getelementptr inbounds { ptr, i64, i64 }, ptr %t550, i32 0, i32 2
+  store i64 0, ptr %t553
+  %t554 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t535, i32 0, i32 3
+  store ptr %t550, ptr %t554
+  %t557 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t558 = ptrtoint ptr %t557 to i64
+  %t555 = mul i64 0, %t558
+  %t556 = call ptr @zevic_alloc(i64 %t555)
+  %t559 = call ptr @zevic_alloc(i64 24)
+  %t560 = getelementptr inbounds { ptr, i64, i64 }, ptr %t559, i32 0, i32 0
+  store ptr %t556, ptr %t560
+  %t561 = getelementptr inbounds { ptr, i64, i64 }, ptr %t559, i32 0, i32 1
+  store i64 0, ptr %t561
+  %t562 = getelementptr inbounds { ptr, i64, i64 }, ptr %t559, i32 0, i32 2
+  store i64 0, ptr %t562
+  %t563 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t535, i32 0, i32 4
+  store ptr %t559, ptr %t563
+  %t564 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t535, i32 0, i32 5
+  store i1 false, ptr %t564
+  call void @"zevic_Zevicc_Gen_Rec_Init"(ptr %t535, { ptr, i64 } { ptr @.str.392, i64 4 })
+  store ptr %t535, ptr %s29
+  %t565 = load ptr, ptr %s29
+  %t566 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t565, i32 0, i32 2
+  %t569 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t570 = ptrtoint ptr %t569 to i64
+  %t567 = mul i64 1, %t570
+  %t568 = call ptr @zevic_alloc(i64 %t567)
+  %t571 = load { ptr, i64 }, ptr %s26
+  %t572 = getelementptr inbounds { ptr, i64 }, ptr %t568, i64 0
+  store { ptr, i64 } %t571, ptr %t572
+  %t573 = call ptr @zevic_alloc(i64 24)
+  %t574 = getelementptr inbounds { ptr, i64, i64 }, ptr %t573, i32 0, i32 0
+  store ptr %t568, ptr %t574
+  %t575 = getelementptr inbounds { ptr, i64, i64 }, ptr %t573, i32 0, i32 1
+  store i64 1, ptr %t575
+  %t576 = getelementptr inbounds { ptr, i64, i64 }, ptr %t573, i32 0, i32 2
+  store i64 1, ptr %t576
+  store ptr %t573, ptr %t566
+  %t577 = load ptr, ptr %s29
+  %t578 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t577, i32 0, i32 3
+  %t581 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t582 = ptrtoint ptr %t581 to i64
+  %t579 = mul i64 1, %t582
+  %t580 = call ptr @zevic_alloc(i64 %t579)
+  %t583 = getelementptr inbounds { ptr, i64 }, ptr %t580, i64 0
+  store { ptr, i64 } { ptr @.str.1744, i64 4 }, ptr %t583
+  %t584 = call ptr @zevic_alloc(i64 24)
+  %t585 = getelementptr inbounds { ptr, i64, i64 }, ptr %t584, i32 0, i32 0
+  store ptr %t580, ptr %t585
+  %t586 = getelementptr inbounds { ptr, i64, i64 }, ptr %t584, i32 0, i32 1
+  store i64 1, ptr %t586
+  %t587 = getelementptr inbounds { ptr, i64, i64 }, ptr %t584, i32 0, i32 2
+  store i64 1, ptr %t587
+  store ptr %t584, ptr %t578
+  %t588 = load ptr, ptr %s29
+  %t589 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t588, i32 0, i32 4
+  %t592 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t593 = ptrtoint ptr %t592 to i64
+  %t590 = mul i64 2, %t593
+  %t591 = call ptr @zevic_alloc(i64 %t590)
+  %t594 = getelementptr inbounds { ptr, i64 }, ptr %t591, i64 0
+  store { ptr, i64 } { ptr @.str.183, i64 4 }, ptr %t594
+  %t595 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t595, ptr @.str.913, i64 2)
+  %t596 = load ptr, ptr %s25
+  %t597 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t596, i32 0, i32 3
+  %t598 = load { ptr, i64 }, ptr %t597
+  %t599 = extractvalue { ptr, i64 } %t598, 0
+  %t600 = extractvalue { ptr, i64 } %t598, 1
+  call void @zevic_sb_add(ptr %t595, ptr %t599, i64 %t600)
+  call void @zevic_sb_add(ptr %t595, ptr @.str.88, i64 1)
+  call void @zevic_sb_finish(ptr %s30, ptr %t595)
+  %t601 = load { ptr, i64 }, ptr %s30
+  %t602 = getelementptr inbounds { ptr, i64 }, ptr %t591, i64 1
+  store { ptr, i64 } %t601, ptr %t602
+  %t603 = call ptr @zevic_alloc(i64 24)
+  %t604 = getelementptr inbounds { ptr, i64, i64 }, ptr %t603, i32 0, i32 0
+  store ptr %t591, ptr %t604
+  %t605 = getelementptr inbounds { ptr, i64, i64 }, ptr %t603, i32 0, i32 1
+  store i64 2, ptr %t605
+  %t606 = getelementptr inbounds { ptr, i64, i64 }, ptr %t603, i32 0, i32 2
+  store i64 2, ptr %t606
+  store ptr %t603, ptr %t589
+  %t607 = load ptr, ptr %s6
+  %t608 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t607, i32 0, i32 4
+  %t609 = load ptr, ptr %t608
+  %t610 = load ptr, ptr %s29
+  call void @"zevic_Array<Zevicc_Gen_Rec>_Push"(ptr %t609, ptr %t610)
+  br label %match.end.23
+arm.next.24:
+  %t613 = getelementptr inbounds { i32, [1 x i64] }, ptr %s5, i32 0, i32 0
+  %t611 = load i32, ptr %t613
+  %t612 = icmp eq i32 %t611, 1
+  br i1 %t612, label %pat.tag.27, label %arm.next.26
+pat.tag.27:
+  %t614 = call ptr @zevic_alloc(i64 64)
+  %t615 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t614, i32 0, i32 1
+  store { ptr, i64 } { ptr @.str.84, i64 0 }, ptr %t615
+  %t618 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t619 = ptrtoint ptr %t618 to i64
+  %t616 = mul i64 0, %t619
+  %t617 = call ptr @zevic_alloc(i64 %t616)
+  %t620 = call ptr @zevic_alloc(i64 24)
+  %t621 = getelementptr inbounds { ptr, i64, i64 }, ptr %t620, i32 0, i32 0
+  store ptr %t617, ptr %t621
+  %t622 = getelementptr inbounds { ptr, i64, i64 }, ptr %t620, i32 0, i32 1
+  store i64 0, ptr %t622
+  %t623 = getelementptr inbounds { ptr, i64, i64 }, ptr %t620, i32 0, i32 2
+  store i64 0, ptr %t623
+  %t624 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t614, i32 0, i32 2
+  store ptr %t620, ptr %t624
+  %t627 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t628 = ptrtoint ptr %t627 to i64
+  %t625 = mul i64 0, %t628
+  %t626 = call ptr @zevic_alloc(i64 %t625)
+  %t629 = call ptr @zevic_alloc(i64 24)
+  %t630 = getelementptr inbounds { ptr, i64, i64 }, ptr %t629, i32 0, i32 0
+  store ptr %t626, ptr %t630
+  %t631 = getelementptr inbounds { ptr, i64, i64 }, ptr %t629, i32 0, i32 1
+  store i64 0, ptr %t631
+  %t632 = getelementptr inbounds { ptr, i64, i64 }, ptr %t629, i32 0, i32 2
+  store i64 0, ptr %t632
+  %t633 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t614, i32 0, i32 3
+  store ptr %t629, ptr %t633
+  %t636 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t637 = ptrtoint ptr %t636 to i64
+  %t634 = mul i64 0, %t637
+  %t635 = call ptr @zevic_alloc(i64 %t634)
+  %t638 = call ptr @zevic_alloc(i64 24)
+  %t639 = getelementptr inbounds { ptr, i64, i64 }, ptr %t638, i32 0, i32 0
+  store ptr %t635, ptr %t639
+  %t640 = getelementptr inbounds { ptr, i64, i64 }, ptr %t638, i32 0, i32 1
+  store i64 0, ptr %t640
+  %t641 = getelementptr inbounds { ptr, i64, i64 }, ptr %t638, i32 0, i32 2
+  store i64 0, ptr %t641
+  %t642 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t614, i32 0, i32 4
+  store ptr %t638, ptr %t642
+  %t643 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t614, i32 0, i32 5
+  store i1 false, ptr %t643
+  call void @"zevic_Zevicc_Gen_Rec_Init"(ptr %t614, { ptr, i64 } { ptr @.str.392, i64 4 })
+  store ptr %t614, ptr %s31
+  %t644 = load ptr, ptr %s31
+  %t645 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t644, i32 0, i32 2
+  %t646 = load ptr, ptr %s19
+  store ptr %t646, ptr %t645
+  %t647 = load ptr, ptr %s31
+  %t648 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t647, i32 0, i32 3
+  %t649 = load ptr, ptr %s20
+  store ptr %t649, ptr %t648
+  %t650 = load ptr, ptr %s31
+  %t651 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t650, i32 0, i32 4
+  %t654 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t655 = ptrtoint ptr %t654 to i64
+  %t652 = mul i64 2, %t655
+  %t653 = call ptr @zevic_alloc(i64 %t652)
+  %t656 = getelementptr inbounds { ptr, i64 }, ptr %t653, i64 0
+  store { ptr, i64 } { ptr @.str.183, i64 4 }, ptr %t656
+  %t657 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t657, ptr @.str.913, i64 2)
+  %t658 = load ptr, ptr %s18
+  %t659 = getelementptr inbounds { ptr, { i32, [1 x i64] }, ptr, { ptr, i64 }, ptr, ptr, i1, i1, i1, i1 }, ptr %t658, i32 0, i32 3
+  %t660 = load { ptr, i64 }, ptr %t659
+  %t661 = extractvalue { ptr, i64 } %t660, 0
+  %t662 = extractvalue { ptr, i64 } %t660, 1
+  call void @zevic_sb_add(ptr %t657, ptr %t661, i64 %t662)
+  call void @zevic_sb_add(ptr %t657, ptr @.str.88, i64 1)
+  call void @zevic_sb_finish(ptr %s32, ptr %t657)
+  %t663 = load { ptr, i64 }, ptr %s32
+  %t664 = getelementptr inbounds { ptr, i64 }, ptr %t653, i64 1
+  store { ptr, i64 } %t663, ptr %t664
+  %t665 = call ptr @zevic_alloc(i64 24)
+  %t666 = getelementptr inbounds { ptr, i64, i64 }, ptr %t665, i32 0, i32 0
+  store ptr %t653, ptr %t666
+  %t667 = getelementptr inbounds { ptr, i64, i64 }, ptr %t665, i32 0, i32 1
+  store i64 2, ptr %t667
+  %t668 = getelementptr inbounds { ptr, i64, i64 }, ptr %t665, i32 0, i32 2
+  store i64 2, ptr %t668
+  store ptr %t665, ptr %t651
+  %t669 = load ptr, ptr %s6
+  %t670 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t669, i32 0, i32 4
+  %t671 = load ptr, ptr %t670
+  %t672 = load ptr, ptr %s31
+  call void @"zevic_Array<Zevicc_Gen_Rec>_Push"(ptr %t671, ptr %t672)
+  br label %match.end.23
+arm.next.26:
+  unreachable
+match.end.23:
+  %t673 = call ptr @zevic_alloc(i64 64)
+  %t674 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t673, i32 0, i32 1
+  store { ptr, i64 } { ptr @.str.84, i64 0 }, ptr %t674
+  %t677 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t678 = ptrtoint ptr %t677 to i64
+  %t675 = mul i64 0, %t678
+  %t676 = call ptr @zevic_alloc(i64 %t675)
+  %t679 = call ptr @zevic_alloc(i64 24)
+  %t680 = getelementptr inbounds { ptr, i64, i64 }, ptr %t679, i32 0, i32 0
+  store ptr %t676, ptr %t680
+  %t681 = getelementptr inbounds { ptr, i64, i64 }, ptr %t679, i32 0, i32 1
+  store i64 0, ptr %t681
+  %t682 = getelementptr inbounds { ptr, i64, i64 }, ptr %t679, i32 0, i32 2
+  store i64 0, ptr %t682
+  %t683 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t673, i32 0, i32 2
+  store ptr %t679, ptr %t683
+  %t686 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t687 = ptrtoint ptr %t686 to i64
+  %t684 = mul i64 0, %t687
+  %t685 = call ptr @zevic_alloc(i64 %t684)
+  %t688 = call ptr @zevic_alloc(i64 24)
+  %t689 = getelementptr inbounds { ptr, i64, i64 }, ptr %t688, i32 0, i32 0
+  store ptr %t685, ptr %t689
+  %t690 = getelementptr inbounds { ptr, i64, i64 }, ptr %t688, i32 0, i32 1
+  store i64 0, ptr %t690
+  %t691 = getelementptr inbounds { ptr, i64, i64 }, ptr %t688, i32 0, i32 2
+  store i64 0, ptr %t691
+  %t692 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t673, i32 0, i32 3
+  store ptr %t688, ptr %t692
+  %t695 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t696 = ptrtoint ptr %t695 to i64
+  %t693 = mul i64 0, %t696
+  %t694 = call ptr @zevic_alloc(i64 %t693)
+  %t697 = call ptr @zevic_alloc(i64 24)
+  %t698 = getelementptr inbounds { ptr, i64, i64 }, ptr %t697, i32 0, i32 0
+  store ptr %t694, ptr %t698
+  %t699 = getelementptr inbounds { ptr, i64, i64 }, ptr %t697, i32 0, i32 1
+  store i64 0, ptr %t699
+  %t700 = getelementptr inbounds { ptr, i64, i64 }, ptr %t697, i32 0, i32 2
+  store i64 0, ptr %t700
+  %t701 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t673, i32 0, i32 4
+  store ptr %t697, ptr %t701
+  %t702 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t673, i32 0, i32 5
+  store i1 false, ptr %t702
+  call void @"zevic_Zevicc_Gen_Rec_Init"(ptr %t673, { ptr, i64 } { ptr @.str.111, i64 3 })
+  store ptr %t673, ptr %s33
+  %t703 = load ptr, ptr %s33
+  %t704 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t703, i32 0, i32 2
+  %t707 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t708 = ptrtoint ptr %t707 to i64
+  %t705 = mul i64 1, %t708
+  %t706 = call ptr @zevic_alloc(i64 %t705)
+  %t709 = getelementptr inbounds { ptr, i64 }, ptr %t706, i64 0
+  store { ptr, i64 } { ptr @.str.395, i64 3 }, ptr %t709
+  %t710 = call ptr @zevic_alloc(i64 24)
+  %t711 = getelementptr inbounds { ptr, i64, i64 }, ptr %t710, i32 0, i32 0
+  store ptr %t706, ptr %t711
+  %t712 = getelementptr inbounds { ptr, i64, i64 }, ptr %t710, i32 0, i32 1
+  store i64 1, ptr %t712
+  %t713 = getelementptr inbounds { ptr, i64, i64 }, ptr %t710, i32 0, i32 2
+  store i64 1, ptr %t713
+  store ptr %t710, ptr %t704
+  %t714 = load ptr, ptr %s33
+  %t715 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t714, i32 0, i32 3
+  %t718 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t719 = ptrtoint ptr %t718 to i64
+  %t716 = mul i64 1, %t719
+  %t717 = call ptr @zevic_alloc(i64 %t716)
+  %t720 = getelementptr inbounds { ptr, i64 }, ptr %t717, i64 0
+  store { ptr, i64 } { ptr @.str.638, i64 1 }, ptr %t720
+  %t721 = call ptr @zevic_alloc(i64 24)
+  %t722 = getelementptr inbounds { ptr, i64, i64 }, ptr %t721, i32 0, i32 0
+  store ptr %t717, ptr %t722
+  %t723 = getelementptr inbounds { ptr, i64, i64 }, ptr %t721, i32 0, i32 1
+  store i64 1, ptr %t723
+  %t724 = getelementptr inbounds { ptr, i64, i64 }, ptr %t721, i32 0, i32 2
+  store i64 1, ptr %t724
+  store ptr %t721, ptr %t715
+  %t725 = load ptr, ptr %s6
+  %t726 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t725, i32 0, i32 4
+  %t727 = load ptr, ptr %t726
+  %t728 = load ptr, ptr %s33
+  call void @"zevic_Array<Zevicc_Gen_Rec>_Push"(ptr %t727, ptr %t728)
+  br label %endif.7
+endif.7:
+  %t729 = load ptr, ptr %s0
+  %t730 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t729, i32 0, i32 15
+  %t731 = load ptr, ptr %t730
+  %t732 = load ptr, ptr %s6
+  call void @"zevic_Array<Zevicc_Gen_RFn>_Push"(ptr %t731, ptr %t732)
+  br label %endif.4
+endif.4:
+  %t733 = load ptr, ptr %s0
+  %t734 = load ptr, ptr %s0
+  %t735 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t734, i32 0, i32 12
+  %t736 = load ptr, ptr %t735
+  %t737 = call { ptr, i64 } @"zevic_Zevicc_Gen_Sb_String"(ptr %t736)
+  %t738 = call { { ptr, i64 }, { ptr, i64 } } @"zevic_Zevicc_Rch_Module"(ptr %t733, { ptr, i64 } %t737)
+  %t739 = extractvalue { { ptr, i64 }, { ptr, i64 } } %t738, 0
+  store { ptr, i64 } %t739, ptr %s34
+  %t740 = extractvalue { { ptr, i64 }, { ptr, i64 } } %t738, 1
+  store { ptr, i64 } %t740, ptr %s35
+  %t741 = load { ptr, i64 }, ptr %s35
+  %t742 = extractvalue { ptr, i64 } %t741, 0
+  %t743 = extractvalue { ptr, i64 } %t741, 1
+  %t744 = icmp sgt i64 %t743, 0
+  br i1 %t744, label %then.28, label %endif.30
+then.28:
+  %t745 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t745, ptr @.str.1745, i64 58)
+  %t746 = load { ptr, i64 }, ptr %s35
+  %t747 = extractvalue { ptr, i64 } %t746, 0
+  %t748 = extractvalue { ptr, i64 } %t746, 1
+  call void @zevic_sb_add(ptr %t745, ptr %t747, i64 %t748)
+  call void @zevic_sb_finish(ptr %s36, ptr %t745)
+  %t749 = load { ptr, i64 }, ptr %s36
+  call void @"zevic_Zevic_Console_Eprintln"({ ptr, i64 } %t749)
+  %t750 = getelementptr inbounds { i32, [2 x i64] }, ptr %s37, i32 0, i32 0
+  store i32 1, ptr %t750
+  %t751 = load { i32, [2 x i64] }, ptr %s37
+  ret { i32, [2 x i64] } %t751
+endif.30:
+  %t752 = load { ptr, i64 }, ptr %s34
+  %t753 = getelementptr inbounds { i32, [2 x i64] }, ptr %s38, i32 0, i32 0
+  store i32 0, ptr %t753
+  %t754 = insertvalue { { ptr, i64 } } undef, { ptr, i64 } %t752, 0
+  %t755 = getelementptr inbounds { i32, [2 x i64] }, ptr %s38, i32 0, i32 1
+  store { { ptr, i64 } } %t754, ptr %t755
+  %t756 = load { i32, [2 x i64] }, ptr %s38
+  ret { i32, [2 x i64] } %t756
+panic.12:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 371)
   unreachable
 }
 
@@ -130437,7 +131687,7 @@ endif.19:
 for.end.14:
   ret { ptr, i64 } { ptr @.str.198, i64 3 }
 panic.16:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 366)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 459)
   unreachable
 }
 
@@ -130567,7 +131817,7 @@ for.end.10:
   %t66 = extractvalue { ptr, i64 } %t65, 0
   %t67 = extractvalue { ptr, i64 } %t65, 1
   call void @zevic_sb_add(ptr %t63, ptr %t66, i64 %t67)
-  call void @zevic_sb_add(ptr %t63, ptr @.str.1734, i64 3)
+  call void @zevic_sb_add(ptr %t63, ptr @.str.1746, i64 3)
   call void @zevic_sb_finish(ptr %s13, ptr %t63)
   %t68 = load { ptr, i64 }, ptr %s13
   call void @"zevic_Array<String>_Push"(ptr %t62, { ptr, i64 } %t68)
@@ -130613,20 +131863,20 @@ ok.16:
   %t95 = extractvalue { ptr, i64 } %t94, 0
   %t96 = extractvalue { ptr, i64 } %t94, 1
   call void @zevic_sb_add(ptr %t84, ptr %t95, i64 %t96)
-  call void @zevic_sb_add(ptr %t84, ptr @.str.1735, i64 2)
+  call void @zevic_sb_add(ptr %t84, ptr @.str.1747, i64 2)
   call void @zevic_sb_finish(ptr %s17, ptr %t84)
   %t97 = load { ptr, i64 }, ptr %s17
   call void @"zevic_Array<String>_Push"(ptr %t83, { ptr, i64 } %t97)
   br label %for.cond.13
 for.end.15:
   %t98 = load ptr, ptr %s3
-  call void @"zevic_Array<String>_Push"(ptr %t98, { ptr, i64 } { ptr @.str.1736, i64 4 })
+  call void @"zevic_Array<String>_Push"(ptr %t98, { ptr, i64 } { ptr @.str.1748, i64 4 })
   ret void
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 385)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 478)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 389)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 482)
   unreachable
 }
 
@@ -130666,22 +131916,22 @@ entry:
   store ptr %t4, ptr %s2
   %t8 = load ptr, ptr %s2
   %t9 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t9, ptr @.str.1737, i64 78)
+  call void @zevic_sb_add(ptr %t9, ptr @.str.1749, i64 78)
   %t10 = load { ptr, i64 }, ptr %s1
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t9, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t9, ptr @.str.1738, i64 9)
+  call void @zevic_sb_add(ptr %t9, ptr @.str.1750, i64 9)
   %t13 = load { ptr, i64 }, ptr %s1
   %t14 = extractvalue { ptr, i64 } %t13, 0
   %t15 = extractvalue { ptr, i64 } %t13, 1
   call void @zevic_sb_add(ptr %t9, ptr %t14, i64 %t15)
-  call void @zevic_sb_add(ptr %t9, ptr @.str.1739, i64 2)
+  call void @zevic_sb_add(ptr %t9, ptr @.str.1751, i64 2)
   call void @zevic_sb_finish(ptr %s3, ptr %t9)
   %t16 = load { ptr, i64 }, ptr %s3
   call void @"zevic_Array<String>_Push"(ptr %t8, { ptr, i64 } %t16)
   %t17 = load ptr, ptr %s2
-  call void @"zevic_Array<String>_Push"(ptr %t17, { ptr, i64 } { ptr @.str.1740, i64 81 })
+  call void @"zevic_Array<String>_Push"(ptr %t17, { ptr, i64 } { ptr @.str.1752, i64 81 })
   %t18 = load ptr, ptr %s0
   %t19 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t18, i32 0, i32 21
   %t20 = load i1, ptr %t19
@@ -130697,7 +131947,7 @@ and.end.1:
   br i1 %t25, label %then.2, label %endif.4
 then.2:
   %t26 = load ptr, ptr %s2
-  call void @"zevic_Array<String>_Push"(ptr %t26, { ptr, i64 } { ptr @.str.1741, i64 104 })
+  call void @"zevic_Array<String>_Push"(ptr %t26, { ptr, i64 } { ptr @.str.1753, i64 104 })
   br label %endif.4
 endif.4:
   %t27 = call ptr @zevic_alloc(i64 48)
@@ -130949,25 +132199,25 @@ ok.29:
   br label %while.cond.23
 while.end.25:
   %t186 = load ptr, ptr %s2
-  call void @"zevic_Array<String>_Push"(ptr %t186, { ptr, i64 } { ptr @.str.1742, i64 3 })
+  call void @"zevic_Array<String>_Push"(ptr %t186, { ptr, i64 } { ptr @.str.1754, i64 3 })
   br label %for.cond.15
 for.end.17:
   %t187 = load ptr, ptr %s2
-  call void @"zevic_Array<String>_Push"(ptr %t187, { ptr, i64 } { ptr @.str.1743, i64 37 })
+  call void @"zevic_Array<String>_Push"(ptr %t187, { ptr, i64 } { ptr @.str.1755, i64 37 })
   %t188 = load ptr, ptr %s2
   %t189 = call { ptr, i64 } @"zevic_Array<String>_Join"(ptr %t188, { ptr, i64 } { ptr @.str.84, i64 0 })
   ret { ptr, i64 } %t189
 panic.9:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 403)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 496)
   unreachable
 panic.14:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 404)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 497)
   unreachable
 panic.19:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 409)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 502)
   unreachable
 panic.30:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 417)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 510)
   unreachable
 }
 
@@ -130998,7 +132248,7 @@ entry:
   %t0 = load ptr, ptr %s0
   %t1 = getelementptr inbounds { { i32 }, { ptr, i64 }, ptr, { i32, [1 x i64] }, { ptr, i64 }, i32, i1, ptr, ptr, i1, i64, i64, { ptr, i64 }, i32, ptr, i1 }, ptr %t0, i32 0, i32 4
   %t2 = load { ptr, i64 }, ptr %t1
-  %t3 = call { i32, [1 x i64] } @"zevic_Zevic_Text_IndexOf"({ ptr, i64 } %t2, { ptr, i64 } { ptr @.str.1744, i64 2 })
+  %t3 = call { i32, [1 x i64] } @"zevic_Zevic_Text_IndexOf"({ ptr, i64 } %t2, { ptr, i64 } { ptr @.str.1756, i64 2 })
   store { i32, [1 x i64] } %t3, ptr %s1
   %t6 = getelementptr inbounds { i32, [1 x i64] }, ptr %s1, i32 0, i32 0
   %t4 = load i32, ptr %t6
@@ -131050,10 +132300,10 @@ match.end.0:
   %t35 = phi { ptr, i64 } [ %t28, %ok.5 ], [ %t34, %pat.tag.8 ]
   ret { ptr, i64 } %t35
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1694, i32 433)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1696, i32 526)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1694, i32 433)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1696, i32 526)
   unreachable
 }
 
@@ -131137,7 +132387,7 @@ endif.4:
   %t12 = icmp eq i64 %t11, 3
   br i1 %t12, label %then.5, label %endif.7
 then.5:
-  ret { ptr, i64 } { ptr @.str.1745, i64 3 }
+  ret { ptr, i64 } { ptr @.str.1757, i64 3 }
 endif.7:
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { i64, i64, ptr, ptr, i64, i64 }, ptr %t13, i32 0, i32 0
@@ -131161,7 +132411,7 @@ endif.13:
   %t24 = icmp eq i64 %t23, 6
   br i1 %t24, label %then.14, label %endif.16
 then.14:
-  ret { ptr, i64 } { ptr @.str.1746, i64 3 }
+  ret { ptr, i64 } { ptr @.str.1758, i64 3 }
 endif.16:
   %t25 = load ptr, ptr %s0
   %t26 = getelementptr inbounds { i64, i64, ptr, ptr, i64, i64 }, ptr %t25, i32 0, i32 0
@@ -131169,7 +132419,7 @@ endif.16:
   %t28 = icmp eq i64 %t27, 7
   br i1 %t28, label %then.17, label %endif.19
 then.17:
-  ret { ptr, i64 } { ptr @.str.1747, i64 3 }
+  ret { ptr, i64 } { ptr @.str.1759, i64 3 }
 endif.19:
   ret { ptr, i64 } { ptr @.str.393, i64 3 }
 }
@@ -131210,19 +132460,19 @@ ok.6:
 ok.8:
   ret i64 %t16
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 63)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 63)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 63)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 63)
   unreachable
 panic.5:
-  call void @zevic_panic(ptr @.str.95, i64 16, ptr @.str.1748, i32 63)
+  call void @zevic_panic(ptr @.str.95, i64 16, ptr @.str.1760, i32 63)
   unreachable
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 63)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 63)
   unreachable
 panic.9:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 63)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 63)
   unreachable
 }
 
@@ -131463,13 +132713,13 @@ endif.7:
 endif.4:
   ret void
 panic.24:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 80)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 80)
   unreachable
 panic.32:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 85)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 85)
   unreachable
 panic.34:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 88)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 88)
   unreachable
 }
 
@@ -131580,16 +132830,16 @@ ok.15:
 while.end.2:
   ret void
 panic.6:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 111)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 111)
   unreachable
 panic.10:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 111)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 111)
   unreachable
 panic.14:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 111)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 111)
   unreachable
 panic.16:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 112)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 112)
   unreachable
 }
 
@@ -131630,7 +132880,7 @@ endif.2:
   %t21 = phi i8 [ %t20, %ok.3 ], [ 0, %else.1 ]
   ret i8 %t21
 panic.4:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 118)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 118)
   unreachable
 }
 
@@ -131659,7 +132909,7 @@ ok.3:
 endif.2:
   ret i1 false
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 123)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 123)
   unreachable
 }
 
@@ -131729,10 +132979,10 @@ endif.12:
 endif.7:
   ret i1 true
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 135)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 135)
   unreachable
 panic.9:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 137)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 137)
   unreachable
 }
 
@@ -131763,7 +133013,7 @@ ok.3:
 endif.2:
   ret i1 false
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 147)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 147)
   unreachable
 }
 
@@ -131839,13 +133089,13 @@ ok.9:
   %t43 = load { ptr, i64 }, ptr %s2
   ret { ptr, i64 } %t43
 panic.6:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 156)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 156)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 157)
   unreachable
 panic.10:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1748, i32 159)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 159)
   unreachable
 }
 
@@ -132020,25 +133270,25 @@ endif.22:
   %t46 = phi i64 [ %t43, %ok.23 ], [ %t45, %else.21 ]
   ret i64 %t46
 panic.3:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 170)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 170)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 176)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 176)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 176)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 176)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 176)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 176)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 176)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 176)
   unreachable
 panic.19:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 177)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 177)
   unreachable
 panic.24:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 179)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 179)
   unreachable
 }
 
@@ -132167,7 +133417,7 @@ then.11:
   %t67 = call i64 @"zevic_Zevicc_Rch_parseNum"({ ptr, i64 } %t66)
   store i64 %t67, ptr %t64
   %t68 = load ptr, ptr %s0
-  %t69 = call i1 @"zevic_Zevicc_Rch_Cur_EatWord"(ptr %t68, { ptr, i64 } { ptr @.str.1749, i64 1 })
+  %t69 = call i1 @"zevic_Zevicc_Rch_Cur_EatWord"(ptr %t68, { ptr, i64 } { ptr @.str.1761, i64 1 })
   %t70 = load ptr, ptr %s2
   %t71 = getelementptr inbounds { i64, i64, ptr, ptr, i64, i64 }, ptr %t70, i32 0, i32 2
   %t72 = load ptr, ptr %t71
@@ -132218,7 +133468,7 @@ else.21:
   %t96 = load { ptr, i64 }, ptr %s3
   %t98 = extractvalue { ptr, i64 } %t96, 0
   %t99 = extractvalue { ptr, i64 } %t96, 1
-  %t100 = call i32 @zevic_str_eq(ptr %t98, i64 %t99, ptr @.str.1745, i64 3)
+  %t100 = call i32 @zevic_str_eq(ptr %t98, i64 %t99, ptr @.str.1757, i64 3)
   %t97 = icmp ne i32 %t100, 0
   br i1 %t97, label %then.23, label %else.24
 then.23:
@@ -132473,19 +133723,19 @@ endif.12:
 endif.2:
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 240)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 240)
   unreachable
 panic.9:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 241)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 241)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 246)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 246)
   unreachable
 panic.19:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 246)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 246)
   unreachable
 panic.21:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 247)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 247)
   unreachable
 }
 
@@ -132668,10 +133918,10 @@ for.end.7:
   %t79 = call { ptr, i64 } @"zevic_Zevic_Text_Join"(ptr %t78, { ptr, i64 } { ptr @.str.257, i64 2 })
   ret { ptr, i64 } %t79
 panic.9:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 276)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 276)
   unreachable
 panic.20:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 284)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 284)
   unreachable
 }
 
@@ -132839,13 +134089,13 @@ ok.34:
 while.end.12:
   ret i1 true
 panic.4:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 306)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 306)
   unreachable
 panic.14:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 312)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 312)
   unreachable
 panic.35:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 316)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 316)
   unreachable
 }
 
@@ -132939,16 +134189,16 @@ endif.15:
   %t45 = phi { ptr, i64 } [ %t39, %then.13 ], [ %t44, %else.14 ]
   ret { ptr, i64 } %t45
 panic.1:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1748, i32 323)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 323)
   unreachable
 panic.5:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 324)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 324)
   unreachable
 panic.10:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 325)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 325)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1748, i32 325)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 325)
   unreachable
 }
 
@@ -133015,16 +134265,16 @@ endif.8:
   %t33 = load { ptr, i64 }, ptr %s2
   ret { ptr, i64 } %t33
 panic.1:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1748, i32 331)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 331)
   unreachable
 panic.5:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 332)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 332)
   unreachable
 panic.10:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 333)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 333)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1748, i32 333)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 333)
   unreachable
 }
 
@@ -133093,7 +134343,7 @@ entry:
   %s3 = alloca { ptr, i64 }, align 8
   store ptr %this, ptr %s0
   %t0 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t0, ptr @.str.1749, i64 1)
+  call void @zevic_sb_add(ptr %t0, ptr @.str.1761, i64 1)
   %t1 = load ptr, ptr %s0
   %t2 = getelementptr inbounds { ptr, ptr, ptr, ptr, ptr, ptr, ptr, i64, i64, { ptr, i64 }, ptr, { ptr, i64 } }, ptr %t1, i32 0, i32 7
   %t3 = load i64, ptr %t2
@@ -133117,7 +134367,7 @@ ok.0:
   %t14 = load { ptr, i64 }, ptr %s3
   ret { ptr, i64 } %t14
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 384)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 384)
   unreachable
 }
 
@@ -133203,7 +134453,7 @@ entry:
   %t5 = extractvalue { ptr, i64 } %t4, 0
   %t6 = extractvalue { ptr, i64 } %t4, 1
   call void @zevic_sb_add(ptr %t3, ptr %t5, i64 %t6)
-  call void @zevic_sb_add(ptr %t3, ptr @.str.1750, i64 10)
+  call void @zevic_sb_add(ptr %t3, ptr @.str.1762, i64 10)
   %t7 = load { ptr, i64 }, ptr %s1
   %t8 = extractvalue { ptr, i64 } %t7, 0
   %t9 = extractvalue { ptr, i64 } %t7, 1
@@ -133254,7 +134504,7 @@ endif.2:
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t9, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t9, ptr @.str.1751, i64 11)
+  call void @zevic_sb_add(ptr %t9, ptr @.str.1763, i64 11)
   %t13 = load { ptr, i64 }, ptr %s1
   %t14 = extractvalue { ptr, i64 } %t13, 0
   %t15 = extractvalue { ptr, i64 } %t13, 1
@@ -133337,14 +134587,14 @@ ok.9:
   %t21 = getelementptr inbounds { ptr, ptr, ptr, ptr, ptr, ptr, ptr, i64, i64, { ptr, i64 }, ptr, { ptr, i64 } }, ptr %t20, i32 0, i32 6
   %t22 = load ptr, ptr %t21
   %t23 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t23, ptr @.str.1752, i64 7)
+  call void @zevic_sb_add(ptr %t23, ptr @.str.1764, i64 7)
   %t24 = load i64, ptr %s5
   call void @zevic_i64_to_str(ptr %s6, i64 %t24)
   %t25 = load { ptr, i64 }, ptr %s6
   %t26 = extractvalue { ptr, i64 } %t25, 0
   %t27 = extractvalue { ptr, i64 } %t25, 1
   call void @zevic_sb_add(ptr %t23, ptr %t26, i64 %t27)
-  call void @zevic_sb_add(ptr %t23, ptr @.str.1753, i64 7)
+  call void @zevic_sb_add(ptr %t23, ptr @.str.1765, i64 7)
   %t28 = load i64, ptr %s3
   call void @zevic_i64_to_str(ptr %s7, i64 %t28)
   %t29 = load { ptr, i64 }, ptr %s7
@@ -133372,7 +134622,7 @@ ok.9:
   %t42 = extractvalue { ptr, i64 } %t41, 0
   %t43 = extractvalue { ptr, i64 } %t41, 1
   call void @zevic_sb_add(ptr %t40, ptr %t42, i64 %t43)
-  call void @zevic_sb_add(ptr %t40, ptr @.str.1754, i64 12)
+  call void @zevic_sb_add(ptr %t40, ptr @.str.1766, i64 12)
   %t44 = load i64, ptr %s5
   call void @zevic_i64_to_str(ptr %s11, i64 %t44)
   %t45 = load { ptr, i64 }, ptr %s11
@@ -133385,7 +134635,7 @@ ok.9:
   %t49 = load { ptr, i64 }, ptr %s10
   ret { ptr, i64 } %t49
 panic.10:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 418)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 418)
   unreachable
 }
 
@@ -133413,7 +134663,7 @@ endif.2:
   store { ptr, i64 } %t4, ptr %s4
   %t5 = load ptr, ptr %s0
   %t6 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t6, ptr @.str.1755, i64 8)
+  call void @zevic_sb_add(ptr %t6, ptr @.str.1767, i64 8)
   %t7 = load { ptr, i64 }, ptr %s1
   %t8 = extractvalue { ptr, i64 } %t7, 0
   %t9 = extractvalue { ptr, i64 } %t7, 1
@@ -133475,13 +134725,13 @@ entry:
   store i1 %p3, ptr %s4
   %t0 = load ptr, ptr %s0
   %t1 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t1, ptr @.str.1756, i64 6)
+  call void @zevic_sb_add(ptr %t1, ptr @.str.1768, i64 6)
   %t2 = load ptr, ptr %s1
   %t3 = call { ptr, i64 } @"zevic_Zevicc_Rch_Ty_R"(ptr %t2)
   %t4 = extractvalue { ptr, i64 } %t3, 0
   %t5 = extractvalue { ptr, i64 } %t3, 1
   call void @zevic_sb_add(ptr %t1, ptr %t4, i64 %t5)
-  call void @zevic_sb_add(ptr %t1, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t1, ptr @.str.1769, i64 2)
   %t6 = load { ptr, i64 }, ptr %s2
   %t7 = extractvalue { ptr, i64 } %t6, 0
   %t8 = extractvalue { ptr, i64 } %t6, 1
@@ -133498,7 +134748,7 @@ then.0:
 else.1:
   br label %endif.2
 endif.2:
-  %t13 = phi { ptr, i64 } [ { ptr @.str.1758, i64 9 }, %then.0 ], [ { ptr @.str.84, i64 0 }, %else.1 ]
+  %t13 = phi { ptr, i64 } [ { ptr @.str.1770, i64 9 }, %then.0 ], [ { ptr @.str.84, i64 0 }, %else.1 ]
   %t14 = extractvalue { ptr, i64 } %t13, 0
   %t15 = extractvalue { ptr, i64 } %t13, 1
   call void @zevic_sb_add(ptr %t1, ptr %t14, i64 %t15)
@@ -133528,13 +134778,13 @@ entry:
   %t5 = extractvalue { ptr, i64 } %t4, 0
   %t6 = extractvalue { ptr, i64 } %t4, 1
   call void @zevic_sb_add(ptr %t3, ptr %t5, i64 %t6)
-  call void @zevic_sb_add(ptr %t3, ptr @.str.1759, i64 8)
+  call void @zevic_sb_add(ptr %t3, ptr @.str.1771, i64 8)
   %t7 = load ptr, ptr %s1
   %t8 = call { ptr, i64 } @"zevic_Zevicc_Rch_Ty_R"(ptr %t7)
   %t9 = extractvalue { ptr, i64 } %t8, 0
   %t10 = extractvalue { ptr, i64 } %t8, 1
   call void @zevic_sb_add(ptr %t3, ptr %t9, i64 %t10)
-  call void @zevic_sb_add(ptr %t3, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t3, ptr @.str.1769, i64 2)
   %t11 = load { ptr, i64 }, ptr %s2
   %t12 = extractvalue { ptr, i64 } %t11, 0
   %t13 = extractvalue { ptr, i64 } %t11, 1
@@ -133604,7 +134854,7 @@ or.rhs.7:
   %t21 = load { ptr, i64 }, ptr %s2
   %t23 = extractvalue { ptr, i64 } %t21, 0
   %t24 = extractvalue { ptr, i64 } %t21, 1
-  %t25 = call i32 @zevic_str_eq(ptr %t23, i64 %t24, ptr @.str.1760, i64 6)
+  %t25 = call i32 @zevic_str_eq(ptr %t23, i64 %t24, ptr @.str.1772, i64 6)
   %t22 = icmp ne i32 %t25, 0
   br label %or.end.8
 or.end.8:
@@ -133624,7 +134874,7 @@ then.9:
   %t34 = extractvalue { ptr, i64 } %t33, 0
   %t35 = extractvalue { ptr, i64 } %t33, 1
   call void @zevic_sb_add(ptr %t32, ptr %t34, i64 %t35)
-  call void @zevic_sb_add(ptr %t32, ptr @.str.1761, i64 17)
+  call void @zevic_sb_add(ptr %t32, ptr @.str.1773, i64 17)
   %t36 = load { ptr, i64 }, ptr %s3
   %t37 = extractvalue { ptr, i64 } %t36, 0
   %t38 = extractvalue { ptr, i64 } %t36, 1
@@ -133656,7 +134906,7 @@ then.14:
   %t53 = extractvalue { ptr, i64 } %t52, 0
   %t54 = extractvalue { ptr, i64 } %t52, 1
   call void @zevic_sb_add(ptr %t51, ptr %t53, i64 %t54)
-  call void @zevic_sb_add(ptr %t51, ptr @.str.1762, i64 14)
+  call void @zevic_sb_add(ptr %t51, ptr @.str.1774, i64 14)
   %t55 = load { ptr, i64 }, ptr %s2
   %t56 = call { ptr, i64 } @"zevic_Zevicc_Rch_Sym"({ ptr, i64 } %t55)
   %t57 = extractvalue { ptr, i64 } %t56, 0
@@ -133683,7 +134933,7 @@ endif.16:
   %t70 = extractvalue { ptr, i64 } %t69, 0
   %t71 = extractvalue { ptr, i64 } %t69, 1
   call void @zevic_sb_add(ptr %t68, ptr %t70, i64 %t71)
-  call void @zevic_sb_add(ptr %t68, ptr @.str.1761, i64 17)
+  call void @zevic_sb_add(ptr %t68, ptr @.str.1773, i64 17)
   %t72 = load { ptr, i64 }, ptr %s8
   %t73 = extractvalue { ptr, i64 } %t72, 0
   %t74 = extractvalue { ptr, i64 } %t72, 1
@@ -133721,7 +134971,7 @@ or.rhs.22:
   %t92 = load { ptr, i64 }, ptr %s2
   %t94 = extractvalue { ptr, i64 } %t92, 0
   %t95 = extractvalue { ptr, i64 } %t92, 1
-  %t96 = call i32 @zevic_str_eq(ptr %t94, i64 %t95, ptr @.str.1760, i64 6)
+  %t96 = call i32 @zevic_str_eq(ptr %t94, i64 %t95, ptr @.str.1772, i64 6)
   %t93 = icmp ne i32 %t96, 0
   br label %or.end.23
 or.end.23:
@@ -133735,13 +134985,13 @@ then.24:
   %t101 = extractvalue { ptr, i64 } %t100, 0
   %t102 = extractvalue { ptr, i64 } %t100, 1
   call void @zevic_sb_add(ptr %t99, ptr %t101, i64 %t102)
-  call void @zevic_sb_add(ptr %t99, ptr @.str.1763, i64 10)
+  call void @zevic_sb_add(ptr %t99, ptr @.str.1775, i64 10)
   %t103 = load ptr, ptr %s1
   %t104 = call { ptr, i64 } @"zevic_Zevicc_Rch_Ty_R"(ptr %t103)
   %t105 = extractvalue { ptr, i64 } %t104, 0
   %t106 = extractvalue { ptr, i64 } %t104, 1
   call void @zevic_sb_add(ptr %t99, ptr %t105, i64 %t106)
-  call void @zevic_sb_add(ptr %t99, ptr @.str.1764, i64 4)
+  call void @zevic_sb_add(ptr %t99, ptr @.str.1776, i64 4)
   call void @zevic_sb_finish(ptr %s12, ptr %t99)
   %t107 = load { ptr, i64 }, ptr %s12
   call void @"zevic_Zevicc_Rch_Fn_E"(ptr %t98, { ptr, i64 } %t107)
@@ -133758,7 +135008,7 @@ then.27:
   %t113 = extractvalue { ptr, i64 } %t112, 0
   %t114 = extractvalue { ptr, i64 } %t112, 1
   call void @zevic_sb_add(ptr %t111, ptr %t113, i64 %t114)
-  call void @zevic_sb_add(ptr %t111, ptr @.str.1763, i64 10)
+  call void @zevic_sb_add(ptr %t111, ptr @.str.1775, i64 10)
   %t115 = load ptr, ptr %s1
   %t116 = call { ptr, i64 } @"zevic_Zevicc_Rch_Ty_R"(ptr %t115)
   %t117 = extractvalue { ptr, i64 } %t116, 0
@@ -133777,7 +135027,7 @@ then.27:
 else.28:
   %t124 = load ptr, ptr %s0
   %t125 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t125, ptr @.str.1765, i64 15)
+  call void @zevic_sb_add(ptr %t125, ptr @.str.1777, i64 15)
   %t126 = load { ptr, i64 }, ptr %s2
   %t127 = extractvalue { ptr, i64 } %t126, 0
   %t128 = extractvalue { ptr, i64 } %t126, 1
@@ -133792,13 +135042,13 @@ else.28:
   %t133 = extractvalue { ptr, i64 } %t132, 0
   %t134 = extractvalue { ptr, i64 } %t132, 1
   call void @zevic_sb_add(ptr %t131, ptr %t133, i64 %t134)
-  call void @zevic_sb_add(ptr %t131, ptr @.str.1763, i64 10)
+  call void @zevic_sb_add(ptr %t131, ptr @.str.1775, i64 10)
   %t135 = load ptr, ptr %s1
   %t136 = call { ptr, i64 } @"zevic_Zevicc_Rch_Ty_R"(ptr %t135)
   %t137 = extractvalue { ptr, i64 } %t136, 0
   %t138 = extractvalue { ptr, i64 } %t136, 1
   call void @zevic_sb_add(ptr %t131, ptr %t137, i64 %t138)
-  call void @zevic_sb_add(ptr %t131, ptr @.str.1764, i64 4)
+  call void @zevic_sb_add(ptr %t131, ptr @.str.1776, i64 4)
   call void @zevic_sb_finish(ptr %s15, ptr %t131)
   %t139 = load { ptr, i64 }, ptr %s15
   call void @"zevic_Zevicc_Rch_Fn_E"(ptr %t130, { ptr, i64 } %t139)
@@ -133852,7 +135102,7 @@ or.rhs.37:
   %t167 = load { ptr, i64 }, ptr %s2
   %t169 = extractvalue { ptr, i64 } %t167, 0
   %t170 = extractvalue { ptr, i64 } %t167, 1
-  %t171 = call i32 @zevic_str_eq(ptr %t169, i64 %t170, ptr @.str.1760, i64 6)
+  %t171 = call i32 @zevic_str_eq(ptr %t169, i64 %t170, ptr @.str.1772, i64 6)
   %t168 = icmp ne i32 %t171, 0
   br label %or.end.38
 or.end.38:
@@ -133896,7 +135146,7 @@ endif.46:
   %t195 = call { ptr, i64 } @"zevic_Zevicc_Rch_Fn_Iconst"(ptr %t191, { ptr, i64 } %t193, i64 %t194)
   ret { ptr, i64 } %t195
 panic.13:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 456)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 456)
   unreachable
 }
 
@@ -133973,7 +135223,7 @@ arm.next.10:
 pat.tag.13:
   %t39 = load ptr, ptr %s0
   %t40 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t40, ptr @.str.1766, i64 14)
+  call void @zevic_sb_add(ptr %t40, ptr @.str.1778, i64 14)
   %t41 = load { ptr, i64 }, ptr %s1
   %t42 = extractvalue { ptr, i64 } %t41, 0
   %t43 = extractvalue { ptr, i64 } %t41, 1
@@ -133981,7 +135231,7 @@ pat.tag.13:
   call void @zevic_sb_finish(ptr %s6, ptr %t40)
   %t44 = load { ptr, i64 }, ptr %s6
   call void @"zevic_Zevicc_Rch_Fn_Fail"(ptr %t39, { ptr, i64 } %t44)
-  ret { ptr, i64 } { ptr @.str.1767, i64 3 }
+  ret { ptr, i64 } { ptr @.str.1779, i64 3 }
 arm.next.12:
   unreachable
 match.end.9:
@@ -134014,10 +135264,10 @@ endif.16:
   %t63 = call { ptr, i64 } @"zevic_Zevicc_Rch_Fn_ScalarConst"(ptr %t60, ptr %t61, { ptr, i64 } %t62)
   ret { ptr, i64 } %t63
 panic.3:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 493)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 493)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1748, i32 494)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 494)
   unreachable
 }
 
@@ -134055,7 +135305,7 @@ or.rhs.0:
   %t5 = load { ptr, i64 }, ptr %s1
   %t7 = extractvalue { ptr, i64 } %t5, 0
   %t8 = extractvalue { ptr, i64 } %t5, 1
-  %t9 = call i32 @zevic_str_eq(ptr %t7, i64 %t8, ptr @.str.1760, i64 6)
+  %t9 = call i32 @zevic_str_eq(ptr %t7, i64 %t8, ptr @.str.1772, i64 6)
   %t6 = icmp ne i32 %t9, 0
   br label %or.end.1
 or.end.1:
@@ -134082,7 +135332,7 @@ then.5:
   store { ptr, i64 } %t22, ptr %s5
   %t23 = load ptr, ptr %s0
   %t24 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t24, ptr @.str.1768, i64 8)
+  call void @zevic_sb_add(ptr %t24, ptr @.str.1780, i64 8)
   %t25 = load { ptr, i64 }, ptr %s3
   %t26 = extractvalue { ptr, i64 } %t25, 0
   %t27 = extractvalue { ptr, i64 } %t25, 1
@@ -134266,13 +135516,13 @@ ok.35:
 while.end.23:
   ret void
 panic.11:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 521)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 521)
   unreachable
 panic.31:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 539)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 539)
   unreachable
 panic.36:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 547)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 547)
   unreachable
 }
 
@@ -134647,55 +135897,55 @@ ok.79:
   %t222 = load { ptr, i64 }, ptr %s7
   ret { ptr, i64 } %t222
 panic.8:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 560)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 560)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 562)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 562)
   unreachable
 panic.22:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 565)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 565)
   unreachable
 panic.24:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 567)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 567)
   unreachable
 panic.31:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1748, i32 572)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 572)
   unreachable
 panic.38:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 575)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 575)
   unreachable
 panic.42:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 576)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 576)
   unreachable
 panic.47:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 577)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 577)
   unreachable
 panic.54:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 578)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 578)
   unreachable
 panic.56:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 579)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 579)
   unreachable
 panic.58:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 581)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 581)
   unreachable
 panic.65:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 583)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 583)
   unreachable
 panic.67:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 584)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 584)
   unreachable
 panic.69:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1748, i32 587)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 587)
   unreachable
 panic.76:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 589)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 589)
   unreachable
 panic.78:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 590)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 590)
   unreachable
 panic.80:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1748, i32 592)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 592)
   unreachable
 }
 
@@ -134718,7 +135968,7 @@ ok.0:
   %t8 = load { ptr, i64 }, ptr %s1
   ret { ptr, i64 } %t8
 panic.1:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1748, i32 598)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 598)
   unreachable
 }
 
@@ -134739,7 +135989,7 @@ entry:
   br label %loop.body.0
 loop.body.0:
   %t2 = load { ptr, i64 }, ptr %s1
-  %t3 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t2, { ptr, i64 } { ptr @.str.1769, i64 8 })
+  %t3 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t2, { ptr, i64 } { ptr @.str.1781, i64 8 })
   br i1 %t3, label %then.2, label %else.3
 then.2:
   %t4 = load { ptr, i64 }, ptr %s1
@@ -134759,7 +136009,7 @@ ok.5:
   br label %endif.4
 else.3:
   %t14 = load { ptr, i64 }, ptr %s1
-  %t15 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t14, { ptr, i64 } { ptr @.str.1770, i64 8 })
+  %t15 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t14, { ptr, i64 } { ptr @.str.1782, i64 8 })
   br i1 %t15, label %then.7, label %else.8
 then.7:
   %t16 = load { ptr, i64 }, ptr %s1
@@ -134779,7 +136029,7 @@ ok.10:
   br label %endif.9
 else.8:
   %t26 = load { ptr, i64 }, ptr %s1
-  %t27 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t26, { ptr, i64 } { ptr @.str.1771, i64 8 })
+  %t27 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t26, { ptr, i64 } { ptr @.str.1783, i64 8 })
   br i1 %t27, label %then.12, label %else.13
 then.12:
   %t28 = load { ptr, i64 }, ptr %s1
@@ -134845,16 +136095,16 @@ match.end.17:
   %t58 = load { ptr, i64 }, ptr %s1
   ret { ptr, i64 } %t58
 panic.6:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1748, i32 606)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 606)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1748, i32 608)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 608)
   unreachable
 panic.16:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1748, i32 610)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 610)
   unreachable
 panic.21:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1748, i32 617)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 617)
   unreachable
 }
 
@@ -134940,7 +136190,7 @@ for.end.2:
   %t25 = load ptr, ptr %s1
   ret ptr %t25
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 639)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 639)
   unreachable
 }
 
@@ -135047,16 +136297,16 @@ for.end.2:
   %t54 = load ptr, ptr %s3
   ret ptr %t54
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 649)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 649)
   unreachable
 panic.9:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 651)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 651)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 654)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 654)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 654)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 654)
   unreachable
 }
 
@@ -135310,7 +136560,7 @@ then.0:
   %t32 = extractvalue { ptr, i64 } %t31, 0
   %t33 = extractvalue { ptr, i64 } %t31, 1
   call void @zevic_sb_add(ptr %t30, ptr %t32, i64 %t33)
-  call void @zevic_sb_add(ptr %t30, ptr @.str.1772, i64 17)
+  call void @zevic_sb_add(ptr %t30, ptr @.str.1784, i64 17)
   %t34 = load { ptr, i64 }, ptr %s3
   %t35 = extractvalue { ptr, i64 } %t34, 0
   %t36 = extractvalue { ptr, i64 } %t34, 1
@@ -135325,7 +136575,7 @@ then.0:
   %t41 = extractvalue { ptr, i64 } %t40, 0
   %t42 = extractvalue { ptr, i64 } %t40, 1
   call void @zevic_sb_add(ptr %t39, ptr %t41, i64 %t42)
-  call void @zevic_sb_add(ptr %t39, ptr @.str.1772, i64 17)
+  call void @zevic_sb_add(ptr %t39, ptr @.str.1784, i64 17)
   %t43 = load { ptr, i64 }, ptr %s4
   %t44 = extractvalue { ptr, i64 } %t43, 0
   %t45 = extractvalue { ptr, i64 } %t43, 1
@@ -135418,7 +136668,7 @@ endif.5:
   %t85 = extractvalue { ptr, i64 } %t84, 0
   %t86 = extractvalue { ptr, i64 } %t84, 1
   call void @zevic_sb_add(ptr %t77, ptr %t85, i64 %t86)
-  call void @zevic_sb_add(ptr %t77, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t77, ptr @.str.1769, i64 2)
   %t87 = load i1, ptr %s12
   br i1 %t87, label %then.15, label %else.16
 then.15:
@@ -135567,12 +136817,12 @@ then.0:
   %t35 = extractvalue { ptr, i64 } %t34, 0
   %t36 = extractvalue { ptr, i64 } %t34, 1
   call void @zevic_sb_add(ptr %t33, ptr %t35, i64 %t36)
-  call void @zevic_sb_add(ptr %t33, ptr @.str.1773, i64 11)
+  call void @zevic_sb_add(ptr %t33, ptr @.str.1785, i64 11)
   %t37 = load { ptr, i64 }, ptr %s5
   %t38 = extractvalue { ptr, i64 } %t37, 0
   %t39 = extractvalue { ptr, i64 } %t37, 1
   call void @zevic_sb_add(ptr %t33, ptr %t38, i64 %t39)
-  call void @zevic_sb_add(ptr %t33, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t33, ptr @.str.1769, i64 2)
   %t40 = load { ptr, i64 }, ptr %s3
   %t41 = extractvalue { ptr, i64 } %t40, 0
   %t42 = extractvalue { ptr, i64 } %t40, 1
@@ -135601,12 +136851,12 @@ then.3:
   %t55 = extractvalue { ptr, i64 } %t54, 0
   %t56 = extractvalue { ptr, i64 } %t54, 1
   call void @zevic_sb_add(ptr %t53, ptr %t55, i64 %t56)
-  call void @zevic_sb_add(ptr %t53, ptr @.str.1774, i64 11)
+  call void @zevic_sb_add(ptr %t53, ptr @.str.1786, i64 11)
   %t57 = load { ptr, i64 }, ptr %s5
   %t58 = extractvalue { ptr, i64 } %t57, 0
   %t59 = extractvalue { ptr, i64 } %t57, 1
   call void @zevic_sb_add(ptr %t53, ptr %t58, i64 %t59)
-  call void @zevic_sb_add(ptr %t53, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t53, ptr @.str.1769, i64 2)
   %t60 = load { ptr, i64 }, ptr %s3
   %t61 = extractvalue { ptr, i64 } %t60, 0
   %t62 = extractvalue { ptr, i64 } %t60, 1
@@ -135635,12 +136885,12 @@ then.6:
   %t75 = extractvalue { ptr, i64 } %t74, 0
   %t76 = extractvalue { ptr, i64 } %t74, 1
   call void @zevic_sb_add(ptr %t73, ptr %t75, i64 %t76)
-  call void @zevic_sb_add(ptr %t73, ptr @.str.1775, i64 11)
+  call void @zevic_sb_add(ptr %t73, ptr @.str.1787, i64 11)
   %t77 = load { ptr, i64 }, ptr %s5
   %t78 = extractvalue { ptr, i64 } %t77, 0
   %t79 = extractvalue { ptr, i64 } %t77, 1
   call void @zevic_sb_add(ptr %t73, ptr %t78, i64 %t79)
-  call void @zevic_sb_add(ptr %t73, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t73, ptr @.str.1769, i64 2)
   %t80 = load { ptr, i64 }, ptr %s3
   %t81 = extractvalue { ptr, i64 } %t80, 0
   %t82 = extractvalue { ptr, i64 } %t80, 1
@@ -135669,12 +136919,12 @@ then.9:
   %t95 = extractvalue { ptr, i64 } %t94, 0
   %t96 = extractvalue { ptr, i64 } %t94, 1
   call void @zevic_sb_add(ptr %t93, ptr %t95, i64 %t96)
-  call void @zevic_sb_add(ptr %t93, ptr @.str.1774, i64 11)
+  call void @zevic_sb_add(ptr %t93, ptr @.str.1786, i64 11)
   %t97 = load { ptr, i64 }, ptr %s5
   %t98 = extractvalue { ptr, i64 } %t97, 0
   %t99 = extractvalue { ptr, i64 } %t97, 1
   call void @zevic_sb_add(ptr %t93, ptr %t98, i64 %t99)
-  call void @zevic_sb_add(ptr %t93, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t93, ptr @.str.1769, i64 2)
   %t100 = load { ptr, i64 }, ptr %s4
   %t101 = extractvalue { ptr, i64 } %t100, 0
   %t102 = extractvalue { ptr, i64 } %t100, 1
@@ -135703,12 +136953,12 @@ then.12:
   %t115 = extractvalue { ptr, i64 } %t114, 0
   %t116 = extractvalue { ptr, i64 } %t114, 1
   call void @zevic_sb_add(ptr %t113, ptr %t115, i64 %t116)
-  call void @zevic_sb_add(ptr %t113, ptr @.str.1775, i64 11)
+  call void @zevic_sb_add(ptr %t113, ptr @.str.1787, i64 11)
   %t117 = load { ptr, i64 }, ptr %s5
   %t118 = extractvalue { ptr, i64 } %t117, 0
   %t119 = extractvalue { ptr, i64 } %t117, 1
   call void @zevic_sb_add(ptr %t113, ptr %t118, i64 %t119)
-  call void @zevic_sb_add(ptr %t113, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t113, ptr @.str.1769, i64 2)
   %t120 = load { ptr, i64 }, ptr %s4
   %t121 = extractvalue { ptr, i64 } %t120, 0
   %t122 = extractvalue { ptr, i64 } %t120, 1
@@ -135737,12 +136987,12 @@ then.15:
   %t135 = extractvalue { ptr, i64 } %t134, 0
   %t136 = extractvalue { ptr, i64 } %t134, 1
   call void @zevic_sb_add(ptr %t133, ptr %t135, i64 %t136)
-  call void @zevic_sb_add(ptr %t133, ptr @.str.1776, i64 12)
+  call void @zevic_sb_add(ptr %t133, ptr @.str.1788, i64 12)
   %t137 = load { ptr, i64 }, ptr %s5
   %t138 = extractvalue { ptr, i64 } %t137, 0
   %t139 = extractvalue { ptr, i64 } %t137, 1
   call void @zevic_sb_add(ptr %t133, ptr %t138, i64 %t139)
-  call void @zevic_sb_add(ptr %t133, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t133, ptr @.str.1769, i64 2)
   %t140 = load { ptr, i64 }, ptr %s3
   %t141 = extractvalue { ptr, i64 } %t140, 0
   %t142 = extractvalue { ptr, i64 } %t140, 1
@@ -135760,7 +137010,7 @@ else.16:
   %t147 = load { ptr, i64 }, ptr %s6
   %t149 = extractvalue { ptr, i64 } %t147, 0
   %t150 = extractvalue { ptr, i64 } %t147, 1
-  %t151 = call i32 @zevic_str_eq(ptr %t149, i64 %t150, ptr @.str.1777, i64 3)
+  %t151 = call i32 @zevic_str_eq(ptr %t149, i64 %t150, ptr @.str.1789, i64 3)
   %t148 = icmp ne i32 %t151, 0
   br i1 %t148, label %then.18, label %else.19
 then.18:
@@ -135774,12 +137024,12 @@ then.18:
   %t157 = extractvalue { ptr, i64 } %t156, 0
   %t158 = extractvalue { ptr, i64 } %t156, 1
   call void @zevic_sb_add(ptr %t155, ptr %t157, i64 %t158)
-  call void @zevic_sb_add(ptr %t155, ptr @.str.1776, i64 12)
+  call void @zevic_sb_add(ptr %t155, ptr @.str.1788, i64 12)
   %t159 = load { ptr, i64 }, ptr %s5
   %t160 = extractvalue { ptr, i64 } %t159, 0
   %t161 = extractvalue { ptr, i64 } %t159, 1
   call void @zevic_sb_add(ptr %t155, ptr %t160, i64 %t161)
-  call void @zevic_sb_add(ptr %t155, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t155, ptr @.str.1769, i64 2)
   %t162 = load { ptr, i64 }, ptr %s3
   %t163 = extractvalue { ptr, i64 } %t162, 0
   %t164 = extractvalue { ptr, i64 } %t162, 1
@@ -135802,7 +137052,7 @@ then.18:
   %t174 = extractvalue { ptr, i64 } %t173, 0
   %t175 = extractvalue { ptr, i64 } %t173, 1
   call void @zevic_sb_add(ptr %t172, ptr %t174, i64 %t175)
-  call void @zevic_sb_add(ptr %t172, ptr @.str.1778, i64 11)
+  call void @zevic_sb_add(ptr %t172, ptr @.str.1790, i64 11)
   %t176 = load { ptr, i64 }, ptr %s14
   %t177 = extractvalue { ptr, i64 } %t176, 0
   %t178 = extractvalue { ptr, i64 } %t176, 1
@@ -135834,12 +137084,12 @@ then.21:
   %t193 = extractvalue { ptr, i64 } %t192, 0
   %t194 = extractvalue { ptr, i64 } %t192, 1
   call void @zevic_sb_add(ptr %t191, ptr %t193, i64 %t194)
-  call void @zevic_sb_add(ptr %t191, ptr @.str.1773, i64 11)
+  call void @zevic_sb_add(ptr %t191, ptr @.str.1785, i64 11)
   %t195 = load { ptr, i64 }, ptr %s5
   %t196 = extractvalue { ptr, i64 } %t195, 0
   %t197 = extractvalue { ptr, i64 } %t195, 1
   call void @zevic_sb_add(ptr %t191, ptr %t196, i64 %t197)
-  call void @zevic_sb_add(ptr %t191, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t191, ptr @.str.1769, i64 2)
   %t198 = load { ptr, i64 }, ptr %s3
   %t199 = extractvalue { ptr, i64 } %t198, 0
   %t200 = extractvalue { ptr, i64 } %t198, 1
@@ -135862,7 +137112,7 @@ then.21:
   %t210 = extractvalue { ptr, i64 } %t209, 0
   %t211 = extractvalue { ptr, i64 } %t209, 1
   call void @zevic_sb_add(ptr %t208, ptr %t210, i64 %t211)
-  call void @zevic_sb_add(ptr %t208, ptr @.str.1778, i64 11)
+  call void @zevic_sb_add(ptr %t208, ptr @.str.1790, i64 11)
   %t212 = load { ptr, i64 }, ptr %s18
   %t213 = extractvalue { ptr, i64 } %t212, 0
   %t214 = extractvalue { ptr, i64 } %t212, 1
@@ -135879,7 +137129,7 @@ then.21:
 else.22:
   %t219 = load ptr, ptr %s0
   %t220 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t220, ptr @.str.1779, i64 5)
+  call void @zevic_sb_add(ptr %t220, ptr @.str.1791, i64 5)
   %t221 = load { ptr, i64 }, ptr %s6
   %t222 = extractvalue { ptr, i64 } %t221, 0
   %t223 = extractvalue { ptr, i64 } %t221, 1
@@ -135998,7 +137248,7 @@ entry:
   %t21 = load { ptr, i64 }, ptr %s4
   %t23 = extractvalue { ptr, i64 } %t21, 0
   %t24 = extractvalue { ptr, i64 } %t21, 1
-  %t25 = call i32 @zevic_str_eq(ptr %t23, i64 %t24, ptr @.str.1780, i64 7)
+  %t25 = call i32 @zevic_str_eq(ptr %t23, i64 %t24, ptr @.str.1792, i64 7)
   %t22 = icmp ne i32 %t25, 0
   br i1 %t22, label %and.rhs.0, label %and.end.1
 and.rhs.0:
@@ -136054,13 +137304,13 @@ else.11:
   %t55 = extractvalue { ptr, i64 } %t54, 0
   %t56 = extractvalue { ptr, i64 } %t54, 1
   call void @zevic_sb_add(ptr %t53, ptr %t55, i64 %t56)
-  call void @zevic_sb_add(ptr %t53, ptr @.str.1781, i64 8)
+  call void @zevic_sb_add(ptr %t53, ptr @.str.1793, i64 8)
   %t57 = load ptr, ptr %s3
   %t58 = call { ptr, i64 } @"zevic_Zevicc_Rch_Ty_R"(ptr %t57)
   %t59 = extractvalue { ptr, i64 } %t58, 0
   %t60 = extractvalue { ptr, i64 } %t58, 1
   call void @zevic_sb_add(ptr %t53, ptr %t59, i64 %t60)
-  call void @zevic_sb_add(ptr %t53, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t53, ptr @.str.1769, i64 2)
   %t61 = load { ptr, i64 }, ptr %s5
   %t62 = extractvalue { ptr, i64 } %t61, 0
   %t63 = extractvalue { ptr, i64 } %t61, 1
@@ -136103,13 +137353,13 @@ then.19:
   %t84 = extractvalue { ptr, i64 } %t83, 0
   %t85 = extractvalue { ptr, i64 } %t83, 1
   call void @zevic_sb_add(ptr %t82, ptr %t84, i64 %t85)
-  call void @zevic_sb_add(ptr %t82, ptr @.str.1781, i64 8)
+  call void @zevic_sb_add(ptr %t82, ptr @.str.1793, i64 8)
   %t86 = load ptr, ptr %s3
   %t87 = call { ptr, i64 } @"zevic_Zevicc_Rch_Ty_R"(ptr %t86)
   %t88 = extractvalue { ptr, i64 } %t87, 0
   %t89 = extractvalue { ptr, i64 } %t87, 1
   call void @zevic_sb_add(ptr %t82, ptr %t88, i64 %t89)
-  call void @zevic_sb_add(ptr %t82, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t82, ptr @.str.1769, i64 2)
   %t90 = load { ptr, i64 }, ptr %s5
   %t91 = extractvalue { ptr, i64 } %t90, 0
   %t92 = extractvalue { ptr, i64 } %t90, 1
@@ -136129,13 +137379,13 @@ endif.21:
   %t99 = extractvalue { ptr, i64 } %t98, 0
   %t100 = extractvalue { ptr, i64 } %t98, 1
   call void @zevic_sb_add(ptr %t97, ptr %t99, i64 %t100)
-  call void @zevic_sb_add(ptr %t97, ptr @.str.1782, i64 7)
+  call void @zevic_sb_add(ptr %t97, ptr @.str.1794, i64 7)
   %t101 = load ptr, ptr %s3
   %t102 = call { ptr, i64 } @"zevic_Zevicc_Rch_Ty_R"(ptr %t101)
   %t103 = extractvalue { ptr, i64 } %t102, 0
   %t104 = extractvalue { ptr, i64 } %t102, 1
   call void @zevic_sb_add(ptr %t97, ptr %t103, i64 %t104)
-  call void @zevic_sb_add(ptr %t97, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t97, ptr @.str.1769, i64 2)
   %t105 = load { ptr, i64 }, ptr %s8
   %t106 = extractvalue { ptr, i64 } %t105, 0
   %t107 = extractvalue { ptr, i64 } %t105, 1
@@ -136155,13 +137405,13 @@ else.17:
   %t114 = extractvalue { ptr, i64 } %t113, 0
   %t115 = extractvalue { ptr, i64 } %t113, 1
   call void @zevic_sb_add(ptr %t112, ptr %t114, i64 %t115)
-  call void @zevic_sb_add(ptr %t112, ptr @.str.1783, i64 8)
+  call void @zevic_sb_add(ptr %t112, ptr @.str.1795, i64 8)
   %t116 = load ptr, ptr %s3
   %t117 = call { ptr, i64 } @"zevic_Zevicc_Rch_Ty_R"(ptr %t116)
   %t118 = extractvalue { ptr, i64 } %t117, 0
   %t119 = extractvalue { ptr, i64 } %t117, 1
   call void @zevic_sb_add(ptr %t112, ptr %t118, i64 %t119)
-  call void @zevic_sb_add(ptr %t112, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t112, ptr @.str.1769, i64 2)
   %t120 = load { ptr, i64 }, ptr %s5
   %t121 = extractvalue { ptr, i64 } %t120, 0
   %t122 = extractvalue { ptr, i64 } %t120, 1
@@ -136204,7 +137454,7 @@ then.28:
   %t143 = extractvalue { ptr, i64 } %t142, 0
   %t144 = extractvalue { ptr, i64 } %t142, 1
   call void @zevic_sb_add(ptr %t141, ptr %t143, i64 %t144)
-  call void @zevic_sb_add(ptr %t141, ptr @.str.1784, i64 13)
+  call void @zevic_sb_add(ptr %t141, ptr @.str.1796, i64 13)
   %t145 = load { ptr, i64 }, ptr %s5
   %t146 = extractvalue { ptr, i64 } %t145, 0
   %t147 = extractvalue { ptr, i64 } %t145, 1
@@ -136227,7 +137477,7 @@ endif.30:
   %t156 = extractvalue { ptr, i64 } %t155, 0
   %t157 = extractvalue { ptr, i64 } %t155, 1
   call void @zevic_sb_add(ptr %t154, ptr %t156, i64 %t157)
-  call void @zevic_sb_add(ptr %t154, ptr @.str.1785, i64 11)
+  call void @zevic_sb_add(ptr %t154, ptr @.str.1797, i64 11)
   %t158 = load { ptr, i64 }, ptr %s12
   %t159 = extractvalue { ptr, i64 } %t158, 0
   %t160 = extractvalue { ptr, i64 } %t158, 1
@@ -136252,13 +137502,13 @@ else.26:
   %t170 = extractvalue { ptr, i64 } %t169, 0
   %t171 = extractvalue { ptr, i64 } %t169, 1
   call void @zevic_sb_add(ptr %t168, ptr %t170, i64 %t171)
-  call void @zevic_sb_add(ptr %t168, ptr @.str.1786, i64 9)
+  call void @zevic_sb_add(ptr %t168, ptr @.str.1798, i64 9)
   %t172 = load ptr, ptr %s3
   %t173 = call { ptr, i64 } @"zevic_Zevicc_Rch_Ty_R"(ptr %t172)
   %t174 = extractvalue { ptr, i64 } %t173, 0
   %t175 = extractvalue { ptr, i64 } %t173, 1
   call void @zevic_sb_add(ptr %t168, ptr %t174, i64 %t175)
-  call void @zevic_sb_add(ptr %t168, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t168, ptr @.str.1769, i64 2)
   %t176 = load { ptr, i64 }, ptr %s5
   %t177 = extractvalue { ptr, i64 } %t176, 0
   %t178 = extractvalue { ptr, i64 } %t176, 1
@@ -136291,7 +137541,7 @@ else.23:
   %t192 = extractvalue { ptr, i64 } %t191, 0
   %t193 = extractvalue { ptr, i64 } %t191, 1
   call void @zevic_sb_add(ptr %t183, ptr %t192, i64 %t193)
-  call void @zevic_sb_add(ptr %t183, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t183, ptr @.str.1769, i64 2)
   %t194 = load { ptr, i64 }, ptr %s5
   %t195 = extractvalue { ptr, i64 } %t194, 0
   %t196 = extractvalue { ptr, i64 } %t194, 1
@@ -136463,7 +137713,7 @@ then.13:
   %t78 = extractvalue { ptr, i64 } %t77, 0
   %t79 = extractvalue { ptr, i64 } %t77, 1
   call void @zevic_sb_add(ptr %t76, ptr %t78, i64 %t79)
-  call void @zevic_sb_add(ptr %t76, ptr @.str.1787, i64 13)
+  call void @zevic_sb_add(ptr %t76, ptr @.str.1799, i64 13)
   %t80 = load { ptr, i64 }, ptr %s10
   %t81 = extractvalue { ptr, i64 } %t80, 0
   %t82 = extractvalue { ptr, i64 } %t80, 1
@@ -136596,7 +137846,7 @@ then.31:
   %t160 = extractvalue { ptr, i64 } %t159, 0
   %t161 = extractvalue { ptr, i64 } %t159, 1
   call void @zevic_sb_add(ptr %t158, ptr %t160, i64 %t161)
-  call void @zevic_sb_add(ptr %t158, ptr @.str.1788, i64 12)
+  call void @zevic_sb_add(ptr %t158, ptr @.str.1800, i64 12)
   %t162 = load { ptr, i64 }, ptr %s5
   %t163 = extractvalue { ptr, i64 } %t162, 0
   %t164 = extractvalue { ptr, i64 } %t162, 1
@@ -136619,7 +137869,7 @@ then.31:
   %t174 = extractvalue { ptr, i64 } %t173, 0
   %t175 = extractvalue { ptr, i64 } %t173, 1
   call void @zevic_sb_add(ptr %t172, ptr %t174, i64 %t175)
-  call void @zevic_sb_add(ptr %t172, ptr @.str.1751, i64 11)
+  call void @zevic_sb_add(ptr %t172, ptr @.str.1763, i64 11)
   %t176 = load { ptr, i64 }, ptr %s3
   %t177 = extractvalue { ptr, i64 } %t176, 0
   %t178 = extractvalue { ptr, i64 } %t176, 1
@@ -136682,25 +137932,25 @@ endif.33:
   call void @"zevic_Zevicc_Rch_Fn_Def"(ptr %t184, { ptr, i64 } %t188, ptr %t189, { ptr, i64 } %t214)
   ret void
 panic.9:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 814)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 814)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 823)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 823)
   unreachable
 panic.19:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 823)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 823)
   unreachable
 panic.24:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 827)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 827)
   unreachable
 panic.26:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 830)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 830)
   unreachable
 panic.28:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 830)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 830)
   unreachable
 panic.30:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 833)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 833)
   unreachable
 }
 
@@ -136931,7 +138181,7 @@ else.19:
 endif.20:
   ret void
 panic.3:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 849)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 849)
   unreachable
 }
 
@@ -136984,7 +138234,7 @@ or.rhs.0:
   %t29 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t28, i64 0)
   %t31 = extractvalue { ptr, i64 } %t29, 0
   %t32 = extractvalue { ptr, i64 } %t29, 1
-  %t33 = call i32 @zevic_str_eq(ptr %t31, i64 %t32, ptr @.str.1760, i64 6)
+  %t33 = call i32 @zevic_str_eq(ptr %t31, i64 %t32, ptr @.str.1772, i64 6)
   %t30 = icmp ne i32 %t33, 0
   br label %or.end.1
 or.end.1:
@@ -137148,7 +138398,7 @@ arm.next.4:
 pat.tag.7:
   %t34 = load ptr, ptr %s0
   %t35 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t35, ptr @.str.1789, i64 31)
+  call void @zevic_sb_add(ptr %t35, ptr @.str.1801, i64 31)
   %t36 = load { ptr, i64 }, ptr %s4
   %t37 = extractvalue { ptr, i64 } %t36, 0
   %t38 = extractvalue { ptr, i64 } %t36, 1
@@ -137362,12 +138612,12 @@ and.end.32:
 then.33:
   %t161 = load ptr, ptr %s0
   %t162 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t162, ptr @.str.1790, i64 15)
+  call void @zevic_sb_add(ptr %t162, ptr @.str.1802, i64 15)
   %t163 = load { ptr, i64 }, ptr %s4
   %t164 = extractvalue { ptr, i64 } %t163, 0
   %t165 = extractvalue { ptr, i64 } %t163, 1
   call void @zevic_sb_add(ptr %t162, ptr %t164, i64 %t165)
-  call void @zevic_sb_add(ptr %t162, ptr @.str.1791, i64 29)
+  call void @zevic_sb_add(ptr %t162, ptr @.str.1803, i64 29)
   call void @zevic_sb_finish(ptr %s22, ptr %t162)
   %t166 = load { ptr, i64 }, ptr %s22
   call void @"zevic_Zevicc_Rch_Fn_Fail"(ptr %t161, { ptr, i64 } %t166)
@@ -137477,10 +138727,10 @@ endif.46:
 endif.38:
   ret void
 panic.25:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 930)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 930)
   unreachable
 panic.30:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 935)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 935)
   unreachable
 }
 
@@ -137752,18 +139002,18 @@ endif.18:
 then.19:
   %t155 = load ptr, ptr %s0
   %t156 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t156, ptr @.str.1792, i64 15)
+  call void @zevic_sb_add(ptr %t156, ptr @.str.1804, i64 15)
   %t157 = load { ptr, i64 }, ptr %s3
   %t158 = extractvalue { ptr, i64 } %t157, 0
   %t159 = extractvalue { ptr, i64 } %t157, 1
   call void @zevic_sb_add(ptr %t156, ptr %t158, i64 %t159)
-  call void @zevic_sb_add(ptr %t156, ptr @.str.1793, i64 6)
+  call void @zevic_sb_add(ptr %t156, ptr @.str.1805, i64 6)
   %t160 = load ptr, ptr %s6
   %t161 = call { ptr, i64 } @"zevic_Zevic_Text_Join"(ptr %t160, { ptr, i64 } { ptr @.str.257, i64 2 })
   %t162 = extractvalue { ptr, i64 } %t161, 0
   %t163 = extractvalue { ptr, i64 } %t161, 1
   call void @zevic_sb_add(ptr %t156, ptr %t162, i64 %t163)
-  call void @zevic_sb_add(ptr %t156, ptr @.str.1794, i64 15)
+  call void @zevic_sb_add(ptr %t156, ptr @.str.1806, i64 15)
   %t164 = load ptr, ptr %s5
   %t165 = call { ptr, i64 } @"zevic_Zevic_Text_Join"(ptr %t164, { ptr, i64 } { ptr @.str.257, i64 2 })
   %t166 = extractvalue { ptr, i64 } %t165, 0
@@ -137811,12 +139061,12 @@ else.20:
   %t191 = extractvalue { ptr, i64 } %t190, 0
   %t192 = extractvalue { ptr, i64 } %t190, 1
   call void @zevic_sb_add(ptr %t189, ptr %t191, i64 %t192)
-  call void @zevic_sb_add(ptr %t189, ptr @.str.1795, i64 18)
+  call void @zevic_sb_add(ptr %t189, ptr @.str.1807, i64 18)
   %t193 = load { ptr, i64 }, ptr %s3
   %t194 = extractvalue { ptr, i64 } %t193, 0
   %t195 = extractvalue { ptr, i64 } %t193, 1
   call void @zevic_sb_add(ptr %t189, ptr %t194, i64 %t195)
-  call void @zevic_sb_add(ptr %t189, ptr @.str.1793, i64 6)
+  call void @zevic_sb_add(ptr %t189, ptr @.str.1805, i64 6)
   %t196 = load ptr, ptr %s6
   %t197 = call { ptr, i64 } @"zevic_Zevic_Text_Join"(ptr %t196, { ptr, i64 } { ptr @.str.257, i64 2 })
   %t198 = extractvalue { ptr, i64 } %t197, 0
@@ -137827,7 +139077,7 @@ else.20:
   %t201 = extractvalue { ptr, i64 } %t200, 0
   %t202 = extractvalue { ptr, i64 } %t200, 1
   call void @zevic_sb_add(ptr %t189, ptr %t201, i64 %t202)
-  call void @zevic_sb_add(ptr %t189, ptr @.str.1796, i64 6)
+  call void @zevic_sb_add(ptr %t189, ptr @.str.1808, i64 6)
   %t203 = load ptr, ptr %s5
   %t204 = call { ptr, i64 } @"zevic_Zevic_Text_Join"(ptr %t203, { ptr, i64 } { ptr @.str.257, i64 2 })
   %t205 = extractvalue { ptr, i64 } %t204, 0
@@ -137849,7 +139099,7 @@ else.20:
 endif.21:
   ret void
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 978)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 978)
   unreachable
 }
 
@@ -137892,7 +139142,7 @@ entry:
   store ptr %p1, ptr %s1
   store { ptr, i64 } %p2, ptr %s2
   %t0 = load { ptr, i64 }, ptr %s2
-  %t1 = call { i32, [1 x i64] } @"zevic_Zevic_Text_IndexOf"({ ptr, i64 } %t0, { ptr, i64 } { ptr @.str.1797, i64 15 })
+  %t1 = call { i32, [1 x i64] } @"zevic_Zevic_Text_IndexOf"({ ptr, i64 } %t0, { ptr, i64 } { ptr @.str.1809, i64 15 })
   store { i32, [1 x i64] } %t1, ptr %s3
   %t4 = getelementptr inbounds { i32, [1 x i64] }, ptr %s3, i32 0, i32 0
   %t2 = load i32, ptr %t4
@@ -137995,7 +139245,7 @@ endif.9:
   %t66 = extractvalue { ptr, i64 } %t65, 0
   %t67 = extractvalue { ptr, i64 } %t65, 1
   call void @zevic_sb_add(ptr %t57, ptr %t66, i64 %t67)
-  call void @zevic_sb_add(ptr %t57, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t57, ptr @.str.1769, i64 2)
   %t68 = load { ptr, i64 }, ptr %s8
   %t69 = extractvalue { ptr, i64 } %t68, 0
   %t70 = extractvalue { ptr, i64 } %t68, 1
@@ -138020,13 +139270,13 @@ endif.9:
   %t81 = extractvalue { ptr, i64 } %t80, 0
   %t82 = extractvalue { ptr, i64 } %t80, 1
   call void @zevic_sb_add(ptr %t76, ptr %t81, i64 %t82)
-  call void @zevic_sb_add(ptr %t76, ptr @.str.1798, i64 5)
+  call void @zevic_sb_add(ptr %t76, ptr @.str.1810, i64 5)
   %t83 = load ptr, ptr %s7
   %t84 = call { ptr, i64 } @"zevic_Zevicc_Rch_Ty_R"(ptr %t83)
   %t85 = extractvalue { ptr, i64 } %t84, 0
   %t86 = extractvalue { ptr, i64 } %t84, 1
   call void @zevic_sb_add(ptr %t76, ptr %t85, i64 %t86)
-  call void @zevic_sb_add(ptr %t76, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t76, ptr @.str.1769, i64 2)
   %t87 = load { ptr, i64 }, ptr %s8
   %t88 = extractvalue { ptr, i64 } %t87, 0
   %t89 = extractvalue { ptr, i64 } %t87, 1
@@ -138076,11 +139326,11 @@ arm.next.15:
   unreachable
 match.end.0:
   %t115 = load { ptr, i64 }, ptr %s2
-  %t116 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t115, { ptr, i64 } { ptr @.str.1799, i64 12 })
+  %t116 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t115, { ptr, i64 } { ptr @.str.1811, i64 12 })
   br i1 %t116, label %or.end.18, label %or.rhs.17
 or.rhs.17:
   %t117 = load { ptr, i64 }, ptr %s2
-  %t118 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t117, { ptr, i64 } { ptr @.str.1800, i64 11 })
+  %t118 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t117, { ptr, i64 } { ptr @.str.1812, i64 11 })
   br label %or.end.18
 or.end.18:
   %t119 = phi i1 [ true, %match.end.0 ], [ %t118, %or.rhs.17 ]
@@ -138212,18 +139462,18 @@ then.19:
   %t204 = load ptr, ptr %s0
   %t205 = call ptr @zevic_sb_new()
   %t206 = load { ptr, i64 }, ptr %s2
-  %t207 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t206, { ptr, i64 } { ptr @.str.1799, i64 12 })
+  %t207 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t206, { ptr, i64 } { ptr @.str.1811, i64 12 })
   br i1 %t207, label %then.22, label %else.23
 then.22:
   br label %endif.24
 else.23:
   br label %endif.24
 endif.24:
-  %t208 = phi { ptr, i64 } [ { ptr @.str.1801, i64 7 }, %then.22 ], [ { ptr @.str.1802, i64 6 }, %else.23 ]
+  %t208 = phi { ptr, i64 } [ { ptr @.str.1813, i64 7 }, %then.22 ], [ { ptr @.str.1814, i64 6 }, %else.23 ]
   %t209 = extractvalue { ptr, i64 } %t208, 0
   %t210 = extractvalue { ptr, i64 } %t208, 1
   call void @zevic_sb_add(ptr %t205, ptr %t209, i64 %t210)
-  call void @zevic_sb_add(ptr %t205, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t205, ptr @.str.1769, i64 2)
   %t211 = load { ptr, i64 }, ptr %s16
   %t212 = extractvalue { ptr, i64 } %t211, 0
   %t213 = extractvalue { ptr, i64 } %t211, 1
@@ -138244,7 +139494,7 @@ endif.24:
   ret void
 endif.21:
   %t221 = load { ptr, i64 }, ptr %s2
-  %t222 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t221, { ptr, i64 } { ptr @.str.1803, i64 11 })
+  %t222 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t221, { ptr, i64 } { ptr @.str.1815, i64 11 })
   br i1 %t222, label %then.25, label %endif.27
 then.25:
   %t223 = load ptr, ptr %s0
@@ -138372,7 +139622,7 @@ then.25:
   store { ptr, i64 } %t306, ptr %s22
   %t307 = load ptr, ptr %s0
   %t308 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t308, ptr @.str.1768, i64 8)
+  call void @zevic_sb_add(ptr %t308, ptr @.str.1780, i64 8)
   %t309 = load { ptr, i64 }, ptr %s20
   %t310 = extractvalue { ptr, i64 } %t309, 0
   %t311 = extractvalue { ptr, i64 } %t309, 1
@@ -138393,7 +139643,7 @@ then.25:
   ret void
 endif.27:
   %t319 = load { ptr, i64 }, ptr %s2
-  %t320 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t319, { ptr, i64 } { ptr @.str.1804, i64 10 })
+  %t320 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t319, { ptr, i64 } { ptr @.str.1816, i64 10 })
   br i1 %t320, label %then.28, label %endif.30
 then.28:
   %t321 = load ptr, ptr %s1
@@ -138420,13 +139670,13 @@ then.28:
   %t338 = extractvalue { ptr, i64 } %t337, 0
   %t339 = extractvalue { ptr, i64 } %t337, 1
   call void @zevic_sb_add(ptr %t336, ptr %t338, i64 %t339)
-  call void @zevic_sb_add(ptr %t336, ptr @.str.1805, i64 8)
+  call void @zevic_sb_add(ptr %t336, ptr @.str.1817, i64 8)
   %t340 = load ptr, ptr %s24
   %t341 = call { ptr, i64 } @"zevic_Zevicc_Rch_Ty_R"(ptr %t340)
   %t342 = extractvalue { ptr, i64 } %t341, 0
   %t343 = extractvalue { ptr, i64 } %t341, 1
   call void @zevic_sb_add(ptr %t336, ptr %t342, i64 %t343)
-  call void @zevic_sb_add(ptr %t336, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t336, ptr @.str.1769, i64 2)
   %t344 = load { ptr, i64 }, ptr %s25
   %t345 = extractvalue { ptr, i64 } %t344, 0
   %t346 = extractvalue { ptr, i64 } %t344, 1
@@ -138445,7 +139695,7 @@ then.28:
   ret void
 endif.30:
   %t355 = load { ptr, i64 }, ptr %s2
-  %t356 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t355, { ptr, i64 } { ptr @.str.1806, i64 10 })
+  %t356 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t355, { ptr, i64 } { ptr @.str.1818, i64 10 })
   br i1 %t356, label %then.31, label %endif.33
 then.31:
   %t357 = load ptr, ptr %s1
@@ -138472,13 +139722,13 @@ then.31:
   %t374 = extractvalue { ptr, i64 } %t373, 0
   %t375 = extractvalue { ptr, i64 } %t373, 1
   call void @zevic_sb_add(ptr %t372, ptr %t374, i64 %t375)
-  call void @zevic_sb_add(ptr %t372, ptr @.str.1807, i64 9)
+  call void @zevic_sb_add(ptr %t372, ptr @.str.1819, i64 9)
   %t376 = load ptr, ptr %s28
   %t377 = call { ptr, i64 } @"zevic_Zevicc_Rch_Ty_R"(ptr %t376)
   %t378 = extractvalue { ptr, i64 } %t377, 0
   %t379 = extractvalue { ptr, i64 } %t377, 1
   call void @zevic_sb_add(ptr %t372, ptr %t378, i64 %t379)
-  call void @zevic_sb_add(ptr %t372, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t372, ptr @.str.1769, i64 2)
   %t380 = load { ptr, i64 }, ptr %s29
   %t381 = extractvalue { ptr, i64 } %t380, 0
   %t382 = extractvalue { ptr, i64 } %t380, 1
@@ -138498,7 +139748,7 @@ then.31:
 endif.33:
   %t391 = load ptr, ptr %s0
   %t392 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t392, ptr @.str.1808, i64 14)
+  call void @zevic_sb_add(ptr %t392, ptr @.str.1820, i64 14)
   %t393 = load { ptr, i64 }, ptr %s2
   %t394 = extractvalue { ptr, i64 } %t393, 0
   %t395 = extractvalue { ptr, i64 } %t393, 1
@@ -138508,13 +139758,13 @@ endif.33:
   call void @"zevic_Zevicc_Rch_Fn_Fail"(ptr %t391, { ptr, i64 } %t396)
   ret void
 panic.4:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1748, i32 997)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 997)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 1001)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 1001)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1748, i32 1001)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 1001)
   unreachable
 }
 
@@ -138568,7 +139818,7 @@ arm.next.1:
 pat.tag.4:
   %t17 = load ptr, ptr %s0
   %t18 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t18, ptr @.str.1809, i64 30)
+  call void @zevic_sb_add(ptr %t18, ptr @.str.1821, i64 30)
   %t19 = load { ptr, i64 }, ptr %s2
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
@@ -138576,7 +139826,7 @@ pat.tag.4:
   call void @zevic_sb_finish(ptr %s5, ptr %t18)
   %t22 = load { ptr, i64 }, ptr %s5
   call void @"zevic_Zevicc_Rch_Fn_Fail"(ptr %t17, { ptr, i64 } %t22)
-  ret { ptr, i64 } { ptr @.str.1810, i64 7 }
+  ret { ptr, i64 } { ptr @.str.1822, i64 7 }
 arm.next.3:
   unreachable
 match.end.0:
@@ -138702,14 +139952,14 @@ while.end.15:
 then.21:
   %t100 = load ptr, ptr %s0
   %t101 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t101, ptr @.str.1811, i64 9)
+  call void @zevic_sb_add(ptr %t101, ptr @.str.1823, i64 9)
   %t102 = load ptr, ptr %s7
   %t103 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr }, ptr %t102, i32 0, i32 0
   %t104 = load { ptr, i64 }, ptr %t103
   %t105 = extractvalue { ptr, i64 } %t104, 0
   %t106 = extractvalue { ptr, i64 } %t104, 1
   call void @zevic_sb_add(ptr %t101, ptr %t105, i64 %t106)
-  call void @zevic_sb_add(ptr %t101, ptr @.str.1812, i64 19)
+  call void @zevic_sb_add(ptr %t101, ptr @.str.1824, i64 19)
   %t107 = load { ptr, i64 }, ptr %s1
   %t108 = extractvalue { ptr, i64 } %t107, 0
   %t109 = extractvalue { ptr, i64 } %t107, 1
@@ -138739,10 +139989,10 @@ for.end.7:
   %t121 = load { ptr, i64 }, ptr %s17
   ret { ptr, i64 } %t121
 panic.9:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1058)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1058)
   unreachable
 panic.20:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1071)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1071)
   unreachable
 }
 
@@ -138889,7 +140139,7 @@ then.12:
   %t70 = extractvalue { ptr, i64 } %t69, 0
   %t71 = extractvalue { ptr, i64 } %t69, 1
   call void @zevic_sb_add(ptr %t58, ptr %t70, i64 %t71)
-  call void @zevic_sb_add(ptr %t58, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t58, ptr @.str.1769, i64 2)
   %t72 = load { ptr, i64 }, ptr %s5
   %t73 = extractvalue { ptr, i64 } %t72, 0
   %t74 = extractvalue { ptr, i64 } %t72, 1
@@ -138943,13 +140193,13 @@ then.15:
   %t108 = extractvalue { ptr, i64 } %t107, 0
   %t109 = extractvalue { ptr, i64 } %t107, 1
   call void @zevic_sb_add(ptr %t106, ptr %t108, i64 %t109)
-  call void @zevic_sb_add(ptr %t106, ptr @.str.1813, i64 8)
+  call void @zevic_sb_add(ptr %t106, ptr @.str.1825, i64 8)
   %t110 = load ptr, ptr %s9
   %t111 = call { ptr, i64 } @"zevic_Zevicc_Rch_Ty_R"(ptr %t110)
   %t112 = extractvalue { ptr, i64 } %t111, 0
   %t113 = extractvalue { ptr, i64 } %t111, 1
   call void @zevic_sb_add(ptr %t106, ptr %t112, i64 %t113)
-  call void @zevic_sb_add(ptr %t106, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t106, ptr @.str.1769, i64 2)
   %t114 = load { ptr, i64 }, ptr %s10
   %t115 = extractvalue { ptr, i64 } %t114, 0
   %t116 = extractvalue { ptr, i64 } %t114, 1
@@ -139095,7 +140345,7 @@ then.30:
   %t210 = extractvalue { ptr, i64 } %t209, 0
   %t211 = extractvalue { ptr, i64 } %t209, 1
   call void @zevic_sb_add(ptr %t208, ptr %t210, i64 %t211)
-  call void @zevic_sb_add(ptr %t208, ptr @.str.1814, i64 10)
+  call void @zevic_sb_add(ptr %t208, ptr @.str.1826, i64 10)
   %t212 = load ptr, ptr %s13
   %t213 = call i1 @"zevic_Zevicc_Rch_Ty_IsAgg"(ptr %t212)
   br i1 %t213, label %then.33, label %else.34
@@ -139110,7 +140360,7 @@ endif.35:
   %t217 = extractvalue { ptr, i64 } %t216, 0
   %t218 = extractvalue { ptr, i64 } %t216, 1
   call void @zevic_sb_add(ptr %t208, ptr %t217, i64 %t218)
-  call void @zevic_sb_add(ptr %t208, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t208, ptr @.str.1769, i64 2)
   %t219 = load { ptr, i64 }, ptr %s14
   %t220 = extractvalue { ptr, i64 } %t219, 0
   %t221 = extractvalue { ptr, i64 } %t219, 1
@@ -139200,7 +140450,7 @@ else.47:
 then.49:
   %t272 = load ptr, ptr %s0
   %t273 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t273, ptr @.str.1815, i64 3)
+  call void @zevic_sb_add(ptr %t273, ptr @.str.1827, i64 3)
   %t274 = load ptr, ptr %s0
   %t275 = load { ptr, i64 }, ptr %s2
   %t276 = load ptr, ptr %s1
@@ -139266,7 +140516,7 @@ then.52:
   store { ptr, i64 } %t316, ptr %s20
   %t317 = load ptr, ptr %s0
   %t318 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t318, ptr @.str.1816, i64 6)
+  call void @zevic_sb_add(ptr %t318, ptr @.str.1828, i64 6)
   %t319 = load { ptr, i64 }, ptr %s20
   %t320 = extractvalue { ptr, i64 } %t319, 0
   %t321 = extractvalue { ptr, i64 } %t319, 1
@@ -139320,7 +140570,7 @@ then.55:
   %t357 = call { ptr, i64 } @"zevic_Zevicc_Rch_Fn_Mat"(ptr %t351, { ptr, i64 } %t355, ptr %t356)
   store { ptr, i64 } %t357, ptr %s23
   %t358 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t358, ptr @.str.1817, i64 8)
+  call void @zevic_sb_add(ptr %t358, ptr @.str.1829, i64 8)
   %t359 = load ptr, ptr %s0
   %t360 = load { ptr, i64 }, ptr %s2
   %t361 = load ptr, ptr %s1
@@ -139350,7 +140600,7 @@ while.body.59:
   %t377 = extractvalue { ptr, i64 } %t376, 0
   %t378 = extractvalue { ptr, i64 } %t376, 1
   call void @zevic_sb_add(ptr %t375, ptr %t377, i64 %t378)
-  call void @zevic_sb_add(ptr %t375, ptr @.str.1818, i64 7)
+  call void @zevic_sb_add(ptr %t375, ptr @.str.1830, i64 7)
   %t379 = load ptr, ptr %s1
   %t380 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t379, i32 0, i32 3
   %t381 = load ptr, ptr %t380
@@ -139385,13 +140635,13 @@ ok.61:
 while.end.60:
   %t401 = load ptr, ptr %s0
   %t402 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t402, ptr @.str.1819, i64 7)
+  call void @zevic_sb_add(ptr %t402, ptr @.str.1831, i64 7)
   %t403 = load ptr, ptr %s22
   %t404 = call { ptr, i64 } @"zevic_Zevicc_Rch_Ty_R"(ptr %t403)
   %t405 = extractvalue { ptr, i64 } %t404, 0
   %t406 = extractvalue { ptr, i64 } %t404, 1
   call void @zevic_sb_add(ptr %t402, ptr %t405, i64 %t406)
-  call void @zevic_sb_add(ptr %t402, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t402, ptr @.str.1769, i64 2)
   %t407 = load { ptr, i64 }, ptr %s23
   %t408 = extractvalue { ptr, i64 } %t407, 0
   %t409 = extractvalue { ptr, i64 } %t407, 1
@@ -139436,14 +140686,14 @@ then.66:
   %t435 = load ptr, ptr %s29
   %t436 = getelementptr inbounds { i64, i64, ptr, ptr, i64, i64 }, ptr %t435, i32 0, i32 4
   %t437 = load i64, ptr %t436
-  call void @"zevic_Zevicc_Rch_Fn_Memcpy"(ptr %t433, { ptr, i64 } { ptr @.str.1820, i64 4 }, { ptr, i64 } %t434, i64 %t437)
+  call void @"zevic_Zevicc_Rch_Fn_Memcpy"(ptr %t433, { ptr, i64 } { ptr @.str.1832, i64 4 }, { ptr, i64 } %t434, i64 %t437)
   %t438 = load ptr, ptr %s0
   call void @"zevic_Zevicc_Rch_Fn_E"(ptr %t438, { ptr, i64 } { ptr @.str.111, i64 3 })
   br label %endif.68
 else.67:
   %t439 = load ptr, ptr %s0
   %t440 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t440, ptr @.str.1821, i64 5)
+  call void @zevic_sb_add(ptr %t440, ptr @.str.1833, i64 5)
   %t441 = load ptr, ptr %s0
   %t442 = load ptr, ptr %s1
   %t443 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, i1 }, ptr %t442, i32 0, i32 3
@@ -139485,7 +140735,7 @@ then.72:
 else.73:
   %t463 = load ptr, ptr %s0
   %t464 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t464, ptr @.str.1822, i64 14)
+  call void @zevic_sb_add(ptr %t464, ptr @.str.1834, i64 14)
   %t465 = load { ptr, i64 }, ptr %s3
   %t466 = extractvalue { ptr, i64 } %t465, 0
   %t467 = extractvalue { ptr, i64 } %t465, 1
@@ -139535,7 +140785,7 @@ endif.5:
 endif.2:
   ret void
 panic.62:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1137)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1137)
   unreachable
 }
 
@@ -139562,17 +140812,17 @@ entry:
 then.0:
   %t5 = load ptr, ptr %s0
   %t6 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t6, ptr @.str.1823, i64 3)
+  call void @zevic_sb_add(ptr %t6, ptr @.str.1835, i64 3)
   %t7 = load { ptr, i64 }, ptr %s1
   %t8 = extractvalue { ptr, i64 } %t7, 0
   %t9 = extractvalue { ptr, i64 } %t7, 1
   call void @zevic_sb_add(ptr %t6, ptr %t8, i64 %t9)
-  call void @zevic_sb_add(ptr %t6, ptr @.str.1751, i64 11)
+  call void @zevic_sb_add(ptr %t6, ptr @.str.1763, i64 11)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t6, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t6, ptr @.str.1824, i64 4)
+  call void @zevic_sb_add(ptr %t6, ptr @.str.1836, i64 4)
   call void @zevic_sb_finish(ptr %s4, ptr %t6)
   %t13 = load { ptr, i64 }, ptr %s4
   call void @"zevic_Array<String>_Push"(ptr %t5, { ptr, i64 } %t13)
@@ -139581,14 +140831,14 @@ else.1:
   %t14 = load { ptr, i64 }, ptr %s3
   %t16 = extractvalue { ptr, i64 } %t14, 0
   %t17 = extractvalue { ptr, i64 } %t14, 1
-  %t18 = call i32 @zevic_str_eq(ptr %t16, i64 %t17, ptr @.str.1746, i64 3)
+  %t18 = call i32 @zevic_str_eq(ptr %t16, i64 %t17, ptr @.str.1758, i64 3)
   %t15 = icmp ne i32 %t18, 0
   br i1 %t15, label %or.end.4, label %or.rhs.3
 or.rhs.3:
   %t19 = load { ptr, i64 }, ptr %s3
   %t21 = extractvalue { ptr, i64 } %t19, 0
   %t22 = extractvalue { ptr, i64 } %t19, 1
-  %t23 = call i32 @zevic_str_eq(ptr %t21, i64 %t22, ptr @.str.1747, i64 3)
+  %t23 = call i32 @zevic_str_eq(ptr %t21, i64 %t22, ptr @.str.1759, i64 3)
   %t20 = icmp ne i32 %t23, 0
   br label %or.end.4
 or.end.4:
@@ -139597,17 +140847,17 @@ or.end.4:
 then.5:
   %t25 = load ptr, ptr %s0
   %t26 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t26, ptr @.str.1823, i64 3)
+  call void @zevic_sb_add(ptr %t26, ptr @.str.1835, i64 3)
   %t27 = load { ptr, i64 }, ptr %s1
   %t28 = extractvalue { ptr, i64 } %t27, 0
   %t29 = extractvalue { ptr, i64 } %t27, 1
   call void @zevic_sb_add(ptr %t26, ptr %t28, i64 %t29)
-  call void @zevic_sb_add(ptr %t26, ptr @.str.1825, i64 10)
+  call void @zevic_sb_add(ptr %t26, ptr @.str.1837, i64 10)
   %t30 = load { ptr, i64 }, ptr %s3
   %t31 = extractvalue { ptr, i64 } %t30, 0
   %t32 = extractvalue { ptr, i64 } %t30, 1
   call void @zevic_sb_add(ptr %t26, ptr %t31, i64 %t32)
-  call void @zevic_sb_add(ptr %t26, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t26, ptr @.str.1769, i64 2)
   %t33 = load { ptr, i64 }, ptr %s2
   %t34 = extractvalue { ptr, i64 } %t33, 0
   %t35 = extractvalue { ptr, i64 } %t33, 1
@@ -139618,22 +140868,22 @@ then.5:
   call void @"zevic_Array<String>_Push"(ptr %t25, { ptr, i64 } %t36)
   %t37 = load ptr, ptr %s0
   %t38 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t38, ptr @.str.1823, i64 3)
+  call void @zevic_sb_add(ptr %t38, ptr @.str.1835, i64 3)
   %t39 = load { ptr, i64 }, ptr %s1
   %t40 = extractvalue { ptr, i64 } %t39, 0
   %t41 = extractvalue { ptr, i64 } %t39, 1
   call void @zevic_sb_add(ptr %t38, ptr %t40, i64 %t41)
-  call void @zevic_sb_add(ptr %t38, ptr @.str.1813, i64 8)
+  call void @zevic_sb_add(ptr %t38, ptr @.str.1825, i64 8)
   %t42 = load { ptr, i64 }, ptr %s3
   %t43 = extractvalue { ptr, i64 } %t42, 0
   %t44 = extractvalue { ptr, i64 } %t42, 1
   call void @zevic_sb_add(ptr %t38, ptr %t43, i64 %t44)
-  call void @zevic_sb_add(ptr %t38, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t38, ptr @.str.1769, i64 2)
   %t45 = load { ptr, i64 }, ptr %s1
   %t46 = extractvalue { ptr, i64 } %t45, 0
   %t47 = extractvalue { ptr, i64 } %t45, 1
   call void @zevic_sb_add(ptr %t38, ptr %t46, i64 %t47)
-  call void @zevic_sb_add(ptr %t38, ptr @.str.1826, i64 3)
+  call void @zevic_sb_add(ptr %t38, ptr @.str.1838, i64 3)
   call void @zevic_sb_finish(ptr %s6, ptr %t38)
   %t48 = load { ptr, i64 }, ptr %s6
   call void @"zevic_Array<String>_Push"(ptr %t37, { ptr, i64 } %t48)
@@ -139641,22 +140891,22 @@ then.5:
 else.6:
   %t49 = load ptr, ptr %s0
   %t50 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t50, ptr @.str.1823, i64 3)
+  call void @zevic_sb_add(ptr %t50, ptr @.str.1835, i64 3)
   %t51 = load { ptr, i64 }, ptr %s1
   %t52 = extractvalue { ptr, i64 } %t51, 0
   %t53 = extractvalue { ptr, i64 } %t51, 1
   call void @zevic_sb_add(ptr %t50, ptr %t52, i64 %t53)
-  call void @zevic_sb_add(ptr %t50, ptr @.str.1827, i64 6)
+  call void @zevic_sb_add(ptr %t50, ptr @.str.1839, i64 6)
   %t54 = load { ptr, i64 }, ptr %s3
   %t55 = extractvalue { ptr, i64 } %t54, 0
   %t56 = extractvalue { ptr, i64 } %t54, 1
   call void @zevic_sb_add(ptr %t50, ptr %t55, i64 %t56)
-  call void @zevic_sb_add(ptr %t50, ptr @.str.1757, i64 2)
+  call void @zevic_sb_add(ptr %t50, ptr @.str.1769, i64 2)
   %t57 = load { ptr, i64 }, ptr %s2
   %t58 = extractvalue { ptr, i64 } %t57, 0
   %t59 = extractvalue { ptr, i64 } %t57, 1
   call void @zevic_sb_add(ptr %t50, ptr %t58, i64 %t59)
-  call void @zevic_sb_add(ptr %t50, ptr @.str.1824, i64 4)
+  call void @zevic_sb_add(ptr %t50, ptr @.str.1836, i64 4)
   call void @zevic_sb_finish(ptr %s7, ptr %t50)
   %t60 = load { ptr, i64 }, ptr %s7
   call void @"zevic_Array<String>_Push"(ptr %t49, { ptr, i64 } %t60)
@@ -140211,9 +141461,9 @@ and.end.22:
   br i1 %t286, label %then.23, label %endif.25
 then.23:
   %t287 = load ptr, ptr %s24
-  call void @"zevic_Array<String>_Push"(ptr %t287, { ptr, i64 } { ptr @.str.1828, i64 13 })
+  call void @"zevic_Array<String>_Push"(ptr %t287, { ptr, i64 } { ptr @.str.1840, i64 13 })
   %t288 = load ptr, ptr %s23
-  call void @"zevic_Zevicc_Rch_copyParam"(ptr %t288, { ptr, i64 } { ptr @.str.1820, i64 4 }, { ptr, i64 } { ptr @.str.1829, i64 7 }, { ptr, i64 } { ptr @.str.393, i64 3 })
+  call void @"zevic_Zevicc_Rch_copyParam"(ptr %t288, { ptr, i64 } { ptr @.str.1832, i64 4 }, { ptr, i64 } { ptr @.str.1841, i64 7 }, { ptr, i64 } { ptr @.str.393, i64 3 })
   br label %endif.25
 endif.25:
   store i64 0, ptr %s25
@@ -140253,7 +141503,7 @@ endif.34:
   store { ptr, i64 } %t308, ptr %s27
   %t309 = load ptr, ptr %s24
   %t310 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t310, ptr @.str.1830, i64 5)
+  call void @zevic_sb_add(ptr %t310, ptr @.str.1842, i64 5)
   %t311 = load i64, ptr %s25
   call void @zevic_i64_to_str(ptr %s28, i64 %t311)
   %t312 = load { ptr, i64 }, ptr %s28
@@ -140270,7 +141520,7 @@ endif.34:
   call void @"zevic_Array<String>_Push"(ptr %t309, { ptr, i64 } %t318)
   %t319 = load ptr, ptr %s23
   %t320 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t320, ptr @.str.1831, i64 1)
+  call void @zevic_sb_add(ptr %t320, ptr @.str.1843, i64 1)
   %t321 = load i64, ptr %s25
   call void @zevic_i64_to_str(ptr %s30, i64 %t321)
   %t322 = load { ptr, i64 }, ptr %s30
@@ -140280,7 +141530,7 @@ endif.34:
   call void @zevic_sb_finish(ptr %s31, ptr %t320)
   %t325 = load { ptr, i64 }, ptr %s31
   %t326 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t326, ptr @.str.1832, i64 4)
+  call void @zevic_sb_add(ptr %t326, ptr @.str.1844, i64 4)
   %t327 = load i64, ptr %s25
   call void @zevic_i64_to_str(ptr %s32, i64 %t327)
   %t328 = load { ptr, i64 }, ptr %s32
@@ -140298,7 +141548,7 @@ endif.34:
   %t337 = call { ptr, i64 } @"zevic_Zevicc_Rch_llName"({ ptr, i64 } %t336)
   %t338 = load ptr, ptr %s26
   %t339 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t339, ptr @.str.1831, i64 1)
+  call void @zevic_sb_add(ptr %t339, ptr @.str.1843, i64 1)
   %t340 = load i64, ptr %s25
   call void @zevic_i64_to_str(ptr %s34, i64 %t340)
   %t341 = load { ptr, i64 }, ptr %s34
@@ -140626,7 +141876,7 @@ endif.76:
   store { ptr, i64 } %t534, ptr %s59
   %t535 = load ptr, ptr %s46
   %t536 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t536, ptr @.str.1833, i64 6)
+  call void @zevic_sb_add(ptr %t536, ptr @.str.1845, i64 6)
   %t537 = load i64, ptr %s44
   call void @zevic_i64_to_str(ptr %s60, i64 %t537)
   %t538 = load { ptr, i64 }, ptr %s60
@@ -140650,7 +141900,7 @@ endif.76:
   call void @"zevic_Array<String>_Push"(ptr %t535, { ptr, i64 } %t548)
   %t549 = load ptr, ptr %s47
   %t550 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t550, ptr @.str.1834, i64 2)
+  call void @zevic_sb_add(ptr %t550, ptr @.str.1846, i64 2)
   %t551 = load i64, ptr %s44
   call void @zevic_i64_to_str(ptr %s63, i64 %t551)
   %t552 = load { ptr, i64 }, ptr %s63
@@ -140667,7 +141917,7 @@ endif.76:
   call void @zevic_sb_finish(ptr %s65, ptr %t550)
   %t559 = load { ptr, i64 }, ptr %s65
   %t560 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t560, ptr @.str.1835, i64 5)
+  call void @zevic_sb_add(ptr %t560, ptr @.str.1847, i64 5)
   %t561 = load i64, ptr %s44
   call void @zevic_i64_to_str(ptr %s66, i64 %t561)
   %t562 = load { ptr, i64 }, ptr %s66
@@ -140692,7 +141942,7 @@ endif.76:
   %t575 = call { ptr, i64 } @"zevic_Zevicc_Rch_llName"({ ptr, i64 } %t574)
   %t576 = load ptr, ptr %s58
   %t577 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t577, ptr @.str.1834, i64 2)
+  call void @zevic_sb_add(ptr %t577, ptr @.str.1846, i64 2)
   %t578 = load i64, ptr %s44
   call void @zevic_i64_to_str(ptr %s69, i64 %t578)
   %t579 = load { ptr, i64 }, ptr %s69
@@ -140764,7 +142014,7 @@ for.end.81:
   %t619 = extractvalue { ptr, i64 } %t618, 0
   %t620 = extractvalue { ptr, i64 } %t618, 1
   call void @zevic_sb_add(ptr %t611, ptr %t619, i64 %t620)
-  call void @zevic_sb_add(ptr %t611, ptr @.str.1836, i64 3)
+  call void @zevic_sb_add(ptr %t611, ptr @.str.1848, i64 3)
   call void @zevic_sb_finish(ptr %s75, ptr %t611)
   %t621 = load { ptr, i64 }, ptr %s75
   call void @"zevic_Array<String>_Push"(ptr %t610, { ptr, i64 } %t621)
@@ -140847,7 +142097,7 @@ while.end.52:
   store ptr %t660, ptr %s82
   %t664 = load ptr, ptr %s82
   %t665 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t665, ptr @.str.1837, i64 5)
+  call void @zevic_sb_add(ptr %t665, ptr @.str.1849, i64 5)
   %t666 = call ptr @zevic_sb_new()
   call void @zevic_sb_add(ptr %t666, ptr @.str.634, i64 1)
   %t667 = load ptr, ptr %s1
@@ -140874,7 +142124,7 @@ while.end.52:
   %t682 = extractvalue { ptr, i64 } %t681, 0
   %t683 = extractvalue { ptr, i64 } %t681, 1
   call void @zevic_sb_add(ptr %t665, ptr %t682, i64 %t683)
-  call void @zevic_sb_add(ptr %t665, ptr @.str.1838, i64 8)
+  call void @zevic_sb_add(ptr %t665, ptr @.str.1850, i64 8)
   call void @zevic_sb_finish(ptr %s84, ptr %t665)
   %t684 = load { ptr, i64 }, ptr %s84
   call void @"zevic_Array<String>_Push"(ptr %t664, { ptr, i64 } %t684)
@@ -140945,52 +142195,1429 @@ for.end.103:
   %t722 = insertvalue { { ptr, i64 }, { ptr, i64 } } %t721, { ptr, i64 } %t720, 1
   ret { { ptr, i64 }, { ptr, i64 } } %t722
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1180)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1180)
   unreachable
 panic.9:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1183)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1183)
   unreachable
 panic.14:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1186)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1186)
   unreachable
 panic.36:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1217)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1217)
   unreachable
 panic.41:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1219)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1219)
   unreachable
 panic.49:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1224)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1224)
   unreachable
 panic.60:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1238)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1238)
   unreachable
 panic.65:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1241)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1241)
   unreachable
 panic.70:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1246)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1246)
   unreachable
 panic.78:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1255)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1255)
   unreachable
 panic.83:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1257)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1257)
   unreachable
 panic.88:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1261)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1261)
   unreachable
 panic.93:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1264)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1264)
   unreachable
 panic.95:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1267)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1267)
   unreachable
 panic.100:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1271)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1271)
   unreachable
 panic.105:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1748, i32 1274)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1274)
+  unreachable
+}
+
+define ptr @"zevic_Zevicc_Rch_splitParams"({ ptr, i64 } %p0) {
+entry:
+  %s0 = alloca { ptr, i64 }, align 8
+  %s1 = alloca ptr, align 8
+  %s2 = alloca i64, align 8
+  %s3 = alloca i64, align 8
+  %s4 = alloca i64, align 8
+  %s5 = alloca i8, align 1
+  %s6 = alloca { ptr, i64 }, align 8
+  %s7 = alloca { ptr, i64 }, align 8
+  %s8 = alloca { ptr, i64 }, align 8
+  store { ptr, i64 } %p0, ptr %s0
+  %t2 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t3 = ptrtoint ptr %t2 to i64
+  %t0 = mul i64 0, %t3
+  %t1 = call ptr @zevic_alloc(i64 %t0)
+  %t4 = call ptr @zevic_alloc(i64 24)
+  %t5 = getelementptr inbounds { ptr, i64, i64 }, ptr %t4, i32 0, i32 0
+  store ptr %t1, ptr %t5
+  %t6 = getelementptr inbounds { ptr, i64, i64 }, ptr %t4, i32 0, i32 1
+  store i64 0, ptr %t6
+  %t7 = getelementptr inbounds { ptr, i64, i64 }, ptr %t4, i32 0, i32 2
+  store i64 0, ptr %t7
+  store ptr %t4, ptr %s1
+  store i64 0, ptr %s2
+  store i64 0, ptr %s3
+  store i64 0, ptr %s4
+  br label %while.cond.0
+while.cond.0:
+  %t8 = load i64, ptr %s4
+  %t9 = load { ptr, i64 }, ptr %s0
+  %t10 = extractvalue { ptr, i64 } %t9, 0
+  %t11 = extractvalue { ptr, i64 } %t9, 1
+  %t12 = icmp slt i64 %t8, %t11
+  br i1 %t12, label %while.body.1, label %while.end.2
+while.body.1:
+  %t13 = load { ptr, i64 }, ptr %s0
+  %t14 = load i64, ptr %s4
+  %t15 = extractvalue { ptr, i64 } %t13, 0
+  %t16 = extractvalue { ptr, i64 } %t13, 1
+  %t17 = icmp uge i64 %t14, %t16
+  br i1 %t17, label %panic.4, label %ok.3
+ok.3:
+  %t18 = getelementptr inbounds i8, ptr %t15, i64 %t14
+  %t19 = load i8, ptr %t18
+  store i8 %t19, ptr %s5
+  %t20 = load i8, ptr %s5
+  %t21 = icmp eq i8 %t20, 123
+  br i1 %t21, label %or.end.6, label %or.rhs.5
+or.rhs.5:
+  %t22 = load i8, ptr %s5
+  %t23 = icmp eq i8 %t22, 91
+  br label %or.end.6
+or.end.6:
+  %t24 = phi i1 [ true, %ok.3 ], [ %t23, %or.rhs.5 ]
+  br i1 %t24, label %or.end.8, label %or.rhs.7
+or.rhs.7:
+  %t25 = load i8, ptr %s5
+  %t26 = icmp eq i8 %t25, 40
+  br label %or.end.8
+or.end.8:
+  %t27 = phi i1 [ true, %or.end.6 ], [ %t26, %or.rhs.7 ]
+  br i1 %t27, label %then.9, label %else.10
+then.9:
+  %t28 = load i64, ptr %s2
+  %t29 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t28, i64 1)
+  %t30 = extractvalue { i64, i1 } %t29, 0
+  %t31 = extractvalue { i64, i1 } %t29, 1
+  br i1 %t31, label %panic.13, label %ok.12
+ok.12:
+  store i64 %t30, ptr %s2
+  br label %endif.11
+else.10:
+  %t32 = load i8, ptr %s5
+  %t33 = icmp eq i8 %t32, 125
+  br i1 %t33, label %or.end.15, label %or.rhs.14
+or.rhs.14:
+  %t34 = load i8, ptr %s5
+  %t35 = icmp eq i8 %t34, 93
+  br label %or.end.15
+or.end.15:
+  %t36 = phi i1 [ true, %else.10 ], [ %t35, %or.rhs.14 ]
+  br i1 %t36, label %or.end.17, label %or.rhs.16
+or.rhs.16:
+  %t37 = load i8, ptr %s5
+  %t38 = icmp eq i8 %t37, 41
+  br label %or.end.17
+or.end.17:
+  %t39 = phi i1 [ true, %or.end.15 ], [ %t38, %or.rhs.16 ]
+  br i1 %t39, label %then.18, label %else.19
+then.18:
+  %t40 = load i64, ptr %s2
+  %t41 = call { i64, i1 } @llvm.ssub.with.overflow.i64(i64 %t40, i64 1)
+  %t42 = extractvalue { i64, i1 } %t41, 0
+  %t43 = extractvalue { i64, i1 } %t41, 1
+  br i1 %t43, label %panic.22, label %ok.21
+ok.21:
+  store i64 %t42, ptr %s2
+  br label %endif.20
+else.19:
+  %t44 = load i8, ptr %s5
+  %t45 = icmp eq i8 %t44, 44
+  br i1 %t45, label %and.rhs.23, label %and.end.24
+and.rhs.23:
+  %t46 = load i64, ptr %s2
+  %t47 = icmp eq i64 %t46, 0
+  br label %and.end.24
+and.end.24:
+  %t48 = phi i1 [ false, %else.19 ], [ %t47, %and.rhs.23 ]
+  br i1 %t48, label %then.25, label %endif.27
+then.25:
+  %t49 = load ptr, ptr %s1
+  %t50 = load { ptr, i64 }, ptr %s0
+  %t51 = load i64, ptr %s3
+  %t52 = load i64, ptr %s4
+  %t53 = extractvalue { ptr, i64 } %t50, 0
+  %t54 = extractvalue { ptr, i64 } %t50, 1
+  %t55 = call i32 @zevic_str_slice_ok(ptr %t53, i64 %t54, i64 %t51, i64 %t52)
+  %t56 = icmp eq i32 %t55, 0
+  br i1 %t56, label %panic.29, label %ok.28
+ok.28:
+  call void @zevic_str_slice(ptr %s6, ptr %t53, i64 %t54, i64 %t51, i64 %t52)
+  %t57 = load { ptr, i64 }, ptr %s6
+  %t58 = call { ptr, i64 } @"zevic_Zevic_Text_Trim"({ ptr, i64 } %t57)
+  call void @"zevic_Array<String>_Push"(ptr %t49, { ptr, i64 } %t58)
+  %t59 = load i64, ptr %s4
+  %t60 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t59, i64 1)
+  %t61 = extractvalue { i64, i1 } %t60, 0
+  %t62 = extractvalue { i64, i1 } %t60, 1
+  br i1 %t62, label %panic.31, label %ok.30
+ok.30:
+  store i64 %t61, ptr %s3
+  br label %endif.27
+endif.27:
+  br label %endif.20
+endif.20:
+  br label %endif.11
+endif.11:
+  %t63 = load i64, ptr %s4
+  %t64 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t63, i64 1)
+  %t65 = extractvalue { i64, i1 } %t64, 0
+  %t66 = extractvalue { i64, i1 } %t64, 1
+  br i1 %t66, label %panic.33, label %ok.32
+ok.32:
+  store i64 %t65, ptr %s4
+  br label %while.cond.0
+while.end.2:
+  %t67 = load { ptr, i64 }, ptr %s0
+  %t68 = load i64, ptr %s3
+  %t69 = load { ptr, i64 }, ptr %s0
+  %t70 = extractvalue { ptr, i64 } %t69, 0
+  %t71 = extractvalue { ptr, i64 } %t69, 1
+  %t72 = extractvalue { ptr, i64 } %t67, 0
+  %t73 = extractvalue { ptr, i64 } %t67, 1
+  %t74 = call i32 @zevic_str_slice_ok(ptr %t72, i64 %t73, i64 %t68, i64 %t71)
+  %t75 = icmp eq i32 %t74, 0
+  br i1 %t75, label %panic.35, label %ok.34
+ok.34:
+  call void @zevic_str_slice(ptr %s7, ptr %t72, i64 %t73, i64 %t68, i64 %t71)
+  %t76 = load { ptr, i64 }, ptr %s7
+  %t77 = call { ptr, i64 } @"zevic_Zevic_Text_Trim"({ ptr, i64 } %t76)
+  store { ptr, i64 } %t77, ptr %s8
+  %t78 = load { ptr, i64 }, ptr %s8
+  %t79 = extractvalue { ptr, i64 } %t78, 0
+  %t80 = extractvalue { ptr, i64 } %t78, 1
+  %t81 = icmp sgt i64 %t80, 0
+  br i1 %t81, label %then.36, label %endif.38
+then.36:
+  %t82 = load ptr, ptr %s1
+  %t83 = load { ptr, i64 }, ptr %s8
+  call void @"zevic_Array<String>_Push"(ptr %t82, { ptr, i64 } %t83)
+  br label %endif.38
+endif.38:
+  %t84 = load ptr, ptr %s1
+  ret ptr %t84
+panic.4:
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 1290)
+  unreachable
+panic.13:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1292)
+  unreachable
+panic.22:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1294)
+  unreachable
+panic.29:
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 1296)
+  unreachable
+panic.31:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1297)
+  unreachable
+panic.33:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1299)
+  unreachable
+panic.35:
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 1301)
+  unreachable
+}
+
+define { i32, [1 x i64] } @"zevic_Zevicc_Rch_parseDecl"({ ptr, i64 } %p0) {
+entry:
+  %s0 = alloca { ptr, i64 }, align 8
+  %s1 = alloca { i32, [1 x i64] }, align 8
+  %s2 = alloca i64, align 8
+  %s3 = alloca { i32, [1 x i64] }, align 8
+  %s4 = alloca i64, align 8
+  %s5 = alloca { ptr, i64 }, align 8
+  %s6 = alloca { i32, [1 x i64] }, align 8
+  %s7 = alloca i64, align 8
+  %s8 = alloca { i32, [1 x i64] }, align 8
+  %s9 = alloca i64, align 8
+  %s10 = alloca i64, align 8
+  %s11 = alloca { ptr, i64 }, align 8
+  %s12 = alloca { ptr, i64 }, align 8
+  %s13 = alloca { ptr, i64 }, align 8
+  %s14 = alloca { ptr, i64 }, align 8
+  %s15 = alloca { ptr, i64 }, align 8
+  %s16 = alloca { ptr, i64 }, align 8
+  %s17 = alloca ptr, align 8
+  %s18 = alloca { ptr, i64 }, align 8
+  %s19 = alloca ptr, align 8
+  %s20 = alloca i64, align 8
+  %s21 = alloca { ptr, i64 }, align 8
+  %s22 = alloca { i32, [1 x i64] }, align 8
+  store { ptr, i64 } %p0, ptr %s0
+  %t0 = load { ptr, i64 }, ptr %s0
+  %t1 = call { i32, [1 x i64] } @"zevic_Zevic_Text_IndexOf"({ ptr, i64 } %t0, { ptr, i64 } { ptr @.str.634, i64 1 })
+  store { i32, [1 x i64] } %t1, ptr %s1
+  %t4 = getelementptr inbounds { i32, [1 x i64] }, ptr %s1, i32 0, i32 0
+  %t2 = load i32, ptr %t4
+  %t3 = icmp eq i32 %t2, 0
+  br i1 %t3, label %pat.tag.2, label %arm.next.1
+pat.tag.2:
+  %t5 = getelementptr inbounds { i32, [1 x i64] }, ptr %s1, i32 0, i32 1
+  %t6 = getelementptr inbounds { i64 }, ptr %t5, i32 0, i32 0
+  %t7 = getelementptr inbounds { i32, [1 x i64] }, ptr %s1, i32 0, i32 1
+  %t8 = getelementptr inbounds { i64 }, ptr %t7, i32 0, i32 0
+  %t9 = load i64, ptr %t8
+  store i64 %t9, ptr %s2
+  %t10 = load i64, ptr %s2
+  br label %match.end.0
+arm.next.1:
+  %t13 = getelementptr inbounds { i32, [1 x i64] }, ptr %s1, i32 0, i32 0
+  %t11 = load i32, ptr %t13
+  %t12 = icmp eq i32 %t11, 1
+  br i1 %t12, label %pat.tag.4, label %arm.next.3
+pat.tag.4:
+  %t14 = getelementptr inbounds { i32, [1 x i64] }, ptr %s3, i32 0, i32 0
+  store i32 1, ptr %t14
+  %t15 = load { i32, [1 x i64] }, ptr %s3
+  ret { i32, [1 x i64] } %t15
+arm.next.3:
+  unreachable
+match.end.0:
+  %t16 = phi i64 [ %t10, %pat.tag.2 ]
+  store i64 %t16, ptr %s4
+  %t17 = load { ptr, i64 }, ptr %s0
+  %t18 = load i64, ptr %s4
+  %t19 = load { ptr, i64 }, ptr %s0
+  %t20 = extractvalue { ptr, i64 } %t19, 0
+  %t21 = extractvalue { ptr, i64 } %t19, 1
+  %t22 = extractvalue { ptr, i64 } %t17, 0
+  %t23 = extractvalue { ptr, i64 } %t17, 1
+  %t24 = call i32 @zevic_str_slice_ok(ptr %t22, i64 %t23, i64 %t18, i64 %t21)
+  %t25 = icmp eq i32 %t24, 0
+  br i1 %t25, label %panic.6, label %ok.5
+ok.5:
+  call void @zevic_str_slice(ptr %s5, ptr %t22, i64 %t23, i64 %t18, i64 %t21)
+  %t26 = load { ptr, i64 }, ptr %s5
+  %t27 = call { i32, [1 x i64] } @"zevic_Zevic_Text_IndexOf"({ ptr, i64 } %t26, { ptr, i64 } { ptr @.str.248, i64 1 })
+  store { i32, [1 x i64] } %t27, ptr %s6
+  %t30 = getelementptr inbounds { i32, [1 x i64] }, ptr %s6, i32 0, i32 0
+  %t28 = load i32, ptr %t30
+  %t29 = icmp eq i32 %t28, 0
+  br i1 %t29, label %pat.tag.9, label %arm.next.8
+pat.tag.9:
+  %t31 = getelementptr inbounds { i32, [1 x i64] }, ptr %s6, i32 0, i32 1
+  %t32 = getelementptr inbounds { i64 }, ptr %t31, i32 0, i32 0
+  %t33 = getelementptr inbounds { i32, [1 x i64] }, ptr %s6, i32 0, i32 1
+  %t34 = getelementptr inbounds { i64 }, ptr %t33, i32 0, i32 0
+  %t35 = load i64, ptr %t34
+  store i64 %t35, ptr %s7
+  %t36 = load i64, ptr %s4
+  %t37 = load i64, ptr %s7
+  %t38 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t36, i64 %t37)
+  %t39 = extractvalue { i64, i1 } %t38, 0
+  %t40 = extractvalue { i64, i1 } %t38, 1
+  br i1 %t40, label %panic.11, label %ok.10
+ok.10:
+  br label %match.end.7
+arm.next.8:
+  %t43 = getelementptr inbounds { i32, [1 x i64] }, ptr %s6, i32 0, i32 0
+  %t41 = load i32, ptr %t43
+  %t42 = icmp eq i32 %t41, 1
+  br i1 %t42, label %pat.tag.13, label %arm.next.12
+pat.tag.13:
+  %t44 = getelementptr inbounds { i32, [1 x i64] }, ptr %s8, i32 0, i32 0
+  store i32 1, ptr %t44
+  %t45 = load { i32, [1 x i64] }, ptr %s8
+  ret { i32, [1 x i64] } %t45
+arm.next.12:
+  unreachable
+match.end.7:
+  %t46 = phi i64 [ %t39, %ok.10 ]
+  store i64 %t46, ptr %s9
+  %t47 = load { ptr, i64 }, ptr %s0
+  %t48 = extractvalue { ptr, i64 } %t47, 0
+  %t49 = extractvalue { ptr, i64 } %t47, 1
+  %t50 = call { i64, i1 } @llvm.ssub.with.overflow.i64(i64 %t49, i64 1)
+  %t51 = extractvalue { i64, i1 } %t50, 0
+  %t52 = extractvalue { i64, i1 } %t50, 1
+  br i1 %t52, label %panic.15, label %ok.14
+ok.14:
+  store i64 %t51, ptr %s10
+  br label %while.cond.16
+while.cond.16:
+  %t53 = load i64, ptr %s10
+  %t54 = load i64, ptr %s9
+  %t55 = icmp sgt i64 %t53, %t54
+  br i1 %t55, label %and.rhs.19, label %and.end.20
+and.rhs.19:
+  %t56 = load { ptr, i64 }, ptr %s0
+  %t57 = load i64, ptr %s10
+  %t58 = extractvalue { ptr, i64 } %t56, 0
+  %t59 = extractvalue { ptr, i64 } %t56, 1
+  %t60 = icmp uge i64 %t57, %t59
+  br i1 %t60, label %panic.22, label %ok.21
+ok.21:
+  %t61 = getelementptr inbounds i8, ptr %t58, i64 %t57
+  %t62 = load i8, ptr %t61
+  %t63 = icmp ne i8 %t62, 41
+  br label %and.end.20
+and.end.20:
+  %t64 = phi i1 [ false, %while.cond.16 ], [ %t63, %ok.21 ]
+  br i1 %t64, label %while.body.17, label %while.end.18
+while.body.17:
+  %t65 = load i64, ptr %s10
+  %t66 = call { i64, i1 } @llvm.ssub.with.overflow.i64(i64 %t65, i64 1)
+  %t67 = extractvalue { i64, i1 } %t66, 0
+  %t68 = extractvalue { i64, i1 } %t66, 1
+  br i1 %t68, label %panic.24, label %ok.23
+ok.23:
+  store i64 %t67, ptr %s10
+  br label %while.cond.16
+while.end.18:
+  %t69 = load { ptr, i64 }, ptr %s0
+  %t70 = load i64, ptr %s4
+  %t71 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t70, i64 1)
+  %t72 = extractvalue { i64, i1 } %t71, 0
+  %t73 = extractvalue { i64, i1 } %t71, 1
+  br i1 %t73, label %panic.26, label %ok.25
+ok.25:
+  %t74 = load i64, ptr %s9
+  %t75 = extractvalue { ptr, i64 } %t69, 0
+  %t76 = extractvalue { ptr, i64 } %t69, 1
+  %t77 = call i32 @zevic_str_slice_ok(ptr %t75, i64 %t76, i64 %t72, i64 %t74)
+  %t78 = icmp eq i32 %t77, 0
+  br i1 %t78, label %panic.28, label %ok.27
+ok.27:
+  call void @zevic_str_slice(ptr %s11, ptr %t75, i64 %t76, i64 %t72, i64 %t74)
+  %t79 = load { ptr, i64 }, ptr %s11
+  store { ptr, i64 } %t79, ptr %s12
+  %t80 = load { ptr, i64 }, ptr %s12
+  %t81 = extractvalue { ptr, i64 } %t80, 0
+  %t82 = extractvalue { ptr, i64 } %t80, 1
+  %t83 = icmp sge i64 %t82, 2
+  br i1 %t83, label %and.rhs.29, label %and.end.30
+and.rhs.29:
+  %t84 = load { ptr, i64 }, ptr %s12
+  %t85 = extractvalue { ptr, i64 } %t84, 0
+  %t86 = extractvalue { ptr, i64 } %t84, 1
+  %t87 = icmp uge i64 0, %t86
+  br i1 %t87, label %panic.32, label %ok.31
+ok.31:
+  %t88 = getelementptr inbounds i8, ptr %t85, i64 0
+  %t89 = load i8, ptr %t88
+  %t90 = icmp eq i8 %t89, 34
+  br label %and.end.30
+and.end.30:
+  %t91 = phi i1 [ false, %ok.27 ], [ %t90, %ok.31 ]
+  br i1 %t91, label %then.33, label %endif.35
+then.33:
+  %t92 = load { ptr, i64 }, ptr %s12
+  %t93 = load { ptr, i64 }, ptr %s12
+  %t94 = extractvalue { ptr, i64 } %t93, 0
+  %t95 = extractvalue { ptr, i64 } %t93, 1
+  %t96 = call { i64, i1 } @llvm.ssub.with.overflow.i64(i64 %t95, i64 1)
+  %t97 = extractvalue { i64, i1 } %t96, 0
+  %t98 = extractvalue { i64, i1 } %t96, 1
+  br i1 %t98, label %panic.37, label %ok.36
+ok.36:
+  %t99 = extractvalue { ptr, i64 } %t92, 0
+  %t100 = extractvalue { ptr, i64 } %t92, 1
+  %t101 = call i32 @zevic_str_slice_ok(ptr %t99, i64 %t100, i64 1, i64 %t97)
+  %t102 = icmp eq i32 %t101, 0
+  br i1 %t102, label %panic.39, label %ok.38
+ok.38:
+  call void @zevic_str_slice(ptr %s13, ptr %t99, i64 %t100, i64 1, i64 %t97)
+  %t103 = load { ptr, i64 }, ptr %s13
+  store { ptr, i64 } %t103, ptr %s12
+  br label %endif.35
+endif.35:
+  %t104 = load { ptr, i64 }, ptr %s0
+  %t105 = load i64, ptr %s4
+  %t106 = extractvalue { ptr, i64 } %t104, 0
+  %t107 = extractvalue { ptr, i64 } %t104, 1
+  %t108 = call i32 @zevic_str_slice_ok(ptr %t106, i64 %t107, i64 0, i64 %t105)
+  %t109 = icmp eq i32 %t108, 0
+  br i1 %t109, label %panic.41, label %ok.40
+ok.40:
+  call void @zevic_str_slice(ptr %s14, ptr %t106, i64 %t107, i64 0, i64 %t105)
+  %t110 = load { ptr, i64 }, ptr %s14
+  %t111 = call { ptr, i64 } @"zevic_Zevic_Text_Trim"({ ptr, i64 } %t110)
+  store { ptr, i64 } %t111, ptr %s15
+  %t112 = load { ptr, i64 }, ptr %s15
+  %t113 = load { ptr, i64 }, ptr %s15
+  %t114 = extractvalue { ptr, i64 } %t113, 0
+  %t115 = extractvalue { ptr, i64 } %t113, 1
+  %t116 = extractvalue { ptr, i64 } %t112, 0
+  %t117 = extractvalue { ptr, i64 } %t112, 1
+  %t118 = call i32 @zevic_str_slice_ok(ptr %t116, i64 %t117, i64 7, i64 %t115)
+  %t119 = icmp eq i32 %t118, 0
+  br i1 %t119, label %panic.43, label %ok.42
+ok.42:
+  call void @zevic_str_slice(ptr %s16, ptr %t116, i64 %t117, i64 7, i64 %t115)
+  %t120 = load { ptr, i64 }, ptr %s16
+  %t121 = call { ptr, i64 } @"zevic_Zevic_Text_Trim"({ ptr, i64 } %t120)
+  store { ptr, i64 } %t121, ptr %s15
+  %t122 = call ptr @zevic_alloc(i64 40)
+  %t125 = getelementptr ptr, ptr null, i32 1
+  %t126 = ptrtoint ptr %t125 to i64
+  %t123 = mul i64 0, %t126
+  %t124 = call ptr @zevic_alloc(i64 %t123)
+  %t127 = call ptr @zevic_alloc(i64 24)
+  %t128 = getelementptr inbounds { ptr, i64, i64 }, ptr %t127, i32 0, i32 0
+  store ptr %t124, ptr %t128
+  %t129 = getelementptr inbounds { ptr, i64, i64 }, ptr %t127, i32 0, i32 1
+  store i64 0, ptr %t129
+  %t130 = getelementptr inbounds { ptr, i64, i64 }, ptr %t127, i32 0, i32 2
+  store i64 0, ptr %t130
+  %t131 = getelementptr inbounds { { ptr, i64 }, ptr, ptr, i1, i1 }, ptr %t122, i32 0, i32 2
+  store ptr %t127, ptr %t131
+  %t132 = getelementptr inbounds { { ptr, i64 }, ptr, ptr, i1, i1 }, ptr %t122, i32 0, i32 3
+  store i1 true, ptr %t132
+  %t133 = getelementptr inbounds { { ptr, i64 }, ptr, ptr, i1, i1 }, ptr %t122, i32 0, i32 4
+  store i1 false, ptr %t133
+  %t134 = load { ptr, i64 }, ptr %s12
+  %t135 = load { ptr, i64 }, ptr %s15
+  %t136 = call ptr @"zevic_Zevicc_Rch_tyOf"({ ptr, i64 } %t135)
+  call void @"zevic_Zevicc_Rch_Sig_Init"(ptr %t122, { ptr, i64 } %t134, ptr %t136)
+  store ptr %t122, ptr %s17
+  %t137 = load ptr, ptr %s17
+  %t138 = getelementptr inbounds { { ptr, i64 }, ptr, ptr, i1, i1 }, ptr %t137, i32 0, i32 3
+  store i1 false, ptr %t138
+  %t139 = load { ptr, i64 }, ptr %s0
+  %t140 = load i64, ptr %s9
+  %t141 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t140, i64 1)
+  %t142 = extractvalue { i64, i1 } %t141, 0
+  %t143 = extractvalue { i64, i1 } %t141, 1
+  br i1 %t143, label %panic.45, label %ok.44
+ok.44:
+  %t144 = load i64, ptr %s10
+  %t145 = extractvalue { ptr, i64 } %t139, 0
+  %t146 = extractvalue { ptr, i64 } %t139, 1
+  %t147 = call i32 @zevic_str_slice_ok(ptr %t145, i64 %t146, i64 %t142, i64 %t144)
+  %t148 = icmp eq i32 %t147, 0
+  br i1 %t148, label %panic.47, label %ok.46
+ok.46:
+  call void @zevic_str_slice(ptr %s18, ptr %t145, i64 %t146, i64 %t142, i64 %t144)
+  %t149 = load { ptr, i64 }, ptr %s18
+  %t150 = call ptr @"zevic_Zevicc_Rch_splitParams"({ ptr, i64 } %t149)
+  store ptr %t150, ptr %s19
+  store i64 0, ptr %s20
+  br label %for.cond.48
+for.cond.48:
+  %t151 = load i64, ptr %s20
+  %t152 = load ptr, ptr %s19
+  %t153 = call i64 @"zevic_Array<String>_Len"(ptr %t152)
+  %t154 = icmp slt i64 %t151, %t153
+  br i1 %t154, label %for.body.49, label %for.end.50
+for.body.49:
+  %t155 = load ptr, ptr %s19
+  %t156 = load i64, ptr %s20
+  %t157 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t155, i64 %t156)
+  store { ptr, i64 } %t157, ptr %s21
+  %t158 = load i64, ptr %s20
+  %t159 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t158, i64 1)
+  %t160 = extractvalue { i64, i1 } %t159, 0
+  %t161 = extractvalue { i64, i1 } %t159, 1
+  br i1 %t161, label %panic.52, label %ok.51
+ok.51:
+  store i64 %t160, ptr %s20
+  %t162 = load { ptr, i64 }, ptr %s21
+  %t164 = extractvalue { ptr, i64 } %t162, 0
+  %t165 = extractvalue { ptr, i64 } %t162, 1
+  %t166 = call i32 @zevic_str_eq(ptr %t164, i64 %t165, ptr @.str.255, i64 3)
+  %t163 = icmp ne i32 %t166, 0
+  br i1 %t163, label %then.53, label %else.54
+then.53:
+  %t167 = load ptr, ptr %s17
+  %t168 = getelementptr inbounds { { ptr, i64 }, ptr, ptr, i1, i1 }, ptr %t167, i32 0, i32 4
+  store i1 true, ptr %t168
+  br label %endif.55
+else.54:
+  %t169 = load ptr, ptr %s17
+  %t170 = getelementptr inbounds { { ptr, i64 }, ptr, ptr, i1, i1 }, ptr %t169, i32 0, i32 2
+  %t171 = load ptr, ptr %t170
+  %t172 = load { ptr, i64 }, ptr %s21
+  %t173 = call ptr @"zevic_Zevicc_Rch_tyOf"({ ptr, i64 } %t172)
+  call void @"zevic_Array<Zevicc_Rch_Ty>_Push"(ptr %t171, ptr %t173)
+  br label %endif.55
+endif.55:
+  br label %for.cond.48
+for.end.50:
+  %t174 = load ptr, ptr %s17
+  %t175 = getelementptr inbounds { i32, [1 x i64] }, ptr %s22, i32 0, i32 0
+  store i32 0, ptr %t175
+  %t176 = insertvalue { ptr } undef, ptr %t174, 0
+  %t177 = getelementptr inbounds { i32, [1 x i64] }, ptr %s22, i32 0, i32 1
+  store { ptr } %t176, ptr %t177
+  %t178 = load { i32, [1 x i64] }, ptr %s22
+  ret { i32, [1 x i64] } %t178
+panic.6:
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 1314)
+  unreachable
+panic.11:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1315)
+  unreachable
+panic.15:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1318)
+  unreachable
+panic.22:
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 1319)
+  unreachable
+panic.24:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1320)
+  unreachable
+panic.26:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1322)
+  unreachable
+panic.28:
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 1322)
+  unreachable
+panic.32:
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1760, i32 1323)
+  unreachable
+panic.37:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1324)
+  unreachable
+panic.39:
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 1324)
+  unreachable
+panic.41:
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 1326)
+  unreachable
+panic.43:
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 1327)
+  unreachable
+panic.45:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1330)
+  unreachable
+panic.47:
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 1330)
+  unreachable
+panic.52:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1330)
+  unreachable
+}
+
+define i1 @"zevic_Zevicc_Rch_hasSig"(ptr %p0, { ptr, i64 } %p1) {
+entry:
+  %s0 = alloca ptr, align 8
+  %s1 = alloca { ptr, i64 }, align 8
+  %s2 = alloca { i32, [1 x i64] }, align 8
+  %s3 = alloca ptr, align 8
+  store ptr %p0, ptr %s0
+  store { ptr, i64 } %p1, ptr %s1
+  %t0 = load ptr, ptr %s0
+  %t1 = load { ptr, i64 }, ptr %s1
+  %t2 = call { i32, [1 x i64] } @"zevic_Map<String, Zevicc_Rch_Sig>_Get"(ptr %t0, { ptr, i64 } %t1)
+  store { i32, [1 x i64] } %t2, ptr %s2
+  %t5 = getelementptr inbounds { i32, [1 x i64] }, ptr %s2, i32 0, i32 0
+  %t3 = load i32, ptr %t5
+  %t4 = icmp eq i32 %t3, 0
+  br i1 %t4, label %pat.tag.2, label %arm.next.1
+pat.tag.2:
+  %t6 = getelementptr inbounds { i32, [1 x i64] }, ptr %s2, i32 0, i32 1
+  %t7 = getelementptr inbounds { ptr }, ptr %t6, i32 0, i32 0
+  %t8 = getelementptr inbounds { i32, [1 x i64] }, ptr %s2, i32 0, i32 1
+  %t9 = getelementptr inbounds { ptr }, ptr %t8, i32 0, i32 0
+  %t10 = load ptr, ptr %t9
+  store ptr %t10, ptr %s3
+  br label %match.end.0
+arm.next.1:
+  %t13 = getelementptr inbounds { i32, [1 x i64] }, ptr %s2, i32 0, i32 0
+  %t11 = load i32, ptr %t13
+  %t12 = icmp eq i32 %t11, 1
+  br i1 %t12, label %pat.tag.4, label %arm.next.3
+pat.tag.4:
+  br label %match.end.0
+arm.next.3:
+  unreachable
+match.end.0:
+  %t14 = phi i1 [ true, %pat.tag.2 ], [ false, %pat.tag.4 ]
+  ret i1 %t14
+}
+
+define { ptr, i64 } @"zevic_Zevicc_Rch_dataText"(ptr %p0) {
+entry:
+  %s0 = alloca ptr, align 8
+  %s1 = alloca { ptr, i64 }, align 8
+  %s2 = alloca { ptr, i64 }, align 8
+  %s3 = alloca { ptr, i64 }, align 8
+  %s4 = alloca ptr, align 8
+  %s5 = alloca i64, align 8
+  %s6 = alloca { ptr, i64 }, align 8
+  %s7 = alloca { i32, [1 x i64] }, align 8
+  %s8 = alloca i64, align 8
+  %s9 = alloca i64, align 8
+  %s10 = alloca { ptr, i64 }, align 8
+  %s11 = alloca { ptr, i64 }, align 8
+  %s12 = alloca { ptr, i64 }, align 8
+  %s13 = alloca { ptr, i64 }, align 8
+  store ptr %p0, ptr %s0
+  %t0 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t0, ptr @.str.1851, i64 7)
+  %t1 = load ptr, ptr %s0
+  %t2 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, i64, ptr }, ptr %t1, i32 0, i32 0
+  %t3 = load { ptr, i64 }, ptr %t2
+  %t4 = call { ptr, i64 } @"zevic_Zevicc_Rch_Sym"({ ptr, i64 } %t3)
+  %t5 = extractvalue { ptr, i64 } %t4, 0
+  %t6 = extractvalue { ptr, i64 } %t4, 1
+  call void @zevic_sb_add(ptr %t0, ptr %t5, i64 %t6)
+  call void @zevic_sb_add(ptr %t0, ptr @.str.1852, i64 3)
+  %t7 = load ptr, ptr %s0
+  %t8 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, i64, ptr }, ptr %t7, i32 0, i32 2
+  %t9 = load i64, ptr %t8
+  call void @zevic_i64_to_str(ptr %s1, i64 %t9)
+  %t10 = load { ptr, i64 }, ptr %s1
+  %t11 = extractvalue { ptr, i64 } %t10, 0
+  %t12 = extractvalue { ptr, i64 } %t10, 1
+  call void @zevic_sb_add(ptr %t0, ptr %t11, i64 %t12)
+  call void @zevic_sb_add(ptr %t0, ptr @.str.1853, i64 30)
+  %t13 = load ptr, ptr %s0
+  %t14 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, i64, ptr }, ptr %t13, i32 0, i32 1
+  %t15 = load { ptr, i64 }, ptr %t14
+  %t16 = extractvalue { ptr, i64 } %t15, 0
+  %t17 = extractvalue { ptr, i64 } %t15, 1
+  call void @zevic_sb_add(ptr %t0, ptr %t16, i64 %t17)
+  call void @zevic_sb_add(ptr %t0, ptr @.str.1854, i64 2)
+  call void @zevic_sb_finish(ptr %s2, ptr %t0)
+  %t18 = load { ptr, i64 }, ptr %s2
+  store { ptr, i64 } %t18, ptr %s3
+  %t19 = load ptr, ptr %s0
+  %t20 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, i64, ptr }, ptr %t19, i32 0, i32 3
+  %t21 = load ptr, ptr %t20
+  store ptr %t21, ptr %s4
+  store i64 0, ptr %s5
+  br label %for.cond.0
+for.cond.0:
+  %t22 = load i64, ptr %s5
+  %t23 = load ptr, ptr %s4
+  %t24 = call i64 @"zevic_Array<String>_Len"(ptr %t23)
+  %t25 = icmp slt i64 %t22, %t24
+  br i1 %t25, label %for.body.1, label %for.end.2
+for.body.1:
+  %t26 = load ptr, ptr %s4
+  %t27 = load i64, ptr %s5
+  %t28 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t26, i64 %t27)
+  store { ptr, i64 } %t28, ptr %s6
+  %t29 = load i64, ptr %s5
+  %t30 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t29, i64 1)
+  %t31 = extractvalue { i64, i1 } %t30, 0
+  %t32 = extractvalue { i64, i1 } %t30, 1
+  br i1 %t32, label %panic.4, label %ok.3
+ok.3:
+  store i64 %t31, ptr %s5
+  %t33 = load { ptr, i64 }, ptr %s6
+  %t34 = call { i32, [1 x i64] } @"zevic_Zevic_Text_IndexOf"({ ptr, i64 } %t33, { ptr, i64 } { ptr @.str.461, i64 1 })
+  store { i32, [1 x i64] } %t34, ptr %s7
+  %t37 = getelementptr inbounds { i32, [1 x i64] }, ptr %s7, i32 0, i32 0
+  %t35 = load i32, ptr %t37
+  %t36 = icmp eq i32 %t35, 0
+  br i1 %t36, label %pat.tag.7, label %arm.next.6
+pat.tag.7:
+  %t38 = getelementptr inbounds { i32, [1 x i64] }, ptr %s7, i32 0, i32 1
+  %t39 = getelementptr inbounds { i64 }, ptr %t38, i32 0, i32 0
+  %t40 = getelementptr inbounds { i32, [1 x i64] }, ptr %s7, i32 0, i32 1
+  %t41 = getelementptr inbounds { i64 }, ptr %t40, i32 0, i32 0
+  %t42 = load i64, ptr %t41
+  store i64 %t42, ptr %s8
+  %t43 = load i64, ptr %s8
+  br label %match.end.5
+arm.next.6:
+  %t46 = getelementptr inbounds { i32, [1 x i64] }, ptr %s7, i32 0, i32 0
+  %t44 = load i32, ptr %t46
+  %t45 = icmp eq i32 %t44, 1
+  br i1 %t45, label %pat.tag.9, label %arm.next.8
+pat.tag.9:
+  br label %match.end.5
+arm.next.8:
+  unreachable
+match.end.5:
+  %t47 = phi i64 [ %t43, %pat.tag.7 ], [ 0, %pat.tag.9 ]
+  store i64 %t47, ptr %s9
+  %t48 = call ptr @zevic_sb_new()
+  %t49 = load { ptr, i64 }, ptr %s3
+  %t50 = extractvalue { ptr, i64 } %t49, 0
+  %t51 = extractvalue { ptr, i64 } %t49, 1
+  call void @zevic_sb_add(ptr %t48, ptr %t50, i64 %t51)
+  call void @zevic_sb_add(ptr %t48, ptr @.str.1855, i64 7)
+  %t52 = load { ptr, i64 }, ptr %s6
+  %t53 = load i64, ptr %s9
+  %t54 = extractvalue { ptr, i64 } %t52, 0
+  %t55 = extractvalue { ptr, i64 } %t52, 1
+  %t56 = call i32 @zevic_str_slice_ok(ptr %t54, i64 %t55, i64 0, i64 %t53)
+  %t57 = icmp eq i32 %t56, 0
+  br i1 %t57, label %panic.11, label %ok.10
+ok.10:
+  call void @zevic_str_slice(ptr %s10, ptr %t54, i64 %t55, i64 0, i64 %t53)
+  %t58 = load { ptr, i64 }, ptr %s10
+  %t59 = extractvalue { ptr, i64 } %t58, 0
+  %t60 = extractvalue { ptr, i64 } %t58, 1
+  call void @zevic_sb_add(ptr %t48, ptr %t59, i64 %t60)
+  call void @zevic_sb_add(ptr %t48, ptr @.str.257, i64 2)
+  %t61 = load { ptr, i64 }, ptr %s6
+  %t62 = load i64, ptr %s9
+  %t63 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t62, i64 1)
+  %t64 = extractvalue { i64, i1 } %t63, 0
+  %t65 = extractvalue { i64, i1 } %t63, 1
+  br i1 %t65, label %panic.13, label %ok.12
+ok.12:
+  %t66 = load { ptr, i64 }, ptr %s6
+  %t67 = extractvalue { ptr, i64 } %t66, 0
+  %t68 = extractvalue { ptr, i64 } %t66, 1
+  %t69 = extractvalue { ptr, i64 } %t61, 0
+  %t70 = extractvalue { ptr, i64 } %t61, 1
+  %t71 = call i32 @zevic_str_slice_ok(ptr %t69, i64 %t70, i64 %t64, i64 %t68)
+  %t72 = icmp eq i32 %t71, 0
+  br i1 %t72, label %panic.15, label %ok.14
+ok.14:
+  call void @zevic_str_slice(ptr %s11, ptr %t69, i64 %t70, i64 %t64, i64 %t68)
+  %t73 = load { ptr, i64 }, ptr %s11
+  %t74 = call { ptr, i64 } @"zevic_Zevicc_Rch_Sym"({ ptr, i64 } %t73)
+  %t75 = extractvalue { ptr, i64 } %t74, 0
+  %t76 = extractvalue { ptr, i64 } %t74, 1
+  call void @zevic_sb_add(ptr %t48, ptr %t75, i64 %t76)
+  call void @zevic_sb_add(ptr %t48, ptr @.str.1856, i64 4)
+  call void @zevic_sb_finish(ptr %s12, ptr %t48)
+  %t77 = load { ptr, i64 }, ptr %s12
+  store { ptr, i64 } %t77, ptr %s3
+  br label %for.cond.0
+for.end.2:
+  %t78 = call ptr @zevic_sb_new()
+  %t79 = load { ptr, i64 }, ptr %s3
+  %t80 = extractvalue { ptr, i64 } %t79, 0
+  %t81 = extractvalue { ptr, i64 } %t79, 1
+  call void @zevic_sb_add(ptr %t78, ptr %t80, i64 %t81)
+  call void @zevic_sb_add(ptr %t78, ptr @.str.108, i64 1)
+  call void @zevic_sb_finish(ptr %s13, ptr %t78)
+  %t82 = load { ptr, i64 }, ptr %s13
+  ret { ptr, i64 } %t82
+panic.4:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1349)
+  unreachable
+panic.11:
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 1354)
+  unreachable
+panic.13:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1354)
+  unreachable
+panic.15:
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1760, i32 1354)
+  unreachable
+}
+
+define { { ptr, i64 }, { ptr, i64 } } @"zevic_Zevicc_Rch_Module"(ptr %p0, { ptr, i64 } %p1) {
+entry:
+  %s0 = alloca ptr, align 8
+  %s1 = alloca { ptr, i64 }, align 8
+  %s2 = alloca ptr, align 8
+  %s3 = alloca { ptr, i64 }, align 8
+  %s4 = alloca ptr, align 8
+  %s5 = alloca ptr, align 8
+  %s6 = alloca ptr, align 8
+  %s7 = alloca i64, align 8
+  %s8 = alloca { ptr, i64 }, align 8
+  %s9 = alloca ptr, align 8
+  %s10 = alloca i64, align 8
+  %s11 = alloca { ptr, i64 }, align 8
+  %s12 = alloca ptr, align 8
+  %s13 = alloca i64, align 8
+  %s14 = alloca { ptr, i64 }, align 8
+  %s15 = alloca { i32, [1 x i64] }, align 8
+  %s16 = alloca ptr, align 8
+  %s17 = alloca { ptr, i64 }, align 8
+  %s18 = alloca { ptr, i64 }, align 8
+  %s19 = alloca ptr, align 8
+  %s20 = alloca i64, align 8
+  %s21 = alloca ptr, align 8
+  %s22 = alloca ptr, align 8
+  %s23 = alloca ptr, align 8
+  %s24 = alloca i64, align 8
+  %s25 = alloca { ptr, i64 }, align 8
+  %s26 = alloca { ptr, i64 }, align 8
+  %s27 = alloca ptr, align 8
+  %s28 = alloca i64, align 8
+  %s29 = alloca ptr, align 8
+  %s30 = alloca { ptr, i64 }, align 8
+  %s31 = alloca { ptr, i64 }, align 8
+  %s32 = alloca { ptr, i64 }, align 8
+  %s33 = alloca ptr, align 8
+  %s34 = alloca i64, align 8
+  %s35 = alloca ptr, align 8
+  %s36 = alloca { i32, [1 x i64] }, align 8
+  %s37 = alloca ptr, align 8
+  %s38 = alloca ptr, align 8
+  %s39 = alloca { ptr, i64 }, align 8
+  %s40 = alloca { ptr, i64 }, align 8
+  %s41 = alloca { ptr, i64 }, align 8
+  %s42 = alloca { ptr, i64 }, align 8
+  store ptr %p0, ptr %s0
+  store { ptr, i64 } %p1, ptr %s1
+  %t0 = call ptr @zevic_alloc(i64 48)
+  %t3 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t4 = ptrtoint ptr %t3 to i64
+  %t1 = mul i64 0, %t4
+  %t2 = call ptr @zevic_alloc(i64 %t1)
+  %t5 = call ptr @zevic_alloc(i64 24)
+  %t6 = getelementptr inbounds { ptr, i64, i64 }, ptr %t5, i32 0, i32 0
+  store ptr %t2, ptr %t6
+  %t7 = getelementptr inbounds { ptr, i64, i64 }, ptr %t5, i32 0, i32 1
+  store i64 0, ptr %t7
+  %t8 = getelementptr inbounds { ptr, i64, i64 }, ptr %t5, i32 0, i32 2
+  store i64 0, ptr %t8
+  %t9 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t0, i32 0, i32 0
+  store ptr %t5, ptr %t9
+  %t12 = getelementptr ptr, ptr null, i32 1
+  %t13 = ptrtoint ptr %t12 to i64
+  %t10 = mul i64 0, %t13
+  %t11 = call ptr @zevic_alloc(i64 %t10)
+  %t14 = call ptr @zevic_alloc(i64 24)
+  %t15 = getelementptr inbounds { ptr, i64, i64 }, ptr %t14, i32 0, i32 0
+  store ptr %t11, ptr %t15
+  %t16 = getelementptr inbounds { ptr, i64, i64 }, ptr %t14, i32 0, i32 1
+  store i64 0, ptr %t16
+  %t17 = getelementptr inbounds { ptr, i64, i64 }, ptr %t14, i32 0, i32 2
+  store i64 0, ptr %t17
+  %t18 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t0, i32 0, i32 1
+  store ptr %t14, ptr %t18
+  %t21 = getelementptr i1, ptr null, i32 1
+  %t22 = ptrtoint ptr %t21 to i64
+  %t19 = mul i64 0, %t22
+  %t20 = call ptr @zevic_alloc(i64 %t19)
+  %t23 = call ptr @zevic_alloc(i64 24)
+  %t24 = getelementptr inbounds { ptr, i64, i64 }, ptr %t23, i32 0, i32 0
+  store ptr %t20, ptr %t24
+  %t25 = getelementptr inbounds { ptr, i64, i64 }, ptr %t23, i32 0, i32 1
+  store i64 0, ptr %t25
+  %t26 = getelementptr inbounds { ptr, i64, i64 }, ptr %t23, i32 0, i32 2
+  store i64 0, ptr %t26
+  %t27 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t0, i32 0, i32 2
+  store ptr %t23, ptr %t27
+  %t30 = getelementptr i64, ptr null, i32 1
+  %t31 = ptrtoint ptr %t30 to i64
+  %t28 = mul i64 0, %t31
+  %t29 = call ptr @zevic_alloc(i64 %t28)
+  %t32 = call ptr @zevic_alloc(i64 24)
+  %t33 = getelementptr inbounds { ptr, i64, i64 }, ptr %t32, i32 0, i32 0
+  store ptr %t29, ptr %t33
+  %t34 = getelementptr inbounds { ptr, i64, i64 }, ptr %t32, i32 0, i32 1
+  store i64 0, ptr %t34
+  %t35 = getelementptr inbounds { ptr, i64, i64 }, ptr %t32, i32 0, i32 2
+  store i64 0, ptr %t35
+  %t36 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t0, i32 0, i32 3
+  store ptr %t32, ptr %t36
+  %t37 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t0, i32 0, i32 4
+  store i64 0, ptr %t37
+  %t38 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t0, i32 0, i32 5
+  store i64 0, ptr %t38
+  store ptr %t0, ptr %s2
+  store { ptr, i64 } { ptr @.str.84, i64 0 }, ptr %s3
+  %t41 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t42 = ptrtoint ptr %t41 to i64
+  %t39 = mul i64 3, %t42
+  %t40 = call ptr @zevic_alloc(i64 %t39)
+  %t43 = getelementptr inbounds { ptr, i64 }, ptr %t40, i64 0
+  store { ptr, i64 } { ptr @.str.1857, i64 34 }, ptr %t43
+  %t44 = getelementptr inbounds { ptr, i64 }, ptr %t40, i64 1
+  store { ptr, i64 } { ptr @.str.1858, i64 43 }, ptr %t44
+  %t45 = getelementptr inbounds { ptr, i64 }, ptr %t40, i64 2
+  store { ptr, i64 } { ptr @.str.1859, i64 30 }, ptr %t45
+  %t46 = call ptr @zevic_alloc(i64 24)
+  %t47 = getelementptr inbounds { ptr, i64, i64 }, ptr %t46, i32 0, i32 0
+  store ptr %t40, ptr %t47
+  %t48 = getelementptr inbounds { ptr, i64, i64 }, ptr %t46, i32 0, i32 1
+  store i64 3, ptr %t48
+  %t49 = getelementptr inbounds { ptr, i64, i64 }, ptr %t46, i32 0, i32 2
+  store i64 3, ptr %t49
+  store ptr %t46, ptr %s4
+  %t52 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t53 = ptrtoint ptr %t52 to i64
+  %t50 = mul i64 0, %t53
+  %t51 = call ptr @zevic_alloc(i64 %t50)
+  %t54 = call ptr @zevic_alloc(i64 24)
+  %t55 = getelementptr inbounds { ptr, i64, i64 }, ptr %t54, i32 0, i32 0
+  store ptr %t51, ptr %t55
+  %t56 = getelementptr inbounds { ptr, i64, i64 }, ptr %t54, i32 0, i32 1
+  store i64 0, ptr %t56
+  %t57 = getelementptr inbounds { ptr, i64, i64 }, ptr %t54, i32 0, i32 2
+  store i64 0, ptr %t57
+  store ptr %t54, ptr %s5
+  %t58 = load ptr, ptr %s4
+  store ptr %t58, ptr %s6
+  store i64 0, ptr %s7
+  br label %for.cond.0
+for.cond.0:
+  %t59 = load i64, ptr %s7
+  %t60 = load ptr, ptr %s6
+  %t61 = call i64 @"zevic_Array<String>_Len"(ptr %t60)
+  %t62 = icmp slt i64 %t59, %t61
+  br i1 %t62, label %for.body.1, label %for.end.2
+for.body.1:
+  %t63 = load ptr, ptr %s6
+  %t64 = load i64, ptr %s7
+  %t65 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t63, i64 %t64)
+  store { ptr, i64 } %t65, ptr %s8
+  %t66 = load i64, ptr %s7
+  %t67 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t66, i64 1)
+  %t68 = extractvalue { i64, i1 } %t67, 0
+  %t69 = extractvalue { i64, i1 } %t67, 1
+  br i1 %t69, label %panic.4, label %ok.3
+ok.3:
+  store i64 %t68, ptr %s7
+  %t70 = load ptr, ptr %s5
+  %t71 = load { ptr, i64 }, ptr %s8
+  call void @"zevic_Array<String>_Push"(ptr %t70, { ptr, i64 } %t71)
+  br label %for.cond.0
+for.end.2:
+  %t72 = load { ptr, i64 }, ptr %s1
+  %t73 = call ptr @"zevic_Zevic_Text_Split"({ ptr, i64 } %t72, { ptr, i64 } { ptr @.str.108, i64 1 })
+  store ptr %t73, ptr %s9
+  store i64 0, ptr %s10
+  br label %for.cond.5
+for.cond.5:
+  %t74 = load i64, ptr %s10
+  %t75 = load ptr, ptr %s9
+  %t76 = call i64 @"zevic_Array<String>_Len"(ptr %t75)
+  %t77 = icmp slt i64 %t74, %t76
+  br i1 %t77, label %for.body.6, label %for.end.7
+for.body.6:
+  %t78 = load ptr, ptr %s9
+  %t79 = load i64, ptr %s10
+  %t80 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t78, i64 %t79)
+  store { ptr, i64 } %t80, ptr %s11
+  %t81 = load i64, ptr %s10
+  %t82 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t81, i64 1)
+  %t83 = extractvalue { i64, i1 } %t82, 0
+  %t84 = extractvalue { i64, i1 } %t82, 1
+  br i1 %t84, label %panic.9, label %ok.8
+ok.8:
+  store i64 %t83, ptr %s10
+  %t85 = load { ptr, i64 }, ptr %s11
+  %t86 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t85, { ptr, i64 } { ptr @.str.925, i64 8 })
+  br i1 %t86, label %then.10, label %endif.12
+then.10:
+  %t87 = load ptr, ptr %s5
+  %t88 = load { ptr, i64 }, ptr %s11
+  call void @"zevic_Array<String>_Push"(ptr %t87, { ptr, i64 } %t88)
+  br label %endif.12
+endif.12:
+  br label %for.cond.5
+for.end.7:
+  %t89 = load ptr, ptr %s5
+  store ptr %t89, ptr %s12
+  store i64 0, ptr %s13
+  br label %for.cond.13
+for.cond.13:
+  %t90 = load i64, ptr %s13
+  %t91 = load ptr, ptr %s12
+  %t92 = call i64 @"zevic_Array<String>_Len"(ptr %t91)
+  %t93 = icmp slt i64 %t90, %t92
+  br i1 %t93, label %for.body.14, label %for.end.15
+for.body.14:
+  %t94 = load ptr, ptr %s12
+  %t95 = load i64, ptr %s13
+  %t96 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t94, i64 %t95)
+  store { ptr, i64 } %t96, ptr %s14
+  %t97 = load i64, ptr %s13
+  %t98 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t97, i64 1)
+  %t99 = extractvalue { i64, i1 } %t98, 0
+  %t100 = extractvalue { i64, i1 } %t98, 1
+  br i1 %t100, label %panic.17, label %ok.16
+ok.16:
+  store i64 %t99, ptr %s13
+  %t101 = load { ptr, i64 }, ptr %s14
+  %t102 = call { i32, [1 x i64] } @"zevic_Zevicc_Rch_parseDecl"({ ptr, i64 } %t101)
+  store { i32, [1 x i64] } %t102, ptr %s15
+  %t105 = getelementptr inbounds { i32, [1 x i64] }, ptr %s15, i32 0, i32 0
+  %t103 = load i32, ptr %t105
+  %t104 = icmp eq i32 %t103, 0
+  br i1 %t104, label %pat.tag.20, label %arm.next.19
+pat.tag.20:
+  %t106 = getelementptr inbounds { i32, [1 x i64] }, ptr %s15, i32 0, i32 1
+  %t107 = getelementptr inbounds { ptr }, ptr %t106, i32 0, i32 0
+  %t108 = getelementptr inbounds { i32, [1 x i64] }, ptr %s15, i32 0, i32 1
+  %t109 = getelementptr inbounds { ptr }, ptr %t108, i32 0, i32 0
+  %t110 = load ptr, ptr %t109
+  store ptr %t110, ptr %s16
+  %t111 = load ptr, ptr %s16
+  %t112 = getelementptr inbounds { { ptr, i64 }, ptr, ptr, i1, i1 }, ptr %t111, i32 0, i32 0
+  %t113 = load { ptr, i64 }, ptr %t112
+  %t114 = call i1 @"zevic_Zevic_Text_StartsWith"({ ptr, i64 } %t113, { ptr, i64 } { ptr @.str.668, i64 5 })
+  %t115 = xor i1 %t114, true
+  br i1 %t115, label %and.rhs.21, label %and.end.22
+and.rhs.21:
+  %t116 = load ptr, ptr %s2
+  %t117 = load ptr, ptr %s16
+  %t118 = getelementptr inbounds { { ptr, i64 }, ptr, ptr, i1, i1 }, ptr %t117, i32 0, i32 0
+  %t119 = load { ptr, i64 }, ptr %t118
+  %t120 = call i1 @"zevic_Zevicc_Rch_hasSig"(ptr %t116, { ptr, i64 } %t119)
+  %t121 = xor i1 %t120, true
+  br label %and.end.22
+and.end.22:
+  %t122 = phi i1 [ false, %pat.tag.20 ], [ %t121, %and.rhs.21 ]
+  br i1 %t122, label %then.23, label %endif.25
+then.23:
+  %t123 = load ptr, ptr %s2
+  %t124 = load ptr, ptr %s16
+  %t125 = getelementptr inbounds { { ptr, i64 }, ptr, ptr, i1, i1 }, ptr %t124, i32 0, i32 0
+  %t126 = load { ptr, i64 }, ptr %t125
+  %t127 = load ptr, ptr %s16
+  call void @"zevic_Map<String, Zevicc_Rch_Sig>_Set"(ptr %t123, { ptr, i64 } %t126, ptr %t127)
+  %t128 = call ptr @zevic_sb_new()
+  %t129 = load { ptr, i64 }, ptr %s3
+  %t130 = extractvalue { ptr, i64 } %t129, 0
+  %t131 = extractvalue { ptr, i64 } %t129, 1
+  call void @zevic_sb_add(ptr %t128, ptr %t130, i64 %t131)
+  call void @zevic_sb_add(ptr %t128, ptr @.str.1849, i64 5)
+  %t132 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t132, ptr @.str.634, i64 1)
+  %t133 = load ptr, ptr %s16
+  %t134 = getelementptr inbounds { { ptr, i64 }, ptr, ptr, i1, i1 }, ptr %t133, i32 0, i32 0
+  %t135 = load { ptr, i64 }, ptr %t134
+  %t136 = extractvalue { ptr, i64 } %t135, 0
+  %t137 = extractvalue { ptr, i64 } %t135, 1
+  call void @zevic_sb_add(ptr %t132, ptr %t136, i64 %t137)
+  call void @zevic_sb_finish(ptr %s17, ptr %t132)
+  %t138 = load { ptr, i64 }, ptr %s17
+  %t139 = call { ptr, i64 } @"zevic_Zevicc_Rch_Sym"({ ptr, i64 } %t138)
+  %t140 = extractvalue { ptr, i64 } %t139, 0
+  %t141 = extractvalue { ptr, i64 } %t139, 1
+  call void @zevic_sb_add(ptr %t128, ptr %t140, i64 %t141)
+  call void @zevic_sb_add(ptr %t128, ptr @.str.248, i64 1)
+  %t142 = load ptr, ptr %s16
+  %t143 = call { ptr, i64 } @"zevic_Zevicc_Rch_Sig_Params"(ptr %t142)
+  %t144 = extractvalue { ptr, i64 } %t143, 0
+  %t145 = extractvalue { ptr, i64 } %t143, 1
+  call void @zevic_sb_add(ptr %t128, ptr %t144, i64 %t145)
+  call void @zevic_sb_add(ptr %t128, ptr @.str.258, i64 5)
+  %t146 = load ptr, ptr %s16
+  %t147 = call { ptr, i64 } @"zevic_Zevicc_Rch_Sig_RetR"(ptr %t146)
+  %t148 = extractvalue { ptr, i64 } %t147, 0
+  %t149 = extractvalue { ptr, i64 } %t147, 1
+  call void @zevic_sb_add(ptr %t128, ptr %t148, i64 %t149)
+  call void @zevic_sb_add(ptr %t128, ptr @.str.1860, i64 23)
+  call void @zevic_sb_finish(ptr %s18, ptr %t128)
+  %t150 = load { ptr, i64 }, ptr %s18
+  store { ptr, i64 } %t150, ptr %s3
+  br label %endif.25
+endif.25:
+  br label %match.end.18
+arm.next.19:
+  %t153 = getelementptr inbounds { i32, [1 x i64] }, ptr %s15, i32 0, i32 0
+  %t151 = load i32, ptr %t153
+  %t152 = icmp eq i32 %t151, 1
+  br i1 %t152, label %pat.tag.27, label %arm.next.26
+pat.tag.27:
+  br label %match.end.18
+arm.next.26:
+  unreachable
+match.end.18:
+  br label %for.cond.13
+for.end.15:
+  %t154 = load ptr, ptr %s0
+  %t155 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t154, i32 0, i32 15
+  %t156 = load ptr, ptr %t155
+  store ptr %t156, ptr %s19
+  store i64 0, ptr %s20
+  br label %for.cond.28
+for.cond.28:
+  %t157 = load i64, ptr %s20
+  %t158 = load ptr, ptr %s19
+  %t159 = call i64 @"zevic_Array<Zevicc_Gen_RFn>_Len"(ptr %t158)
+  %t160 = icmp slt i64 %t157, %t159
+  br i1 %t160, label %for.body.29, label %for.end.30
+for.body.29:
+  %t161 = load ptr, ptr %s19
+  %t162 = load i64, ptr %s20
+  %t163 = call ptr @"zevic_Array<Zevicc_Gen_RFn>_Index"(ptr %t161, i64 %t162)
+  store ptr %t163, ptr %s21
+  %t164 = load i64, ptr %s20
+  %t165 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t164, i64 1)
+  %t166 = extractvalue { i64, i1 } %t165, 0
+  %t167 = extractvalue { i64, i1 } %t165, 1
+  br i1 %t167, label %panic.32, label %ok.31
+ok.31:
+  store i64 %t166, ptr %s20
+  %t168 = call ptr @zevic_alloc(i64 40)
+  %t171 = getelementptr ptr, ptr null, i32 1
+  %t172 = ptrtoint ptr %t171 to i64
+  %t169 = mul i64 0, %t172
+  %t170 = call ptr @zevic_alloc(i64 %t169)
+  %t173 = call ptr @zevic_alloc(i64 24)
+  %t174 = getelementptr inbounds { ptr, i64, i64 }, ptr %t173, i32 0, i32 0
+  store ptr %t170, ptr %t174
+  %t175 = getelementptr inbounds { ptr, i64, i64 }, ptr %t173, i32 0, i32 1
+  store i64 0, ptr %t175
+  %t176 = getelementptr inbounds { ptr, i64, i64 }, ptr %t173, i32 0, i32 2
+  store i64 0, ptr %t176
+  %t177 = getelementptr inbounds { { ptr, i64 }, ptr, ptr, i1, i1 }, ptr %t168, i32 0, i32 2
+  store ptr %t173, ptr %t177
+  %t178 = getelementptr inbounds { { ptr, i64 }, ptr, ptr, i1, i1 }, ptr %t168, i32 0, i32 3
+  store i1 true, ptr %t178
+  %t179 = getelementptr inbounds { { ptr, i64 }, ptr, ptr, i1, i1 }, ptr %t168, i32 0, i32 4
+  store i1 false, ptr %t179
+  %t180 = load ptr, ptr %s21
+  %t181 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t180, i32 0, i32 0
+  %t182 = load { ptr, i64 }, ptr %t181
+  %t183 = load ptr, ptr %s21
+  %t184 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t183, i32 0, i32 1
+  %t185 = load { ptr, i64 }, ptr %t184
+  %t186 = call ptr @"zevic_Zevicc_Rch_tyOf"({ ptr, i64 } %t185)
+  call void @"zevic_Zevicc_Rch_Sig_Init"(ptr %t168, { ptr, i64 } %t182, ptr %t186)
+  store ptr %t168, ptr %s22
+  %t187 = load ptr, ptr %s22
+  %t188 = getelementptr inbounds { { ptr, i64 }, ptr, ptr, i1, i1 }, ptr %t187, i32 0, i32 3
+  %t189 = load ptr, ptr %s21
+  %t190 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t189, i32 0, i32 6
+  %t191 = load i1, ptr %t190
+  %t192 = xor i1 %t191, true
+  store i1 %t192, ptr %t188
+  %t193 = load ptr, ptr %s21
+  %t194 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t193, i32 0, i32 2
+  %t195 = load ptr, ptr %t194
+  store ptr %t195, ptr %s23
+  store i64 0, ptr %s24
+  br label %for.cond.33
+for.cond.33:
+  %t196 = load i64, ptr %s24
+  %t197 = load ptr, ptr %s23
+  %t198 = call i64 @"zevic_Array<String>_Len"(ptr %t197)
+  %t199 = icmp slt i64 %t196, %t198
+  br i1 %t199, label %for.body.34, label %for.end.35
+for.body.34:
+  %t200 = load ptr, ptr %s23
+  %t201 = load i64, ptr %s24
+  %t202 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t200, i64 %t201)
+  store { ptr, i64 } %t202, ptr %s25
+  %t203 = load i64, ptr %s24
+  %t204 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t203, i64 1)
+  %t205 = extractvalue { i64, i1 } %t204, 0
+  %t206 = extractvalue { i64, i1 } %t204, 1
+  br i1 %t206, label %panic.37, label %ok.36
+ok.36:
+  store i64 %t205, ptr %s24
+  %t207 = load ptr, ptr %s22
+  %t208 = getelementptr inbounds { { ptr, i64 }, ptr, ptr, i1, i1 }, ptr %t207, i32 0, i32 2
+  %t209 = load ptr, ptr %t208
+  %t210 = load { ptr, i64 }, ptr %s25
+  %t211 = call ptr @"zevic_Zevicc_Rch_tyOf"({ ptr, i64 } %t210)
+  call void @"zevic_Array<Zevicc_Rch_Ty>_Push"(ptr %t209, ptr %t211)
+  br label %for.cond.33
+for.end.35:
+  %t212 = load ptr, ptr %s2
+  %t213 = load ptr, ptr %s21
+  %t214 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t213, i32 0, i32 0
+  %t215 = load { ptr, i64 }, ptr %t214
+  %t216 = load ptr, ptr %s22
+  call void @"zevic_Map<String, Zevicc_Rch_Sig>_Set"(ptr %t212, { ptr, i64 } %t215, ptr %t216)
+  br label %for.cond.28
+for.end.30:
+  store { ptr, i64 } { ptr @.str.84, i64 0 }, ptr %s26
+  %t217 = load ptr, ptr %s0
+  %t218 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t217, i32 0, i32 16
+  %t219 = load ptr, ptr %t218
+  store ptr %t219, ptr %s27
+  store i64 0, ptr %s28
+  br label %for.cond.38
+for.cond.38:
+  %t220 = load i64, ptr %s28
+  %t221 = load ptr, ptr %s27
+  %t222 = call i64 @"zevic_Array<Zevicc_Gen_RData>_Len"(ptr %t221)
+  %t223 = icmp slt i64 %t220, %t222
+  br i1 %t223, label %for.body.39, label %for.end.40
+for.body.39:
+  %t224 = load ptr, ptr %s27
+  %t225 = load i64, ptr %s28
+  %t226 = call ptr @"zevic_Array<Zevicc_Gen_RData>_Index"(ptr %t224, i64 %t225)
+  store ptr %t226, ptr %s29
+  %t227 = load i64, ptr %s28
+  %t228 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t227, i64 1)
+  %t229 = extractvalue { i64, i1 } %t228, 0
+  %t230 = extractvalue { i64, i1 } %t228, 1
+  br i1 %t230, label %panic.42, label %ok.41
+ok.41:
+  store i64 %t229, ptr %s28
+  %t231 = call ptr @zevic_sb_new()
+  %t232 = load { ptr, i64 }, ptr %s26
+  %t233 = extractvalue { ptr, i64 } %t232, 0
+  %t234 = extractvalue { ptr, i64 } %t232, 1
+  call void @zevic_sb_add(ptr %t231, ptr %t233, i64 %t234)
+  %t235 = load ptr, ptr %s29
+  %t236 = call { ptr, i64 } @"zevic_Zevicc_Rch_dataText"(ptr %t235)
+  %t237 = extractvalue { ptr, i64 } %t236, 0
+  %t238 = extractvalue { ptr, i64 } %t236, 1
+  call void @zevic_sb_add(ptr %t231, ptr %t237, i64 %t238)
+  call void @zevic_sb_finish(ptr %s30, ptr %t231)
+  %t239 = load { ptr, i64 }, ptr %s30
+  store { ptr, i64 } %t239, ptr %s26
+  br label %for.cond.38
+for.end.40:
+  %t240 = call ptr @zevic_sb_new()
+  %t241 = load { ptr, i64 }, ptr %s26
+  %t242 = extractvalue { ptr, i64 } %t241, 0
+  %t243 = extractvalue { ptr, i64 } %t241, 1
+  call void @zevic_sb_add(ptr %t240, ptr %t242, i64 %t243)
+  call void @zevic_sb_add(ptr %t240, ptr @.str.108, i64 1)
+  %t244 = load { ptr, i64 }, ptr %s3
+  %t245 = extractvalue { ptr, i64 } %t244, 0
+  %t246 = extractvalue { ptr, i64 } %t244, 1
+  call void @zevic_sb_add(ptr %t240, ptr %t245, i64 %t246)
+  call void @zevic_sb_add(ptr %t240, ptr @.str.108, i64 1)
+  call void @zevic_sb_finish(ptr %s31, ptr %t240)
+  %t247 = load { ptr, i64 }, ptr %s31
+  store { ptr, i64 } %t247, ptr %s26
+  store { ptr, i64 } { ptr @.str.84, i64 0 }, ptr %s32
+  %t248 = load ptr, ptr %s0
+  %t249 = getelementptr inbounds { ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, i1, ptr, ptr, ptr, i64, ptr, i1, i1, i1, { ptr, i64 }, i64, ptr, ptr, { i32, i32, i32 }, ptr, i64 }, ptr %t248, i32 0, i32 15
+  %t250 = load ptr, ptr %t249
+  store ptr %t250, ptr %s33
+  store i64 0, ptr %s34
+  br label %for.cond.43
+for.cond.43:
+  %t251 = load i64, ptr %s34
+  %t252 = load ptr, ptr %s33
+  %t253 = call i64 @"zevic_Array<Zevicc_Gen_RFn>_Len"(ptr %t252)
+  %t254 = icmp slt i64 %t251, %t253
+  br i1 %t254, label %for.body.44, label %for.end.45
+for.body.44:
+  %t255 = load ptr, ptr %s33
+  %t256 = load i64, ptr %s34
+  %t257 = call ptr @"zevic_Array<Zevicc_Gen_RFn>_Index"(ptr %t255, i64 %t256)
+  store ptr %t257, ptr %s35
+  %t258 = load i64, ptr %s34
+  %t259 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t258, i64 1)
+  %t260 = extractvalue { i64, i1 } %t259, 0
+  %t261 = extractvalue { i64, i1 } %t259, 1
+  br i1 %t261, label %panic.47, label %ok.46
+ok.46:
+  store i64 %t260, ptr %s34
+  %t262 = load ptr, ptr %s2
+  %t263 = load ptr, ptr %s35
+  %t264 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t263, i32 0, i32 0
+  %t265 = load { ptr, i64 }, ptr %t264
+  %t266 = call { i32, [1 x i64] } @"zevic_Map<String, Zevicc_Rch_Sig>_Get"(ptr %t262, { ptr, i64 } %t265)
+  store { i32, [1 x i64] } %t266, ptr %s36
+  %t269 = getelementptr inbounds { i32, [1 x i64] }, ptr %s36, i32 0, i32 0
+  %t267 = load i32, ptr %t269
+  %t268 = icmp eq i32 %t267, 0
+  br i1 %t268, label %pat.tag.50, label %arm.next.49
+pat.tag.50:
+  %t270 = getelementptr inbounds { i32, [1 x i64] }, ptr %s36, i32 0, i32 1
+  %t271 = getelementptr inbounds { ptr }, ptr %t270, i32 0, i32 0
+  %t272 = getelementptr inbounds { i32, [1 x i64] }, ptr %s36, i32 0, i32 1
+  %t273 = getelementptr inbounds { ptr }, ptr %t272, i32 0, i32 0
+  %t274 = load ptr, ptr %t273
+  store ptr %t274, ptr %s37
+  %t275 = load ptr, ptr %s37
+  br label %match.end.48
+arm.next.49:
+  %t278 = getelementptr inbounds { i32, [1 x i64] }, ptr %s36, i32 0, i32 0
+  %t276 = load i32, ptr %t278
+  %t277 = icmp eq i32 %t276, 1
+  br i1 %t277, label %pat.tag.52, label %arm.next.51
+pat.tag.52:
+  br label %for.cond.43
+arm.next.51:
+  unreachable
+match.end.48:
+  %t279 = phi ptr [ %t275, %pat.tag.50 ]
+  store ptr %t279, ptr %s38
+  %t280 = load ptr, ptr %s2
+  %t281 = load ptr, ptr %s38
+  %t282 = load ptr, ptr %s35
+  %t283 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t282, i32 0, i32 3
+  %t284 = load ptr, ptr %t283
+  %t285 = load ptr, ptr %s35
+  %t286 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t285, i32 0, i32 4
+  %t287 = load ptr, ptr %t286
+  %t288 = load ptr, ptr %s35
+  %t289 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t288, i32 0, i32 5
+  %t290 = load ptr, ptr %t289
+  %t291 = call { { ptr, i64 }, { ptr, i64 } } @"zevic_Zevicc_Rch_LowerFunction"(ptr %t280, ptr %t281, ptr %t284, ptr %t287, ptr %t290)
+  %t292 = extractvalue { { ptr, i64 }, { ptr, i64 } } %t291, 0
+  store { ptr, i64 } %t292, ptr %s39
+  %t293 = extractvalue { { ptr, i64 }, { ptr, i64 } } %t291, 1
+  store { ptr, i64 } %t293, ptr %s40
+  %t294 = call ptr @zevic_sb_new()
+  %t295 = load { ptr, i64 }, ptr %s26
+  %t296 = extractvalue { ptr, i64 } %t295, 0
+  %t297 = extractvalue { ptr, i64 } %t295, 1
+  call void @zevic_sb_add(ptr %t294, ptr %t296, i64 %t297)
+  %t298 = load { ptr, i64 }, ptr %s39
+  %t299 = extractvalue { ptr, i64 } %t298, 0
+  %t300 = extractvalue { ptr, i64 } %t298, 1
+  call void @zevic_sb_add(ptr %t294, ptr %t299, i64 %t300)
+  call void @zevic_sb_finish(ptr %s41, ptr %t294)
+  %t301 = load { ptr, i64 }, ptr %s41
+  store { ptr, i64 } %t301, ptr %s26
+  %t302 = load { ptr, i64 }, ptr %s40
+  %t303 = extractvalue { ptr, i64 } %t302, 0
+  %t304 = extractvalue { ptr, i64 } %t302, 1
+  %t305 = icmp sgt i64 %t304, 0
+  br i1 %t305, label %then.53, label %endif.55
+then.53:
+  %t306 = call ptr @zevic_sb_new()
+  %t307 = load { ptr, i64 }, ptr %s32
+  %t308 = extractvalue { ptr, i64 } %t307, 0
+  %t309 = extractvalue { ptr, i64 } %t307, 1
+  call void @zevic_sb_add(ptr %t306, ptr %t308, i64 %t309)
+  %t310 = load ptr, ptr %s35
+  %t311 = getelementptr inbounds { { ptr, i64 }, { ptr, i64 }, ptr, ptr, ptr, ptr, i1 }, ptr %t310, i32 0, i32 0
+  %t312 = load { ptr, i64 }, ptr %t311
+  %t313 = extractvalue { ptr, i64 } %t312, 0
+  %t314 = extractvalue { ptr, i64 } %t312, 1
+  call void @zevic_sb_add(ptr %t306, ptr %t313, i64 %t314)
+  call void @zevic_sb_add(ptr %t306, ptr @.str.281, i64 2)
+  %t315 = load { ptr, i64 }, ptr %s40
+  %t316 = extractvalue { ptr, i64 } %t315, 0
+  %t317 = extractvalue { ptr, i64 } %t315, 1
+  call void @zevic_sb_add(ptr %t306, ptr %t316, i64 %t317)
+  call void @zevic_sb_add(ptr %t306, ptr @.str.108, i64 1)
+  call void @zevic_sb_finish(ptr %s42, ptr %t306)
+  %t318 = load { ptr, i64 }, ptr %s42
+  store { ptr, i64 } %t318, ptr %s32
+  br label %endif.55
+endif.55:
+  br label %for.cond.43
+for.end.45:
+  %t319 = load { ptr, i64 }, ptr %s26
+  %t320 = load { ptr, i64 }, ptr %s32
+  %t321 = insertvalue { { ptr, i64 }, { ptr, i64 } } undef, { ptr, i64 } %t319, 0
+  %t322 = insertvalue { { ptr, i64 }, { ptr, i64 } } %t321, { ptr, i64 } %t320, 1
+  ret { { ptr, i64 }, { ptr, i64 } } %t322
+panic.4:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1370)
+  unreachable
+panic.9:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1373)
+  unreachable
+panic.17:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1378)
+  unreachable
+panic.32:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1389)
+  unreachable
+panic.37:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1392)
+  unreachable
+panic.42:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1398)
+  unreachable
+panic.47:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1760, i32 1403)
   unreachable
 }
 
@@ -141025,7 +143652,7 @@ entry:
   %t4 = extractvalue { ptr, i64 } %t3, 0
   %t5 = extractvalue { ptr, i64 } %t3, 1
   call void @zevic_sb_add(ptr %t0, ptr %t4, i64 %t5)
-  call void @zevic_sb_add(ptr %t0, ptr @.str.1744, i64 2)
+  call void @zevic_sb_add(ptr %t0, ptr @.str.1756, i64 2)
   %t6 = load ptr, ptr %s0
   %t7 = getelementptr inbounds { ptr, { ptr, i64 }, { ptr, i64 }, i1, i1, { ptr, i64 }, { ptr, i64 }, i1, { i32, [1 x i64] }, { i32, [1 x i64] } }, ptr %t6, i32 0, i32 1
   %t8 = load { ptr, i64 }, ptr %t7
@@ -141063,7 +143690,7 @@ arm.next.1:
   %t12 = icmp eq i32 %t11, 1
   br i1 %t12, label %pat.tag.4, label %arm.next.3
 pat.tag.4:
-  call void @zevic_panic(ptr @.str.1839, i64 26, ptr @.str.1840, i32 44)
+  call void @zevic_panic(ptr @.str.1861, i64 26, ptr @.str.1862, i32 44)
   unreachable
 arm.next.3:
   unreachable
@@ -141339,7 +143966,7 @@ and.end.6:
   %t16 = phi i1 [ false, %ok.3 ], [ %t15, %and.rhs.5 ]
   ret i1 %t16
 panic.4:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1840, i32 113)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1862, i32 113)
   unreachable
 }
 
@@ -141516,7 +144143,7 @@ then.0:
   store ptr %t11, ptr %s15
   %t84 = load ptr, ptr %s15
   %t85 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t85, ptr @.str.1841, i64 5)
+  call void @zevic_sb_add(ptr %t85, ptr @.str.1863, i64 5)
   %t86 = load ptr, ptr %s1
   %t87 = getelementptr inbounds { i64, { ptr, i64 }, ptr, ptr, ptr, ptr, i1, i32 }, ptr %t86, i32 0, i32 4
   %t88 = load ptr, ptr %t87
@@ -141717,7 +144344,7 @@ pat.tag.10:
   %t221 = extractvalue { ptr, i64 } %t220, 0
   %t222 = extractvalue { ptr, i64 } %t220, 1
   call void @zevic_sb_add(ptr %t217, ptr %t221, i64 %t222)
-  call void @zevic_sb_add(ptr %t217, ptr @.str.1842, i64 31)
+  call void @zevic_sb_add(ptr %t217, ptr @.str.1864, i64 31)
   %t223 = load ptr, ptr %s1
   %t224 = getelementptr inbounds { i64, { ptr, i64 }, ptr, ptr, ptr, ptr, i1, i32 }, ptr %t223, i32 0, i32 1
   %t225 = load { ptr, i64 }, ptr %t224
@@ -141729,7 +144356,7 @@ pat.tag.10:
   call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t213, { i32, i32, i32 } %t216, { ptr, i64 } %t228)
   %t229 = load ptr, ptr %s0
   %t230 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t230, ptr @.str.1843, i64 27)
+  call void @zevic_sb_add(ptr %t230, ptr @.str.1865, i64 27)
   %t231 = load ptr, ptr %s0
   %t232 = load ptr, ptr %s28
   %t233 = getelementptr inbounds { ptr, { ptr, i64 }, { ptr, i64 }, i1, i1, { ptr, i64 }, { ptr, i64 }, i1, { i32, [1 x i64] }, { i32, [1 x i64] } }, ptr %t232, i32 0, i32 0
@@ -141999,7 +144626,7 @@ then.7:
   %t81 = load ptr, ptr %s6
   %t82 = getelementptr inbounds { i32, { i32, i32, i32 }, { ptr, i64 }, i1, { i32, i32, i32 }, ptr, ptr, i1, i1 }, ptr %t81, i32 0, i32 4
   %t83 = load { i32, i32, i32 }, ptr %t82
-  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t80, { i32, i32, i32 } %t83, { ptr, i64 } { ptr @.str.1844, i64 72 })
+  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t80, { i32, i32, i32 } %t83, { ptr, i64 } { ptr @.str.1866, i64 72 })
   br label %endif.9
 endif.9:
   %t84 = load ptr, ptr %s0
@@ -142138,7 +144765,7 @@ then.27:
   %t170 = extractvalue { ptr, i64 } %t169, 0
   %t171 = extractvalue { ptr, i64 } %t169, 1
   call void @zevic_sb_add(ptr %t166, ptr %t170, i64 %t171)
-  call void @zevic_sb_add(ptr %t166, ptr @.str.1845, i64 48)
+  call void @zevic_sb_add(ptr %t166, ptr @.str.1867, i64 48)
   call void @zevic_sb_finish(ptr %s21, ptr %t166)
   %t172 = load { ptr, i64 }, ptr %s21
   call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t162, { i32, i32, i32 } %t165, { ptr, i64 } %t172)
@@ -142157,10 +144784,10 @@ for.end.12:
   %t179 = load ptr, ptr %s8
   ret ptr %t179
 panic.14:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 177)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 177)
   unreachable
 panic.22:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 179)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 179)
   unreachable
 }
 
@@ -142247,16 +144874,16 @@ while.end.2:
   %t37 = load { i32, [2 x i64] }, ptr %s5
   ret { i32, [2 x i64] } %t37
 panic.4:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1840, i32 198)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1862, i32 198)
   unreachable
 panic.9:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 198)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 198)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1840, i32 198)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1862, i32 198)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 199)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 199)
   unreachable
 }
 
@@ -142514,7 +145141,7 @@ endif.30:
   %t124 = extractvalue { ptr, i64 } %t123, 0
   %t125 = extractvalue { ptr, i64 } %t123, 1
   call void @zevic_sb_add(ptr %t122, ptr %t124, i64 %t125)
-  call void @zevic_sb_add(ptr %t122, ptr @.str.1846, i64 5)
+  call void @zevic_sb_add(ptr %t122, ptr @.str.1868, i64 5)
   %t126 = load { ptr, i64 }, ptr %s3
   %t127 = extractvalue { ptr, i64 } %t126, 0
   %t128 = extractvalue { ptr, i64 } %t126, 1
@@ -142589,13 +145216,13 @@ match.end.34:
 for.end.25:
   ret void
 panic.4:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1840, i32 209)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1862, i32 209)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 218)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 218)
   unreachable
 panic.27:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 229)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 229)
   unreachable
 }
 
@@ -142665,16 +145292,16 @@ ok.14:
 while.end.4:
   ret { ptr, i64 } { ptr @.str.97, i64 1 }
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 255)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 255)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1840, i32 257)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1862, i32 257)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1840, i32 258)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1862, i32 258)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 259)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 259)
   unreachable
 }
 
@@ -142724,7 +145351,7 @@ entry:
   store ptr %p2, ptr %s2
   store ptr %p3, ptr %s3
   %t0 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t0, ptr @.str.1847, i64 2)
+  call void @zevic_sb_add(ptr %t0, ptr @.str.1869, i64 2)
   %t1 = load ptr, ptr %s3
   %t2 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t1, i32 0, i32 3
   %t3 = load { ptr, i64 }, ptr %t2
@@ -142757,7 +145384,7 @@ then.3:
   %t20 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t19, i32 0, i32 1
   %t21 = load { i32, i32, i32 }, ptr %t20
   %t22 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t22, ptr @.str.1848, i64 50)
+  call void @zevic_sb_add(ptr %t22, ptr @.str.1870, i64 50)
   %t23 = load ptr, ptr %s3
   %t24 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t23, i32 0, i32 5
   %t25 = load { ptr, i64 }, ptr %t24
@@ -142832,7 +145459,7 @@ else.7:
   %t71 = xor i1 %t70, true
   br i1 %t71, label %then.9, label %endif.11
 then.9:
-  %t72 = call { i32, [2 x i64] } @"zevic_Zevic_Fs_MakeTempDir"({ ptr, i64 } { ptr @.str.1849, i64 7 })
+  %t72 = call { i32, [2 x i64] } @"zevic_Zevic_Fs_MakeTempDir"({ ptr, i64 } { ptr @.str.1871, i64 7 })
   store { i32, [2 x i64] } %t72, ptr %s14
   %t75 = getelementptr inbounds { i32, [2 x i64] }, ptr %s14, i32 0, i32 0
   %t73 = load i32, ptr %t75
@@ -142861,7 +145488,7 @@ pat.tag.16:
   %t90 = load ptr, ptr %s3
   %t91 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t90, i32 0, i32 1
   %t92 = load { i32, i32, i32 }, ptr %t91
-  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t89, { i32, i32, i32 } %t92, { ptr, i64 } { ptr @.str.1850, i64 33 })
+  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t89, { i32, i32, i32 } %t92, { ptr, i64 } { ptr @.str.1872, i64 33 })
   %t93 = getelementptr inbounds { i32, [1 x i64] }, ptr %s16, i32 0, i32 0
   store i32 1, ptr %t93
   %t94 = load { i32, [1 x i64] }, ptr %s16
@@ -142876,20 +145503,20 @@ match.end.12:
   %t98 = extractvalue { ptr, i64 } %t97, 0
   %t99 = extractvalue { ptr, i64 } %t97, 1
   call void @zevic_sb_add(ptr %t96, ptr %t98, i64 %t99)
-  call void @zevic_sb_add(ptr %t96, ptr @.str.1851, i64 9)
+  call void @zevic_sb_add(ptr %t96, ptr @.str.1873, i64 9)
   call void @zevic_sb_finish(ptr %s18, ptr %t96)
   %t100 = load { ptr, i64 }, ptr %s18
   store { ptr, i64 } %t100, ptr %s10
   %t101 = load { ptr, i64 }, ptr %s10
   %t102 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t102, ptr @.str.1852, i64 10)
+  call void @zevic_sb_add(ptr %t102, ptr @.str.1874, i64 10)
   %t103 = load ptr, ptr %s3
   %t104 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t103, i32 0, i32 5
   %t105 = load { ptr, i64 }, ptr %t104
   %t106 = extractvalue { ptr, i64 } %t105, 0
   %t107 = extractvalue { ptr, i64 } %t105, 1
   call void @zevic_sb_add(ptr %t102, ptr %t106, i64 %t107)
-  call void @zevic_sb_add(ptr %t102, ptr @.str.1853, i64 2)
+  call void @zevic_sb_add(ptr %t102, ptr @.str.1875, i64 2)
   call void @zevic_sb_finish(ptr %s19, ptr %t102)
   %t108 = load { ptr, i64 }, ptr %s19
   %t109 = call { i32, [1 x i64] } @"zevic_Zevic_Fs_WriteAll"({ ptr, i64 } %t101, { ptr, i64 } %t108)
@@ -142918,7 +145545,7 @@ pat.tag.21:
   %t125 = load ptr, ptr %s3
   %t126 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t125, i32 0, i32 1
   %t127 = load { i32, i32, i32 }, ptr %t126
-  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t124, { i32, i32, i32 } %t127, { ptr, i64 } { ptr @.str.1854, i64 29 })
+  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t124, { i32, i32, i32 } %t127, { ptr, i64 } { ptr @.str.1876, i64 29 })
   %t128 = getelementptr inbounds { i32, [1 x i64] }, ptr %s21, i32 0, i32 0
   store i32 1, ptr %t128
   %t129 = load { i32, [1 x i64] }, ptr %s21
@@ -143050,14 +145677,14 @@ pat.tag.31:
   %t211 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t210, i32 0, i32 1
   %t212 = load { i32, i32, i32 }, ptr %t211
   %t213 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t213, ptr @.str.1855, i64 24)
+  call void @zevic_sb_add(ptr %t213, ptr @.str.1877, i64 24)
   %t214 = load ptr, ptr %s3
   %t215 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t214, i32 0, i32 5
   %t216 = load { ptr, i64 }, ptr %t215
   %t217 = extractvalue { ptr, i64 } %t216, 0
   %t218 = extractvalue { ptr, i64 } %t216, 1
   call void @zevic_sb_add(ptr %t213, ptr %t217, i64 %t218)
-  call void @zevic_sb_add(ptr %t213, ptr @.str.1856, i64 3)
+  call void @zevic_sb_add(ptr %t213, ptr @.str.1878, i64 3)
   %t219 = load { ptr, i64 }, ptr %s28
   %t220 = extractvalue { ptr, i64 } %t219, 0
   %t221 = extractvalue { ptr, i64 } %t219, 1
@@ -143122,7 +145749,7 @@ or.end.36:
   br i1 %t260, label %then.37, label %else.38
 then.37:
   %t261 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t261, ptr @.str.1857, i64 10)
+  call void @zevic_sb_add(ptr %t261, ptr @.str.1879, i64 10)
   %t262 = load { ptr, i64 }, ptr %s10
   %t263 = call { ptr, i64 } @"zevic_Zevic_Path_Absolute"({ ptr, i64 } %t262)
   %t264 = extractvalue { ptr, i64 } %t263, 0
@@ -143134,7 +145761,7 @@ then.37:
   br label %endif.39
 else.38:
   %t267 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t267, ptr @.str.1852, i64 10)
+  call void @zevic_sb_add(ptr %t267, ptr @.str.1874, i64 10)
   %t268 = load ptr, ptr %s3
   %t269 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t268, i32 0, i32 5
   %t270 = load { ptr, i64 }, ptr %t269
@@ -143172,14 +145799,14 @@ endif.34:
   %t288 = load ptr, ptr %s0
   %t289 = load ptr, ptr %s1
   %t290 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t290, ptr @.str.1858, i64 11)
+  call void @zevic_sb_add(ptr %t290, ptr @.str.1880, i64 11)
   %t291 = load ptr, ptr %s3
   %t292 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t291, i32 0, i32 5
   %t293 = load { ptr, i64 }, ptr %t292
   %t294 = extractvalue { ptr, i64 } %t293, 0
   %t295 = extractvalue { ptr, i64 } %t293, 1
   call void @zevic_sb_add(ptr %t290, ptr %t294, i64 %t295)
-  call void @zevic_sb_add(ptr %t290, ptr @.str.1859, i64 2)
+  call void @zevic_sb_add(ptr %t290, ptr @.str.1881, i64 2)
   call void @zevic_sb_finish(ptr %s37, ptr %t290)
   %t296 = load { ptr, i64 }, ptr %s37
   %t297 = load ptr, ptr %s31
@@ -143192,7 +145819,7 @@ endif.34:
   %t303 = call { i32, [1 x i64] } @"zevic_Zevicc_Resolve_Program_FindModule"(ptr %t301, { ptr, i64 } %t302)
   ret { i32, [1 x i64] } %t303
 panic.26:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 301)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 301)
   unreachable
 }
 
@@ -143233,7 +145860,7 @@ and.end.6:
   %t16 = phi i1 [ false, %ok.3 ], [ %t15, %and.rhs.5 ]
   ret i1 %t16
 panic.4:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1840, i32 321)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1862, i32 321)
   unreachable
 }
 
@@ -143271,7 +145898,7 @@ ok.6:
 while.end.2:
   ret i64 -1
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 330)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 330)
   unreachable
 }
 
@@ -143509,7 +146136,7 @@ then.18:
   %t68 = extractvalue { ptr, i64 } %t67, 0
   %t69 = extractvalue { ptr, i64 } %t67, 1
   call void @zevic_sb_add(ptr %t64, ptr %t68, i64 %t69)
-  call void @zevic_sb_add(ptr %t64, ptr @.str.1860, i64 61)
+  call void @zevic_sb_add(ptr %t64, ptr @.str.1882, i64 61)
   call void @zevic_sb_finish(ptr %s12, ptr %t64)
   %t70 = load { ptr, i64 }, ptr %s12
   call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t60, { i32, i32, i32 } %t63, { ptr, i64 } %t70)
@@ -143597,7 +146224,7 @@ then.34:
   %t117 = load ptr, ptr %s8
   %t118 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t117, i32 0, i32 1
   %t119 = load { i32, i32, i32 }, ptr %t118
-  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t116, { i32, i32, i32 } %t119, { ptr, i64 } { ptr @.str.1861, i64 51 })
+  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t116, { i32, i32, i32 } %t119, { ptr, i64 } { ptr @.str.1883, i64 51 })
   br label %for.cond.5
 endif.36:
   %t120 = load ptr, ptr %s0
@@ -143641,7 +146268,7 @@ pat.tag.44:
   %t144 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t143, i32 0, i32 1
   %t145 = load { i32, i32, i32 }, ptr %t144
   %t146 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t146, ptr @.str.1862, i64 20)
+  call void @zevic_sb_add(ptr %t146, ptr @.str.1884, i64 20)
   %t147 = load { ptr, i64 }, ptr %s17
   %t148 = extractvalue { ptr, i64 } %t147, 0
   %t149 = extractvalue { ptr, i64 } %t147, 1
@@ -143656,7 +146283,7 @@ pat.tag.44:
 then.45:
   %t153 = load ptr, ptr %s1
   %t154 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t154, ptr @.str.1863, i64 37)
+  call void @zevic_sb_add(ptr %t154, ptr @.str.1885, i64 37)
   %t155 = load ptr, ptr %s0
   %t156 = getelementptr inbounds { ptr, ptr, ptr, { ptr, i64 }, ptr, { ptr, i64 }, ptr, ptr }, ptr %t155, i32 0, i32 3
   %t157 = load { ptr, i64 }, ptr %t156
@@ -143732,7 +146359,7 @@ then.52:
   %t200 = load ptr, ptr %s8
   %t201 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t200, i32 0, i32 1
   %t202 = load { i32, i32, i32 }, ptr %t201
-  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t199, { i32, i32, i32 } %t202, { ptr, i64 } { ptr @.str.1864, i64 29 })
+  call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t199, { i32, i32, i32 } %t202, { ptr, i64 } { ptr @.str.1886, i64 29 })
   br label %for.cond.5
 endif.54:
   %t203 = load ptr, ptr %s8
@@ -143760,12 +146387,12 @@ then.55:
   %t221 = extractvalue { ptr, i64 } %t220, 0
   %t222 = extractvalue { ptr, i64 } %t220, 1
   call void @zevic_sb_add(ptr %t219, ptr %t221, i64 %t222)
-  call void @zevic_sb_add(ptr %t219, ptr @.str.1865, i64 17)
+  call void @zevic_sb_add(ptr %t219, ptr @.str.1887, i64 17)
   %t223 = load { ptr, i64 }, ptr %s30
   %t224 = extractvalue { ptr, i64 } %t223, 0
   %t225 = extractvalue { ptr, i64 } %t223, 1
   call void @zevic_sb_add(ptr %t219, ptr %t224, i64 %t225)
-  call void @zevic_sb_add(ptr %t219, ptr @.str.1866, i64 104)
+  call void @zevic_sb_add(ptr %t219, ptr @.str.1888, i64 104)
   call void @zevic_sb_finish(ptr %s31, ptr %t219)
   %t226 = load { ptr, i64 }, ptr %s31
   call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t215, { i32, i32, i32 } %t218, { ptr, i64 } %t226)
@@ -143803,7 +146430,7 @@ then.61:
   %t246 = extractvalue { ptr, i64 } %t245, 0
   %t247 = extractvalue { ptr, i64 } %t245, 1
   call void @zevic_sb_add(ptr %t244, ptr %t246, i64 %t247)
-  call void @zevic_sb_add(ptr %t244, ptr @.str.1860, i64 61)
+  call void @zevic_sb_add(ptr %t244, ptr @.str.1882, i64 61)
   call void @zevic_sb_finish(ptr %s33, ptr %t244)
   %t248 = load { ptr, i64 }, ptr %s33
   call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t240, { i32, i32, i32 } %t243, { ptr, i64 } %t248)
@@ -143861,12 +146488,12 @@ then.73:
   %t281 = getelementptr inbounds { { i32 }, { i32, i32, i32 }, { i32, i32, i32 }, { ptr, i64 }, i1, { ptr, i64 }, { i32 }, i64, double, { ptr, i64 }, i1, i1, i1, i1, i1, i1, i1, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, { i32, [1 x i64] }, ptr, ptr, ptr, ptr, { i32, [1 x i64] } }, ptr %t280, i32 0, i32 1
   %t282 = load { i32, i32, i32 }, ptr %t281
   %t283 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t283, ptr @.str.1867, i64 16)
+  call void @zevic_sb_add(ptr %t283, ptr @.str.1889, i64 16)
   %t284 = load { ptr, i64 }, ptr %s35
   %t285 = extractvalue { ptr, i64 } %t284, 0
   %t286 = extractvalue { ptr, i64 } %t284, 1
   call void @zevic_sb_add(ptr %t283, ptr %t285, i64 %t286)
-  call void @zevic_sb_add(ptr %t283, ptr @.str.1868, i64 56)
+  call void @zevic_sb_add(ptr %t283, ptr @.str.1890, i64 56)
   call void @zevic_sb_finish(ptr %s36, ptr %t283)
   %t287 = load { ptr, i64 }, ptr %s36
   call void @"zevic_Zevicc_Diag_Diag_Error"(ptr %t279, { i32, i32, i32 } %t282, { ptr, i64 } %t287)
@@ -143936,22 +146563,22 @@ endif.86:
 for.end.7:
   ret void
 panic.9:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 357)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 357)
   unreachable
 panic.25:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 369)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 369)
   unreachable
 panic.49:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1840, i32 388)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1862, i32 388)
   unreachable
 panic.51:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1840, i32 388)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1862, i32 388)
   unreachable
 panic.72:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1840, i32 410)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1862, i32 410)
   unreachable
 panic.80:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 418)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 418)
   unreachable
 }
 
@@ -144026,7 +146653,7 @@ for.end.8:
   %t32 = call { i32, [1 x i64] } @"zevic_Array<Zevicc_Resolve_Module>_Pop"(ptr %t31)
   ret i1 false
 panic.10:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 431)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 431)
   unreachable
 }
 
@@ -144136,7 +146763,7 @@ and.end.7:
   br i1 %t48, label %and.rhs.10, label %and.end.11
 and.rhs.10:
   %t49 = load ptr, ptr %s0
-  %t50 = call { i32, [1 x i64] } @"zevic_Zevicc_Resolve_Program_FindModule"(ptr %t49, { ptr, i64 } { ptr @.str.1710, i64 9 })
+  %t50 = call { i32, [1 x i64] } @"zevic_Zevicc_Resolve_Program_FindModule"(ptr %t49, { ptr, i64 } { ptr @.str.1712, i64 9 })
   store { i32, [1 x i64] } %t50, ptr %s9
   %t51 = call i1 @"zevic_Option<Zevicc_Resolve_Module>_IsNone"(ptr %s9)
   br label %and.end.11
@@ -144146,7 +146773,7 @@ and.end.11:
 then.12:
   %t53 = load ptr, ptr %s0
   %t54 = load ptr, ptr %s1
-  call void @"zevic_Zevicc_Resolve_tryLoadModule"(ptr %t53, ptr %t54, { ptr, i64 } { ptr @.str.1710, i64 9 })
+  call void @"zevic_Zevicc_Resolve_tryLoadModule"(ptr %t53, ptr %t54, { ptr, i64 } { ptr @.str.1712, i64 9 })
   br label %endif.14
 endif.14:
   br label %match.end.3
@@ -144409,7 +147036,7 @@ endif.63:
   %t194 = load ptr, ptr %s1
   %t195 = load { i32, i32, i32 }, ptr %s30
   %t196 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t196, ptr @.str.1869, i64 17)
+  call void @zevic_sb_add(ptr %t196, ptr @.str.1891, i64 17)
   %t197 = load { ptr, i64 }, ptr %s21
   %t198 = extractvalue { ptr, i64 } %t197, 0
   %t199 = extractvalue { ptr, i64 } %t197, 1
@@ -144423,19 +147050,19 @@ endif.44:
 for.end.39:
   ret void
 panic.23:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 456)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 456)
   unreachable
 panic.36:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 466)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 466)
   unreachable
 panic.41:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 468)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 468)
   unreachable
 panic.46:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 471)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 471)
   unreachable
 panic.51:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1840, i32 474)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1862, i32 474)
   unreachable
 }
 
@@ -144660,49 +147287,49 @@ while.end.7:
   %t118 = call i64 @"zevic_Array<I64>_Index"(ptr %t116, i64 %t117)
   ret i64 %t118
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 13)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 13)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 20)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 20)
   unreachable
 panic.14:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1870, i32 20)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1892, i32 20)
   unreachable
 panic.16:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 20)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 20)
   unreachable
 panic.18:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1870, i32 20)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1892, i32 20)
   unreachable
 panic.23:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 21)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 21)
   unreachable
 panic.25:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 21)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 21)
   unreachable
 panic.27:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 22)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 22)
   unreachable
 panic.32:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 23)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 23)
   unreachable
 panic.34:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 25)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 25)
   unreachable
 panic.36:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 25)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 25)
   unreachable
 panic.41:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 26)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 26)
   unreachable
 panic.43:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 26)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 26)
   unreachable
 panic.45:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 29)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 29)
   unreachable
 panic.47:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 32)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 32)
   unreachable
 }
 
@@ -144859,40 +147486,40 @@ while.end.16:
 ok.35:
   ret i64 %t85
 panic.9:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1870, i32 42)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1892, i32 42)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1870, i32 42)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1892, i32 42)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 43)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 43)
   unreachable
 panic.18:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 46)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 46)
   unreachable
 panic.22:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 46)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 46)
   unreachable
 panic.24:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 46)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 46)
   unreachable
 panic.26:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1870, i32 46)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1892, i32 46)
   unreachable
 panic.28:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 46)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 46)
   unreachable
 panic.30:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 46)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 46)
   unreachable
 panic.32:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1870, i32 46)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1892, i32 46)
   unreachable
 panic.34:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 47)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 47)
   unreachable
 panic.36:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 49)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 49)
   unreachable
 }
 
@@ -145054,16 +147681,16 @@ for.end.19:
   %t70 = load { i32, [2 x i64] }, ptr %s6
   ret { i32, [2 x i64] } %t70
 panic.4:
-  call void @zevic_panic(ptr @.str.95, i64 16, ptr @.str.1870, i32 60)
+  call void @zevic_panic(ptr @.str.95, i64 16, ptr @.str.1892, i32 60)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 60)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 60)
   unreachable
 panic.16:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 68)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 68)
   unreachable
 panic.21:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1870, i32 70)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1892, i32 70)
   unreachable
 }
 
@@ -145694,7 +148321,7 @@ pat.tag.178:
 arm.next.177:
   unreachable
 match.end.0:
-  %t267 = phi { ptr, i64 } [ { ptr @.str.1871, i64 11 }, %pat.tag.2 ], [ { ptr @.str.1872, i64 7 }, %pat.tag.4 ], [ { ptr @.str.1873, i64 10 }, %pat.tag.6 ], [ { ptr @.str.1874, i64 7 }, %pat.tag.8 ], [ { ptr @.str.1875, i64 6 }, %pat.tag.10 ], [ { ptr @.str.1876, i64 9 }, %pat.tag.12 ], [ { ptr @.str.1877, i64 4 }, %pat.tag.14 ], [ { ptr @.str.1878, i64 6 }, %pat.tag.16 ], [ { ptr @.str.160, i64 6 }, %pat.tag.18 ], [ { ptr @.str.159, i64 6 }, %pat.tag.20 ], [ { ptr @.str.175, i64 2 }, %pat.tag.22 ], [ { ptr @.str.1419, i64 2 }, %pat.tag.24 ], [ { ptr @.str.142, i64 2 }, %pat.tag.26 ], [ { ptr @.str.143, i64 3 }, %pat.tag.28 ], [ { ptr @.str.144, i64 3 }, %pat.tag.30 ], [ { ptr @.str.156, i64 5 }, %pat.tag.32 ], [ { ptr @.str.155, i64 6 }, %pat.tag.34 ], [ { ptr @.str.157, i64 4 }, %pat.tag.36 ], [ { ptr @.str.158, i64 9 }, %pat.tag.38 ], [ { ptr @.str.164, i64 6 }, %pat.tag.40 ], [ { ptr @.str.888, i64 4 }, %pat.tag.42 ], [ { ptr @.str.161, i64 6 }, %pat.tag.44 ], [ { ptr @.str.162, i64 6 }, %pat.tag.46 ], [ { ptr @.str.145, i64 2 }, %pat.tag.48 ], [ { ptr @.str.115, i64 4 }, %pat.tag.50 ], [ { ptr @.str.146, i64 5 }, %pat.tag.52 ], [ { ptr @.str.176, i64 4 }, %pat.tag.54 ], [ { ptr @.str.147, i64 3 }, %pat.tag.56 ], [ { ptr @.str.148, i64 2 }, %pat.tag.58 ], [ { ptr @.str.149, i64 5 }, %pat.tag.60 ], [ { ptr @.str.150, i64 6 }, %pat.tag.62 ], [ { ptr @.str.151, i64 5 }, %pat.tag.64 ], [ { ptr @.str.152, i64 8 }, %pat.tag.66 ], [ { ptr @.str.179, i64 5 }, %pat.tag.68 ], [ { ptr @.str.177, i64 5 }, %pat.tag.70 ], [ { ptr @.str.163, i64 6 }, %pat.tag.72 ], [ { ptr @.str.178, i64 5 }, %pat.tag.74 ], [ { ptr @.str.153, i64 4 }, %pat.tag.76 ], [ { ptr @.str.154, i64 5 }, %pat.tag.78 ], [ { ptr @.str.165, i64 4 }, %pat.tag.80 ], [ { ptr @.str.1879, i64 1 }, %pat.tag.82 ], [ { ptr @.str.275, i64 1 }, %pat.tag.84 ], [ { ptr @.str.239, i64 1 }, %pat.tag.86 ], [ { ptr @.str.482, i64 1 }, %pat.tag.88 ], [ { ptr @.str.1090, i64 1 }, %pat.tag.90 ], [ { ptr @.str.305, i64 1 }, %pat.tag.92 ], [ { ptr @.str.1246, i64 1 }, %pat.tag.94 ], [ { ptr @.str.1880, i64 1 }, %pat.tag.96 ], [ { ptr @.str.1881, i64 1 }, %pat.tag.98 ], [ { ptr @.str.1882, i64 1 }, %pat.tag.100 ], [ { ptr @.str.1883, i64 2 }, %pat.tag.102 ], [ { ptr @.str.1884, i64 2 }, %pat.tag.104 ], [ { ptr @.str.1885, i64 3 }, %pat.tag.106 ], [ { ptr @.str.1886, i64 2 }, %pat.tag.108 ], [ { ptr @.str.1887, i64 2 }, %pat.tag.110 ], [ { ptr @.str.1888, i64 1 }, %pat.tag.112 ], [ { ptr @.str.1889, i64 2 }, %pat.tag.114 ], [ { ptr @.str.1890, i64 2 }, %pat.tag.116 ], [ { ptr @.str.658, i64 1 }, %pat.tag.118 ], [ { ptr @.str.659, i64 1 }, %pat.tag.120 ], [ { ptr @.str.1891, i64 2 }, %pat.tag.122 ], [ { ptr @.str.1892, i64 2 }, %pat.tag.124 ], [ { ptr @.str.1893, i64 2 }, %pat.tag.126 ], [ { ptr @.str.1894, i64 2 }, %pat.tag.128 ], [ { ptr @.str.1895, i64 2 }, %pat.tag.130 ], [ { ptr @.str.1896, i64 2 }, %pat.tag.132 ], [ { ptr @.str.1897, i64 2 }, %pat.tag.134 ], [ { ptr @.str.1898, i64 2 }, %pat.tag.136 ], [ { ptr @.str.1899, i64 2 }, %pat.tag.138 ], [ { ptr @.str.1900, i64 2 }, %pat.tag.140 ], [ { ptr @.str.1901, i64 3 }, %pat.tag.142 ], [ { ptr @.str.1902, i64 3 }, %pat.tag.144 ], [ { ptr @.str.1903, i64 4 }, %pat.tag.146 ], [ { ptr @.str.97, i64 1 }, %pat.tag.148 ], [ { ptr @.str.1904, i64 2 }, %pat.tag.150 ], [ { ptr @.str.1905, i64 3 }, %pat.tag.152 ], [ { ptr @.str.255, i64 3 }, %pat.tag.154 ], [ { ptr @.str.635, i64 1 }, %pat.tag.156 ], [ { ptr @.str.461, i64 1 }, %pat.tag.158 ], [ { ptr @.str.1906, i64 2 }, %pat.tag.160 ], [ { ptr @.str.1907, i64 2 }, %pat.tag.162 ], [ { ptr @.str.132, i64 1 }, %pat.tag.164 ], [ { ptr @.str.634, i64 1 }, %pat.tag.166 ], [ { ptr @.str.248, i64 1 }, %pat.tag.168 ], [ { ptr @.str.254, i64 1 }, %pat.tag.170 ], [ { ptr @.str.249, i64 1 }, %pat.tag.172 ], [ { ptr @.str.1472, i64 1 }, %pat.tag.174 ], [ { ptr @.str.1089, i64 1 }, %pat.tag.176 ], [ { ptr @.str.1908, i64 1 }, %pat.tag.178 ]
+  %t267 = phi { ptr, i64 } [ { ptr @.str.1893, i64 11 }, %pat.tag.2 ], [ { ptr @.str.1894, i64 7 }, %pat.tag.4 ], [ { ptr @.str.1895, i64 10 }, %pat.tag.6 ], [ { ptr @.str.1896, i64 7 }, %pat.tag.8 ], [ { ptr @.str.1897, i64 6 }, %pat.tag.10 ], [ { ptr @.str.1898, i64 9 }, %pat.tag.12 ], [ { ptr @.str.1899, i64 4 }, %pat.tag.14 ], [ { ptr @.str.1900, i64 6 }, %pat.tag.16 ], [ { ptr @.str.160, i64 6 }, %pat.tag.18 ], [ { ptr @.str.159, i64 6 }, %pat.tag.20 ], [ { ptr @.str.175, i64 2 }, %pat.tag.22 ], [ { ptr @.str.1419, i64 2 }, %pat.tag.24 ], [ { ptr @.str.142, i64 2 }, %pat.tag.26 ], [ { ptr @.str.143, i64 3 }, %pat.tag.28 ], [ { ptr @.str.144, i64 3 }, %pat.tag.30 ], [ { ptr @.str.156, i64 5 }, %pat.tag.32 ], [ { ptr @.str.155, i64 6 }, %pat.tag.34 ], [ { ptr @.str.157, i64 4 }, %pat.tag.36 ], [ { ptr @.str.158, i64 9 }, %pat.tag.38 ], [ { ptr @.str.164, i64 6 }, %pat.tag.40 ], [ { ptr @.str.888, i64 4 }, %pat.tag.42 ], [ { ptr @.str.161, i64 6 }, %pat.tag.44 ], [ { ptr @.str.162, i64 6 }, %pat.tag.46 ], [ { ptr @.str.145, i64 2 }, %pat.tag.48 ], [ { ptr @.str.115, i64 4 }, %pat.tag.50 ], [ { ptr @.str.146, i64 5 }, %pat.tag.52 ], [ { ptr @.str.176, i64 4 }, %pat.tag.54 ], [ { ptr @.str.147, i64 3 }, %pat.tag.56 ], [ { ptr @.str.148, i64 2 }, %pat.tag.58 ], [ { ptr @.str.149, i64 5 }, %pat.tag.60 ], [ { ptr @.str.150, i64 6 }, %pat.tag.62 ], [ { ptr @.str.151, i64 5 }, %pat.tag.64 ], [ { ptr @.str.152, i64 8 }, %pat.tag.66 ], [ { ptr @.str.179, i64 5 }, %pat.tag.68 ], [ { ptr @.str.177, i64 5 }, %pat.tag.70 ], [ { ptr @.str.163, i64 6 }, %pat.tag.72 ], [ { ptr @.str.178, i64 5 }, %pat.tag.74 ], [ { ptr @.str.153, i64 4 }, %pat.tag.76 ], [ { ptr @.str.154, i64 5 }, %pat.tag.78 ], [ { ptr @.str.165, i64 4 }, %pat.tag.80 ], [ { ptr @.str.1901, i64 1 }, %pat.tag.82 ], [ { ptr @.str.275, i64 1 }, %pat.tag.84 ], [ { ptr @.str.239, i64 1 }, %pat.tag.86 ], [ { ptr @.str.482, i64 1 }, %pat.tag.88 ], [ { ptr @.str.1090, i64 1 }, %pat.tag.90 ], [ { ptr @.str.305, i64 1 }, %pat.tag.92 ], [ { ptr @.str.1246, i64 1 }, %pat.tag.94 ], [ { ptr @.str.1902, i64 1 }, %pat.tag.96 ], [ { ptr @.str.1903, i64 1 }, %pat.tag.98 ], [ { ptr @.str.1904, i64 1 }, %pat.tag.100 ], [ { ptr @.str.1905, i64 2 }, %pat.tag.102 ], [ { ptr @.str.1906, i64 2 }, %pat.tag.104 ], [ { ptr @.str.1907, i64 3 }, %pat.tag.106 ], [ { ptr @.str.1908, i64 2 }, %pat.tag.108 ], [ { ptr @.str.1909, i64 2 }, %pat.tag.110 ], [ { ptr @.str.1910, i64 1 }, %pat.tag.112 ], [ { ptr @.str.1911, i64 2 }, %pat.tag.114 ], [ { ptr @.str.1912, i64 2 }, %pat.tag.116 ], [ { ptr @.str.658, i64 1 }, %pat.tag.118 ], [ { ptr @.str.659, i64 1 }, %pat.tag.120 ], [ { ptr @.str.1913, i64 2 }, %pat.tag.122 ], [ { ptr @.str.1914, i64 2 }, %pat.tag.124 ], [ { ptr @.str.1915, i64 2 }, %pat.tag.126 ], [ { ptr @.str.1916, i64 2 }, %pat.tag.128 ], [ { ptr @.str.1917, i64 2 }, %pat.tag.130 ], [ { ptr @.str.1918, i64 2 }, %pat.tag.132 ], [ { ptr @.str.1919, i64 2 }, %pat.tag.134 ], [ { ptr @.str.1920, i64 2 }, %pat.tag.136 ], [ { ptr @.str.1921, i64 2 }, %pat.tag.138 ], [ { ptr @.str.1922, i64 2 }, %pat.tag.140 ], [ { ptr @.str.1923, i64 3 }, %pat.tag.142 ], [ { ptr @.str.1924, i64 3 }, %pat.tag.144 ], [ { ptr @.str.1925, i64 4 }, %pat.tag.146 ], [ { ptr @.str.97, i64 1 }, %pat.tag.148 ], [ { ptr @.str.1926, i64 2 }, %pat.tag.150 ], [ { ptr @.str.1927, i64 3 }, %pat.tag.152 ], [ { ptr @.str.255, i64 3 }, %pat.tag.154 ], [ { ptr @.str.635, i64 1 }, %pat.tag.156 ], [ { ptr @.str.461, i64 1 }, %pat.tag.158 ], [ { ptr @.str.1928, i64 2 }, %pat.tag.160 ], [ { ptr @.str.1929, i64 2 }, %pat.tag.162 ], [ { ptr @.str.132, i64 1 }, %pat.tag.164 ], [ { ptr @.str.634, i64 1 }, %pat.tag.166 ], [ { ptr @.str.248, i64 1 }, %pat.tag.168 ], [ { ptr @.str.254, i64 1 }, %pat.tag.170 ], [ { ptr @.str.249, i64 1 }, %pat.tag.172 ], [ { ptr @.str.1472, i64 1 }, %pat.tag.174 ], [ { ptr @.str.1089, i64 1 }, %pat.tag.176 ], [ { ptr @.str.1930, i64 1 }, %pat.tag.178 ]
   ret { ptr, i64 } %t267
 }
 
@@ -146410,19 +149037,19 @@ ok.6:
 ok.8:
   ret i64 %t16
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 126)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 126)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 126)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 126)
   unreachable
 panic.5:
-  call void @zevic_panic(ptr @.str.95, i64 16, ptr @.str.1909, i32 126)
+  call void @zevic_panic(ptr @.str.95, i64 16, ptr @.str.1931, i32 126)
   unreachable
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 126)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 126)
   unreachable
 panic.9:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 126)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 126)
   unreachable
 }
 
@@ -146765,7 +149392,7 @@ ok.3:
 for.end.2:
   ret void
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 192)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 192)
   unreachable
 }
 
@@ -146835,7 +149462,7 @@ match.end.0:
   %t38 = phi ptr [ %t15, %pat.tag.2 ], [ %t37, %ok.5 ]
   ret ptr %t38
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 204)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 204)
   unreachable
 }
 
@@ -147416,10 +150043,10 @@ for.end.2:
   %t184 = load { i32, [1 x i64] }, ptr %s15
   ret { i32, [1 x i64] } %t184
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 224)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 224)
   unreachable
 panic.23:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 240)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 240)
   unreachable
 }
 
@@ -147578,7 +150205,7 @@ for.end.2:
   %t86 = call ptr @"zevic_Zevicc_Types_TypeTable_intern"(ptr %t84, ptr %t85)
   ret ptr %t86
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 271)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 271)
   unreachable
 }
 
@@ -147756,7 +150383,7 @@ for.end.2:
   %t98 = call ptr @"zevic_Zevicc_Types_TypeTable_intern"(ptr %t96, ptr %t97)
   ret ptr %t98
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 281)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 281)
   unreachable
 }
 
@@ -147962,7 +150589,7 @@ entry:
   store i32 24, ptr %t50
   %t51 = load { i32 }, ptr %s3
   %t52 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t52, ptr @.str.1910, i64 1)
+  call void @zevic_sb_add(ptr %t52, ptr @.str.1932, i64 1)
   %t53 = load { ptr, i64 }, ptr %s1
   %t54 = extractvalue { ptr, i64 } %t53, 0
   %t55 = extractvalue { ptr, i64 } %t53, 1
@@ -148116,7 +150743,7 @@ ok.3:
   %t77 = call ptr @"zevic_Zevicc_Types_TypeTable_intern"(ptr %t75, ptr %t76)
   ret ptr %t77
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 306)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 306)
   unreachable
 }
 
@@ -148298,7 +150925,7 @@ endif.2:
   %t96 = call ptr @"zevic_Zevicc_Types_TypeTable_intern"(ptr %t94, ptr %t95)
   ret ptr %t96
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 315)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 315)
   unreachable
 }
 
@@ -148613,7 +151240,7 @@ endif.35:
   br label %for.cond.28
 for.end.30:
   %t140 = load ptr, ptr %s16
-  %t141 = call { ptr, i64 } @"zevic_Array<String>_Join"(ptr %t140, { ptr, i64 } { ptr @.str.1911, i64 3 })
+  %t141 = call { ptr, i64 } @"zevic_Array<String>_Join"(ptr %t140, { ptr, i64 } { ptr @.str.1933, i64 3 })
   store { ptr, i64 } %t141, ptr %s24
   %t142 = load ptr, ptr %s0
   %t143 = getelementptr inbounds { ptr, i32, { i32, [1 x i64] }, i64, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr }, ptr %t142, i32 0, i32 0
@@ -148838,25 +151465,25 @@ for.end.43:
   %t281 = call ptr @"zevic_Zevicc_Types_TypeTable_intern"(ptr %t279, ptr %t280)
   ret ptr %t281
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 330)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 330)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 332)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 332)
   unreachable
 panic.19:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 343)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 343)
   unreachable
 panic.24:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 346)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 346)
   unreachable
 panic.32:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 352)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 352)
   unreachable
 panic.45:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 365)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 365)
   unreachable
 panic.47:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 372)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 372)
   unreachable
 }
 
@@ -148967,10 +151594,10 @@ for.end.2:
   %t57 = insertvalue { i64, i64 } %t56, i64 %t55, 1
   ret { i64, i64 } %t57
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 383)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 383)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 390)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 390)
   unreachable
 }
 
@@ -149065,7 +151692,7 @@ pat.or.10:
   store i64 2, ptr %t28
   %t29 = load ptr, ptr %s1
   %t30 = getelementptr inbounds { { i32 }, { ptr, i64 }, ptr, { i32, [1 x i64] }, { ptr, i64 }, i32, i1, ptr, ptr, i1, i64, i64, { ptr, i64 }, i32, ptr, i1 }, ptr %t29, i32 0, i32 12
-  store { ptr, i64 } { ptr @.str.1745, i64 3 }, ptr %t30
+  store { ptr, i64 } { ptr @.str.1757, i64 3 }, ptr %t30
   br label %match.end.3
 arm.next.9:
   %t33 = getelementptr inbounds { i32 }, ptr %t6, i32 0, i32 0
@@ -149220,7 +151847,7 @@ pat.or.35:
   store i64 1, ptr %t109
   %t110 = load ptr, ptr %s1
   %t111 = getelementptr inbounds { { i32 }, { ptr, i64 }, ptr, { i32, [1 x i64] }, { ptr, i64 }, i32, i1, ptr, ptr, i1, i64, i64, { ptr, i64 }, i32, ptr, i1 }, ptr %t110, i32 0, i32 12
-  store { ptr, i64 } { ptr @.str.1912, i64 2 }, ptr %t111
+  store { ptr, i64 } { ptr @.str.1934, i64 2 }, ptr %t111
   br label %match.end.3
 arm.next.34:
   %t114 = getelementptr inbounds { i32 }, ptr %t6, i32 0, i32 0
@@ -149349,7 +151976,7 @@ then.60:
   %t181 = load { i32, [1 x i64] }, ptr %s6
   store { i32, [1 x i64] } %t181, ptr %t176
   %t182 = load ptr, ptr %s2
-  call void @"zevic_Array<String>_Push"(ptr %t182, { ptr, i64 } { ptr @.str.1912, i64 2 })
+  call void @"zevic_Array<String>_Push"(ptr %t182, { ptr, i64 } { ptr @.str.1934, i64 2 })
   br label %for.cond.53
 endif.62:
   %t183 = load ptr, ptr %s0
@@ -149382,7 +152009,7 @@ then.63:
 else.64:
   br label %endif.65
 endif.65:
-  %t201 = phi { ptr, i64 } [ { ptr @.str.293, i64 2 }, %then.63 ], [ { ptr @.str.1908, i64 1 }, %else.64 ]
+  %t201 = phi { ptr, i64 } [ { ptr @.str.293, i64 2 }, %then.63 ], [ { ptr @.str.1930, i64 1 }, %else.64 ]
   %t202 = extractvalue { ptr, i64 } %t201, 0
   %t203 = extractvalue { ptr, i64 } %t201, 1
   call void @zevic_sb_add(ptr %t191, ptr %t202, i64 %t203)
@@ -149535,7 +152162,7 @@ then.78:
 else.79:
   br label %endif.80
 endif.80:
-  %t301 = phi { ptr, i64 } [ { ptr @.str.293, i64 2 }, %then.78 ], [ { ptr @.str.1908, i64 1 }, %else.79 ]
+  %t301 = phi { ptr, i64 } [ { ptr @.str.293, i64 2 }, %then.78 ], [ { ptr @.str.1930, i64 1 }, %else.79 ]
   %t302 = extractvalue { ptr, i64 } %t301, 0
   %t303 = extractvalue { ptr, i64 } %t301, 1
   call void @zevic_sb_add(ptr %t291, ptr %t302, i64 %t303)
@@ -149698,7 +152325,7 @@ ok.108:
 then.110:
   %t394 = load ptr, ptr %s1
   %t395 = getelementptr inbounds { { i32 }, { ptr, i64 }, ptr, { i32, [1 x i64] }, { ptr, i64 }, i32, i1, ptr, ptr, i1, i64, i64, { ptr, i64 }, i32, ptr, i1 }, ptr %t394, i32 0, i32 12
-  store { ptr, i64 } { ptr @.str.1913, i64 7 }, ptr %t395
+  store { ptr, i64 } { ptr @.str.1935, i64 7 }, ptr %t395
   %t396 = load ptr, ptr %s1
   %t397 = getelementptr inbounds { { i32 }, { ptr, i64 }, ptr, { i32, [1 x i64] }, { ptr, i64 }, i32, i1, ptr, ptr, i1, i64, i64, { ptr, i64 }, i32, ptr, i1 }, ptr %t396, i32 0, i32 10
   store i64 4, ptr %t397
@@ -149710,7 +152337,7 @@ else.111:
   %t400 = load ptr, ptr %s1
   %t401 = getelementptr inbounds { { i32 }, { ptr, i64 }, ptr, { i32, [1 x i64] }, { ptr, i64 }, i32, i1, ptr, ptr, i1, i64, i64, { ptr, i64 }, i32, ptr, i1 }, ptr %t400, i32 0, i32 12
   %t402 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t402, ptr @.str.1914, i64 8)
+  call void @zevic_sb_add(ptr %t402, ptr @.str.1936, i64 8)
   %t403 = load ptr, ptr %s1
   %t404 = getelementptr inbounds { { i32 }, { ptr, i64 }, ptr, { i32, [1 x i64] }, { ptr, i64 }, i32, i1, ptr, ptr, i1, i64, i64, { ptr, i64 }, i32, ptr, i1 }, ptr %t403, i32 0, i32 13
   %t405 = load i32, ptr %t404
@@ -149720,7 +152347,7 @@ else.111:
   %t408 = extractvalue { ptr, i64 } %t407, 0
   %t409 = extractvalue { ptr, i64 } %t407, 1
   call void @zevic_sb_add(ptr %t402, ptr %t408, i64 %t409)
-  call void @zevic_sb_add(ptr %t402, ptr @.str.1915, i64 9)
+  call void @zevic_sb_add(ptr %t402, ptr @.str.1937, i64 9)
   call void @zevic_sb_finish(ptr %s27, ptr %t402)
   %t410 = load { ptr, i64 }, ptr %s27
   store { ptr, i64 } %t410, ptr %t401
@@ -149763,28 +152390,28 @@ arm.next.117:
 match.end.3:
   ret void
 panic.57:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 418)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 418)
   unreachable
 panic.72:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 435)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 435)
   unreachable
 panic.90:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 451)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 451)
   unreachable
 panic.105:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 466)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 466)
   unreachable
 panic.107:
-  call void @zevic_panic(ptr @.str.95, i64 16, ptr @.str.1909, i32 466)
+  call void @zevic_panic(ptr @.str.95, i64 16, ptr @.str.1931, i32 466)
   unreachable
 panic.109:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 466)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 466)
   unreachable
 panic.114:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 473)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 473)
   unreachable
 panic.116:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1909, i32 473)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1931, i32 473)
   unreachable
 }
 
@@ -149867,14 +152494,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -149888,7 +152515,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -149936,21 +152563,21 @@ or.end.3:
   br i1 %t11, label %then.4, label %endif.6
 then.4:
   %t12 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t12, ptr @.str.1919, i64 6)
+  call void @zevic_sb_add(ptr %t12, ptr @.str.1941, i64 6)
   %t13 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s3, i64 %t13)
   %t14 = load { ptr, i64 }, ptr %s3
   %t15 = extractvalue { ptr, i64 } %t14, 0
   %t16 = extractvalue { ptr, i64 } %t14, 1
   call void @zevic_sb_add(ptr %t12, ptr %t15, i64 %t16)
-  call void @zevic_sb_add(ptr %t12, ptr @.str.1904, i64 2)
+  call void @zevic_sb_add(ptr %t12, ptr @.str.1926, i64 2)
   %t17 = load i64, ptr %s2
   call void @zevic_i64_to_str(ptr %s4, i64 %t17)
   %t18 = load { ptr, i64 }, ptr %s4
   %t19 = extractvalue { ptr, i64 } %t18, 0
   %t20 = extractvalue { ptr, i64 } %t18, 1
   call void @zevic_sb_add(ptr %t12, ptr %t19, i64 %t20)
-  call void @zevic_sb_add(ptr %t12, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t12, ptr @.str.1939, i64 25)
   %t21 = load ptr, ptr %s0
   %t22 = getelementptr inbounds { ptr, i64, i64 }, ptr %t21, i32 0, i32 1
   %t23 = load i64, ptr %t22
@@ -149964,7 +152591,7 @@ then.4:
   %t27 = load { ptr, i64 }, ptr %s6
   %t28 = extractvalue { ptr, i64 } %t27, 0
   %t29 = extractvalue { ptr, i64 } %t27, 1
-  call void @zevic_panic(ptr %t28, i64 %t29, ptr @.str.1918, i32 915)
+  call void @zevic_panic(ptr %t28, i64 %t29, ptr @.str.1940, i32 915)
   unreachable
 endif.6:
   %t30 = call ptr @zevic_alloc(i64 24)
@@ -149993,7 +152620,7 @@ ok.7:
   %t46 = load ptr, ptr %s7
   ret ptr %t46
 panic.8:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 918)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 918)
   unreachable
 }
 
@@ -150064,10 +152691,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -150138,7 +152765,7 @@ for.end.2:
   %t28 = load { ptr, i64 }, ptr %s2
   ret { ptr, i64 } %t28
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1920, i32 63)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1942, i32 63)
   unreachable
 }
 
@@ -150198,14 +152825,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -150219,7 +152846,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -150460,14 +153087,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -150481,7 +153108,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -150522,7 +153149,7 @@ endif.2:
   %t12 = phi { ptr, i64 } [ { ptr @.str.84, i64 0 }, %then.0 ], [ %t11, %ok.3 ]
   ret { ptr, i64 } %t12
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1921, i32 123)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1943, i32 123)
   unreachable
 }
 
@@ -150609,7 +153236,7 @@ endif.2:
   %t16 = phi { ptr, i64 } [ %t14, %ok.3 ], [ %t15, %else.1 ]
   ret { ptr, i64 } %t16
 panic.4:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1920, i32 267)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1942, i32 267)
   unreachable
 }
 
@@ -150630,7 +153257,7 @@ entry:
   %t3 = icmp eq i64 %t2, 0
   br i1 %t3, label %then.0, label %endif.2
 then.0:
-  call void @zevic_panic(ptr @.str.1922, i64 34, ptr @.str.1920, i32 44)
+  call void @zevic_panic(ptr @.str.1944, i64 34, ptr @.str.1942, i32 44)
   unreachable
 endif.2:
   %t6 = getelementptr { ptr, i64 }, ptr null, i32 1
@@ -150706,13 +153333,13 @@ loop.end.4:
   %t49 = load ptr, ptr %s2
   ret ptr %t49
 panic.9:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1920, i32 51)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1942, i32 51)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1920, i32 54)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1942, i32 54)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1920, i32 55)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1942, i32 55)
   unreachable
 }
 
@@ -150835,13 +153462,13 @@ loop.end.4:
   %t58 = load { ptr, i64 }, ptr %s3
   ret { ptr, i64 } %t58
 panic.9:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1920, i32 99)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1942, i32 99)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1920, i32 102)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1942, i32 102)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1920, i32 103)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1942, i32 103)
   unreachable
 }
 
@@ -150968,19 +153595,19 @@ while.end.2:
   %t60 = load ptr, ptr %s1
   ret ptr %t60
 panic.9:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1920, i32 329)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1942, i32 329)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1920, i32 329)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1942, i32 329)
   unreachable
 panic.18:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1920, i32 331)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1942, i32 331)
   unreachable
 panic.20:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1920, i32 331)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1942, i32 331)
   unreachable
 panic.25:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1920, i32 332)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1942, i32 332)
   unreachable
 }
 
@@ -151061,16 +153688,16 @@ while.end.2:
   %t33 = load { ptr, i64 }, ptr %s2
   ret { ptr, i64 } %t33
 panic.4:
-  call void @zevic_panic(ptr @.str.683, i64 17, ptr @.str.1920, i32 134)
+  call void @zevic_panic(ptr @.str.683, i64 17, ptr @.str.1942, i32 134)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1920, i32 134)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1942, i32 134)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.95, i64 16, ptr @.str.1920, i32 137)
+  call void @zevic_panic(ptr @.str.95, i64 16, ptr @.str.1942, i32 137)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1920, i32 137)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1942, i32 137)
   unreachable
 }
 
@@ -151180,7 +153807,7 @@ loop.end.1:
   %t26 = load { i32, [1 x i64] }, ptr %s3
   ret { i32, [1 x i64] } %t26
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1920, i32 285)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1942, i32 285)
   unreachable
 }
 
@@ -151336,7 +153963,7 @@ ok.0:
   %t16 = icmp ne i32 %t15, 0
   ret i1 %t16
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1920, i32 39)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1942, i32 39)
   unreachable
 }
 
@@ -151454,22 +154081,22 @@ ok.16:
   store i64 %t68, ptr %t65
   ret void
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1155)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1155)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1164)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1164)
   unreachable
 }
 
@@ -151522,10 +154149,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -151643,22 +154270,22 @@ ok.16:
   store i64 %t68, ptr %t65
   ret void
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1155)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1155)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1164)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1164)
   unreachable
 }
 
@@ -151776,22 +154403,22 @@ ok.16:
   store i64 %t68, ptr %t65
   ret void
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1155)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1155)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1164)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1164)
   unreachable
 }
 
@@ -151831,10 +154458,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -151872,14 +154499,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -151893,7 +154520,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -151960,10 +154587,10 @@ endif.2:
   %t19 = phi { ptr, i64 } [ %t17, %ok.5 ], [ %t18, %else.1 ]
   ret { ptr, i64 } %t19
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1920, i32 271)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1942, i32 271)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1920, i32 271)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1942, i32 271)
   unreachable
 }
 
@@ -152096,22 +154723,22 @@ while.end.10:
   %t71 = load ptr, ptr %s2
   ret ptr %t71
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1920, i32 118)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1942, i32 118)
   unreachable
 panic.14:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1920, i32 122)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1942, i32 122)
   unreachable
 panic.16:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1920, i32 122)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1942, i32 122)
   unreachable
 panic.21:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1920, i32 122)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1942, i32 122)
   unreachable
 panic.23:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1920, i32 122)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1942, i32 122)
   unreachable
 panic.25:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1920, i32 123)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1942, i32 123)
   unreachable
 }
 
@@ -152219,7 +154846,7 @@ then.5:
   store i32 5, ptr %t22
   %t23 = load { i32 }, ptr %s7
   %t24 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t24, ptr @.str.1924, i64 14)
+  call void @zevic_sb_add(ptr %t24, ptr @.str.1946, i64 14)
   %t25 = load { ptr, i64 }, ptr %s0
   %t26 = extractvalue { ptr, i64 } %t25, 0
   %t27 = extractvalue { ptr, i64 } %t25, 1
@@ -152251,7 +154878,7 @@ endif.7:
   %t40 = load { i32, [5 x i64] }, ptr %s12
   ret { i32, [5 x i64] } %t40
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1923, i32 38)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1945, i32 38)
   unreachable
 }
 
@@ -152314,13 +154941,13 @@ try.ok.0:
 then.2:
   %t22 = load ptr, ptr %s1
   %t23 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t23, ptr @.str.1601, i64 11)
+  call void @zevic_sb_add(ptr %t23, ptr @.str.1603, i64 11)
   %t24 = load ptr, ptr %s1
   %t25 = call { ptr, i64 } @"zevic_Zevic_Json_jsonParser_describe"(ptr %t24)
   %t26 = extractvalue { ptr, i64 } %t25, 0
   %t27 = extractvalue { ptr, i64 } %t25, 1
   call void @zevic_sb_add(ptr %t23, ptr %t26, i64 %t27)
-  call void @zevic_sb_add(ptr %t23, ptr @.str.1925, i64 16)
+  call void @zevic_sb_add(ptr %t23, ptr @.str.1947, i64 16)
   call void @zevic_sb_finish(ptr %s5, ptr %t23)
   %t28 = load { ptr, i64 }, ptr %s5
   %t29 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t22, { ptr, i64 } %t28)
@@ -152419,13 +155046,13 @@ match.end.0:
   %t34 = phi { ptr, i64 } [ %t29, %ok.7 ], [ %t33, %pat.tag.10 ]
   ret { ptr, i64 } %t34
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1921, i32 153)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1943, i32 153)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1921, i32 153)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1943, i32 153)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1921, i32 153)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1943, i32 153)
   unreachable
 }
 
@@ -152470,7 +155097,7 @@ entry:
   br i1 %t7, label %then.0, label %endif.2
 then.0:
   %t8 = load { ptr, i64 }, ptr %s0
-  %t9 = call ptr @"zevic_Zevic_Fs_failure"({ ptr, i64 } { ptr @.str.1926, i64 5 }, { ptr, i64 } %t8)
+  %t9 = call ptr @"zevic_Zevic_Fs_failure"({ ptr, i64 } { ptr @.str.1948, i64 5 }, { ptr, i64 } %t8)
   %t10 = getelementptr inbounds { i32, [1 x i64] }, ptr %s2, i32 0, i32 0
   store i32 1, ptr %t10
   %t11 = insertvalue { ptr } undef, ptr %t9, 0
@@ -152524,10 +155151,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -152567,10 +155194,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -152608,14 +155235,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -152629,7 +155256,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -152698,7 +155325,7 @@ while.end.2:
   %t29 = load ptr, ptr %s1
   ret ptr %t29
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1200)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1200)
   unreachable
 }
 
@@ -152738,10 +155365,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -152807,7 +155434,7 @@ while.end.2:
   %t30 = load { ptr, i64 }, ptr %s2
   ret { ptr, i64 } %t30
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 849)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 849)
   unreachable
 }
 
@@ -152910,7 +155537,7 @@ entry:
   br i1 %t4, label %then.0, label %endif.2
 then.0:
   %t5 = load { ptr, i64 }, ptr %s0
-  %t6 = call ptr @"zevic_Zevic_Fs_failure"({ ptr, i64 } { ptr @.str.1927, i64 20 }, { ptr, i64 } %t5)
+  %t6 = call ptr @"zevic_Zevic_Fs_failure"({ ptr, i64 } { ptr @.str.1949, i64 20 }, { ptr, i64 } %t5)
   %t7 = getelementptr inbounds { i32, [1 x i64] }, ptr %s1, i32 0, i32 0
   store i32 1, ptr %t7
   %t8 = insertvalue { ptr } undef, ptr %t6, 0
@@ -153010,7 +155637,7 @@ then.5:
   store i32 5, ptr %t21
   %t22 = load { i32 }, ptr %s5
   %t23 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t23, ptr @.str.1924, i64 14)
+  call void @zevic_sb_add(ptr %t23, ptr @.str.1946, i64 14)
   %t24 = load { ptr, i64 }, ptr %s0
   %t25 = extractvalue { ptr, i64 } %t24, 0
   %t26 = extractvalue { ptr, i64 } %t24, 1
@@ -153036,7 +155663,7 @@ endif.7:
   %t36 = load { i32, [1 x i64] }, ptr %s8
   ret { i32, [1 x i64] } %t36
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1923, i32 53)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1945, i32 53)
   unreachable
 }
 
@@ -153059,7 +155686,7 @@ entry:
   br i1 %t5, label %then.0, label %endif.2
 then.0:
   %t6 = load { ptr, i64 }, ptr %s0
-  %t7 = call ptr @"zevic_Zevic_Fs_failure"({ ptr, i64 } { ptr @.str.1928, i64 4 }, { ptr, i64 } %t6)
+  %t7 = call ptr @"zevic_Zevic_Fs_failure"({ ptr, i64 } { ptr @.str.1950, i64 4 }, { ptr, i64 } %t6)
   %t8 = getelementptr inbounds { i32, [2 x i64] }, ptr %s3, i32 0, i32 0
   store i32 1, ptr %t8
   %t9 = insertvalue { ptr } undef, ptr %t7, 0
@@ -153104,10 +155731,10 @@ ok.2:
   %t5 = sdiv i64 %t0, 1000000
   ret i64 %t5
 panic.1:
-  call void @zevic_panic(ptr @.str.95, i64 16, ptr @.str.1929, i32 48)
+  call void @zevic_panic(ptr @.str.95, i64 16, ptr @.str.1951, i32 48)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1929, i32 48)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1951, i32 48)
   unreachable
 }
 
@@ -153125,7 +155752,7 @@ entry:
   br i1 %t4, label %then.0, label %endif.2
 then.0:
   %t5 = load { ptr, i64 }, ptr %s0
-  %t6 = call ptr @"zevic_Zevic_Fs_failure"({ ptr, i64 } { ptr @.str.1930, i64 6 }, { ptr, i64 } %t5)
+  %t6 = call ptr @"zevic_Zevic_Fs_failure"({ ptr, i64 } { ptr @.str.1952, i64 6 }, { ptr, i64 } %t5)
   %t7 = getelementptr inbounds { i32, [1 x i64] }, ptr %s1, i32 0, i32 0
   store i32 1, ptr %t7
   %t8 = insertvalue { ptr } undef, ptr %t6, 0
@@ -153162,7 +155789,7 @@ entry:
   br i1 %t7, label %then.0, label %endif.2
 then.0:
   %t8 = load { ptr, i64 }, ptr %s0
-  %t9 = call ptr @"zevic_Zevic_Fs_failure"({ ptr, i64 } { ptr @.str.1931, i64 6 }, { ptr, i64 } %t8)
+  %t9 = call ptr @"zevic_Zevic_Fs_failure"({ ptr, i64 } { ptr @.str.1953, i64 6 }, { ptr, i64 } %t8)
   %t10 = getelementptr inbounds { i32, [1 x i64] }, ptr %s2, i32 0, i32 0
   store i32 1, ptr %t10
   %t11 = insertvalue { ptr } undef, ptr %t9, 0
@@ -153214,14 +155841,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -153235,7 +155862,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -153278,7 +155905,7 @@ arm.next.1:
   %t10 = icmp eq i32 %t9, 1
   br i1 %t10, label %pat.tag.4, label %arm.next.3
 pat.tag.4:
-  call void @zevic_panic(ptr @.str.1932, i64 29, ptr @.str.1918, i32 455)
+  call void @zevic_panic(ptr @.str.1954, i64 29, ptr @.str.1940, i32 455)
   unreachable
 arm.next.3:
   unreachable
@@ -153401,22 +156028,22 @@ ok.16:
   store i64 %t68, ptr %t65
   ret void
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1155)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1155)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1164)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1164)
   unreachable
 }
 
@@ -153504,10 +156131,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -153547,10 +156174,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -153588,14 +156215,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -153609,7 +156236,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -153683,10 +156310,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -153724,14 +156351,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -153745,7 +156372,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -153805,7 +156432,7 @@ arm.next.1:
   %t10 = icmp eq i32 %t9, 1
   br i1 %t10, label %pat.tag.4, label %arm.next.3
 pat.tag.4:
-  call void @zevic_panic(ptr @.str.1932, i64 29, ptr @.str.1918, i32 455)
+  call void @zevic_panic(ptr @.str.1954, i64 29, ptr @.str.1940, i32 455)
   unreachable
 arm.next.3:
   unreachable
@@ -153919,10 +156546,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -153953,7 +156580,7 @@ ok.0:
   %t7 = call { i32, [1 x i64] } @"zevic_Array<Zevicc_Ctx_Loop>_Get"(ptr %t0, i64 %t5)
   ret { i32, [1 x i64] } %t7
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 739)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 739)
   unreachable
 }
 
@@ -153991,14 +156618,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -154012,7 +156639,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -154072,7 +156699,7 @@ arm.next.1:
   %t10 = icmp eq i32 %t9, 1
   br i1 %t10, label %pat.tag.4, label %arm.next.3
 pat.tag.4:
-  call void @zevic_panic(ptr @.str.1932, i64 29, ptr @.str.1918, i32 455)
+  call void @zevic_panic(ptr @.str.1954, i64 29, ptr @.str.1940, i32 455)
   unreachable
 arm.next.3:
   unreachable
@@ -154117,10 +156744,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -154166,7 +156793,7 @@ ok.3:
   %t23 = load { i32, [1 x i64] }, ptr %s2
   ret { i32, [1 x i64] } %t23
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 773)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 773)
   unreachable
 }
 
@@ -154230,14 +156857,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -154251,7 +156878,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -154297,14 +156924,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -154318,7 +156945,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -154408,14 +157035,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s3, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s3
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -154429,7 +157056,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s5
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 724)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 724)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -154530,10 +157157,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -154563,14 +157190,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s3, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s3
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -154584,7 +157211,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s5
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 724)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 724)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -154621,14 +157248,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -154642,7 +157269,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -154740,14 +157367,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -154761,7 +157388,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -154809,10 +157436,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -154850,14 +157477,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -154871,7 +157498,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -154945,10 +157572,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -154988,10 +157615,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -155029,14 +157656,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -155050,7 +157677,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -155119,7 +157746,7 @@ while.end.2:
   %t29 = load ptr, ptr %s1
   ret ptr %t29
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1200)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1200)
   unreachable
 }
 
@@ -155157,14 +157784,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -155178,7 +157805,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -155247,7 +157874,7 @@ while.end.2:
   %t29 = load ptr, ptr %s1
   ret ptr %t29
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1212)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1212)
   unreachable
 }
 
@@ -155285,14 +157912,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -155306,7 +157933,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -155432,22 +158059,22 @@ ok.16:
   store i64 %t68, ptr %t65
   ret void
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1155)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1155)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1164)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1164)
   unreachable
 }
 
@@ -155530,10 +158157,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -155573,10 +158200,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -155614,14 +158241,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -155635,7 +158262,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -155683,10 +158310,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -155769,10 +158396,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -155890,22 +158517,22 @@ ok.16:
   store i64 %t68, ptr %t65
   ret void
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1155)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1155)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1164)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1164)
   unreachable
 }
 
@@ -155956,7 +158583,7 @@ then.4:
   %t15 = extractvalue { ptr, i64 } %t14, 0
   %t16 = extractvalue { ptr, i64 } %t14, 1
   call void @zevic_sb_add(ptr %t11, ptr %t15, i64 %t16)
-  call void @zevic_sb_add(ptr %t11, ptr @.str.1933, i64 30)
+  call void @zevic_sb_add(ptr %t11, ptr @.str.1955, i64 30)
   call void @zevic_sb_finish(ptr %s3, ptr %t11)
   %t17 = load { ptr, i64 }, ptr %s3
   call void @"zevic_Error_Init"(ptr %t8, { i32 } %t10, { ptr, i64 } %t17)
@@ -156014,10 +158641,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -156055,14 +158682,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -156076,7 +158703,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -156133,14 +158760,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -156154,7 +158781,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -156202,10 +158829,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -156251,7 +158878,7 @@ ok.3:
   %t23 = load { i32, [1 x i64] }, ptr %s2
   ret { i32, [1 x i64] } %t23
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 773)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 773)
   unreachable
 }
 
@@ -156269,7 +158896,7 @@ entry:
   br i1 %t4, label %then.0, label %endif.2
 then.0:
   %t5 = load { ptr, i64 }, ptr %s0
-  %t6 = call ptr @"zevic_Zevic_Convert_badNumber"({ ptr, i64 } %t5, { ptr, i64 } { ptr @.str.1934, i64 34 })
+  %t6 = call ptr @"zevic_Zevic_Convert_badNumber"({ ptr, i64 } %t5, { ptr, i64 } { ptr @.str.1956, i64 34 })
   %t7 = getelementptr inbounds { i32, [1 x i64] }, ptr %s1, i32 0, i32 0
   store i32 1, ptr %t7
   %t8 = insertvalue { ptr } undef, ptr %t6, 0
@@ -156364,10 +158991,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -156405,14 +159032,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -156426,7 +159053,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -156465,7 +159092,7 @@ while.body.1:
   %t5 = load i64, ptr %s1
   %t6 = and i64 %t5, 1099511627775
   call void @zevic_fmt_begin()
-  call void @zevic_printf_i(i32 3, ptr @.str.1935, i64 %t6)
+  call void @zevic_printf_i(i32 3, ptr @.str.1957, i64 %t6)
   call void @zevic_fmt_end(ptr %s3)
   %t7 = load { ptr, i64 }, ptr %s3
   %t8 = extractvalue { ptr, i64 } %t4, 0
@@ -156526,7 +159153,7 @@ while.end.2:
   store i32 5, ptr %t40
   %t41 = load { i32 }, ptr %s7
   %t42 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t42, ptr @.str.1937, i64 38)
+  call void @zevic_sb_add(ptr %t42, ptr @.str.1959, i64 38)
   %t43 = call { ptr, i64 } @"zevic_Zevic_Fs_TempDir"()
   %t44 = extractvalue { ptr, i64 } %t43, 0
   %t45 = extractvalue { ptr, i64 } %t43, 1
@@ -156543,13 +159170,13 @@ while.end.2:
   %t50 = load { i32, [2 x i64] }, ptr %s9
   ret { i32, [2 x i64] } %t50
 panic.9:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1936, i32 254)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1958, i32 254)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1936, i32 254)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1958, i32 254)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1936, i32 255)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1958, i32 255)
   unreachable
 }
 
@@ -156647,7 +159274,7 @@ ok.3:
   %t23 = load { i32, [1 x i64] }, ptr %s2
   ret { i32, [1 x i64] } %t23
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 773)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 773)
   unreachable
 }
 
@@ -156696,14 +159323,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -156717,7 +159344,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -156763,14 +159390,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -156784,7 +159411,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -156820,14 +159447,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -156841,7 +159468,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -156899,10 +159526,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -156962,10 +159589,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -156993,14 +159620,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -157014,7 +159641,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -157140,22 +159767,22 @@ ok.16:
   store i64 %t68, ptr %t65
   ret void
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1155)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1155)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1164)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1164)
   unreachable
 }
 
@@ -157322,14 +159949,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -157343,7 +159970,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -157389,14 +160016,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -157410,7 +160037,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -157536,22 +160163,22 @@ ok.16:
   store i64 %t68, ptr %t65
   ret void
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1155)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1155)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1164)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1164)
   unreachable
 }
 
@@ -157591,10 +160218,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -157606,6 +160233,273 @@ entry:
   %t1 = getelementptr inbounds { ptr, i64, i64 }, ptr %t0, i32 0, i32 1
   %t2 = load i64, ptr %t1
   ret i64 %t2
+}
+
+define void @"zevic_Map<String, Zevicc_Rch_Sig>_Set"(ptr %this, { ptr, i64 } %p0, ptr %p1) {
+entry:
+  %s0 = alloca ptr, align 8
+  %s1 = alloca { ptr, i64 }, align 8
+  %s2 = alloca ptr, align 8
+  %s3 = alloca i64, align 8
+  %s4 = alloca i64, align 8
+  %s5 = alloca i64, align 8
+  store ptr %this, ptr %s0
+  store { ptr, i64 } %p0, ptr %s1
+  store ptr %p1, ptr %s2
+  %t0 = load ptr, ptr %s0
+  %t1 = load { ptr, i64 }, ptr %s1
+  %t2 = call i64 @"zevic_Map<String, Zevicc_Rch_Sig>_slotOf"(ptr %t0, { ptr, i64 } %t1)
+  store i64 %t2, ptr %s3
+  %t3 = load i64, ptr %s3
+  %t4 = icmp sge i64 %t3, 0
+  br i1 %t4, label %then.0, label %endif.2
+then.0:
+  %t5 = load ptr, ptr %s0
+  %t6 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t5, i32 0, i32 3
+  %t7 = load ptr, ptr %t6
+  %t8 = load i64, ptr %s3
+  %t9 = call i64 @"zevic_Array<I64>_Index"(ptr %t7, i64 %t8)
+  store i64 %t9, ptr %s4
+  %t10 = load ptr, ptr %s0
+  %t11 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t10, i32 0, i32 1
+  %t12 = load ptr, ptr %t11
+  %t13 = load i64, ptr %s4
+  %t14 = load ptr, ptr %s2
+  call void @"zevic_Array<Zevicc_Rch_Sig>_SetIndex"(ptr %t12, i64 %t13, ptr %t14)
+  ret void
+endif.2:
+  %t15 = load ptr, ptr %s0
+  %t16 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t15, i32 0, i32 5
+  %t17 = load i64, ptr %t16
+  %t18 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t17, i64 1)
+  %t19 = extractvalue { i64, i1 } %t18, 0
+  %t20 = extractvalue { i64, i1 } %t18, 1
+  br i1 %t20, label %panic.4, label %ok.3
+ok.3:
+  store i64 %t19, ptr %t16
+  %t21 = load ptr, ptr %s0
+  %t22 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t21, i32 0, i32 0
+  %t23 = load ptr, ptr %t22
+  %t24 = call i64 @"zevic_Array<String>_Len"(ptr %t23)
+  %t25 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t24, i64 1)
+  %t26 = extractvalue { i64, i1 } %t25, 0
+  %t27 = extractvalue { i64, i1 } %t25, 1
+  br i1 %t27, label %panic.6, label %ok.5
+ok.5:
+  %t28 = call { i64, i1 } @llvm.smul.with.overflow.i64(i64 %t26, i64 2)
+  %t29 = extractvalue { i64, i1 } %t28, 0
+  %t30 = extractvalue { i64, i1 } %t28, 1
+  br i1 %t30, label %panic.8, label %ok.7
+ok.7:
+  %t31 = load ptr, ptr %s0
+  %t32 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t31, i32 0, i32 3
+  %t33 = load ptr, ptr %t32
+  %t34 = call i64 @"zevic_Array<I64>_Len"(ptr %t33)
+  %t35 = icmp sgt i64 %t29, %t34
+  br i1 %t35, label %then.9, label %endif.11
+then.9:
+  %t36 = load ptr, ptr %s0
+  %t37 = load ptr, ptr %s0
+  %t38 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t37, i32 0, i32 4
+  %t39 = load i64, ptr %t38
+  %t40 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t39, i64 1)
+  %t41 = extractvalue { i64, i1 } %t40, 0
+  %t42 = extractvalue { i64, i1 } %t40, 1
+  br i1 %t42, label %panic.13, label %ok.12
+ok.12:
+  %t43 = call { i64, i1 } @llvm.smul.with.overflow.i64(i64 %t41, i64 2)
+  %t44 = extractvalue { i64, i1 } %t43, 0
+  %t45 = extractvalue { i64, i1 } %t43, 1
+  br i1 %t45, label %panic.15, label %ok.14
+ok.14:
+  call void @"zevic_Map<String, Zevicc_Rch_Sig>_rebuild"(ptr %t36, i64 %t44)
+  br label %endif.11
+endif.11:
+  %t46 = load ptr, ptr %s0
+  %t47 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t46, i32 0, i32 0
+  %t48 = load ptr, ptr %t47
+  %t49 = call i64 @"zevic_Array<String>_Len"(ptr %t48)
+  store i64 %t49, ptr %s5
+  %t50 = load ptr, ptr %s0
+  %t51 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t50, i32 0, i32 0
+  %t52 = load ptr, ptr %t51
+  %t53 = load { ptr, i64 }, ptr %s1
+  call void @"zevic_Array<String>_Push"(ptr %t52, { ptr, i64 } %t53)
+  %t54 = load ptr, ptr %s0
+  %t55 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t54, i32 0, i32 1
+  %t56 = load ptr, ptr %t55
+  %t57 = load ptr, ptr %s2
+  call void @"zevic_Array<Zevicc_Rch_Sig>_Push"(ptr %t56, ptr %t57)
+  %t58 = load ptr, ptr %s0
+  %t59 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t58, i32 0, i32 2
+  %t60 = load ptr, ptr %t59
+  call void @"zevic_Array<Bool>_Push"(ptr %t60, i1 true)
+  %t61 = load ptr, ptr %s0
+  %t62 = load { ptr, i64 }, ptr %s1
+  %t63 = load i64, ptr %s5
+  call void @"zevic_Map<String, Zevicc_Rch_Sig>_place"(ptr %t61, { ptr, i64 } %t62, i64 %t63)
+  %t64 = load ptr, ptr %s0
+  %t65 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t64, i32 0, i32 4
+  %t66 = load i64, ptr %t65
+  %t67 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t66, i64 1)
+  %t68 = extractvalue { i64, i1 } %t67, 0
+  %t69 = extractvalue { i64, i1 } %t67, 1
+  br i1 %t69, label %panic.17, label %ok.16
+ok.16:
+  store i64 %t68, ptr %t65
+  ret void
+panic.4:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1155)
+  unreachable
+panic.6:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
+  unreachable
+panic.8:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
+  unreachable
+panic.13:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
+  unreachable
+panic.15:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
+  unreachable
+panic.17:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1164)
+  unreachable
+}
+
+define i64 @"zevic_Array<Zevicc_Gen_RFn>_Len"(ptr %this) {
+entry:
+  %s0 = alloca ptr, align 8
+  store ptr %this, ptr %s0
+  %t0 = load ptr, ptr %s0
+  %t1 = getelementptr inbounds { ptr, i64, i64 }, ptr %t0, i32 0, i32 1
+  %t2 = load i64, ptr %t1
+  ret i64 %t2
+}
+
+define ptr @"zevic_Array<Zevicc_Gen_RFn>_Index"(ptr %this, i64 %p0) {
+entry:
+  %s0 = alloca ptr, align 8
+  %s1 = alloca i64, align 8
+  %s2 = alloca { ptr, i64 }, align 8
+  %s3 = alloca { ptr, i64 }, align 8
+  %s4 = alloca { ptr, i64 }, align 8
+  store ptr %this, ptr %s0
+  store i64 %p0, ptr %s1
+  %t0 = load i64, ptr %s1
+  %t1 = icmp slt i64 %t0, 0
+  br i1 %t1, label %or.end.1, label %or.rhs.0
+or.rhs.0:
+  %t2 = load i64, ptr %s1
+  %t3 = load ptr, ptr %s0
+  %t4 = getelementptr inbounds { ptr, i64, i64 }, ptr %t3, i32 0, i32 1
+  %t5 = load i64, ptr %t4
+  %t6 = icmp sge i64 %t2, %t5
+  br label %or.end.1
+or.end.1:
+  %t7 = phi i1 [ true, %entry ], [ %t6, %or.rhs.0 ]
+  br i1 %t7, label %then.2, label %endif.4
+then.2:
+  %t8 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
+  %t9 = load i64, ptr %s1
+  call void @zevic_i64_to_str(ptr %s2, i64 %t9)
+  %t10 = load { ptr, i64 }, ptr %s2
+  %t11 = extractvalue { ptr, i64 } %t10, 0
+  %t12 = extractvalue { ptr, i64 } %t10, 1
+  call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
+  %t13 = load ptr, ptr %s0
+  %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
+  %t15 = load i64, ptr %t14
+  call void @zevic_i64_to_str(ptr %s3, i64 %t15)
+  %t16 = load { ptr, i64 }, ptr %s3
+  %t17 = extractvalue { ptr, i64 } %t16, 0
+  %t18 = extractvalue { ptr, i64 } %t16, 1
+  call void @zevic_sb_add(ptr %t8, ptr %t17, i64 %t18)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.254, i64 1)
+  call void @zevic_sb_finish(ptr %s4, ptr %t8)
+  %t19 = load { ptr, i64 }, ptr %s4
+  %t20 = extractvalue { ptr, i64 } %t19, 0
+  %t21 = extractvalue { ptr, i64 } %t19, 1
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
+  unreachable
+endif.4:
+  %t22 = load ptr, ptr %s0
+  %t23 = getelementptr inbounds { ptr, i64, i64 }, ptr %t22, i32 0, i32 0
+  %t24 = load ptr, ptr %t23
+  %t25 = load i64, ptr %s1
+  %t26 = getelementptr inbounds ptr, ptr %t24, i64 %t25
+  %t27 = load ptr, ptr %t26
+  ret ptr %t27
+}
+
+define i64 @"zevic_Array<Zevicc_Gen_RData>_Len"(ptr %this) {
+entry:
+  %s0 = alloca ptr, align 8
+  store ptr %this, ptr %s0
+  %t0 = load ptr, ptr %s0
+  %t1 = getelementptr inbounds { ptr, i64, i64 }, ptr %t0, i32 0, i32 1
+  %t2 = load i64, ptr %t1
+  ret i64 %t2
+}
+
+define ptr @"zevic_Array<Zevicc_Gen_RData>_Index"(ptr %this, i64 %p0) {
+entry:
+  %s0 = alloca ptr, align 8
+  %s1 = alloca i64, align 8
+  %s2 = alloca { ptr, i64 }, align 8
+  %s3 = alloca { ptr, i64 }, align 8
+  %s4 = alloca { ptr, i64 }, align 8
+  store ptr %this, ptr %s0
+  store i64 %p0, ptr %s1
+  %t0 = load i64, ptr %s1
+  %t1 = icmp slt i64 %t0, 0
+  br i1 %t1, label %or.end.1, label %or.rhs.0
+or.rhs.0:
+  %t2 = load i64, ptr %s1
+  %t3 = load ptr, ptr %s0
+  %t4 = getelementptr inbounds { ptr, i64, i64 }, ptr %t3, i32 0, i32 1
+  %t5 = load i64, ptr %t4
+  %t6 = icmp sge i64 %t2, %t5
+  br label %or.end.1
+or.end.1:
+  %t7 = phi i1 [ true, %entry ], [ %t6, %or.rhs.0 ]
+  br i1 %t7, label %then.2, label %endif.4
+then.2:
+  %t8 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
+  %t9 = load i64, ptr %s1
+  call void @zevic_i64_to_str(ptr %s2, i64 %t9)
+  %t10 = load { ptr, i64 }, ptr %s2
+  %t11 = extractvalue { ptr, i64 } %t10, 0
+  %t12 = extractvalue { ptr, i64 } %t10, 1
+  call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
+  %t13 = load ptr, ptr %s0
+  %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
+  %t15 = load i64, ptr %t14
+  call void @zevic_i64_to_str(ptr %s3, i64 %t15)
+  %t16 = load { ptr, i64 }, ptr %s3
+  %t17 = extractvalue { ptr, i64 } %t16, 0
+  %t18 = extractvalue { ptr, i64 } %t16, 1
+  call void @zevic_sb_add(ptr %t8, ptr %t17, i64 %t18)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.254, i64 1)
+  call void @zevic_sb_finish(ptr %s4, ptr %t8)
+  %t19 = load { ptr, i64 }, ptr %s4
+  %t20 = extractvalue { ptr, i64 } %t19, 0
+  %t21 = extractvalue { ptr, i64 } %t19, 1
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
+  unreachable
+endif.4:
+  %t22 = load ptr, ptr %s0
+  %t23 = getelementptr inbounds { ptr, i64, i64 }, ptr %t22, i32 0, i32 0
+  %t24 = load ptr, ptr %t23
+  %t25 = load i64, ptr %s1
+  %t26 = getelementptr inbounds ptr, ptr %t24, i64 %t25
+  %t27 = load ptr, ptr %t26
+  ret ptr %t27
 }
 
 define void @"zevic_Map<String, Zevicc_Resolve_Module>_Set"(ptr %this, { ptr, i64 } %p0, ptr %p1) {
@@ -157722,22 +160616,22 @@ ok.16:
   store i64 %t68, ptr %t65
   ret void
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1155)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1155)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1164)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1164)
   unreachable
 }
 
@@ -157777,10 +160671,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -157820,10 +160714,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -157863,10 +160757,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -157993,19 +160887,19 @@ while.end.5:
   %t64 = load { i32, [1 x i64] }, ptr %s8
   ret { i32, [1 x i64] } %t64
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1936, i32 106)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1958, i32 106)
   unreachable
 panic.14:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1936, i32 108)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1958, i32 108)
   unreachable
 panic.16:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1936, i32 109)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1958, i32 109)
   unreachable
 panic.18:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1936, i32 111)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1958, i32 111)
   unreachable
 panic.20:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1936, i32 112)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1958, i32 112)
   unreachable
 }
 
@@ -158126,7 +161020,7 @@ ok.3:
   %t23 = load { i32, [1 x i64] }, ptr %s2
   ret { i32, [1 x i64] } %t23
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 773)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 773)
   unreachable
 }
 
@@ -158164,14 +161058,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -158185,7 +161079,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -158233,10 +161127,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -158397,22 +161291,22 @@ ok.16:
   store i64 %t68, ptr %t65
   ret void
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1155)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1155)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1164)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1164)
   unreachable
 }
 
@@ -158450,14 +161344,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -158471,7 +161365,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -158769,43 +161663,43 @@ then.55:
 endif.57:
   ret void
 panic.10:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 873)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 873)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 875)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 875)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 875)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 875)
   unreachable
 panic.30:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 883)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 883)
   unreachable
 panic.32:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 886)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 886)
   unreachable
 panic.34:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 888)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 888)
   unreachable
 panic.39:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 892)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 892)
   unreachable
 panic.41:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 893)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 893)
   unreachable
 panic.46:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 897)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 897)
   unreachable
 panic.48:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 898)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 898)
   unreachable
 panic.50:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 900)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 900)
   unreachable
 panic.52:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 900)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 900)
   unreachable
 panic.54:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 906)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 906)
   unreachable
 }
 
@@ -158859,10 +161753,10 @@ ok.2:
   store i64 %t29, ptr %t25
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 758)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 758)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 760)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 760)
   unreachable
 }
 
@@ -158948,10 +161842,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -159046,10 +161940,10 @@ ok.16:
 loop.end.6:
   unreachable
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1064)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1064)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1077)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1077)
   unreachable
 }
 
@@ -159221,19 +162115,19 @@ while.end.2:
   %t62 = load ptr, ptr %s1
   ret ptr %t62
 panic.9:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1921, i32 51)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1943, i32 51)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1921, i32 51)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1943, i32 51)
   unreachable
 panic.18:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1921, i32 53)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1943, i32 53)
   unreachable
 panic.20:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1921, i32 53)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1943, i32 53)
   unreachable
 panic.25:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1921, i32 54)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1943, i32 54)
   unreachable
 }
 
@@ -159294,7 +162188,7 @@ while.end.2:
   %t28 = load { i32, [1 x i64] }, ptr %s4
   ret { i32, [1 x i64] } %t28
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 835)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 835)
   unreachable
 }
 
@@ -159384,13 +162278,13 @@ ok.9:
   %t26 = load { ptr, i64 }, ptr %s3
   ret { ptr, i64 } %t26
 panic.6:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1920, i32 78)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1942, i32 78)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1920, i32 78)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1942, i32 78)
   unreachable
 panic.10:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1920, i32 79)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1942, i32 79)
   unreachable
 }
 
@@ -159451,16 +162345,16 @@ ok.11:
   %t27 = load { ptr, i64 }, ptr %s2
   ret { ptr, i64 } %t27
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1920, i32 84)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1942, i32 84)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1920, i32 84)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1942, i32 84)
   unreachable
 panic.10:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1920, i32 84)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1942, i32 84)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1920, i32 85)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1942, i32 85)
   unreachable
 }
 
@@ -159555,10 +162449,10 @@ ok.16:
 loop.end.6:
   unreachable
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1064)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1064)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1077)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1077)
   unreachable
 }
 
@@ -159653,10 +162547,10 @@ ok.16:
 loop.end.6:
   unreachable
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1064)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1064)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1077)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1077)
   unreachable
 }
 
@@ -159684,14 +162578,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -159705,7 +162599,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -159743,14 +162637,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s3, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s3
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -159764,7 +162658,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s5
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 724)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 724)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -159960,16 +162854,16 @@ ok.21:
 while.end.20:
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1103)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1103)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1107)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1107)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1113)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1113)
   unreachable
 panic.22:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1122)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1122)
   unreachable
 }
 
@@ -160032,10 +162926,10 @@ while.end.4:
   call void @"zevic_Array<I64>_SetIndex"(ptr %t28, i64 %t29, i64 %t30)
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1083)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1083)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1086)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1086)
   unreachable
 }
 
@@ -160121,10 +163015,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -160154,14 +163048,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s3, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s3
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -160175,7 +163069,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s5
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 724)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 724)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -160371,16 +163265,16 @@ ok.21:
 while.end.20:
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1103)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1103)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1107)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1107)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1113)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1113)
   unreachable
 panic.22:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1122)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1122)
   unreachable
 }
 
@@ -160420,10 +163314,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -160486,10 +163380,10 @@ while.end.4:
   call void @"zevic_Array<I64>_SetIndex"(ptr %t28, i64 %t29, i64 %t30)
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1083)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1083)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1086)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1086)
   unreachable
 }
 
@@ -160519,14 +163413,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s3, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s3
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -160540,7 +163434,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s5
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 724)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 724)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -160736,16 +163630,16 @@ ok.21:
 while.end.20:
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1103)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1103)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1107)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1107)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1113)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1113)
   unreachable
 panic.22:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1122)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1122)
   unreachable
 }
 
@@ -160808,10 +163702,10 @@ while.end.4:
   call void @"zevic_Array<I64>_SetIndex"(ptr %t28, i64 %t29, i64 %t30)
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1083)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1083)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1086)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1086)
   unreachable
 }
 
@@ -160897,10 +163791,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -160946,7 +163840,7 @@ ok.3:
   %t23 = load { i32, [2 x i64] }, ptr %s2
   ret { i32, [2 x i64] } %t23
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 773)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 773)
   unreachable
 }
 
@@ -161128,13 +164022,13 @@ then.24:
 endif.26:
   %t71 = load ptr, ptr %s0
   %t72 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t72, ptr @.str.1601, i64 11)
+  call void @zevic_sb_add(ptr %t72, ptr @.str.1603, i64 11)
   %t73 = load ptr, ptr %s0
   %t74 = call { ptr, i64 } @"zevic_Zevic_Json_jsonParser_describe"(ptr %t73)
   %t75 = extractvalue { ptr, i64 } %t74, 0
   %t76 = extractvalue { ptr, i64 } %t74, 1
   call void @zevic_sb_add(ptr %t72, ptr %t75, i64 %t76)
-  call void @zevic_sb_add(ptr %t72, ptr @.str.1938, i64 18)
+  call void @zevic_sb_add(ptr %t72, ptr @.str.1960, i64 18)
   call void @zevic_sb_finish(ptr %s11, ptr %t72)
   %t77 = load { ptr, i64 }, ptr %s11
   %t78 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t71, { ptr, i64 } %t77)
@@ -161199,7 +164093,7 @@ endif.10:
 loop.end.1:
   ret void
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 133)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 133)
   unreachable
 }
 
@@ -161242,7 +164136,7 @@ endif.2:
   %t22 = phi i32 [ %t21, %ok.3 ], [ -1, %else.1 ]
   ret i32 %t22
 panic.4:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1939, i32 126)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1961, i32 126)
   unreachable
 }
 
@@ -161300,16 +164194,16 @@ ok.8:
   %t26 = load { ptr, i64 }, ptr %s3
   br label %endif.5
 endif.5:
-  %t27 = phi { ptr, i64 } [ { ptr @.str.1941, i64 19 }, %then.3 ], [ %t26, %ok.8 ]
+  %t27 = phi { ptr, i64 } [ { ptr @.str.1963, i64 19 }, %then.3 ], [ %t26, %ok.8 ]
   br label %endif.2
 endif.2:
-  %t28 = phi { ptr, i64 } [ { ptr @.str.1940, i64 11 }, %then.0 ], [ %t27, %endif.5 ]
+  %t28 = phi { ptr, i64 } [ { ptr @.str.1962, i64 11 }, %then.0 ], [ %t27, %endif.5 ]
   ret { ptr, i64 } %t28
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 142)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 142)
   unreachable
 panic.9:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1939, i32 142)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1961, i32 142)
   unreachable
 }
 
@@ -161401,19 +164295,19 @@ while.end.2:
   store i32 6, ptr %t38
   %t39 = load { i32 }, ptr %s6
   %t40 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t40, ptr @.str.1942, i64 6)
+  call void @zevic_sb_add(ptr %t40, ptr @.str.1964, i64 6)
   %t41 = load { ptr, i64 }, ptr %s1
   %t42 = extractvalue { ptr, i64 } %t41, 0
   %t43 = extractvalue { ptr, i64 } %t41, 1
   call void @zevic_sb_add(ptr %t40, ptr %t42, i64 %t43)
-  call void @zevic_sb_add(ptr %t40, ptr @.str.1943, i64 9)
+  call void @zevic_sb_add(ptr %t40, ptr @.str.1965, i64 9)
   %t44 = load i64, ptr %s2
   call void @zevic_i64_to_str(ptr %s7, i64 %t44)
   %t45 = load { ptr, i64 }, ptr %s7
   %t46 = extractvalue { ptr, i64 } %t45, 0
   %t47 = extractvalue { ptr, i64 } %t45, 1
   call void @zevic_sb_add(ptr %t40, ptr %t46, i64 %t47)
-  call void @zevic_sb_add(ptr %t40, ptr @.str.1944, i64 9)
+  call void @zevic_sb_add(ptr %t40, ptr @.str.1966, i64 9)
   %t48 = load i64, ptr %s3
   call void @zevic_i64_to_str(ptr %s8, i64 %t48)
   %t49 = load { ptr, i64 }, ptr %s8
@@ -161425,16 +164319,16 @@ while.end.2:
   call void @"zevic_Error_Init"(ptr %t37, { i32 } %t39, { ptr, i64 } %t52)
   ret ptr %t37
 panic.6:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1939, i32 113)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1961, i32 113)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 114)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 114)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 117)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 117)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 119)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 119)
   unreachable
 }
 
@@ -161534,13 +164428,13 @@ match.end.0:
   %t48 = phi { i32, [2 x i64] } [ %t42, %endif.9 ], [ %t47, %pat.tag.15 ]
   ret { i32, [2 x i64] } %t48
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1921, i32 143)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1943, i32 143)
   unreachable
 panic.11:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1921, i32 143)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1943, i32 143)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1921, i32 143)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1943, i32 143)
   unreachable
 }
 
@@ -161625,7 +164519,7 @@ endif.7:
   %t28 = load { ptr, i64 }, ptr %s5
   %t30 = extractvalue { ptr, i64 } %t28, 0
   %t31 = extractvalue { ptr, i64 } %t28, 1
-  %t32 = call i32 @zevic_str_eq(ptr %t30, i64 %t31, ptr @.str.1904, i64 2)
+  %t32 = call i32 @zevic_str_eq(ptr %t30, i64 %t31, ptr @.str.1926, i64 2)
   %t29 = icmp ne i32 %t32, 0
   br i1 %t29, label %then.8, label %endif.10
 then.8:
@@ -161645,7 +164539,7 @@ ok.13:
   %t42 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t36, i64 %t40)
   %t44 = extractvalue { ptr, i64 } %t42, 0
   %t45 = extractvalue { ptr, i64 } %t42, 1
-  %t46 = call i32 @zevic_str_eq(ptr %t44, i64 %t45, ptr @.str.1904, i64 2)
+  %t46 = call i32 @zevic_str_eq(ptr %t44, i64 %t45, ptr @.str.1926, i64 2)
   %t43 = icmp eq i32 %t46, 0
   br label %and.end.12
 and.end.12:
@@ -161702,10 +164596,10 @@ endif.23:
   %t73 = load { ptr, i64 }, ptr %s7
   ret { ptr, i64 } %t73
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1921, i32 90)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1943, i32 90)
   unreachable
 panic.14:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1921, i32 93)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1943, i32 93)
   unreachable
 }
 
@@ -161844,10 +164738,10 @@ endif.26:
   %t70 = load { ptr, i64 }, ptr %s5
   ret { ptr, i64 } %t70
 panic.14:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1921, i32 71)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1943, i32 71)
   unreachable
 panic.16:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1921, i32 71)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1943, i32 71)
   unreachable
 }
 
@@ -161897,7 +164791,7 @@ endif.2:
   %t13 = call ptr @zevic_alloc(i64 40)
   %t14 = load { i32 }, ptr %s6
   %t15 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t15, ptr @.str.1945, i64 7)
+  call void @zevic_sb_add(ptr %t15, ptr @.str.1967, i64 7)
   %t16 = load { ptr, i64 }, ptr %s0
   %t17 = extractvalue { ptr, i64 } %t16, 0
   %t18 = extractvalue { ptr, i64 } %t16, 1
@@ -161907,7 +164801,7 @@ endif.2:
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
   call void @zevic_sb_add(ptr %t15, ptr %t20, i64 %t21)
-  call void @zevic_sb_add(ptr %t15, ptr @.str.1946, i64 3)
+  call void @zevic_sb_add(ptr %t15, ptr @.str.1968, i64 3)
   call void @zevic_fs_errmsg(ptr %s7)
   %t22 = load { ptr, i64 }, ptr %s7
   %t23 = extractvalue { ptr, i64 } %t22, 0
@@ -162001,10 +164895,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -162090,10 +164984,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -162179,10 +165073,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -162277,10 +165171,10 @@ ok.16:
 loop.end.6:
   unreachable
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1064)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1064)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1077)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1077)
   unreachable
 }
 
@@ -162467,16 +165361,16 @@ ok.21:
 while.end.20:
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1103)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1103)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1107)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1107)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1113)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1113)
   unreachable
 panic.22:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1122)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1122)
   unreachable
 }
 
@@ -162539,10 +165433,10 @@ while.end.4:
   call void @"zevic_Array<I64>_SetIndex"(ptr %t28, i64 %t29, i64 %t30)
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1083)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1083)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1086)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1086)
   unreachable
 }
 
@@ -162598,7 +165492,7 @@ while.end.2:
   %t24 = load { i32, [1 x i64] }, ptr %s4
   ret { i32, [1 x i64] } %t24
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 835)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 835)
   unreachable
 }
 
@@ -162684,10 +165578,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -162773,10 +165667,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -162862,10 +165756,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -162960,10 +165854,10 @@ ok.16:
 loop.end.6:
   unreachable
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1064)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1064)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1077)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1077)
   unreachable
 }
 
@@ -163049,10 +165943,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -163183,10 +166077,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -163272,10 +166166,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -163361,10 +166255,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -163450,10 +166344,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -163539,10 +166433,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -163572,14 +166466,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s3, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s3
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -163593,7 +166487,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s5
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 724)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 724)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -163789,16 +166683,16 @@ ok.21:
 while.end.20:
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1103)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1103)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1107)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1107)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1113)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1113)
   unreachable
 panic.22:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1122)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1122)
   unreachable
 }
 
@@ -163861,10 +166755,10 @@ while.end.4:
   call void @"zevic_Array<I64>_SetIndex"(ptr %t28, i64 %t29, i64 %t30)
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1083)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1083)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1086)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1086)
   unreachable
 }
 
@@ -163959,10 +166853,10 @@ ok.16:
 loop.end.6:
   unreachable
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1064)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1064)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1077)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1077)
   unreachable
 }
 
@@ -164048,10 +166942,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -164137,10 +167031,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -164226,10 +167120,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -164324,10 +167218,10 @@ ok.16:
 loop.end.6:
   unreachable
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1064)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1064)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1077)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1077)
   unreachable
 }
 
@@ -164413,10 +167307,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -164446,14 +167340,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s3, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s3
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -164467,7 +167361,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s5
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 724)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 724)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -164663,16 +167557,16 @@ ok.21:
 while.end.20:
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1103)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1103)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1107)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1107)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1113)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1113)
   unreachable
 panic.22:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1122)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1122)
   unreachable
 }
 
@@ -164735,10 +167629,10 @@ while.end.4:
   call void @"zevic_Array<I64>_SetIndex"(ptr %t28, i64 %t29, i64 %t30)
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1083)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1083)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1086)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1086)
   unreachable
 }
 
@@ -164824,10 +167718,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -164913,10 +167807,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -164933,12 +167827,12 @@ entry:
   store i32 2, ptr %t1
   %t2 = load { i32 }, ptr %s2
   %t3 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t3, ptr @.str.1947, i64 8)
+  call void @zevic_sb_add(ptr %t3, ptr @.str.1969, i64 8)
   %t4 = load { ptr, i64 }, ptr %s0
   %t5 = extractvalue { ptr, i64 } %t4, 0
   %t6 = extractvalue { ptr, i64 } %t4, 1
   call void @zevic_sb_add(ptr %t3, ptr %t5, i64 %t6)
-  call void @zevic_sb_add(ptr %t3, ptr @.str.1946, i64 3)
+  call void @zevic_sb_add(ptr %t3, ptr @.str.1968, i64 3)
   %t7 = load { ptr, i64 }, ptr %s1
   %t8 = extractvalue { ptr, i64 } %t7, 0
   %t9 = extractvalue { ptr, i64 } %t7, 1
@@ -165031,10 +167925,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -165128,10 +168022,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -165217,10 +168111,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -165315,10 +168209,10 @@ ok.16:
 loop.end.6:
   unreachable
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1064)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1064)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1077)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1077)
   unreachable
 }
 
@@ -165348,14 +168242,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s3, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s3
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -165369,7 +168263,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s5
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 724)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 724)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -165565,16 +168459,16 @@ ok.21:
 while.end.20:
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1103)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1103)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1107)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1107)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1113)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1113)
   unreachable
 panic.22:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1122)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1122)
   unreachable
 }
 
@@ -165614,10 +168508,10 @@ ok.2:
   store i64 %t19, ptr %t16
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 764)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
   unreachable
 panic.3:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 766)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
   unreachable
 }
 
@@ -165680,10 +168574,10 @@ while.end.4:
   call void @"zevic_Array<I64>_SetIndex"(ptr %t28, i64 %t29, i64 %t30)
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1083)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1083)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1086)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1086)
   unreachable
 }
 
@@ -165711,14 +168605,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -165732,7 +168626,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -165835,10 +168729,10 @@ ok.16:
 loop.end.6:
   unreachable
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1064)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1064)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1077)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1077)
   unreachable
 }
 
@@ -165866,14 +168760,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s2, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s2
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -165887,7 +168781,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s4
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 717)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 717)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -165990,10 +168884,10 @@ ok.16:
 loop.end.6:
   unreachable
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1064)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1064)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1077)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1077)
   unreachable
 }
 
@@ -166023,14 +168917,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s3, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s3
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -166044,7 +168938,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s5
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 724)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 724)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -166240,16 +169134,16 @@ ok.21:
 while.end.20:
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1103)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1103)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1107)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1107)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1113)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1113)
   unreachable
 panic.22:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1122)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1122)
   unreachable
 }
 
@@ -166312,10 +169206,10 @@ while.end.4:
   call void @"zevic_Array<I64>_SetIndex"(ptr %t28, i64 %t29, i64 %t30)
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1083)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1083)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1086)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1086)
   unreachable
 }
 
@@ -166401,10 +169295,375 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
+  unreachable
+}
+
+define void @"zevic_Array<Zevicc_Rch_Sig>_SetIndex"(ptr %this, i64 %p0, ptr %p1) {
+entry:
+  %s0 = alloca ptr, align 8
+  %s1 = alloca i64, align 8
+  %s2 = alloca ptr, align 8
+  %s3 = alloca { ptr, i64 }, align 8
+  %s4 = alloca { ptr, i64 }, align 8
+  %s5 = alloca { ptr, i64 }, align 8
+  store ptr %this, ptr %s0
+  store i64 %p0, ptr %s1
+  store ptr %p1, ptr %s2
+  %t0 = load i64, ptr %s1
+  %t1 = icmp slt i64 %t0, 0
+  br i1 %t1, label %or.end.1, label %or.rhs.0
+or.rhs.0:
+  %t2 = load i64, ptr %s1
+  %t3 = load ptr, ptr %s0
+  %t4 = getelementptr inbounds { ptr, i64, i64 }, ptr %t3, i32 0, i32 1
+  %t5 = load i64, ptr %t4
+  %t6 = icmp sge i64 %t2, %t5
+  br label %or.end.1
+or.end.1:
+  %t7 = phi i1 [ true, %entry ], [ %t6, %or.rhs.0 ]
+  br i1 %t7, label %then.2, label %endif.4
+then.2:
+  %t8 = call ptr @zevic_sb_new()
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
+  %t9 = load i64, ptr %s1
+  call void @zevic_i64_to_str(ptr %s3, i64 %t9)
+  %t10 = load { ptr, i64 }, ptr %s3
+  %t11 = extractvalue { ptr, i64 } %t10, 0
+  %t12 = extractvalue { ptr, i64 } %t10, 1
+  call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
+  %t13 = load ptr, ptr %s0
+  %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
+  %t15 = load i64, ptr %t14
+  call void @zevic_i64_to_str(ptr %s4, i64 %t15)
+  %t16 = load { ptr, i64 }, ptr %s4
+  %t17 = extractvalue { ptr, i64 } %t16, 0
+  %t18 = extractvalue { ptr, i64 } %t16, 1
+  call void @zevic_sb_add(ptr %t8, ptr %t17, i64 %t18)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.254, i64 1)
+  call void @zevic_sb_finish(ptr %s5, ptr %t8)
+  %t19 = load { ptr, i64 }, ptr %s5
+  %t20 = extractvalue { ptr, i64 } %t19, 0
+  %t21 = extractvalue { ptr, i64 } %t19, 1
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 724)
+  unreachable
+endif.4:
+  %t22 = load ptr, ptr %s0
+  %t23 = getelementptr inbounds { ptr, i64, i64 }, ptr %t22, i32 0, i32 0
+  %t24 = load ptr, ptr %t23
+  %t25 = load i64, ptr %s1
+  %t26 = load ptr, ptr %s2
+  %t27 = getelementptr inbounds ptr, ptr %t24, i64 %t25
+  store ptr %t26, ptr %t27
+  ret void
+}
+
+define void @"zevic_Map<String, Zevicc_Rch_Sig>_rebuild"(ptr %this, i64 %p0) {
+entry:
+  %s0 = alloca ptr, align 8
+  %s1 = alloca i64, align 8
+  %s2 = alloca ptr, align 8
+  %s3 = alloca ptr, align 8
+  %s4 = alloca ptr, align 8
+  %s5 = alloca i64, align 8
+  %s6 = alloca i64, align 8
+  %s7 = alloca ptr, align 8
+  store ptr %this, ptr %s0
+  store i64 %p0, ptr %s1
+  %t2 = getelementptr { ptr, i64 }, ptr null, i32 1
+  %t3 = ptrtoint ptr %t2 to i64
+  %t0 = mul i64 0, %t3
+  %t1 = call ptr @zevic_alloc(i64 %t0)
+  %t4 = call ptr @zevic_alloc(i64 24)
+  %t5 = getelementptr inbounds { ptr, i64, i64 }, ptr %t4, i32 0, i32 0
+  store ptr %t1, ptr %t5
+  %t6 = getelementptr inbounds { ptr, i64, i64 }, ptr %t4, i32 0, i32 1
+  store i64 0, ptr %t6
+  %t7 = getelementptr inbounds { ptr, i64, i64 }, ptr %t4, i32 0, i32 2
+  store i64 0, ptr %t7
+  store ptr %t4, ptr %s2
+  %t10 = getelementptr ptr, ptr null, i32 1
+  %t11 = ptrtoint ptr %t10 to i64
+  %t8 = mul i64 0, %t11
+  %t9 = call ptr @zevic_alloc(i64 %t8)
+  %t12 = call ptr @zevic_alloc(i64 24)
+  %t13 = getelementptr inbounds { ptr, i64, i64 }, ptr %t12, i32 0, i32 0
+  store ptr %t9, ptr %t13
+  %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t12, i32 0, i32 1
+  store i64 0, ptr %t14
+  %t15 = getelementptr inbounds { ptr, i64, i64 }, ptr %t12, i32 0, i32 2
+  store i64 0, ptr %t15
+  store ptr %t12, ptr %s3
+  %t18 = getelementptr i1, ptr null, i32 1
+  %t19 = ptrtoint ptr %t18 to i64
+  %t16 = mul i64 0, %t19
+  %t17 = call ptr @zevic_alloc(i64 %t16)
+  %t20 = call ptr @zevic_alloc(i64 24)
+  %t21 = getelementptr inbounds { ptr, i64, i64 }, ptr %t20, i32 0, i32 0
+  store ptr %t17, ptr %t21
+  %t22 = getelementptr inbounds { ptr, i64, i64 }, ptr %t20, i32 0, i32 1
+  store i64 0, ptr %t22
+  %t23 = getelementptr inbounds { ptr, i64, i64 }, ptr %t20, i32 0, i32 2
+  store i64 0, ptr %t23
+  store ptr %t20, ptr %s4
+  store i64 0, ptr %s5
+  br label %while.cond.0
+while.cond.0:
+  %t24 = load i64, ptr %s5
+  %t25 = load ptr, ptr %s0
+  %t26 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t25, i32 0, i32 0
+  %t27 = load ptr, ptr %t26
+  %t28 = call i64 @"zevic_Array<String>_Len"(ptr %t27)
+  %t29 = icmp slt i64 %t24, %t28
+  br i1 %t29, label %while.body.1, label %while.end.2
+while.body.1:
+  %t30 = load ptr, ptr %s0
+  %t31 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t30, i32 0, i32 2
+  %t32 = load ptr, ptr %t31
+  %t33 = load i64, ptr %s5
+  %t34 = call i1 @"zevic_Array<Bool>_Index"(ptr %t32, i64 %t33)
+  br i1 %t34, label %then.3, label %endif.5
+then.3:
+  %t35 = load ptr, ptr %s2
+  %t36 = load ptr, ptr %s0
+  %t37 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t36, i32 0, i32 0
+  %t38 = load ptr, ptr %t37
+  %t39 = load i64, ptr %s5
+  %t40 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t38, i64 %t39)
+  call void @"zevic_Array<String>_Push"(ptr %t35, { ptr, i64 } %t40)
+  %t41 = load ptr, ptr %s3
+  %t42 = load ptr, ptr %s0
+  %t43 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t42, i32 0, i32 1
+  %t44 = load ptr, ptr %t43
+  %t45 = load i64, ptr %s5
+  %t46 = call ptr @"zevic_Array<Zevicc_Rch_Sig>_Index"(ptr %t44, i64 %t45)
+  call void @"zevic_Array<Zevicc_Rch_Sig>_Push"(ptr %t41, ptr %t46)
+  %t47 = load ptr, ptr %s4
+  call void @"zevic_Array<Bool>_Push"(ptr %t47, i1 true)
+  br label %endif.5
+endif.5:
+  %t48 = load i64, ptr %s5
+  %t49 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t48, i64 1)
+  %t50 = extractvalue { i64, i1 } %t49, 0
+  %t51 = extractvalue { i64, i1 } %t49, 1
+  br i1 %t51, label %panic.7, label %ok.6
+ok.6:
+  store i64 %t50, ptr %s5
+  br label %while.cond.0
+while.end.2:
+  store i64 8, ptr %s6
+  br label %while.cond.8
+while.cond.8:
+  %t52 = load i64, ptr %s6
+  %t53 = load i64, ptr %s1
+  %t54 = icmp slt i64 %t52, %t53
+  br i1 %t54, label %while.body.9, label %while.end.10
+while.body.9:
+  %t55 = load i64, ptr %s6
+  %t56 = call { i64, i1 } @llvm.smul.with.overflow.i64(i64 %t55, i64 2)
+  %t57 = extractvalue { i64, i1 } %t56, 0
+  %t58 = extractvalue { i64, i1 } %t56, 1
+  br i1 %t58, label %panic.12, label %ok.11
+ok.11:
+  store i64 %t57, ptr %s6
+  br label %while.cond.8
+while.end.10:
+  %t61 = getelementptr i64, ptr null, i32 1
+  %t62 = ptrtoint ptr %t61 to i64
+  %t59 = mul i64 0, %t62
+  %t60 = call ptr @zevic_alloc(i64 %t59)
+  %t63 = call ptr @zevic_alloc(i64 24)
+  %t64 = getelementptr inbounds { ptr, i64, i64 }, ptr %t63, i32 0, i32 0
+  store ptr %t60, ptr %t64
+  %t65 = getelementptr inbounds { ptr, i64, i64 }, ptr %t63, i32 0, i32 1
+  store i64 0, ptr %t65
+  %t66 = getelementptr inbounds { ptr, i64, i64 }, ptr %t63, i32 0, i32 2
+  store i64 0, ptr %t66
+  store ptr %t63, ptr %s7
+  store i64 0, ptr %s5
+  br label %while.cond.13
+while.cond.13:
+  %t67 = load i64, ptr %s5
+  %t68 = load i64, ptr %s6
+  %t69 = icmp slt i64 %t67, %t68
+  br i1 %t69, label %while.body.14, label %while.end.15
+while.body.14:
+  %t70 = load ptr, ptr %s7
+  call void @"zevic_Array<I64>_Push"(ptr %t70, i64 -1)
+  %t71 = load i64, ptr %s5
+  %t72 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t71, i64 1)
+  %t73 = extractvalue { i64, i1 } %t72, 0
+  %t74 = extractvalue { i64, i1 } %t72, 1
+  br i1 %t74, label %panic.17, label %ok.16
+ok.16:
+  store i64 %t73, ptr %s5
+  br label %while.cond.13
+while.end.15:
+  %t75 = load ptr, ptr %s0
+  %t76 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t75, i32 0, i32 0
+  %t77 = load ptr, ptr %s2
+  store ptr %t77, ptr %t76
+  %t78 = load ptr, ptr %s0
+  %t79 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t78, i32 0, i32 1
+  %t80 = load ptr, ptr %s3
+  store ptr %t80, ptr %t79
+  %t81 = load ptr, ptr %s0
+  %t82 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t81, i32 0, i32 2
+  %t83 = load ptr, ptr %s4
+  store ptr %t83, ptr %t82
+  %t84 = load ptr, ptr %s0
+  %t85 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t84, i32 0, i32 3
+  %t86 = load ptr, ptr %s7
+  store ptr %t86, ptr %t85
+  store i64 0, ptr %s5
+  br label %while.cond.18
+while.cond.18:
+  %t87 = load i64, ptr %s5
+  %t88 = load ptr, ptr %s2
+  %t89 = call i64 @"zevic_Array<String>_Len"(ptr %t88)
+  %t90 = icmp slt i64 %t87, %t89
+  br i1 %t90, label %while.body.19, label %while.end.20
+while.body.19:
+  %t91 = load ptr, ptr %s0
+  %t92 = load ptr, ptr %s2
+  %t93 = load i64, ptr %s5
+  %t94 = call { ptr, i64 } @"zevic_Array<String>_Index"(ptr %t92, i64 %t93)
+  %t95 = load i64, ptr %s5
+  call void @"zevic_Map<String, Zevicc_Rch_Sig>_place"(ptr %t91, { ptr, i64 } %t94, i64 %t95)
+  %t96 = load i64, ptr %s5
+  %t97 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t96, i64 1)
+  %t98 = extractvalue { i64, i1 } %t97, 0
+  %t99 = extractvalue { i64, i1 } %t97, 1
+  br i1 %t99, label %panic.22, label %ok.21
+ok.21:
+  store i64 %t98, ptr %s5
+  br label %while.cond.18
+while.end.20:
+  ret void
+panic.7:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1103)
+  unreachable
+panic.12:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1107)
+  unreachable
+panic.17:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1113)
+  unreachable
+panic.22:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1122)
+  unreachable
+}
+
+define void @"zevic_Array<Zevicc_Rch_Sig>_Push"(ptr %this, ptr %p0) {
+entry:
+  %s0 = alloca ptr, align 8
+  %s1 = alloca ptr, align 8
+  store ptr %this, ptr %s0
+  store ptr %p0, ptr %s1
+  %t0 = load ptr, ptr %s0
+  %t1 = load ptr, ptr %s0
+  %t2 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1, i32 0, i32 1
+  %t3 = load i64, ptr %t2
+  %t4 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t3, i64 1)
+  %t5 = extractvalue { i64, i1 } %t4, 0
+  %t6 = extractvalue { i64, i1 } %t4, 1
+  br i1 %t6, label %panic.1, label %ok.0
+ok.0:
+  call void @"zevic_Array<Zevicc_Rch_Sig>_grow"(ptr %t0, i64 %t5)
+  %t7 = load ptr, ptr %s0
+  %t8 = getelementptr inbounds { ptr, i64, i64 }, ptr %t7, i32 0, i32 0
+  %t9 = load ptr, ptr %t8
+  %t10 = load ptr, ptr %s0
+  %t11 = getelementptr inbounds { ptr, i64, i64 }, ptr %t10, i32 0, i32 1
+  %t12 = load i64, ptr %t11
+  %t13 = load ptr, ptr %s1
+  %t14 = getelementptr inbounds ptr, ptr %t9, i64 %t12
+  store ptr %t13, ptr %t14
+  %t15 = load ptr, ptr %s0
+  %t16 = getelementptr inbounds { ptr, i64, i64 }, ptr %t15, i32 0, i32 1
+  %t17 = load i64, ptr %t16
+  %t18 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t17, i64 1)
+  %t19 = extractvalue { i64, i1 } %t18, 0
+  %t20 = extractvalue { i64, i1 } %t18, 1
+  br i1 %t20, label %panic.3, label %ok.2
+ok.2:
+  store i64 %t19, ptr %t16
+  ret void
+panic.1:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 764)
+  unreachable
+panic.3:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 766)
+  unreachable
+}
+
+define void @"zevic_Map<String, Zevicc_Rch_Sig>_place"(ptr %this, { ptr, i64 } %p0, i64 %p1) {
+entry:
+  %s0 = alloca ptr, align 8
+  %s1 = alloca { ptr, i64 }, align 8
+  %s2 = alloca i64, align 8
+  %s3 = alloca i64, align 8
+  %s4 = alloca i64, align 8
+  %s5 = alloca i64, align 8
+  store ptr %this, ptr %s0
+  store { ptr, i64 } %p0, ptr %s1
+  store i64 %p1, ptr %s2
+  %t0 = load ptr, ptr %s0
+  %t1 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t0, i32 0, i32 3
+  %t2 = load ptr, ptr %t1
+  %t3 = call i64 @"zevic_Array<I64>_Len"(ptr %t2)
+  %t4 = call { i64, i1 } @llvm.ssub.with.overflow.i64(i64 %t3, i64 1)
+  %t5 = extractvalue { i64, i1 } %t4, 0
+  %t6 = extractvalue { i64, i1 } %t4, 1
+  br i1 %t6, label %panic.1, label %ok.0
+ok.0:
+  store i64 %t5, ptr %s3
+  %t7 = load { ptr, i64 }, ptr %s1
+  %t8 = extractvalue { ptr, i64 } %t7, 0
+  %t9 = extractvalue { ptr, i64 } %t7, 1
+  %t10 = call i64 @zevic_str_hash(ptr %t8, i64 %t9)
+  store i64 %t10, ptr %s4
+  %t11 = load i64, ptr %s4
+  %t12 = load i64, ptr %s3
+  %t13 = and i64 %t11, %t12
+  store i64 %t13, ptr %s5
+  br label %while.cond.2
+while.cond.2:
+  %t14 = load ptr, ptr %s0
+  %t15 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t14, i32 0, i32 3
+  %t16 = load ptr, ptr %t15
+  %t17 = load i64, ptr %s5
+  %t18 = call i64 @"zevic_Array<I64>_Index"(ptr %t16, i64 %t17)
+  %t19 = icmp sge i64 %t18, 0
+  br i1 %t19, label %while.body.3, label %while.end.4
+while.body.3:
+  %t20 = load i64, ptr %s5
+  %t21 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %t20, i64 1)
+  %t22 = extractvalue { i64, i1 } %t21, 0
+  %t23 = extractvalue { i64, i1 } %t21, 1
+  br i1 %t23, label %panic.6, label %ok.5
+ok.5:
+  %t24 = load i64, ptr %s3
+  %t25 = and i64 %t22, %t24
+  store i64 %t25, ptr %s5
+  br label %while.cond.2
+while.end.4:
+  %t26 = load ptr, ptr %s0
+  %t27 = getelementptr inbounds { ptr, ptr, ptr, ptr, i64, i64 }, ptr %t26, i32 0, i32 3
+  %t28 = load ptr, ptr %t27
+  %t29 = load i64, ptr %s5
+  %t30 = load i64, ptr %s2
+  call void @"zevic_Array<I64>_SetIndex"(ptr %t28, i64 %t29, i64 %t30)
+  ret void
+panic.1:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1083)
+  unreachable
+panic.6:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1086)
   unreachable
 }
 
@@ -166434,14 +169693,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s3, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s3
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -166455,7 +169714,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s5
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 724)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 724)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -166651,16 +169910,16 @@ ok.21:
 while.end.20:
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1103)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1103)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1107)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1107)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1113)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1113)
   unreachable
 panic.22:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1122)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1122)
   unreachable
 }
 
@@ -166723,10 +169982,10 @@ while.end.4:
   call void @"zevic_Array<I64>_SetIndex"(ptr %t28, i64 %t29, i64 %t30)
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1083)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1083)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1086)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1086)
   unreachable
 }
 
@@ -166812,10 +170071,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -166901,10 +170160,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -166990,10 +170249,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -167283,43 +170542,43 @@ then.55:
 endif.57:
   ret void
 panic.10:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 873)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 873)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 875)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 875)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 875)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 875)
   unreachable
 panic.30:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 883)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 883)
   unreachable
 panic.32:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 886)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 886)
   unreachable
 panic.34:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 888)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 888)
   unreachable
 panic.39:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 892)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 892)
   unreachable
 panic.41:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 893)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 893)
   unreachable
 panic.46:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 897)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 897)
   unreachable
 panic.48:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 898)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 898)
   unreachable
 panic.50:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 900)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 900)
   unreachable
 panic.52:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 900)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 900)
   unreachable
 panic.54:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 906)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 906)
   unreachable
 }
 
@@ -167405,10 +170664,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -167503,10 +170762,10 @@ ok.16:
 loop.end.6:
   unreachable
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1064)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1064)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1077)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1077)
   unreachable
 }
 
@@ -167536,14 +170795,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s3, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s3
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -167557,7 +170816,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s5
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 724)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 724)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -167753,16 +171012,16 @@ ok.21:
 while.end.20:
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1103)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1103)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1107)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1107)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1113)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1113)
   unreachable
 panic.22:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1122)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1122)
   unreachable
 }
 
@@ -167825,10 +171084,10 @@ while.end.4:
   call void @"zevic_Array<I64>_SetIndex"(ptr %t28, i64 %t29, i64 %t30)
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1083)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1083)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1086)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1086)
   unreachable
 }
 
@@ -167923,10 +171182,10 @@ ok.16:
 loop.end.6:
   unreachable
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1064)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1064)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1077)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1077)
   unreachable
 }
 
@@ -168021,16 +171280,16 @@ endif.26:
 endif.19:
   ret i64 0
 panic.3:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1921, i32 22)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1943, i32 22)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1921, i32 23)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1943, i32 23)
   unreachable
 panic.16:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1921, i32 23)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1943, i32 23)
   unreachable
 panic.23:
-  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1921, i32 24)
+  call void @zevic_panic(ptr @.str.89, i64 25, ptr @.str.1943, i32 24)
   unreachable
 }
 
@@ -168138,10 +171397,10 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -168178,13 +171437,13 @@ entry:
 then.0:
   %t2 = load ptr, ptr %s0
   %t3 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t3, ptr @.str.1948, i64 17)
+  call void @zevic_sb_add(ptr %t3, ptr @.str.1970, i64 17)
   call void @zevic_i64_to_str(ptr %s2, i64 512)
   %t4 = load { ptr, i64 }, ptr %s2
   %t5 = extractvalue { ptr, i64 } %t4, 0
   %t6 = extractvalue { ptr, i64 } %t4, 1
   call void @zevic_sb_add(ptr %t3, ptr %t5, i64 %t6)
-  call void @zevic_sb_add(ptr %t3, ptr @.str.1949, i64 7)
+  call void @zevic_sb_add(ptr %t3, ptr @.str.1971, i64 7)
   call void @zevic_sb_finish(ptr %s3, ptr %t3)
   %t7 = load { ptr, i64 }, ptr %s3
   %t8 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t2, { ptr, i64 } %t7)
@@ -168305,13 +171564,13 @@ loop.body.10:
 then.12:
   %t81 = load ptr, ptr %s0
   %t82 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t82, ptr @.str.1601, i64 11)
+  call void @zevic_sb_add(ptr %t82, ptr @.str.1603, i64 11)
   %t83 = load ptr, ptr %s0
   %t84 = call { ptr, i64 } @"zevic_Zevic_Json_jsonParser_describe"(ptr %t83)
   %t85 = extractvalue { ptr, i64 } %t84, 0
   %t86 = extractvalue { ptr, i64 } %t84, 1
   call void @zevic_sb_add(ptr %t82, ptr %t85, i64 %t86)
-  call void @zevic_sb_add(ptr %t82, ptr @.str.1950, i64 30)
+  call void @zevic_sb_add(ptr %t82, ptr @.str.1972, i64 30)
   call void @zevic_sb_finish(ptr %s8, ptr %t82)
   %t87 = load { ptr, i64 }, ptr %s8
   %t88 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t81, { ptr, i64 } %t87)
@@ -168355,13 +171614,13 @@ try.ok.15:
 then.17:
   %t112 = load ptr, ptr %s0
   %t113 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t113, ptr @.str.1601, i64 11)
+  call void @zevic_sb_add(ptr %t113, ptr @.str.1603, i64 11)
   %t114 = load ptr, ptr %s0
   %t115 = call { ptr, i64 } @"zevic_Zevic_Json_jsonParser_describe"(ptr %t114)
   %t116 = extractvalue { ptr, i64 } %t115, 0
   %t117 = extractvalue { ptr, i64 } %t115, 1
   call void @zevic_sb_add(ptr %t113, ptr %t116, i64 %t117)
-  call void @zevic_sb_add(ptr %t113, ptr @.str.1951, i64 14)
+  call void @zevic_sb_add(ptr %t113, ptr @.str.1973, i64 14)
   call void @zevic_sb_finish(ptr %s13, ptr %t113)
   %t118 = load { ptr, i64 }, ptr %s13
   %t119 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t112, { ptr, i64 } %t118)
@@ -168465,13 +171724,13 @@ ok.34:
 else.32:
   %t180 = load ptr, ptr %s0
   %t181 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t181, ptr @.str.1601, i64 11)
+  call void @zevic_sb_add(ptr %t181, ptr @.str.1603, i64 11)
   %t182 = load ptr, ptr %s0
   %t183 = call { ptr, i64 } @"zevic_Zevic_Json_jsonParser_describe"(ptr %t182)
   %t184 = extractvalue { ptr, i64 } %t183, 0
   %t185 = extractvalue { ptr, i64 } %t183, 1
   call void @zevic_sb_add(ptr %t181, ptr %t184, i64 %t185)
-  call void @zevic_sb_add(ptr %t181, ptr @.str.1952, i64 21)
+  call void @zevic_sb_add(ptr %t181, ptr @.str.1974, i64 21)
   call void @zevic_sb_finish(ptr %s21, ptr %t181)
   %t186 = load { ptr, i64 }, ptr %s21
   %t187 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t180, { ptr, i64 } %t186)
@@ -168489,22 +171748,22 @@ endif.28:
 loop.end.11:
   unreachable
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 212)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 212)
   unreachable
 panic.9:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 216)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 216)
   unreachable
 panic.21:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 229)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 229)
   unreachable
 panic.23:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 230)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 230)
   unreachable
 panic.30:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 235)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 235)
   unreachable
 panic.35:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 237)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 237)
   unreachable
 }
 
@@ -168534,13 +171793,13 @@ entry:
 then.0:
   %t2 = load ptr, ptr %s0
   %t3 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t3, ptr @.str.1948, i64 17)
+  call void @zevic_sb_add(ptr %t3, ptr @.str.1970, i64 17)
   call void @zevic_i64_to_str(ptr %s2, i64 512)
   %t4 = load { ptr, i64 }, ptr %s2
   %t5 = extractvalue { ptr, i64 } %t4, 0
   %t6 = extractvalue { ptr, i64 } %t4, 1
   call void @zevic_sb_add(ptr %t3, ptr %t5, i64 %t6)
-  call void @zevic_sb_add(ptr %t3, ptr @.str.1949, i64 7)
+  call void @zevic_sb_add(ptr %t3, ptr @.str.1971, i64 7)
   call void @zevic_sb_finish(ptr %s3, ptr %t3)
   %t7 = load { ptr, i64 }, ptr %s3
   %t8 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t2, { ptr, i64 } %t7)
@@ -168688,13 +171947,13 @@ ok.24:
 else.22:
   %t95 = load ptr, ptr %s0
   %t96 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t96, ptr @.str.1601, i64 11)
+  call void @zevic_sb_add(ptr %t96, ptr @.str.1603, i64 11)
   %t97 = load ptr, ptr %s0
   %t98 = call { ptr, i64 } @"zevic_Zevic_Json_jsonParser_describe"(ptr %t97)
   %t99 = extractvalue { ptr, i64 } %t98, 0
   %t100 = extractvalue { ptr, i64 } %t98, 1
   call void @zevic_sb_add(ptr %t96, ptr %t99, i64 %t100)
-  call void @zevic_sb_add(ptr %t96, ptr @.str.1953, i64 21)
+  call void @zevic_sb_add(ptr %t96, ptr @.str.1975, i64 21)
   call void @zevic_sb_finish(ptr %s14, ptr %t96)
   %t101 = load { ptr, i64 }, ptr %s14
   %t102 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t95, { ptr, i64 } %t101)
@@ -168712,19 +171971,19 @@ endif.18:
 loop.end.11:
   unreachable
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 185)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 185)
   unreachable
 panic.9:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 189)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 189)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 193)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 193)
   unreachable
 panic.20:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 198)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 198)
   unreachable
 panic.25:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 200)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 200)
   unreachable
 }
 
@@ -168798,7 +172057,7 @@ loop.body.2:
   br i1 %t20, label %then.4, label %endif.6
 then.4:
   %t21 = load ptr, ptr %s0
-  %t22 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t21, { ptr, i64 } { ptr @.str.1954, i64 24 })
+  %t22 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t21, { ptr, i64 } { ptr @.str.1976, i64 24 })
   %t23 = getelementptr inbounds { i32, [2 x i64] }, ptr %s4, i32 0, i32 0
   store i32 1, ptr %t23
   %t24 = insertvalue { ptr } undef, ptr %t22, 0
@@ -168812,7 +172071,7 @@ endif.6:
   br i1 %t28, label %then.7, label %endif.9
 then.7:
   %t29 = load ptr, ptr %s0
-  %t30 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t29, { ptr, i64 } { ptr @.str.1955, i64 47 })
+  %t30 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t29, { ptr, i64 } { ptr @.str.1977, i64 47 })
   %t31 = getelementptr inbounds { i32, [2 x i64] }, ptr %s5, i32 0, i32 0
   store i32 1, ptr %t31
   %t32 = insertvalue { ptr } undef, ptr %t30, 0
@@ -168923,7 +172182,7 @@ else.31:
   br i1 %t95, label %then.33, label %else.34
 then.33:
   %t96 = load ptr, ptr %s1
-  call void @"zevic_Array<String>_Push"(ptr %t96, { ptr, i64 } { ptr @.str.1956, i64 1 })
+  call void @"zevic_Array<String>_Push"(ptr %t96, { ptr, i64 } { ptr @.str.1978, i64 1 })
   br label %endif.35
 else.34:
   %t97 = load i32, ptr %s9
@@ -168931,7 +172190,7 @@ else.34:
   br i1 %t98, label %then.36, label %else.37
 then.36:
   %t99 = load ptr, ptr %s1
-  call void @"zevic_Array<String>_Push"(ptr %t99, { ptr, i64 } { ptr @.str.1957, i64 1 })
+  call void @"zevic_Array<String>_Push"(ptr %t99, { ptr, i64 } { ptr @.str.1979, i64 1 })
   br label %endif.38
 else.37:
   %t100 = load i32, ptr %s9
@@ -168947,7 +172206,7 @@ else.40:
   br i1 %t104, label %then.42, label %else.43
 then.42:
   %t105 = load ptr, ptr %s1
-  call void @"zevic_Array<String>_Push"(ptr %t105, { ptr, i64 } { ptr @.str.1958, i64 1 })
+  call void @"zevic_Array<String>_Push"(ptr %t105, { ptr, i64 } { ptr @.str.1980, i64 1 })
   br label %endif.44
 else.43:
   %t106 = load i32, ptr %s9
@@ -169061,7 +172320,7 @@ ok.70:
   %t175 = load { ptr, i64 }, ptr %s14
   %t177 = extractvalue { ptr, i64 } %t175, 0
   %t178 = extractvalue { ptr, i64 } %t175, 1
-  %t179 = call i32 @zevic_str_eq(ptr %t177, i64 %t178, ptr @.str.1959, i64 2)
+  %t179 = call i32 @zevic_str_eq(ptr %t177, i64 %t178, ptr @.str.1981, i64 2)
   %t176 = icmp ne i32 %t179, 0
   br label %and.end.65
 and.end.65:
@@ -169121,7 +172380,7 @@ or.end.82:
   br i1 %t212, label %then.83, label %endif.85
 then.83:
   %t213 = load ptr, ptr %s0
-  %t214 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t213, { ptr, i64 } { ptr @.str.1960, i64 47 })
+  %t214 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t213, { ptr, i64 } { ptr @.str.1982, i64 47 })
   %t215 = getelementptr inbounds { i32, [2 x i64] }, ptr %s18, i32 0, i32 0
   store i32 1, ptr %t215
   %t216 = insertvalue { ptr } undef, ptr %t214, 0
@@ -169161,7 +172420,7 @@ ok.94:
   br label %endif.74
 else.73:
   %t236 = load ptr, ptr %s0
-  %t237 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t236, { ptr, i64 } { ptr @.str.1960, i64 47 })
+  %t237 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t236, { ptr, i64 } { ptr @.str.1982, i64 47 })
   %t238 = getelementptr inbounds { i32, [2 x i64] }, ptr %s19, i32 0, i32 0
   store i32 1, ptr %t238
   %t239 = insertvalue { ptr } undef, ptr %t237, 0
@@ -169184,7 +172443,7 @@ and.end.97:
   br i1 %t246, label %then.98, label %endif.100
 then.98:
   %t247 = load ptr, ptr %s0
-  %t248 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t247, { ptr, i64 } { ptr @.str.1961, i64 40 })
+  %t248 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t247, { ptr, i64 } { ptr @.str.1983, i64 40 })
   %t249 = getelementptr inbounds { i32, [2 x i64] }, ptr %s20, i32 0, i32 0
   store i32 1, ptr %t249
   %t250 = insertvalue { ptr } undef, ptr %t248, 0
@@ -169226,7 +172485,7 @@ pat.tag.105:
   %t272 = getelementptr inbounds { i32, [1 x i64] }, ptr %s23, i32 0, i32 1
   %t273 = getelementptr inbounds { ptr }, ptr %t272, i32 0, i32 0
   %t274 = load ptr, ptr %s0
-  %t275 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t274, { ptr, i64 } { ptr @.str.1962, i64 15 })
+  %t275 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t274, { ptr, i64 } { ptr @.str.1984, i64 15 })
   %t276 = getelementptr inbounds { i32, [2 x i64] }, ptr %s25, i32 0, i32 0
   store i32 1, ptr %t276
   %t277 = insertvalue { ptr } undef, ptr %t275, 0
@@ -169254,7 +172513,7 @@ match.end.101:
 else.49:
   %t288 = load ptr, ptr %s0
   %t289 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t289, ptr @.str.1963, i64 17)
+  call void @zevic_sb_add(ptr %t289, ptr @.str.1985, i64 17)
   %t290 = load i32, ptr %s9
   %t291 = icmp slt i32 %t290, 0
   br i1 %t291, label %then.106, label %else.107
@@ -169347,70 +172606,70 @@ endif.19:
 loop.end.3:
   unreachable
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 330)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 330)
   unreachable
 panic.14:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1939, i32 342)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1961, i32 342)
   unreachable
 panic.16:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 343)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 343)
   unreachable
 panic.21:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1939, i32 347)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1961, i32 347)
   unreachable
 panic.23:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 348)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 348)
   unreachable
 panic.52:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 359)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 359)
   unreachable
 panic.56:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 361)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 361)
   unreachable
 panic.63:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 365)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 365)
   unreachable
 panic.67:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 365)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 365)
   unreachable
 panic.69:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 365)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 365)
   unreachable
 panic.71:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1939, i32 365)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1961, i32 365)
   unreachable
 panic.76:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 366)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 366)
   unreachable
 panic.80:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 368)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 368)
   unreachable
 panic.87:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 372)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 372)
   unreachable
 panic.89:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 372)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 372)
   unreachable
 panic.91:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 372)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 372)
   unreachable
 panic.93:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 372)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 372)
   unreachable
 panic.95:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 372)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 372)
   unreachable
 panic.110:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 385)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 385)
   unreachable
 panic.112:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1939, i32 385)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1961, i32 385)
   unreachable
 panic.114:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 387)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 387)
   unreachable
 panic.116:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 390)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 390)
   unreachable
 }
 
@@ -169505,7 +172764,7 @@ ok.11:
 endif.10:
   %t57 = load ptr, ptr %s0
   %t58 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t58, ptr @.str.1601, i64 11)
+  call void @zevic_sb_add(ptr %t58, ptr @.str.1603, i64 11)
   %t59 = load ptr, ptr %s0
   %t60 = call { ptr, i64 } @"zevic_Zevic_Json_jsonParser_describe"(ptr %t59)
   %t61 = extractvalue { ptr, i64 } %t60, 0
@@ -169522,16 +172781,16 @@ endif.10:
   %t68 = load { i32, [3 x i64] }, ptr %s6
   ret { i32, [3 x i64] } %t68
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 146)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 146)
   unreachable
 panic.5:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 146)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 146)
   unreachable
 panic.7:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1939, i32 146)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1961, i32 146)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 147)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 147)
   unreachable
 }
 
@@ -169613,7 +172872,7 @@ then.12:
   br label %endif.14
 else.13:
   %t28 = load ptr, ptr %s0
-  %t29 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t28, { ptr, i64 } { ptr @.str.1964, i64 21 })
+  %t29 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t28, { ptr, i64 } { ptr @.str.1986, i64 21 })
   %t30 = getelementptr inbounds { i32, [3 x i64] }, ptr %s3, i32 0, i32 0
   store i32 1, ptr %t30
   %t31 = insertvalue { ptr } undef, ptr %t29, 0
@@ -169652,7 +172911,7 @@ ok.18:
   br i1 %t51, label %then.20, label %endif.22
 then.20:
   %t52 = load ptr, ptr %s0
-  %t53 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t52, { ptr, i64 } { ptr @.str.1965, i64 37 })
+  %t53 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t52, { ptr, i64 } { ptr @.str.1987, i64 37 })
   %t54 = getelementptr inbounds { i32, [3 x i64] }, ptr %s5, i32 0, i32 0
   store i32 1, ptr %t54
   %t55 = insertvalue { ptr } undef, ptr %t53, 0
@@ -169725,7 +172984,7 @@ endif.34:
   br i1 %t92, label %then.37, label %endif.39
 then.37:
   %t93 = load ptr, ptr %s0
-  %t94 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t93, { ptr, i64 } { ptr @.str.1966, i64 37 })
+  %t94 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t93, { ptr, i64 } { ptr @.str.1988, i64 37 })
   %t95 = getelementptr inbounds { i32, [3 x i64] }, ptr %s9, i32 0, i32 0
   store i32 1, ptr %t95
   %t96 = insertvalue { ptr } undef, ptr %t94, 0
@@ -169785,7 +173044,7 @@ then.45:
   %t133 = extractvalue { ptr, i64 } %t132, 0
   %t134 = extractvalue { ptr, i64 } %t132, 1
   call void @zevic_sb_add(ptr %t131, ptr %t133, i64 %t134)
-  call void @zevic_sb_add(ptr %t131, ptr @.str.1967, i64 13)
+  call void @zevic_sb_add(ptr %t131, ptr @.str.1989, i64 13)
   call void @zevic_sb_finish(ptr %s15, ptr %t131)
   %t135 = load { ptr, i64 }, ptr %s15
   %t136 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t130, { ptr, i64 } %t135)
@@ -169832,7 +173091,7 @@ pat.tag.49:
   %t163 = extractvalue { ptr, i64 } %t162, 0
   %t164 = extractvalue { ptr, i64 } %t162, 1
   call void @zevic_sb_add(ptr %t161, ptr %t163, i64 %t164)
-  call void @zevic_sb_add(ptr %t161, ptr @.str.1968, i64 13)
+  call void @zevic_sb_add(ptr %t161, ptr @.str.1990, i64 13)
   call void @zevic_sb_finish(ptr %s19, ptr %t161)
   %t165 = load { ptr, i64 }, ptr %s19
   %t166 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t160, { ptr, i64 } %t165)
@@ -169849,22 +173108,22 @@ match.end.42:
   %t171 = phi { i32, [3 x i64] } [ %t149, %endif.47 ], [ %t170, %pat.tag.49 ]
   ret { i32, [3 x i64] } %t171
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 248)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 248)
   unreachable
 panic.9:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 252)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 252)
   unreachable
 panic.19:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 259)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 259)
   unreachable
 panic.29:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 268)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 268)
   unreachable
 panic.36:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 271)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 271)
   unreachable
 panic.41:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1939, i32 279)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1961, i32 279)
   unreachable
 }
 
@@ -169925,10 +173184,10 @@ ok.11:
 endif.10:
   ret { ptr, i64 } { ptr @.str.84, i64 0 }
 panic.7:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1921, i32 34)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1943, i32 34)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1921, i32 35)
+  call void @zevic_panic(ptr @.str.94, i64 56, ptr @.str.1943, i32 35)
   unreachable
 }
 
@@ -170047,10 +173306,99 @@ while.end.10:
   store i64 %t45, ptr %t44
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 746)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 748)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
+  unreachable
+}
+
+define void @"zevic_Array<Zevicc_Rch_Sig>_grow"(ptr %this, i64 %p0) {
+entry:
+  %s0 = alloca ptr, align 8
+  %s1 = alloca i64, align 8
+  %s2 = alloca i64, align 8
+  %s3 = alloca ptr, align 8
+  store ptr %this, ptr %s0
+  store i64 %p0, ptr %s1
+  %t0 = load i64, ptr %s1
+  %t1 = load ptr, ptr %s0
+  %t2 = getelementptr inbounds { ptr, i64, i64 }, ptr %t1, i32 0, i32 2
+  %t3 = load i64, ptr %t2
+  %t4 = icmp sle i64 %t0, %t3
+  br i1 %t4, label %then.0, label %endif.2
+then.0:
+  ret void
+endif.2:
+  %t5 = load ptr, ptr %s0
+  %t6 = getelementptr inbounds { ptr, i64, i64 }, ptr %t5, i32 0, i32 2
+  %t7 = load i64, ptr %t6
+  %t8 = icmp slt i64 %t7, 4
+  br i1 %t8, label %then.3, label %else.4
+then.3:
+  br label %endif.5
+else.4:
+  %t9 = load ptr, ptr %s0
+  %t10 = getelementptr inbounds { ptr, i64, i64 }, ptr %t9, i32 0, i32 2
+  %t11 = load i64, ptr %t10
+  %t12 = call { i64, i1 } @llvm.smul.with.overflow.i64(i64 %t11, i64 2)
+  %t13 = extractvalue { i64, i1 } %t12, 0
+  %t14 = extractvalue { i64, i1 } %t12, 1
+  br i1 %t14, label %panic.7, label %ok.6
+ok.6:
+  br label %endif.5
+endif.5:
+  %t15 = phi i64 [ 4, %then.3 ], [ %t13, %ok.6 ]
+  store i64 %t15, ptr %s2
+  br label %while.cond.8
+while.cond.8:
+  %t16 = load i64, ptr %s2
+  %t17 = load i64, ptr %s1
+  %t18 = icmp slt i64 %t16, %t17
+  br i1 %t18, label %while.body.9, label %while.end.10
+while.body.9:
+  %t19 = load i64, ptr %s2
+  %t20 = call { i64, i1 } @llvm.smul.with.overflow.i64(i64 %t19, i64 2)
+  %t21 = extractvalue { i64, i1 } %t20, 0
+  %t22 = extractvalue { i64, i1 } %t20, 1
+  br i1 %t22, label %panic.12, label %ok.11
+ok.11:
+  store i64 %t21, ptr %s2
+  br label %while.cond.8
+while.end.10:
+  %t23 = load i64, ptr %s2
+  %t26 = getelementptr ptr, ptr null, i32 1
+  %t27 = ptrtoint ptr %t26 to i64
+  %t24 = mul i64 %t23, %t27
+  %t25 = call ptr @zevic_alloc(i64 %t24)
+  store ptr %t25, ptr %s3
+  %t28 = load ptr, ptr %s3
+  %t29 = load ptr, ptr %s0
+  %t30 = getelementptr inbounds { ptr, i64, i64 }, ptr %t29, i32 0, i32 0
+  %t31 = load ptr, ptr %t30
+  %t32 = load ptr, ptr %s0
+  %t33 = getelementptr inbounds { ptr, i64, i64 }, ptr %t32, i32 0, i32 1
+  %t34 = load i64, ptr %t33
+  %t35 = getelementptr inbounds ptr, ptr %t31, i64 0
+  %t36 = getelementptr inbounds ptr, ptr %t28, i64 0
+  %t38 = getelementptr ptr, ptr null, i32 1
+  %t39 = ptrtoint ptr %t38 to i64
+  %t37 = mul i64 %t34, %t39
+  call void @llvm.memmove.p0.p0.i64(ptr %t36, ptr %t35, i64 %t37, i1 false)
+  %t40 = load ptr, ptr %s0
+  %t41 = getelementptr inbounds { ptr, i64, i64 }, ptr %t40, i32 0, i32 0
+  %t42 = load ptr, ptr %s3
+  store ptr %t42, ptr %t41
+  %t43 = load ptr, ptr %s0
+  %t44 = getelementptr inbounds { ptr, i64, i64 }, ptr %t43, i32 0, i32 2
+  %t45 = load i64, ptr %s2
+  store i64 %t45, ptr %t44
+  ret void
+panic.7:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 746)
+  unreachable
+panic.12:
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 748)
   unreachable
 }
 
@@ -170198,22 +173546,22 @@ ok.16:
   store i64 %t68, ptr %t65
   ret void
 panic.4:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1155)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1155)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.8:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1156)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1156)
   unreachable
 panic.13:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.15:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1157)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1157)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1164)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1164)
   unreachable
 }
 
@@ -170308,7 +173656,7 @@ endif.8:
   br i1 %t32, label %then.25, label %endif.27
 then.25:
   %t33 = load ptr, ptr %s0
-  %t34 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t33, { ptr, i64 } { ptr @.str.1969, i64 41 })
+  %t34 = call ptr @"zevic_Zevic_Json_jsonParser_fail"(ptr %t33, { ptr, i64 } { ptr @.str.1991, i64 41 })
   %t35 = getelementptr inbounds { i32, [1 x i64] }, ptr %s5, i32 0, i32 0
   store i32 1, ptr %t35
   %t36 = insertvalue { ptr } undef, ptr %t34, 0
@@ -170355,22 +173703,22 @@ for.end.3:
   %t59 = load { i32, [1 x i64] }, ptr %s6
   ret { i32, [1 x i64] } %t59
 panic.10:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 313)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 313)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 315)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 315)
   unreachable
 panic.24:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 317)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 317)
   unreachable
 panic.29:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 322)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 322)
   unreachable
 panic.31:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 322)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 322)
   unreachable
 panic.33:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 323)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 323)
   unreachable
 }
 
@@ -170412,7 +173760,7 @@ endif.6:
 loop.end.1:
   ret void
 panic.8:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1939, i32 299)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1961, i32 299)
   unreachable
 }
 
@@ -170450,14 +173798,14 @@ or.end.1:
   br i1 %t7, label %then.2, label %endif.4
 then.2:
   %t8 = call ptr @zevic_sb_new()
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1916, i64 6)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1938, i64 6)
   %t9 = load i64, ptr %s1
   call void @zevic_i64_to_str(ptr %s3, i64 %t9)
   %t10 = load { ptr, i64 }, ptr %s3
   %t11 = extractvalue { ptr, i64 } %t10, 0
   %t12 = extractvalue { ptr, i64 } %t10, 1
   call void @zevic_sb_add(ptr %t8, ptr %t11, i64 %t12)
-  call void @zevic_sb_add(ptr %t8, ptr @.str.1917, i64 25)
+  call void @zevic_sb_add(ptr %t8, ptr @.str.1939, i64 25)
   %t13 = load ptr, ptr %s0
   %t14 = getelementptr inbounds { ptr, i64, i64 }, ptr %t13, i32 0, i32 1
   %t15 = load i64, ptr %t14
@@ -170471,7 +173819,7 @@ then.2:
   %t19 = load { ptr, i64 }, ptr %s5
   %t20 = extractvalue { ptr, i64 } %t19, 0
   %t21 = extractvalue { ptr, i64 } %t19, 1
-  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1918, i32 724)
+  call void @zevic_panic(ptr %t20, i64 %t21, ptr @.str.1940, i32 724)
   unreachable
 endif.4:
   %t22 = load ptr, ptr %s0
@@ -170667,16 +174015,16 @@ ok.21:
 while.end.20:
   ret void
 panic.7:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1103)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1103)
   unreachable
 panic.12:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1107)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1107)
   unreachable
 panic.17:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1113)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1113)
   unreachable
 panic.22:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1122)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1122)
   unreachable
 }
 
@@ -170739,10 +174087,10 @@ while.end.4:
   call void @"zevic_Array<I64>_SetIndex"(ptr %t28, i64 %t29, i64 %t30)
   ret void
 panic.1:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1083)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1083)
   unreachable
 panic.6:
-  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1918, i32 1086)
+  call void @zevic_panic(ptr @.str.15, i64 16, ptr @.str.1940, i32 1086)
   unreachable
 }
 

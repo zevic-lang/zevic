@@ -343,6 +343,7 @@ fn compile(args: Array<String>) -> I32 {
     mut testMode: Bool = false
     mut libMode: Bool = false
     mut emitLl: Bool = false
+    mut raicho: Bool = false
     mut opts: Driver.BuildOpts = Driver.BuildOpts.New()
     mut i: I64 = 0
     while (i < args.Len()) {
@@ -394,6 +395,9 @@ fn compile(args: Array<String>) -> I32 {
             testMode = true
         } else if (a == "--emit-ll") {
             emitLl = true
+        } else if (a == "--emit-rch") {
+            emitLl = true
+            raicho = true
         } else if (a == "--keep-ll") {
             opts.KeepLl = true
         } else if (a == "-O0" || a == "-O1" || a == "-O2") {
@@ -493,6 +497,7 @@ fn compile(args: Array<String>) -> I32 {
     // a WebAssembly module without `module Main` is a library: the host calls its `export "C"` functions
     g.LibMode = libMode || opts.Freestanding || (Driver.TargetWasm(opts) && pg.FindModule("Main").IsNone())
     g.Freestanding = opts.Freestanding
+    g.Raicho = raicho
     g.Target = opts.Target
     let ll: Option<String> = Program.GenProgram(g)
     let text: String = match (ll) {
@@ -518,7 +523,7 @@ fn compile(args: Array<String>) -> I32 {
     if (emitLl) {
         let path: String = match (out) {
             Some(o) => o,
-            None => "${base}.ll",
+            None => if (raicho) { "${base}.rcht" } else { "${base}.ll" },
         }
         match (Fs.WriteAll(path, text)) {
             Ok(_) => return 0,

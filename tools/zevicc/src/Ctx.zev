@@ -454,12 +454,12 @@ class FnCtx {
             return this.UnitVal()
         }
         let t: String = this.Tmp()
-        this.Emit("${t} = load ${this.LlOf(l.T)}, ptr ${l.Ptr}")
+        this.Load(t, this.LlOf(l.T), l.Ptr)
         Val.New(l.T, t)
     }
 
     mut fn StoreTo(t: Types.Type, v: Val, ptr: String) {
-        this.Emit("store ${this.LlOf(t)} ${v.V}, ptr ${ptr}")
+        this.Store(this.LlOf(t), v.V, ptr)
     }
 
     // Binds a name to an existing cell (a captured variable inside a lambda).
