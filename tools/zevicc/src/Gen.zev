@@ -47,6 +47,84 @@ class Sb {
     fn String() -> String { this.Parts.Join("") }
 }
 
+// One builder call, kept for the Raicho backend (the LLVM backend writes text and does not read these).
+//   Op:    load store icmp fcmp bin cast gep extract insert select call callv callenv callenvv callnores fneg
+//          phi switch br condbr ret retvoid unreachable label slot
+//   Res:   the result operand (`%t3`) or ""
+//   Tys:   the types of the operands (as LLVM spells them); Vals: the operands; Aux: the other words
+//          (a predicate, an opcode, a label, a callee)
+class Rec {
+    mut Op: String
+    mut Res: String = ""
+    mut Tys: Array<String> = []
+    mut Vals: Array<String> = []
+    mut Aux: Array<String> = []
+    mut Flag: Bool = false
+
+    fn Init(op: String) {
+        this.Op = op
+    }
+}
+
+// A function of the program as the Raicho backend sees it.
+class RFn {
+    mut Name: String
+    // the LLVM spelling of the result type ("void" for none) and of each parameter
+    mut Ret: String
+    mut PTys: Array<String> = []
+    mut PNames: Array<String> = []
+    mut Recs: Array<Rec> = []
+    mut Cold: Array<Rec> = []
+    // an `export "C"` function: aggregates cross as scalar fields
+    mut CAbi: Bool = false
+
+    fn Init(name: String, ret: String) {
+        this.Name = name
+        this.Ret = ret
+    }
+}
+
+// A function that only forwards to another one (a thunk or a C wrapper):
+// `callee` is called with `args` (LLVM type, value) and its result is returned.
+fn RecForward(mut g: Gen, name: String, ret: String, ptys: Array<String>, pnames: Array<String>, callee: String, calleeRet: String, atys: Array<String>, avals: Array<String>, never: Bool, cabi: Bool) {
+    if (g.Raicho) {
+        mut r: RFn = RFn.New(name, ret)
+        r.PTys = ptys
+        r.PNames = pnames
+        r.CAbi = cabi
+        mut c: Rec = Rec.New("call")
+        c.Res = if (calleeRet == "void") { "" } else { "%r" }
+        c.Tys = atys
+        c.Vals = avals
+        c.Aux = [calleeRet, "@\"${callee}\""]
+        r.Recs.Push(c)
+        if (never) {
+            r.Recs.Push(Rec.New("unreachable"))
+        } else if (ret == "void") {
+            r.Recs.Push(Rec.New("retvoid"))
+        } else {
+            mut t: Rec = Rec.New("ret")
+            t.Tys = [ret]
+            t.Vals = ["%r"]
+            r.Recs.Push(t)
+        }
+        g.RFuncs.Push(r)
+    }
+}
+
+// A constant data object for the Raicho backend: its bytes in hex and the pointers inside it.
+class RData {
+    mut Name: String
+    mut Hex: String = ""
+    mut Size: I64 = 0
+    // each relocation is "offset:@symbol"
+    mut Relocs: Array<String> = []
+
+    fn Init(name: String) {
+        this.Name = name
+    }
+}
+
 class Gen {
     mut Pg: Resolve.Program
     mut Diag: Diag.Diag
@@ -69,6 +147,11 @@ class Gen {
     mut Globals: Sb = Sb.New()
     mut Decls: Sb = Sb.New()
     mut Funcs: Sb = Sb.New()
+    // the Raicho backend (`--backend raicho`): functions are kept as lists of builder calls
+    mut Raicho: Bool = false
+    mut RFuncs: Array<RFn> = []
+    // `--backend raicho`: globals and declarations as Raicho text
+    mut RData: Array<RData> = []
     mut Declared: Map<String, Bool> = Map.New()
     mut NStr: I64 = 0
     mut StrConst: Map<String, String> = Map.New()
@@ -1177,6 +1260,18 @@ fn StrConst(mut g: Gen, s: String) -> String {
             g.NStr += 1
             g.StrConst.Set(key, nm)
             g.Globals.Put("${nm} = private unnamed_addr constant [${n + 1} x i8] c\"${llEscape(s)}\\00\"\n")
+            if (g.Raicho) {
+                mut d: RData = RData.New(nm)
+                mut hx: String = ""
+                mut bi: I64 = 0
+                while (bi < n) {
+                    hx = "${hx}${HexN(s.ByteAt(bi).ToU64Wrap(), 2)}"
+                    bi += 1
+                }
+                d.Hex = "${hx}00"
+                d.Size = n + 1
+                g.RData.Push(d)
+            }
             nm
         },
     }

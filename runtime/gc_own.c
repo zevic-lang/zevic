@@ -1538,7 +1538,9 @@ static void collect_core(void) {
 static __attribute__((noinline)) void collect_now(void) {
     jmp_buf regs;
     volatile char here;
+#ifndef ZEVIC_NO_UNWIND_INIT
     __builtin_unwind_init();
+#endif
     setjmp(regs);
     g_self_sp = (uintptr_t)&here < (uintptr_t)&regs ? (uintptr_t)&here : (uintptr_t)&regs;
     collect_core();

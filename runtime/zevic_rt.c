@@ -190,7 +190,7 @@ void *zevic_alloc_atomic(int64_t size) {
 static _Thread_local jmp_buf *g_jmp;
 static _Thread_local int g_jmp_kind; /* 1: a panic, 2: a failed assertion */
 static _Thread_local char g_fail[2048];
-static _Thread_local const char *g_at_file = "?";
+static _Thread_local const char *g_at_file; /* NULL means "?" (no relocation in thread-local data) */
 static _Thread_local int g_at_line;
 
 /* The file name without its directory (what the test report shows). */
@@ -1875,11 +1875,11 @@ void zevic_test_at(const char *file, int32_t line) {
 /* A failed assertion: ends the running test. Outside the test runner it ends the program like a panic. */
 void zevic_test_fail(const char *msg, int64_t len) {
     if (g_jmp) {
-        snprintf(g_fail, sizeof g_fail, "%s:%d: %.*s", base_name(g_at_file), g_at_line, (int)len, msg);
+        snprintf(g_fail, sizeof g_fail, "%s:%d: %.*s", base_name(g_at_file ? g_at_file : "?"), g_at_line, (int)len, msg);
         g_jmp_kind = 2;
         longjmp(*g_jmp, 1);
     }
-    zevic_panic(msg, len, g_at_file, (int32_t)g_at_line);
+    zevic_panic(msg, len, g_at_file ? g_at_file : "?", (int32_t)g_at_line);
 }
 
 /* Runs f and reports whether it panicked (1) or returned (0). A failed assertion inside f is not a panic:
@@ -1887,7 +1887,7 @@ void zevic_test_fail(const char *msg, int64_t len) {
 int32_t zevic_catch(void (*fn)(void *), void *env) {
     jmp_buf here;
     jmp_buf *outer = g_jmp;
-    const char *file = g_at_file;
+    const char *file = g_at_file ? g_at_file : "?";
     int line = g_at_line;
     g_jmp = &here;
     if (setjmp(here) == 0) {

@@ -124,3 +124,10 @@ bootstrap: $(Z2)
 # refresh bootstrap/zevic.ll after the compiler changed (then run `make bootstrap`)
 bootstrap-update: $(Z2)
 	./$(Z2) --emit-ll $(Z1SRC) -o bootstrap/zevic.ll
+
+# The Raicho toolchain for `zevicc --backend raicho`: rcc (a C compiler and linker) and raicho, from the submodule.
+.PHONY: raicho-toolchain
+raicho-toolchain:
+	git submodule update --init --recursive third_party/rcc
+	$(MAKE) -C third_party/rcc
+	$(MAKE) -C third_party/rcc/third_party/raicho

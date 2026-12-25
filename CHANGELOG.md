@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- **A Raicho backend (experimental).** `zevicc --backend raicho` writes [Raicho](https://github.com/raicho-ir/raicho) IR and builds the program with `raicho cc` and rcc, without LLVM or clang; `--emit-rch` writes only the IR text. rcc and raicho come as the submodule `third_party/rcc` (`make raicho-toolchain`; or set `ZEVIC_RCC` and `ZEVIC_RAICHO`). The LLVM backend is unchanged and still the default. Not supported yet: structures in `export "C"` functions and in C results, `Unsafe.Asm`, `--freestanding`, `--target`, C++ inputs.
+- The compiler runtime builds with rcc (`ZEVIC_NO_UNWIND_INIT`, and no pointer initializer in a thread-local variable).
+- `tools/llvm2rch` is a reference translator from LLVM IR to Raicho IR (not part of the build).
+
 ## 0.11.2 (2026-12-17)
 - **A module with a lower-case name is private to its parent.** `import Server.internal` works only from `Server` and the modules below it, as names that start with a lower-case letter were already private to their module. Nothing in the standard library or the examples used such a module before.
 - **zevdoc skips private modules**, and the spec now says a module name may have lower-case parts after the first.
