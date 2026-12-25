@@ -299,6 +299,45 @@ jobs:
           path: dist/extra/*
           if-no-files-found: error
 
+  # The Raicho backend (`zevicc --backend raicho`): the golden tests are built without clang for the program itself,
+  # with raicho cc and rcc from the submodule. clang only builds the compiler here.
+  raicho:
+    name: raicho (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64, os: ubuntu-latest, experimental: false }
+          - { name: macos-arm64, os: macos-latest, experimental: true }
+    continue-on-error: ${{ matrix.experimental }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install clang (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+      - name: Build zevicc and the Raicho toolchain
+        run: |
+          make build/zevicc
+          make raicho-toolchain
+          make build/zevtest build/zevpm build/zevfmt
+      - name: Golden tests with the Raicho backend
+        run: |
+          printf '#!/bin/sh\nexec "%s/build/zevicc" --backend raicho "$@"\n' "$PWD" > build/zevicc-raicho
+          chmod +x build/zevicc-raicho
+          # 48-c-options needs a C++ compiler, which rcc is not
+          ZEVIC="$PWD/build/zevicc-raicho" ZEVPM="$PWD/build/zevpm" ZEVFMT="$PWD/build/zevfmt" ./build/zevtest golden > raicho-golden.txt 2>&1 || true
+          tail -n 1 raicho-golden.txt
+          grep '^FAIL' raicho-golden.txt | grep -v '48-c-options' && exit 1 || true
+
   release:
     name: release
     needs: build

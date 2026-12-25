@@ -19,7 +19,7 @@ fn Main() {
 
 ## Direction: Raicho
 
-Zevic uses LLVM (through `clang`) today. **In the future, the main backend will be [Raicho](https://github.com/raicho-ir/raicho)** (the IR is `raicho-ir`), and LLVM will no longer be the main way to produce code. Until Raicho can build the compiler, the runtime and the tests, nothing changes for you: the compiler still writes LLVM IR, and `clang` is still needed. Work on the move is tracked in [`docs/plan.md`](docs/plan.md).
+Zevic uses LLVM (through `clang`) today. **In the future, the main backend will be [Raicho](https://github.com/raicho-ir/raicho)** (the IR is `raicho-ir`), and LLVM will no longer be the main way to produce code. The first part is there: `zevicc --backend raicho` writes Raicho IR directly and builds the program with `raicho cc` and [rcc](https://github.com/raicho-ir/rcc) (a C compiler and linker, also used for the runtime), with no LLVM and no clang. It is the git submodule `third_party/rcc`; `make raicho-toolchain` builds it. It passes the golden tests on Linux (all but the one that needs a C++ compiler). It is not the default yet: it does not support `export "C"` functions that take structures, C functions that return structures, `Unsafe.Asm`, `--freestanding` or `--target`. `zevicc --emit-rch` writes the Raicho IR text only. Work on the move is tracked in [`docs/plan.md`](docs/plan.md).
 
 ## Installing
 
