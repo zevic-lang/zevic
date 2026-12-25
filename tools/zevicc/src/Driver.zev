@@ -723,6 +723,25 @@ fn ExeSuffix(o: BuildOpts) -> String { if (TargetWindows(o)) { ".exe" } else { "
 
 // ---- the Raicho backend ----
 
+// a C++ compiler for the C++ files of a program built with Raicho
+fn findCxx() -> Option<String> {
+    match (Env.Get("ZEVIC_CXX")) {
+        Some(e) => {
+            if (e != "") { return Some(e) }
+        },
+        None => {},
+    }
+    for (c in ["clang++", "g++", "c++"]) {
+        match (Process.Run(c, ["--version"])) {
+            Ok(r) => {
+                if (r.Code == 0) { return Some(c) }
+            },
+            Err(_) => {},
+        }
+    }
+    None
+}
+
 // A tool of the Raicho toolchain: the environment variable, the copy built under third_party/, or the one on PATH.
 fn raichoTool(home: String, env: String, sub: String, name: String) -> String {
     match (Env.Get(env)) {
@@ -771,16 +790,51 @@ fn BuildRaicho(home: String, rchPaths: Array<String>, outPath: String, o: BuildO
         Some(x) => args.Push(x),
         None => return 2,
     }
+    mut hasCpp: Bool = false
     for (f in o.Inputs) {
-        args.Push(f)
+        if (isCppFile(f)) { hasCpp = true }
     }
-    for (d in o.IncDirs) { args.Push("-I${d}") }
-    for (d in o.Defines) { args.Push("-D${d}") }
+    mut flags: Array<String> = []
+    for (d in o.IncDirs) { flags.Push("-I${d}") }
+    for (d in o.Defines) { flags.Push("-D${d}") }
+    // rcc is a C compiler: C++ files are built by the system's C++ compiler, which then also links
+    // (the objects of raicho and rcc are ordinary object files)
+    mut driver: String = rcc
+    mut extra: Array<String> = []
+    if (hasCpp) {
+        driver = match (findCxx()) {
+            Some(x) => x,
+            None => {
+                Console.Eprintln("error: a C++ file needs a C++ compiler (clang++, g++ or c++), and rcc has none; set ZEVIC_CXX")
+                return 2
+            },
+        }
+        extra = ["-lm", "-pthread"]
+        mut ci: I64 = 0
+        for (f in o.Inputs) {
+            let co: String = "${outPath}.in${ci}.o"
+            mut ca: Array<String> = ["-c", f, "-o", co]
+            for (x in flags) { ca.Push(x) }
+            let rcI: I32 = run(if (isCppFile(f)) { driver } else { rcc }, ca)
+            if (rcI != 0) {
+                return rcI
+            }
+            args.Push(co)
+            objs.Push(co)
+            ci += 1
+        }
+    } else {
+        for (f in o.Inputs) {
+            args.Push(f)
+        }
+        for (x in flags) { args.Push(x) }
+    }
     for (d in o.LibDirs) { args.Push("-L${d}") }
     for (l in o.Libs) { args.Push("-l${l}") }
+    for (x in extra) { args.Push(x) }
     args.Push("-o")
     args.Push(outPath)
-    let rc: I32 = run(rcc, args)
+    let rc: I32 = run(driver, args)
     for (obj in objs) {
         let r: Result<Unit, Error> = Fs.Remove(obj)
     }
