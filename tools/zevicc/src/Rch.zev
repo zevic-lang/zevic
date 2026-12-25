@@ -181,6 +181,28 @@ fn parseNum(s: String) -> I64 {
     if (neg) { (0_I64).WrapSub(v) } else { v }
 }
 
+// LLVM writes a `float` constant as the bits of the double with the same value; Raicho wants the bits of the float.
+fn floatBits(v: String) -> String {
+    mut b: U64 = 0_U64
+    mut i: I64 = 2
+    while (i < v.Len()) {
+        let c: U8 = Text.ToLower(v.Slice(i, i + 1)).ByteAt(0)
+        let d: U64 = if (c >= b'a') { (c - b'a' + 10).ToU64() } else { (c - b'0').ToU64() }
+        b = (b << 4) | d
+        i += 1
+    }
+    let sign: U64 = (b >> 63) & 1_U64
+    let exp: U64 = (b >> 52) & 2047_U64
+    let mant: U64 = b & 4503599627370495_U64
+    mut out: U64 = sign << 31
+    if (exp == 2047_U64) {
+        out = out | (255_U64 << 23) | (mant >> 29)
+    } else if (exp != 0_U64 && exp + 127_U64 > 1023_U64 && exp + 127_U64 - 1023_U64 < 255_U64) {
+        out = out | ((exp + 127_U64 - 1023_U64) << 23) | (mant >> 29)
+    }
+    "0x${Gen.HexN(out, 8)}"
+}
+
 fn parseTyAt(mut c: Cur) -> Ty {
     if (c.Eat(b'{')) {
         mut t: Ty = Ty.New(9)
@@ -440,9 +462,9 @@ class Fn {
         this.E("store.${t.R()} %${addr}, %${v}${if (vol) { " volatile" } else { "" }}")
     }
 
-    mut fn LoadScalar(t: Ty, addr: String) -> String {
+    mut fn LoadScalar(t: Ty, addr: String, vol: Bool) -> String {
         let r: String = this.Fresh()
-        this.E("%${r} = load.${t.R()} %${addr}")
+        this.E("%${r} = load.${t.R()} %${addr}${if (vol) { " volatile" } else { "" }}")
         r
     }
 
@@ -451,6 +473,18 @@ class Fn {
         if (t.Kind == 8) {
             if (v == "null" || v == "undef" || v == "zeroinitializer" || v == "poison") {
                 let z: String = this.Iconst("i64", 0)
+                let r: String = this.Fresh()
+                this.E("%${r} = inttoptr.ptr %${z}")
+                return r
+            }
+            if (Text.StartsWith(v, "inttoptr (")) {
+                // `inttoptr (i64 N to ptr)`
+                let inner: String = Text.Trim(v.Slice(10, v.Len()))
+                let num: String = match (Text.IndexOf(inner, " to ")) {
+                    Some(k) => Text.Trim(inner.Slice(3, k)),
+                    None => "0",
+                }
+                let z: String = this.Iconst("i64", parseNum(num))
                 let r: String = this.Fresh()
                 this.E("%${r} = inttoptr.ptr %${z}")
                 return r
@@ -470,7 +504,7 @@ class Fn {
             if (v == "undef" || v == "zeroinitializer" || v == "poison") {
                 this.E("%${r} = fconst.${t.R()} 0x0")
             } else if (Text.StartsWith(v, "0x")) {
-                this.E("%${r} = fconst.${t.R()} ${Text.ToLower(v)}")
+                this.E("%${r} = fconst.${t.R()} ${if (t.Kind == 6) { floatBits(v) } else { Text.ToLower(v) }}")
             } else {
                 this.Fail("float constant ${v}")
                 this.E("%${r} = fconst.${t.R()} 0x0")
@@ -662,24 +696,26 @@ fn walk(t: Ty, idx: Array<I64>, mut off: Array<I64>) -> Ty {
 }
 
 fn lowerLoad(mut f: Fn, r: Gen.Rec) {
-    let t: Ty = tyOf(r.Tys[0])
+    let vol: Bool = Text.StartsWith(r.Tys[0], "volatile ")
+    let t: Ty = tyOf(if (vol) { r.Tys[0].Slice(9, r.Tys[0].Len()) } else { r.Tys[0] })
     let p: String = f.Mat(r.Vals[0], Ty.New(8))
     if (t.IsAgg()) {
         let s: String = f.NewSlot(t.Size, t.Align)
         f.Memcpy(s, p, t.Size)
         f.Def(llName(r.Res), t, s)
     } else {
-        f.Def(llName(r.Res), t, f.LoadScalar(t, p))
+        f.Def(llName(r.Res), t, f.LoadScalar(t, p, vol))
     }
 }
 
 fn lowerStore(mut f: Fn, r: Gen.Rec) {
-    let t: Ty = tyOf(r.Tys[0])
+    let vol: Bool = Text.StartsWith(r.Tys[0], "volatile ")
+    let t: Ty = tyOf(if (vol) { r.Tys[0].Slice(9, r.Tys[0].Len()) } else { r.Tys[0] })
     let p: String = f.Mat(r.Vals[1], Ty.New(8))
     if (t.IsAgg()) {
         f.StoreConstAgg(r.Vals[0], t, p)
     } else {
-        f.StoreScalar(t, p, f.Mat(r.Vals[0], t), false)
+        f.StoreScalar(t, p, f.Mat(r.Vals[0], t), vol)
     }
 }
 
@@ -871,7 +907,7 @@ fn lowerExtract(mut f: Fn, r: Gen.Rec) {
     if (et.IsAgg()) {
         f.Def(llName(r.Res), et, a)
     } else {
-        f.Def(llName(r.Res), et, f.LoadScalar(et, a))
+        f.Def(llName(r.Res), et, f.LoadScalar(et, a, false))
     }
 }
 
@@ -912,6 +948,7 @@ fn lowerCall(mut f: Fn, r: Gen.Rec) {
         },
     }
     mut args: Array<String> = []
+    mut atys: Array<String> = []
     mut sret: String = ""
     if (sig.Defined && ret.IsAgg()) {
         sret = f.NewSlot(ret.Size, ret.Align)
@@ -928,13 +965,33 @@ fn lowerCall(mut f: Fn, r: Gen.Rec) {
             mut j: I64 = 0
             while (j < tys.Len()) {
                 let a: String = f.PtrAdd(v, offs[j])
-                args.Push("%${f.LoadScalar(tys[j], a)}")
+                args.Push("%${f.LoadScalar(tys[j], a, false)}")
+                atys.Push(tys[j].R())
                 j += 1
             }
         } else if (t.Kind != 0) {
             args.Push("%${v}")
+            atys.Push(t.R())
         }
         k += 1
+    }
+    if (sig.Variadic) {
+        // every call shape is its own signature: call through the address of the function
+        let fp: String = f.Fresh()
+        f.E("%${fp} = globaladdr ${Sym(callee)}")
+        let fixed: I64 = sig.Ptys.Len()
+        let rr: String = sig.RetR()
+        let sg: String = "sig(${Text.Join(atys, ", ")}) -> ${rr} cc=c va=${fixed}"
+        if (rr == "void") {
+            f.E("call_indirect %${fp}, ${sg}(${Text.Join(args, ", ")})")
+        } else {
+            let d: String = f.Fresh()
+            f.E("%${d} = call_indirect %${fp}, ${sg}(${Text.Join(args, ", ")})")
+            if (r.Res != "") {
+                f.Def(llName(r.Res), ret, d)
+            }
+        }
+        return
     }
     if (!sig.Defined && ret.IsAgg()) {
         f.Fail("the C function ${name} returns a structure by value")
@@ -1412,6 +1469,10 @@ fn Module(g: Gen.Gen, decls: String) -> (String, String) {
         if (err.Len() > 0) {
             errs = "${errs}${f.Name}: ${err}\n"
         }
+    }
+    // volatile accesses are an extension of the IR (bit 6)
+    if (Text.Contains(out, " volatile\n")) {
+        out = "ext required=64\n${out}"
     }
     (out, errs)
 }
