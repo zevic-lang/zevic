@@ -626,7 +626,7 @@ source_filename = "zevic"
 @.str.622 = private unnamed_addr constant [101 x i8] c"error: cannot make the archive (`llvm-lib`, `llvm-ar` and `ar` all failed; install LLVM or binutils)\00"
 @.str.623 = private unnamed_addr constant [14 x i8] c"/third_party/\00"
 @.str.624 = private unnamed_addr constant [13 x i8] c"ZEVIC_RAICHO\00"
-@.str.625 = private unnamed_addr constant [20 x i8] c"raicho/build/raicho\00"
+@.str.625 = private unnamed_addr constant [36 x i8] c"rcc/third_party/raicho/build/raicho\00"
 @.str.626 = private unnamed_addr constant [7 x i8] c"raicho\00"
 @.str.627 = private unnamed_addr constant [10 x i8] c"ZEVIC_RCC\00"
 @.str.628 = private unnamed_addr constant [14 x i8] c"rcc/build/rcc\00"
@@ -23316,7 +23316,7 @@ entry:
   store { ptr, i64 } %p2, ptr %s2
   store ptr %p3, ptr %s3
   %t0 = load { ptr, i64 }, ptr %s0
-  %t1 = call { ptr, i64 } @"zevic_Zevicc_Driver_raichoTool"({ ptr, i64 } %t0, { ptr, i64 } { ptr @.str.624, i64 12 }, { ptr, i64 } { ptr @.str.625, i64 19 }, { ptr, i64 } { ptr @.str.626, i64 6 })
+  %t1 = call { ptr, i64 } @"zevic_Zevicc_Driver_raichoTool"({ ptr, i64 } %t0, { ptr, i64 } { ptr @.str.624, i64 12 }, { ptr, i64 } { ptr @.str.625, i64 35 }, { ptr, i64 } { ptr @.str.626, i64 6 })
   store { ptr, i64 } %t1, ptr %s4
   %t2 = load { ptr, i64 }, ptr %s0
   %t3 = call { ptr, i64 } @"zevic_Zevicc_Driver_raichoTool"({ ptr, i64 } %t2, { ptr, i64 } { ptr @.str.627, i64 9 }, { ptr, i64 } { ptr @.str.628, i64 13 }, { ptr, i64 } { ptr @.str.629, i64 3 })
