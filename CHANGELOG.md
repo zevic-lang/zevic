@@ -2,6 +2,7 @@
 
 ## Unreleased
 - **A Raicho backend (experimental).** `zevicc --backend raicho` writes [Raicho](https://github.com/raicho-ir/raicho) IR and builds the program with `raicho cc` and rcc, without LLVM or clang; `--emit-rch` writes only the IR text. rcc and raicho come as the submodule `third_party/rcc` (`make raicho-toolchain`; or set `ZEVIC_RCC` and `ZEVIC_RAICHO`). The LLVM backend is unchanged and still the default. Not supported yet: structures in `export "C"` functions and in C results, `Unsafe.Asm`, `--freestanding`, `--target`, C++ inputs.
+- The compiler can be built with no LLVM and no clang: `bootstrap/rch/` is the compiler as Raicho IR (in parts, as raicho needs memory in proportion to the functions of a file), `make bootstrap-rch` builds a seed from it and checks that it writes the same IR; `make bootstrap-rch-update` refreshes it. `zevicc --rch-parts N` cuts the output.
 - The compiler runtime builds with rcc (`ZEVIC_NO_UNWIND_INIT`, and no pointer initializer in a thread-local variable).
 - `tools/llvm2rch` is a reference translator from LLVM IR to Raicho IR (not part of the build).
 

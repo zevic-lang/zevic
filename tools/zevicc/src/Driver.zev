@@ -738,13 +738,19 @@ fn raichoTool(home: String, env: String, sub: String, name: String) -> String {
 
 // Builds the program from the Raicho IR text at `rchPath` without LLVM or clang: `raicho cc` writes the object file,
 // rcc compiles the runtime and the C files and links everything.
-fn BuildRaicho(home: String, rchPath: String, outPath: String, o: BuildOpts) -> I32 {
+fn BuildRaicho(home: String, rchPaths: Array<String>, outPath: String, o: BuildOpts) -> I32 {
     let raicho: String = raichoTool(home, "ZEVIC_RAICHO", "rcc/third_party/raicho/build/raicho", "raicho")
     let rcc: String = raichoTool(home, "ZEVIC_RCC", "rcc/build/rcc", "rcc")
-    let obj: String = "${outPath}.zevic.o"
-    let c1: I32 = run(raicho, ["cc", rchPath, "-o", obj])
-    if (c1 != 0) {
-        return c1
+    mut objs: Array<String> = []
+    mut oi: I64 = 0
+    for (rp in rchPaths) {
+        let obj: String = "${outPath}.zevic${oi}.o"
+        let c1: I32 = run(raicho, ["cc", rp, "-o", obj])
+        if (c1 != 0) {
+            return c1
+        }
+        objs.Push(obj)
+        oi += 1
     }
     let own: Bool = true
     let inc: String = "${home}/runtime"
@@ -753,7 +759,10 @@ fn BuildRaicho(home: String, rchPath: String, outPath: String, o: BuildOpts) -> 
     let gcSrc: String = "${home}/runtime/gc_own.c"
     let rtObj: Option<String> = cachedObject(rcc, "rch_zevic_rt", rtSrc, [rtSrc, "${home}/runtime/zevic_rt.h", "${home}/runtime/zevic_gc.h", "${home}/runtime/zevic_bin.h"], cflags)
     let gcObj: Option<String> = cachedObject(rcc, "rch_gc_own", gcSrc, [gcSrc, "${home}/runtime/zevic_gc.h"], cflags)
-    mut args: Array<String> = [obj]
+    mut args: Array<String> = []
+    for (ob in objs) {
+        args.Push(ob)
+    }
     match (rtObj) {
         Some(x) => args.Push(x),
         None => return 2,
@@ -772,6 +781,8 @@ fn BuildRaicho(home: String, rchPath: String, outPath: String, o: BuildOpts) -> 
     args.Push("-o")
     args.Push(outPath)
     let rc: I32 = run(rcc, args)
-    let r: Result<Unit, Error> = Fs.Remove(obj)
+    for (obj in objs) {
+        let r: Result<Unit, Error> = Fs.Remove(obj)
+    }
     rc
 }

@@ -448,11 +448,10 @@ The compiler writes textual LLVM IR and `clang` makes the machine code. The plan
 
 ### Status of the Raicho backend
 
-Done (Linux x86_64): `zevicc --backend raicho` and `--emit-rch`. The code generator records every instruction through the IR builder (`Ctx.FnCtx`), `Rch.zev` lowers the records to Raicho IR (aggregates are slots, `i1` is `i8`, `phi` is block parameters), and `Driver.BuildRaicho` runs `raicho cc` and links with rcc together with the runtime built by rcc. The golden tests pass (all but the one that needs a C++ compiler). The CI job `raicho` runs them.
+Done (Linux x86_64): `zevicc --backend raicho` and `--emit-rch`. The code generator records every instruction through the IR builder (`Ctx.FnCtx`), `Rch.zev` lowers the records to Raicho IR (aggregates are slots, `i1` is `i8`, `phi` is block parameters), and `Driver.BuildRaicho` runs `raicho cc` and links with rcc together with the runtime built by rcc. The golden tests pass (all but the one that needs a C++ compiler). The compiler builds itself with it: `bootstrap/rch/` is the seed as Raicho IR and `make bootstrap-rch` checks the fixed point. The CI job `raicho` runs both.
 
 Still to do, in this order:
 - `export "C"` functions with structure parameters, C functions that return structures.
-- The compiler builds itself with the Raicho backend (the fixed point of `make bootstrap`, with Raicho).
 - Windows, macOS and AArch64: the runtime needs the C headers of each system (rcc's own libc or a sysroot).
 - Freestanding programs: `Unsafe.Asm` (Raicho assembly or `.S` files), then Zevix.
 - Make `raicho` the default backend and keep LLVM as `--backend llvm`.

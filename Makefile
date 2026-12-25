@@ -131,3 +131,23 @@ raicho-toolchain:
 	git submodule update --init --recursive third_party/rcc
 	$(MAKE) -C third_party/rcc
 	$(MAKE) -C third_party/rcc/third_party/raicho
+
+# ---- the fixed point with the Raicho backend ----
+# bootstrap/rch/ holds the compiler as Raicho IR (in parts); the seed built from it needs only raicho and rcc.
+SEED_RCH := build/bootstrap/zevicc-rch
+
+.PHONY: bootstrap-rch bootstrap-rch-update
+$(SEED_RCH): $(wildcard bootstrap/rch/zevic.rcht.*) runtime/zevic_rt.c
+	./tools/bootstrap-build-raicho.sh $@
+
+bootstrap-rch: $(SEED_RCH)
+	rm -rf build/rch2 && mkdir -p build/rch2
+	./$(SEED_RCH) --emit-rch --rch-parts 150 $(Z1SRC) -o build/rch2/zevic.rcht
+	for f in bootstrap/rch/zevic.rcht.*; do cmp $$f build/rch2/$$(basename $$f); done
+	test $$(ls bootstrap/rch | wc -l) = $$(ls build/rch2 | wc -l)
+	@echo "bootstrap-rch: the compiler built from bootstrap/rch writes the very same Raicho IR"
+
+# refresh bootstrap/rch after the compiler changed (then run `make bootstrap-rch`)
+bootstrap-rch-update: $(Z2)
+	rm -rf bootstrap/rch && mkdir -p bootstrap/rch
+	./$(Z2) --emit-rch --rch-parts 150 $(Z1SRC) -o bootstrap/rch/zevic.rcht

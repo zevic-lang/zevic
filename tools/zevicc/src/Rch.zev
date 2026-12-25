@@ -1417,7 +1417,7 @@ fn dataText(d: Gen.RData) -> String {
 
 // The Raicho IR text of the program: data, external declarations and every function.
 // `decls` are the `declare` lines of the LLVM output. The error is empty when everything lowered.
-fn Module(g: Gen.Gen, decls: String) -> (String, String) {
+fn Module(g: Gen.Gen, decls: String, perPart: I64) -> (String, String) {
     mut sigs: Map<String, Sig> = Map.New()
     mut declOut: String = ""
     let extra: Array<String> = [
@@ -1453,26 +1453,59 @@ fn Module(g: Gen.Gen, decls: String) -> (String, String) {
         }
         sigs.Set(f.Name, s)
     }
-    mut out: String = ""
-    for (d in g.RData) {
-        out = "${out}${dataText(d)}"
-    }
-    out = "${out}\n${declOut}\n"
+    // the module is cut into parts of `perPart` functions (0: one part) that are built apart: the code generator takes
+    // memory in proportion to the number of functions of a file
+    let total: I64 = g.RFuncs.Len()
+    let size: I64 = if (perPart > 0) { perPart } else { total + 1 }
+    let nparts: I64 = if (total == 0) { 1 } else { (total + size - 1) / size }
+    mut texts: Array<String> = []
     mut errs: String = ""
-    for (f in g.RFuncs) {
-        let s: Sig = match (sigs.Get(f.Name)) {
-            Some(x) => x,
-            None => continue,
+    mut pi: I64 = 0
+    while (pi < nparts) {
+        mut out: String = ""
+        // data: the objects of the first part; the others declare them
+        for (d in g.RData) {
+            if (pi == 0) {
+                out = "${out}${dataText(d)}"
+            } else {
+                out = "${out}global ${Sym(d.Name)}: [${d.Size} x i8] const align=8 link=extern_decl\n"
+            }
         }
-        let (txt, err): (String, String) = LowerFunction(sigs, s, f.PNames, f.Recs, f.Cold)
-        out = "${out}${txt}"
-        if (err.Len() > 0) {
-            errs = "${errs}${f.Name}: ${err}\n"
+        out = "${out}\n${declOut}"
+        // the functions of the other parts
+        mut fi: I64 = 0
+        while (fi < total) {
+            if (fi / size != pi) {
+                let f: Gen.RFn = g.RFuncs[fi]
+                match (sigs.Get(f.Name)) {
+                    Some(s) => { out = "${out}func ${Sym("@${s.Name}")}(${s.Params()}) -> ${s.RetR()} cc=c link=extern_decl\n" },
+                    None => {},
+                }
+            }
+            fi += 1
         }
+        out = "${out}\n"
+        fi = pi * size
+        while (fi < total && fi < (pi + 1) * size) {
+            let f: Gen.RFn = g.RFuncs[fi]
+            match (sigs.Get(f.Name)) {
+                Some(s) => {
+                    let (txt, err): (String, String) = LowerFunction(sigs, s, f.PNames, f.Recs, f.Cold)
+                    out = "${out}${txt}"
+                    if (err.Len() > 0) {
+                        errs = "${errs}${f.Name}: ${err}\n"
+                    }
+                },
+                None => {},
+            }
+            fi += 1
+        }
+        // volatile accesses are an extension of the IR (bit 6)
+        if (Text.Contains(out, " volatile\n")) {
+            out = "ext required=64\n${out}"
+        }
+        texts.Push(out)
+        pi += 1
     }
-    // volatile accesses are an extension of the IR (bit 6)
-    if (Text.Contains(out, " volatile\n")) {
-        out = "ext required=64\n${out}"
-    }
-    (out, errs)
+    (Text.Join(texts, "\n;--part--\n"), errs)
 }
