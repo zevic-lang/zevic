@@ -329,6 +329,8 @@ jobs:
           make build/zevicc
           make raicho-toolchain
           make build/zevtest build/zevpm build/zevfmt
+      - name: Fixed point from the Raicho seed (no clang)
+        run: make bootstrap-rch
       - name: Golden tests with the Raicho backend
         run: |
           printf '#!/bin/sh\nexec "%s/build/zevicc" --backend raicho "$@"\n' "$PWD" > build/zevicc-raicho

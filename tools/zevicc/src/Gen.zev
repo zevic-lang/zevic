@@ -152,6 +152,8 @@ class Gen {
     mut RFuncs: Array<RFn> = []
     // `--backend raicho`: globals and declarations as Raicho text
     mut RData: Array<RData> = []
+    // functions per file of Raicho IR (0: one file)
+    mut RPerPart: I64 = 0
     mut Declared: Map<String, Bool> = Map.New()
     mut NStr: I64 = 0
     mut StrConst: Map<String, String> = Map.New()

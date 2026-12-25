@@ -427,7 +427,7 @@ fn raichoProgram(mut g: Gen.Gen, tests: Array<Gen.Inst>, tnames: Array<String>, 
         }
         g.RFuncs.Push(m)
     }
-    let (text, err): (String, String) = Rch.Module(g, g.Decls.String())
+    let (text, err): (String, String) = Rch.Module(g, g.Decls.String(), g.RPerPart)
     if (err.Len() > 0) {
         Console.Eprintln("zevicc: the Raicho backend cannot lower this program yet:\n${err}")
         return None
