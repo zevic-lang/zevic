@@ -739,7 +739,7 @@ fn raichoTool(home: String, env: String, sub: String, name: String) -> String {
 // Builds the program from the Raicho IR text at `rchPath` without LLVM or clang: `raicho cc` writes the object file,
 // rcc compiles the runtime and the C files and links everything.
 fn BuildRaicho(home: String, rchPath: String, outPath: String, o: BuildOpts) -> I32 {
-    let raicho: String = raichoTool(home, "ZEVIC_RAICHO", "raicho/build/raicho", "raicho")
+    let raicho: String = raichoTool(home, "ZEVIC_RAICHO", "rcc/third_party/raicho/build/raicho", "raicho")
     let rcc: String = raichoTool(home, "ZEVIC_RCC", "rcc/build/rcc", "rcc")
     let obj: String = "${outPath}.zevic.o"
     let c1: I32 = run(raicho, ["cc", rchPath, "-o", obj])
