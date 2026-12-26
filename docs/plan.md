@@ -454,3 +454,7 @@ Still to do, in this order:
 - Windows, macOS and AArch64: the runtime needs the C headers of each system (rcc's own libc or a sysroot).
 - Freestanding programs: `Unsafe.Asm` (Raicho assembly or `.S` files), then Zevix.
 - Make `raicho` the default backend and keep LLVM as `--backend llvm`.
+
+### The collector in Zevic
+
+`runtime/zgc/Gc.zev` (module `ZGc`) is the collector of `gc_own.c` rewritten in Zevic, chosen with `--gc zevic`. Done: the allocator, marking and sweeping, root objects and ranges, the stack, registers and static data of the main thread on Linux (`runtime/zgc/glue.c`). To do, in this order: threads (a lock, stopping the other threads, the stacks of all threads), speed (it is about 1.8 times slower than `gc_own.c`; the allocator has no per-class cursors or thread caches yet), macOS and Windows, assembly for the registers (Raicho asm) instead of `setjmp`, then make it the default and delete `gc_own.c`.

@@ -365,8 +365,8 @@ fn compile(args: Array<String>) -> I32 {
         } else if (a == "--gc" && i + 1 < args.Len()) {
             i += 1
             opts.Gc = args[i]
-            if (opts.Gc != "own" && opts.Gc != "boehm") {
-                Console.Eprintln("error: --gc is `own` or `boehm`")
+            if (opts.Gc != "own" && opts.Gc != "boehm" && opts.Gc != "zevic") {
+                Console.Eprintln("error: --gc is `own`, `boehm` or `zevic`")
                 return 2
             }
         } else if ((a == "--linker-script" || a == "-T") && i + 1 < args.Len()) {
@@ -482,6 +482,13 @@ fn compile(args: Array<String>) -> I32 {
     for (d in opts.Defines) {
         cflags.Push("-D")
         cflags.Push(d)
+    }
+    // the collector written in Zevic is a part of the program
+    if (Driver.GcName(opts) == "zevic") {
+        match (Home.Find()) {
+            Some(h) => files.Push("${h}/runtime/zgc/Gc.zev"),
+            None => return 2,
+        }
     }
     let pg: Resolve.Program = match (loadProgram(files, cflags, diag)) {
         Ok(p) => p,
