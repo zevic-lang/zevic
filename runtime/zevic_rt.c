@@ -2016,7 +2016,9 @@ static void *zevic_thread_main(void *p) {
     zevic_thread_start_info *si = p;
     void (*fn)(void *) = si->fn;
     void *env = si->env;
+    int registered = zevic_gc_thread_attach(); /* a collector that must know the stacks of all threads */
     fn(env);
+    if (registered) zevic_gc_thread_detach();
     return NULL;
 }
 
