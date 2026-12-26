@@ -1,4 +1,4 @@
-module Gc
+module ZGc
 
 // The garbage collector of Zevic, written in Zevic (it replaces runtime/gc_own.c step by step).
 //
@@ -661,4 +661,12 @@ export "C" fn zevic_gc_stats(blocks: *CSizeT, freeBlocks: *CSizeT, bytes: *CSize
         freeBlocks.Write(0, free.ToCSizeTWrap())
         bytes.Write(0, used.ToCSizeTWrap())
     }
+}
+
+// Threads are not handled yet: a program that starts a second thread is not safe with this collector.
+export "C" fn zevic_gc_thread_attach() -> CInt {
+    1.ToCIntWrap()
+}
+
+export "C" fn zevic_gc_thread_detach() -> CVoid {
 }

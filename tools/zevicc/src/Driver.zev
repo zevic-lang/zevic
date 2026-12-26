@@ -80,13 +80,14 @@ fn TargetMacos(o: BuildOpts) -> Bool {
     Text.Contains(o.Target, "darwin") || Text.Contains(o.Target, "apple") || Text.Contains(o.Target, "macos")
 }
 
-// The collector to link: "own" (runtime/gc_own.c; Linux, Windows and macOS: the default there) or "boehm" (the
+// The collector to link: "zevic" (runtime/zgc, written in Zevic; Linux, not the default yet), "own" (runtime/gc_own.c; Linux, Windows and macOS: the default there) or "boehm" (the
 // vendored one; the default for the other targets). --gc and ZEVIC_GC choose.
 fn GcName(o: BuildOpts) -> String {
     mut g: String = o.Gc
     if (g == "") {
         g = match (Env.Get("ZEVIC_GC")) { Some(x) => x, None => "own" }
     }
+    if (g == "zevic" && TargetLinux(o) && !TargetWasm(o)) { return "zevic" }
     if (g == "own" && (TargetLinux(o) || TargetWindows(o) || TargetMacos(o)) && !TargetWasm(o)) { "own" } else { "boehm" }
 }
 
@@ -400,10 +401,11 @@ class Runtime {
 
 fn prepareRuntime(clang: String, home: String, pic: Bool, o: BuildOpts) -> Runtime {
     mut rt: Runtime = Runtime.New()
-    let own: Bool = GcName(o) == "own"
+    let zgc: Bool = GcName(o) == "zevic"
+    let own: Bool = GcName(o) == "own" || zgc
     rt.Inc = if (own) { "${home}/runtime" } else { "${home}/runtime/third_party/bgc/include" }
     rt.RtSrc = "${home}/runtime/zevic_rt.c"
-    rt.GcSrc = if (own) { "${home}/runtime/gc_own.c" } else { "${home}/runtime/third_party/bgc/extra/gc.c" }
+    rt.GcSrc = if (zgc) { "${home}/runtime/zgc/glue.c" } else if (own) { "${home}/runtime/gc_own.c" } else { "${home}/runtime/third_party/bgc/extra/gc.c" }
     mut cflags: Array<String> = ["-O2", "-w"]
     if (own) {
         cflags.Push("-DZEVIC_GC_OWN")
@@ -420,7 +422,7 @@ fn prepareRuntime(clang: String, home: String, pic: Bool, o: BuildOpts) -> Runti
     cflags.Push("-I${rt.Inc}")
     rt.RtObj = cachedObject(clang, "zevic_rt", rt.RtSrc, [rt.RtSrc, "${home}/runtime/zevic_rt.h", "${home}/runtime/zevic_gc.h", "${home}/runtime/zevic_bin.h"], cflags)
     if (own) {
-        rt.GcObj = cachedObject(clang, "gc_own", rt.GcSrc, [rt.GcSrc, "${home}/runtime/zevic_gc.h"], cflags)
+        rt.GcObj = cachedObject(clang, if (zgc) { "zgc_glue" } else { "gc_own" }, rt.GcSrc, [rt.GcSrc, "${home}/runtime/zevic_gc.h"], cflags)
     } else {
         rt.GcObj = cachedObject(clang, "bgc", rt.GcSrc, ["${home}/runtime/third_party/bgc/VENDORED.txt"], cflags)
     }
@@ -675,7 +677,7 @@ fn BuildLib(clang: String, home: String, llPath: String, outPath: String, o: Bui
     rtOpts.Opt = Some("-O2")
     rtOpts.Pic = o.Pic
     rtOpts.IncDirs.Push(rt.Inc)
-    if (GcName(o) == "own") { rtOpts.Defines.Push("ZEVIC_GC_OWN") }
+    if (GcName(o) == "own" || GcName(o) == "zevic") { rtOpts.Defines.Push("ZEVIC_GC_OWN") }
     let rtObj: String = match (rt.RtObj) {
         Some(x) => x,
         None => {
