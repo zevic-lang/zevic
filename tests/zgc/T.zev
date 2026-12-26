@@ -1,0 +1,65 @@
+module Main
+
+import Zevic.Console
+import Zevic.Unsafe
+
+extern "C" {
+    fn zgc_init() -> CVoid
+    fn zgc_alloc(n: CSizeT) -> *CVoid
+    fn zgc_collect() -> CVoid
+    fn zgc_stats(blocks: *CSizeT, freeBlocks: *CSizeT, bytes: *CSizeT) -> CVoid
+}
+
+fn stats() -> String {
+    unsafe {
+        let b: *CSizeT = Unsafe.Alloc<CSizeT>(3)
+        zgc_stats(b, b.Offset(1), b.Offset(2))
+        let r: String = "blocks=${b.Read(0).ToI64Wrap()} free=${b.Read(1).ToI64Wrap()} bytes=${b.Read(2).ToI64Wrap()}"
+        Unsafe.Free(b)
+        r
+    }
+}
+
+// a list of 1000 nodes kept on the stack (each node: next pointer and a value)
+unsafe fn build(n: I64) -> *I64 {
+    mut head: *I64 = Unsafe.Cast<I64>(zgc_alloc(16.ToCSizeTWrap()))
+    head.Write(1, 0)
+    mut i: I64 = 1
+    while (i < n) {
+        let node: *I64 = Unsafe.Cast<I64>(zgc_alloc(16.ToCSizeTWrap()))
+        node.Write(0, head.Address().ToI64Wrap())
+        node.Write(1, i)
+        head = node
+        i += 1
+    }
+    head
+}
+
+unsafe fn sum(head: *I64) -> I64 {
+    mut s: I64 = 0
+    mut p: I64 = head.Address().ToI64Wrap()
+    while (p != 0) {
+        let n: *I64 = Unsafe.At<I64>(p.ToU64Wrap())
+        s += n.Read(1)
+        p = n.Read(0)
+    }
+    s
+}
+
+fn Main() {
+    zgc_init()
+    unsafe {
+        let list: *I64 = build(1000)
+        mut i: I64 = 0
+        while (i < 3000000) {
+            let t: *CVoid = zgc_alloc(48.ToCSizeTWrap())
+            i += 1
+        }
+        zgc_collect()
+        Console.Println("sum=${sum(list)} (expect 499500)")
+        Console.Println(stats())
+        let big: *CVoid = zgc_alloc(1000000.ToCSizeTWrap())
+        zgc_collect()
+        Console.Println(stats())
+    }
+}
