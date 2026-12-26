@@ -15,6 +15,9 @@ import Zevic.Unsafe
 
 extern "C" {
     fn zevic_gc_scan_native() -> CVoid
+    fn zevic_gc_stop_world() -> CVoid
+    fn zevic_gc_start_world() -> CVoid
+    fn sched_yield() -> CInt
     fn mmap(addr: *CVoid, len: CSizeT, prot: CInt, flags: CInt, fd: CInt, offset: CLong) -> *CVoid
     fn munmap(addr: *CVoid, len: CSizeT) -> CInt
 }
@@ -46,6 +49,7 @@ unsafe fn w64(a: I64, v: I64) { Unsafe.At<I64>(a.ToU64Wrap()).Write(0, v) }
 
 unsafe fn vLo() -> *I64 { Unsafe.Slot<I64>("zgc.lo") }               // the first block
 unsafe fn vBlocks() -> *I64 { Unsafe.Slot<I64>("zgc.blocks") }       // the blocks that exist
+unsafe fn vLock() -> *I64 { Unsafe.Slot<I64>("zgc.lock") }             // 1: the allocator or a collection is busy
 unsafe fn vStarted() -> *I64 { Unsafe.Slot<I64>("zgc.started") }
 unsafe fn vMeta() -> *I64 { Unsafe.Slot<I64>("zgc.meta") }           // the base of the tables
 unsafe fn vAllocated() -> *I64 { Unsafe.Slot<I64>("zgc.allocated") } // bytes allocated since the last collection
@@ -548,6 +552,18 @@ unsafe fn sweep() -> I64 {
     live
 }
 
+// ---- the lock: the allocator and the collector are used by one thread at a time ----
+
+unsafe fn lock() {
+    while (vLock().AtomicXchg(0, 1) != 0) {
+        sched_yield()
+    }
+}
+
+unsafe fn unlock() {
+    vLock().AtomicStore(0, 0)
+}
+
 // ---- a collection ----
 
 unsafe fn collectNow() {
@@ -555,6 +571,7 @@ unsafe fn collectNow() {
     vCollecting().Write(0, 1)
     vSp().Write(0, 0)
     vOverflow().Write(0, 0)
+    zevic_gc_stop_world()
     markRoots()
     zevic_gc_scan_native()
     drain()
@@ -565,6 +582,7 @@ unsafe fn collectNow() {
     mut thr: I64 = live * 2
     if (thr < 4194304) { thr = 4194304 }
     if (vThreshold().Read(0) != 0) { vThreshold().Write(0, thr) }
+    zevic_gc_start_world()
     vCollecting().Write(0, 0)
 }
 
@@ -572,25 +590,36 @@ unsafe fn collectNow() {
 
 export "C" fn zevic_gc_init() -> CVoid {
     unsafe {
+        lock()
         start()
+        unlock()
     }
 }
 
 export "C" fn zevic_gc_alloc(n: CSizeT) -> *CVoid {
     unsafe {
-        Unsafe.Cast<CVoid>(Unsafe.At<U8>(allocate(n.ToI64Wrap(), 0, false).ToU64Wrap()))
+        lock()
+        let r: I64 = allocate(n.ToI64Wrap(), 0, false)
+        unlock()
+        Unsafe.Cast<CVoid>(Unsafe.At<U8>(r.ToU64Wrap()))
     }
 }
 
 export "C" fn zevic_gc_alloc_atomic(n: CSizeT) -> *CVoid {
     unsafe {
-        Unsafe.Cast<CVoid>(Unsafe.At<U8>(allocate(n.ToI64Wrap(), 1, false).ToU64Wrap()))
+        lock()
+        let r: I64 = allocate(n.ToI64Wrap(), 1, false)
+        unlock()
+        Unsafe.Cast<CVoid>(Unsafe.At<U8>(r.ToU64Wrap()))
     }
 }
 
 export "C" fn zevic_gc_alloc_root(n: CSizeT) -> *CVoid {
     unsafe {
-        Unsafe.Cast<CVoid>(Unsafe.At<U8>(allocate(n.ToI64Wrap(), 0, true).ToU64Wrap()))
+        lock()
+        let r: I64 = allocate(n.ToI64Wrap(), 0, true)
+        unlock()
+        Unsafe.Cast<CVoid>(Unsafe.At<U8>(r.ToU64Wrap()))
     }
 }
 
@@ -598,18 +627,22 @@ export "C" fn zevic_gc_free_root(p: *CVoid) -> CVoid {
     unsafe {
         let a: I64 = Unsafe.Cast<U8>(p).Address().ToI64Wrap()
         if (a == 0) { return }
+        lock()
         let bi: I64 = (a - vLo().Read(0)) >> BlockShift
         if (kind(bi) == KLarge) {
             bitClear(bitsOf(bi) + BRoot, 0)
         } else {
             bitClear(bitsOf(bi) + BRoot, (a - blockAddr(bi)) / cellOf(bi))
         }
+        unlock()
     }
 }
 
 export "C" fn zevic_gc_collect() -> CVoid {
     unsafe {
+        lock()
         collectNow()
+        unlock()
     }
 }
 
@@ -621,13 +654,17 @@ export "C" fn zevic_gc_set_threshold(n: CSizeT) -> CVoid {
 
 export "C" fn zevic_gc_add_roots(lo: *CVoid, hi: *CVoid) -> CVoid {
     unsafe {
+        lock()
         addRoots(Unsafe.Cast<U8>(lo).Address().ToI64Wrap(), Unsafe.Cast<U8>(hi).Address().ToI64Wrap())
+        unlock()
     }
 }
 
 export "C" fn zevic_gc_remove_roots(lo: *CVoid) -> CVoid {
     unsafe {
+        lock()
         removeRoots(Unsafe.Cast<U8>(lo).Address().ToI64Wrap())
+        unlock()
     }
 }
 
@@ -663,10 +700,4 @@ export "C" fn zevic_gc_stats(blocks: *CSizeT, freeBlocks: *CSizeT, bytes: *CSize
     }
 }
 
-// Threads are not handled yet: a program that starts a second thread is not safe with this collector.
-export "C" fn zevic_gc_thread_attach() -> CInt {
-    1.ToCIntWrap()
-}
-
-export "C" fn zevic_gc_thread_detach() -> CVoid {
-}
+// The threads are in the glue (runtime/zgc/glue.c): zevic_gc_thread_attach and zevic_gc_thread_detach.
