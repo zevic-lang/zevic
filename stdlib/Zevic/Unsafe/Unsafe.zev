@@ -8,6 +8,9 @@ module Zevic.Unsafe
 //   At<T>(address: U64) -> *T   // the pointer to a fixed address (a hardware register, memory of a kernel)
 //   CallbackAt<F>(value: I64) -> F   // a callback that C code defines by a number (SQLITE_TRANSIENT is -1, SIG_IGN is 1); only to pass to C
 //   Asm<T>(code, constraints, args...) -> T   // inline assembly, see the specification ("Inline assembly")
+//   Slot<T>("name") -> *T       // the one zero-filled variable of the program with that name (global state, `name` is a string literal)
+//   TlsSlot<T>("name") -> *T    // the same, one for each thread
+//   Fence()                     // a full memory barrier
 //
 // A pointer `*T` has these methods (also only inside `unsafe`, except `IsNull`):
 //
@@ -16,6 +19,11 @@ module Zevic.Unsafe
 //   p.Offset(n: I64) -> *T      // the pointer n values further
 //   p.ReadVolatile(i: I64) -> T // like Read, but the access is never removed, merged or reordered by the
 //   p.WriteVolatile(i, v)       // compiler: for hardware registers. T is a number, `Bool`, `Char` or a pointer
+//   p.AtomicLoad(i) -> T        // atomic (sequentially consistent) access, T is an integer or a pointer
+//   p.AtomicStore(i, v)
+//   p.AtomicXchg(i, v) -> T     // stores v and gives the old value
+//   p.AtomicAdd(i, v) -> T      // adds v and gives the old value (AtomicSub, AtomicAnd, AtomicOr, AtomicXor too)
+//   p.AtomicCas(i, expected, v) -> Bool   // stores v if the value is `expected`; true if it did
 //   p.Address() -> U64          // the address as a number (not unsafe)
 //   p.IsNull() -> Bool
 //
@@ -29,4 +37,7 @@ extern "intrinsic" {
     fn At<T>(address: U64) -> *T
     fn CallbackAt<F>(value: I64) -> F
     fn Asm<T>(code: String, constraints: String) -> T
+    fn Slot<T>(name: String) -> *T
+    fn TlsSlot<T>(name: String) -> *T
+    fn Fence()
 }

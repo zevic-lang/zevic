@@ -1120,6 +1120,23 @@ unsafe {
 - Calling `extern "C"` functions does not need `unsafe` (as before).
 - Using any of these outside `unsafe` is a compile error.
 
+#### Variables and atomic operations
+
+For code that must keep state for the whole program (a collector, a kernel), and may be called from several threads (proposal 0020):
+
+| Name | Meaning |
+| --- | --- |
+| `Unsafe.Slot<T>("name") -> *T` | the one zero-filled variable of the program with that name; the same name is the same variable (with the same size) |
+| `Unsafe.TlsSlot<T>("name") -> *T` | the same, one for each thread |
+| `p.AtomicLoad(i) -> T`, `p.AtomicStore(i, v)` | an atomic read and write |
+| `p.AtomicXchg(i, v) -> T` | stores `v`, gives the old value |
+| `p.AtomicAdd(i, v) -> T` | adds `v`, gives the old value (also `AtomicSub`, `AtomicAnd`, `AtomicOr`, `AtomicXor`) |
+| `p.AtomicCas(i, expected, v) -> Bool` | stores `v` if the value is `expected`; true if it did |
+| `Unsafe.Fence()` | a full memory barrier |
+
+- `name` is a string literal. All the operations are sequentially consistent.
+- `T` of an atomic operation is an integer of 1, 2, 4 or 8 bytes, or a pointer (a pointer can be loaded, stored, exchanged and compared, not added to).
+
 #### `unsafe fn`
 
 A function can be declared `unsafe`: its whole body counts as `unsafe`, and it can only be called from an `unsafe { ... }` block or from another `unsafe fn`.
