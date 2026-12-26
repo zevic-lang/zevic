@@ -1,6 +1,6 @@
 [package]
 name = "Zevimg"
-version = "0.11.2"
+version = "0.12.0"
 kind = "bin"
 zevic = ">=0.6"
 
