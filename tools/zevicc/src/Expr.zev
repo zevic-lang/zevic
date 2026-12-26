@@ -4302,6 +4302,52 @@ fn genUnsafeIntrinsic(mut F: Ctx.FnCtx, call: Ast.Node, d: Resolve.Decl, last: A
     if (d.Name == "Asm") {
         return genAsm(F, call, last)
     }
+    if (d.Name == "Fence") {
+        if (call.List.Len() != 0) {
+            g.Diag.Error(call.Pos, "`Unsafe.Fence` takes no arguments")
+            return F.ErrVal()
+        }
+        F.Fence()
+        return F.UnitVal()
+    }
+    if (d.Name == "Slot" || d.Name == "TlsSlot") {
+        if (call.List.Len() != 1 || last.List2.Len() != 1) {
+            g.Diag.Error(call.Pos, "`Unsafe.${d.Name}` needs the type and a name: `Unsafe.${d.Name}<T>(\"name\")`")
+            return F.ErrVal()
+        }
+        let t: Types.Type = Gen.ResolveType(g, F.File, F.Env, last.List2[0])
+        if (!checkRawElem(F, call.Pos, t)) {
+            return F.ErrVal()
+        }
+        let nm: String = match (plainLiteral(F, call.List[0], "the name of `Unsafe.${d.Name}`")) {
+            Some(x) => x,
+            None => return F.ErrVal(),
+        }
+        let size: I64 = g.Tt.SizeOf(t)
+        let key: String = "${if (d.Name == "TlsSlot") { "tls." } else { "" }}${nm}"
+        match (g.Slots.Get(key)) {
+            Some(old) => {
+                if (old != size) {
+                    g.Diag.Error(call.Pos, "the variable `${nm}` was made with another size (${old} bytes, and here ${size})")
+                    return F.ErrVal()
+                }
+            },
+            None => {
+                g.Slots.Set(key, size)
+                let gname: String = "@\"zevic.slot.${key}\""
+                let tls: Bool = d.Name == "TlsSlot"
+                g.Globals.Put("${gname} = internal ${if (tls) { "thread_local " } else { "" }}global [${size} x i8] zeroinitializer, align 16\n")
+                if (g.Raicho) {
+                    mut rd: Gen.RData = Gen.RData.New(gname)
+                    rd.Size = size
+                    rd.Writable = true
+                    rd.Tls = tls
+                    g.RData.Push(rd)
+                }
+            },
+        }
+        return Ctx.Val.New(g.Tt.Ptr(t), "@\"zevic.slot.${key}\"")
+    }
     if (d.Name == "Cast") {
         if (call.List.Len() != 1 || last.List2.Len() != 1) {
             g.Diag.Error(call.Pos, "`Unsafe.Cast` needs the new pointee type: `Unsafe.Cast<T>(p)`")
@@ -4328,6 +4374,78 @@ fn genUnsafeIntrinsic(mut F: Ctx.FnCtx, call: Ast.Node, d: Resolve.Decl, last: A
     F.ErrVal()
 }
 
+// p.AtomicLoad(i), AtomicStore(i, v), AtomicXchg/Add/Sub/And/Or/Xor(i, v) (the old value), AtomicCas(i, expected, v) (a Bool)
+fn genAtomic(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String) -> Ctx.Val {
+    mut g: Gen.Gen = F.G
+    let et: Types.Type = recv.T.Args[0]
+    let nargs: I64 = call.List.Len()
+    let op: String = name.Slice(6, name.Len())
+    let rmw: Bool = op == "Xchg" || op == "Add" || op == "Sub" || op == "And" || op == "Or" || op == "Xor"
+    let want: I64 = if (op == "Load") { 1 } else if (op == "Cas") { 3 } else if (op == "Store" || rmw) { 2 } else { -1 }
+    if (want < 0 || nargs != want) {
+        g.Diag.Error(call.Pos, "a pointer has no method `${name}` that takes ${nargs} argument(s) (it has `AtomicLoad(i)`, `AtomicStore(i, v)`, `AtomicXchg/Add/Sub/And/Or/Xor(i, v)` and `AtomicCas(i, expected, v)`)")
+        genArgsForErrors(F, call)
+        return F.ErrVal()
+    }
+    if (!requireUnsafe(F, call.Pos, "`${name}` on a pointer") || !checkRawElem(F, call.Pos, et)) {
+        genArgsForErrors(F, call)
+        return F.ErrVal()
+    }
+    let ll: String = F.LlOf(et)
+    let size: I64 = if (ll == "i8") { 1 } else if (ll == "i16") { 2 } else if (ll == "i32") { 4 } else if (ll == "i64" || ll == "ptr") { 8 } else { 0 }
+    if (size == 0) {
+        g.Diag.Error(call.Pos, "`${name}` works on an integer or a pointer, not on `${et.Name}`")
+        genArgsForErrors(F, call)
+        return F.ErrVal()
+    }
+    if (ll == "ptr" && rmw && op != "Xchg") {
+        g.Diag.Error(call.Pos, "`${name}` needs an integer; a pointer can be loaded, stored, exchanged and compared")
+        genArgsForErrors(F, call)
+        return F.ErrVal()
+    }
+    let i: Ctx.Val = genI64Arg(F, call.List[0], "the index of `${name}`")
+    if (i.T.Id == g.Tt.Never.Id) {
+        return F.NeverVal(None)
+    }
+    if (g.IsErr(i.T)) {
+        return F.ErrVal()
+    }
+    let addr: String = elemPtr(F, et, recv.V, i.V)
+    if (op == "Load") {
+        let r: String = F.Tmp()
+        F.ALoad(r, ll, addr, size)
+        return Ctx.Val.New(et, r)
+    }
+    mut vals: Array<String> = []
+    mut k: I64 = 1
+    while (k < nargs) {
+        mut v: Ctx.Val = genExpr(F, call.List[k], Some(et))
+        v = coerce(F, call.List[k].Pos, v, et, "the value of `${name}`")
+        if (v.T.Id == g.Tt.Never.Id) {
+            return F.NeverVal(None)
+        }
+        if (g.IsErr(v.T)) {
+            return F.ErrVal()
+        }
+        vals.Push(v.V)
+        k += 1
+    }
+    if (op == "Store") {
+        F.AStore(ll, vals[0], addr, size)
+        return F.UnitVal()
+    }
+    if (op == "Cas") {
+        let old: String = F.Tmp()
+        F.ACas(old, ll, addr, vals[0], vals[1])
+        let r: String = F.Tmp()
+        F.ICmp(r, "eq", ll, old, vals[0])
+        return Ctx.Val.New(g.Tt.Bool, r)
+    }
+    let r: String = F.Tmp()
+    F.ARmw(r, Text.ToLower(op), ll, addr, vals[0])
+    Ctx.Val.New(et, r)
+}
+
 // p.Read(i), p.Write(i, v), p.ReadVolatile(i), p.WriteVolatile(i, v), p.Offset(n), p.Address(), p.IsNull()
 fn genPtrMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String) -> Ctx.Val {
     mut g: Gen.Gen = F.G
@@ -4345,6 +4463,9 @@ fn genPtrMethod(mut F: Ctx.FnCtx, call: Ast.Node, recv: Ctx.Val, name: String) -
     }
     let known: Bool = (name == "Read" && nargs == 1) || (name == "Write" && nargs == 2) || (name == "Offset" && nargs == 1)
         || (name == "ReadVolatile" && nargs == 1) || (name == "WriteVolatile" && nargs == 2)
+    if (Text.StartsWith(name, "Atomic")) {
+        return genAtomic(F, call, recv, name)
+    }
     if (!known) {
         g.Diag.Error(call.Pos, "a pointer has no method `${name}` that takes ${nargs} argument(s) (it has `Read(i)`, `Write(i, v)`, `ReadVolatile(i)`, `WriteVolatile(i, v)`, `Offset(n)`, `Address()` and `IsNull()`)")
         genArgsForErrors(F, call)

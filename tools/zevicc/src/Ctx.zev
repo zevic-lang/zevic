@@ -352,6 +352,36 @@ class FnCtx {
         this.Rc("store", "", [ty], [v, ptr], [], false)
     }
 
+    // atomic accesses (sequentially consistent); `size` is the size of `ty` in bytes
+    mut fn ALoad(res: String, ty: String, ptr: String, size: I64) {
+        this.Emit("${res} = load atomic ${ty}, ptr ${ptr} seq_cst, align ${size}")
+        this.Rc("aload", res, [ty], [ptr], [], false)
+    }
+
+    mut fn AStore(ty: String, v: String, ptr: String, size: I64) {
+        this.Emit("store atomic ${ty} ${v}, ptr ${ptr} seq_cst, align ${size}")
+        this.Rc("astore", "", [ty], [v, ptr], [], false)
+    }
+
+    // op: xchg add sub and or xor; `res` is the old value
+    mut fn ARmw(res: String, op: String, ty: String, ptr: String, v: String) {
+        this.Emit("${res} = atomicrmw ${op} ptr ${ptr}, ${ty} ${v} seq_cst")
+        this.Rc("armw", res, [ty], [ptr, v], [op], false)
+    }
+
+    // `res` is the old value
+    mut fn ACas(res: String, ty: String, ptr: String, e: String, n: String) {
+        let t: String = this.Tmp()
+        this.Emit("${t} = cmpxchg ptr ${ptr}, ${ty} ${e}, ${ty} ${n} seq_cst seq_cst")
+        this.Emit("${res} = extractvalue { ${ty}, i1 } ${t}, 0")
+        this.Rc("acas", res, [ty], [ptr, e, n], [], false)
+    }
+
+    mut fn Fence() {
+        this.Emit("fence seq_cst")
+        this.Rc("fence", "", [], [], [], false)
+    }
+
     mut fn Br(label: String) {
         this.Emit("br label %${label}")
         this.Rc("br", "", [], [], [label], false)

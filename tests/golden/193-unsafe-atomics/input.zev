@@ -1,0 +1,52 @@
+module Main
+
+import Zevic.Console
+import Zevic.Unsafe
+
+unsafe fn state() -> *I64 {
+    Unsafe.Slot<I64>("counter")
+}
+
+unsafe fn again() -> *I64 {
+    Unsafe.Slot<I64>("counter")
+}
+
+fn Main() {
+    unsafe {
+        let s: *I64 = state()
+        let t: *I64 = again()
+        // the same name is the same variable, and it starts at zero
+        Console.Println("same=${s.Address() == t.Address()} n=${s.Read(0)}")
+        let c: *I64 = state()
+        c.Write(0, 5)
+        Console.Println("n=${again().Read(0)}")
+
+        let a: *I64 = Unsafe.Alloc<I64>(2)
+        a.AtomicStore(0, 10)
+        let old: I64 = a.AtomicAdd(0, 5)
+        let x: I64 = a.AtomicXchg(0, 100)
+        Console.Println("old=${old} x=${x} now=${a.AtomicLoad(0)}")
+        let ok: Bool = a.AtomicCas(0, 100, 7)
+        let bad: Bool = a.AtomicCas(0, 100, 8)
+        Console.Println("ok=${ok} bad=${bad} v=${a.AtomicLoad(0)}")
+        let o2: I64 = a.AtomicOr(1, 12)
+        let o3: I64 = a.AtomicAnd(1, 10)
+        let o4: I64 = a.AtomicSub(1, 3)
+        Console.Println("o2=${o2} o3=${o3} o4=${o4} v=${a.AtomicLoad(1)}")
+
+        let u: *U8 = Unsafe.Alloc<U8>(1)
+        u.AtomicStore(0, 200_U8)
+        Console.Println("u8=${u.AtomicAdd(0, 100_U8)} then ${u.AtomicLoad(0)}")
+
+        let pp: **I64 = Unsafe.Alloc<*I64>(1)
+        let p1: *I64 = pp.AtomicXchg(0, a)
+        Console.Println("null=${p1.IsNull()} same=${pp.AtomicLoad(0).Address() == a.Address()}")
+        let tl: *I64 = Unsafe.TlsSlot<I64>("local")
+        tl.Write(0, 9)
+        Console.Println("tls=${Unsafe.TlsSlot<I64>("local").Read(0)}")
+        Unsafe.Fence()
+        Unsafe.Free(a)
+        Unsafe.Free(u)
+        Unsafe.Free(pp)
+    }
+}

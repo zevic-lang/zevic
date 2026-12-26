@@ -719,6 +719,38 @@ fn lowerStore(mut f: Fn, r: Gen.Rec) {
     }
 }
 
+fn lowerAtomic(mut f: Fn, r: Gen.Rec) {
+    let op: String = r.Op
+    if (op == "fence") {
+        f.E("fence")
+        return
+    }
+    let t: Ty = tyOf(r.Tys[0])
+    if (op == "aload") {
+        let p: String = f.Mat(r.Vals[0], Ty.New(8))
+        let d: String = f.Fresh()
+        f.E("%${d} = aload.${t.R()} %${p}")
+        f.Def(llName(r.Res), t, d)
+    } else if (op == "astore") {
+        let v: String = f.Mat(r.Vals[0], t)
+        let p: String = f.Mat(r.Vals[1], Ty.New(8))
+        f.E("astore.${t.R()} %${p}, %${v}")
+    } else if (op == "armw") {
+        let p: String = f.Mat(r.Vals[0], Ty.New(8))
+        let v: String = f.Mat(r.Vals[1], t)
+        let d: String = f.Fresh()
+        f.E("%${d} = armw.${r.Aux[0]}.${t.R()} %${p}, %${v}")
+        f.Def(llName(r.Res), t, d)
+    } else {
+        let p: String = f.Mat(r.Vals[0], Ty.New(8))
+        let e: String = f.Mat(r.Vals[1], t)
+        let n: String = f.Mat(r.Vals[2], t)
+        let d: String = f.Fresh()
+        f.E("%${d} = acas.${t.R()} %${p}, %${e}, %${n}")
+        f.Def(llName(r.Res), t, d)
+    }
+}
+
 fn lowerICmp(mut f: Fn, r: Gen.Rec) {
     let t: Ty = tyOf(r.Tys[0])
     mut a: String = f.Mat(r.Vals[0], t)
@@ -1142,6 +1174,8 @@ fn lowerRec(mut f: Fn, r: Gen.Rec, from: String) {
         lowerLoad(f, r)
     } else if (op == "store") {
         lowerStore(f, r)
+    } else if (op == "aload" || op == "astore" || op == "armw" || op == "acas" || op == "fence") {
+        lowerAtomic(f, r)
     } else if (op == "icmp") {
         lowerICmp(f, r)
     } else if (op == "fcmp") {
@@ -1404,6 +1438,9 @@ fn hasSig(sigs: Map<String, Sig>, n: String) -> Bool {
 }
 
 fn dataText(d: Gen.RData) -> String {
+    if (d.Writable) {
+        return "global ${Sym(d.Name)}: [${d.Size} x i8] align=16${if (d.Tls) { " tls=ie" } else { "" }}\n"
+    }
     mut t: String = "global ${Sym(d.Name)}: [${d.Size} x i8] const align=8 = bytes(\"${d.Hex}\")"
     for (r in d.Relocs) {
         let k: I64 = match (Text.IndexOf(r, ":")) {
@@ -1468,7 +1505,7 @@ fn Module(g: Gen.Gen, decls: String, perPart: I64) -> (String, String) {
             if (pi == 0) {
                 out = "${out}${dataText(d)}"
             } else {
-                out = "${out}global ${Sym(d.Name)}: [${d.Size} x i8] const align=8 link=extern_decl\n"
+                out = "${out}global ${Sym(d.Name)}: [${d.Size} x i8]${if (d.Writable) { "" } else { " const" }} align=${if (d.Writable) { 16 } else { 8 }}${if (d.Tls) { " tls=ie" } else { "" }} link=extern_decl\n"
             }
         }
         out = "${out}\n${declOut}"
