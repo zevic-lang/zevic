@@ -1,7 +1,7 @@
 global @.str.0: [5 x i8] const align=8 = bytes("62696E6400")
 global @.str.1: [10 x i8] const align=8 = bytes("2D2D76657273696F6E00")
 global @.str.2: [8 x i8] const align=8 = bytes("7A65766963632000")
-global @.str.3: [7 x i8] const align=8 = bytes("302E31312E3200")
+global @.str.3: [7 x i8] const align=8 = bytes("302E31322E3000")
 global @.str.4: [15 x i8] const align=8 = bytes("2D2D7072696E742D7374646C696200")
 global @.str.5: [8 x i8] const align=8 = bytes("2F7374646C696200")
 global @.str.6: [54 x i8] const align=8 = bytes("7A65766963633A206572726F723A2063616E6E6F742066696E6420746865205A65766963207374616E64617264206C69627261727900")
