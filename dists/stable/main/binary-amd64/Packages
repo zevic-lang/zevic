@@ -2,13 +2,13 @@ Package: zevic
 Version: 0.11.2
 Architecture: amd64
 Maintainer: rimsky-yamatov <ja.yamatov.dev@gmail.com>
-Installed-Size: 6440
+Installed-Size: 6676
 Depends: clang (>= 1:15)
 Filename: pool/main/z/zevic/zevic_0.11.2_amd64.deb
-Size: 1113306
-MD5sum: 3fcb6e667499bb19b06aac2fec425425
-SHA1: fe03371192bab56b2807db42d253699272280a4d
-SHA256: 51ce8b6636c69a0c2a7bbf7bae1f56d7414fa6b86bc4817a24d235dafbc62b93
+Size: 1172936
+MD5sum: 80eee45a8b27f84a909154a7f2e0d32a
+SHA1: f431bb981f7c6fa99c61be03035ea7206e888240
+SHA256: 8c91780decb3a431abe4c511eef33d3b4dac0cf1b1a845730cff6e76e5db74a5
 Section: devel
 Priority: optional
 Description: Zevic programming language: compiler, package manager and formatter
